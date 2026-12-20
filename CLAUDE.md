@@ -204,19 +204,32 @@ Tata letak harus enak dipakai satu tangan di HP (target sentuh minimal 44 px) da
 ## 12. Struktur proyek
 
 ```
-app/                     # rute Expo Router (bagian 11)
+app/                      # rute Expo Router (bagian 11)
+  _layout.tsx index.tsx path.tsx auth.tsx settings.tsx +not-found.tsx
+  lesson/[id]/index.tsx lesson/[id]/done.tsx
+  project/[chapterId].tsx reward/[chapterId].tsx
 src/
-  components/            # UI umum: Button, ProgressBar, SymbolBar, CodeEditor
-  exercises/             # satu komponen per jenis latihan
-  sandbox/               # harness.ts, SandboxWeb.tsx, SandboxNative.tsx
-  checks/                # implementasi tiap jenis check
-  lib/                   # streak.ts, xp.ts, content.ts (loader + zod), sync.ts
-  store/                 # state lokal dan antrean sinkron
-  supabase/              # client dan tipe
-content/                 # pelajaran (bagian 7)
+  components/             # UI umum: Button, ProgressBar, SymbolBar, CodeEditor
+  exercises/              # satu komponen per jenis latihan
+  sandbox/                # harness.ts, SandboxWeb.tsx, SandboxNative.tsx
+  checks/                 # implementasi tiap jenis check
+  lib/                    # streak.ts, xp.ts, content.ts (loader + zod), sync.ts
+  store/                  # state lokal dan antrean sinkron
+  supabase/               # client dan tipe
+  theme/                  # warna, jarak, target sentuh 44 px
+content/                  # pelajaran (bagian 7)
+assets/                   # ikon, splash (wajib untuk Expo)
 supabase/migrations/
-__tests__/
+supabase/tests/           # tes RLS
+__tests__/                # cermin src: lib/, checks/, content/
+scripts/                  # skrip bantu (termux-env.sh)
+docs/superpowers/specs/   # dokumen desain
+.claude/skills/           # skill wajib (lihat "Skill wajib")
+CLAUDE.md PROGRESS.md DECISIONS.md DESIGN.md README.md .env.example
+app.json tsconfig.json eslint.config.js .prettierrc jest.config.js
 ```
+
+Aturan nama: komponen `PascalCase.tsx`, logika `camelCase.ts`, konten `kebab-case` dengan awalan angka (`01-what-is-html.json`). Folder kosong diberi `.gitkeep`.
 
 ## 13. Milestone
 
