@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
     padding: theme.spacing(2),
     gap: theme.spacing(2),
   },
-  title: { fontSize: 28, fontWeight: '700', color: theme.colors.text },
+  title: { fontSize: 28, lineHeight: 36, fontWeight: '700', color: theme.colors.text },
 });

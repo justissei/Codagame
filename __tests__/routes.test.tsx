@@ -1,4 +1,4 @@
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import { theme } from '../src/theme';
 
@@ -21,7 +21,10 @@ describe('placeholder routes', () => {
   it('unknown route shows not-found with a link home', async () => {
     await renderRouter('./app', { initialUrl: '/abc' });
     expect(await screen.findByText('Halaman nggak ketemu')).toBeTruthy();
-    expect(screen.getByText('Balik ke beranda')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Balik ke beranda' });
+    expect(link).toBeTruthy();
+    fireEvent.press(link);
+    expect(await screen.findByText('Halo! Ayo mulai belajar.')).toBeTruthy();
   });
 });
 
