@@ -6,11 +6,13 @@ Status sekarang: milestone M0 (kerangka proyek). Pelajaran belum ada.
 
 ## Yang dibutuhkan
 
-- Node.js 20 atau lebih baru (sudah termasuk `npm`)
+- Node.js 22.13 atau lebih baru (atau 24.3+) (sudah termasuk `npm`)
 - Git
 - Di HP: aplikasi Expo Go dari Play Store
 
 ## Jalankan dari Linux
+
+URL repo baru ada setelah pemilik membuat repo GitHub dan push ke sana (lihat `PROGRESS.md`, bagian "Butuh dari pemilik").
 
 ```sh
 git clone <url-repo> Codagame
