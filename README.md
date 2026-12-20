@@ -37,7 +37,7 @@ npx expo start --tunnel
    source scripts/termux-env.sh
    ```
 
-   Skrip ini membuat satu file kecil (`~/.local/lib/libemutls.so`) sekali saja. Tanpa itu, `npm test` gagal dengan pesan "Preset not found".
+   Skrip ini membuat satu file kecil (`~/.local/lib/libemutls.so`) sekali saja. Tanpa itu, `npm test` bakal gagal dengan error soal preset atau modul native.
 
 4. Lanjut seperti di Linux: `npm install`, lalu `npx expo start`.
 

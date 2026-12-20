@@ -23,7 +23,7 @@ describe('placeholder routes', () => {
     expect(await screen.findByText('Halaman nggak ketemu')).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Balik ke beranda' });
     expect(link).toBeTruthy();
-    fireEvent.press(link);
+    await fireEvent.press(link);
     expect(await screen.findByText('Halo! Ayo mulai belajar.')).toBeTruthy();
   });
 });
