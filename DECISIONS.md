@@ -11,6 +11,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`. Format: tanggal, keputusan, alasan
 - 2026-12-20: `tsconfig.json` memakai `types: ["jest"]`. TypeScript 6 tidak lagi memuat paket `@types` otomatis. Tipe global baru (ambient types) ditambah ke daftar itu.
 - 2026-12-20: Termux: shebang binary tidak jalan dan resolver native Jest butuh `__emutls_get_address`. Solusi: `scripts/termux-env.sh` (shim `libemutls.so` lewat `LD_PRELOAD`), di-`source` sebelum perintah npm.
 - 2026-12-20: Skill ui-ux-pro-max (@8509e35) dan antislop (@37bbd15) disalin ke `.claude/skills/` supaya sesi cloud punya juga.
+- 2026-12-20: Skill generate-icons (github.com/sergiobanhos/generate-icons @e407e6d) disalin ke `.claude/skills/generate-icons/` atas permintaan pemilik, untuk membuat ikon orisinal yang cocok dengan tema. Folder `docs/` (screenshot README) tidak ikut. Skripnya Python stdlib saja, tanpa akses jaringan.
 - 2026-12-20: Id pelajaran memakai slash (`html-basics/01-what-is-html`) tapi rute `/lesson/[id]` satu segmen. Ditunda ke M1 (pilihan: encode id atau rute catch-all).
 - 2026-12-20: `npm audit` melaporkan kerentanan tingkat moderate di dependensi turunan. Dibiarkan dulu; ditinjau lagi sebelum rilis (M8).
 - 2026-12-20: `touchMin` = 44 px sesuai CLAUDE.md. Pedoman Android menyarankan 48dp; ditinjau lagi di M6.
