@@ -6,7 +6,7 @@ Status sekarang: milestone M0 (kerangka proyek). Pelajaran belum ada.
 
 ## Yang dibutuhkan
 
-- Node.js 22.13 atau lebih baru (atau 24.3+) (sudah termasuk `npm`)
+- Node.js versi 22.13+, 24.3+, atau 26+ (versi 23 dan 25 tidak didukung). Sudah termasuk `npm`
 - Git
 - Di HP: aplikasi Expo Go dari Play Store
 
