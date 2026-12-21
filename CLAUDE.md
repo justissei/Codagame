@@ -269,11 +269,12 @@ Kerjakan berurutan. Tiap milestone selesai kalau semua cek lolos dan `npm test` 
 
 ### Skill wajib
 
-Dua skill ini terpasang di `.claude/skills/` (ikut ter-commit, jadi sesi cloud dari HP juga punya) dan **selalu dipakai**:
+Tiga skill ini terpasang di `.claude/skills/` (ikut ter-commit, jadi sesi cloud dari HP juga punya) dan **selalu dipakai**:
 
 - **ui-ux-pro-max** (`.claude/skills/ui-ux-pro-max/`, dari github.com/nextlevelbuilder/ui-ux-pro-max-skill): pakai tiap kali merancang, membangun, atau meninjau layar, komponen, warna, tipografi, atau tata letak.
 - **antislop** (`.claude/skills/antislop*/`, dari github.com/miqdadbadjuber/anti-slop): pakai tiap kali membuat atau mengubah UI, teks yang dilihat pengguna (termasuk isi pelajaran), atau komentar kode. Sertakan laporan PASS/FAIL-nya.
-- Subagent yang mengerjakan tugas UI atau teks wajib diberi tahu untuk memakai kedua skill ini.
+- **ponytail** (`.claude/skills/ponytail*/`, dari github.com/DietrichGebert/ponytail): pakai tiap kali menulis, memperbaiki, merapikan, atau meninjau kode. Ambil perubahan terkecil yang menyelesaikan tugas secara penuh, tanpa fitur atau abstraksi yang tidak diminta. Tidak boleh memotong apa yang diminta di dokumen desain, validasi, keamanan, atau aksesibilitas.
+- Subagent yang mengerjakan tugas UI atau teks wajib diberi tahu untuk memakai ui-ux-pro-max dan antislop. Subagent yang menulis kode wajib diberi tahu untuk memakai ponytail.
 - Arah desain (warna, font, gaya) ditulis di `DESIGN.md` di root; antislop membutuhkannya.
 
 ### Alur tiap sesi
