@@ -71,6 +71,15 @@ adb connect IP:PORT           # port yang tampil di layar Wireless debugging
 flutter run
 ```
 
+**Di emulator Android (tanpa HP):** pasang sekali:
+
+```sh
+sdkmanager "emulator" "system-images;android-36;google_apis;x86_64"
+avdmanager create avd -n codagame_pixel -k "system-images;android-36;google_apis;x86_64" -d pixel_7
+```
+
+Lalu di VS Code: klik nama perangkat di pojok kanan bawah, pilih `codagame_pixel`, tekan F5. Atau dari terminal: `flutter emulators --launch codagame_pixel`, lalu `flutter run`. Boot pertama lambat dan kadang muncul "System UI isn't responding"; pilih "Wait".
+
 Saat aplikasi jalan, tekan `r` untuk hot reload (perubahan langsung muncul) dan `R` untuk restart penuh.
 
 ## Cek sebelum commit

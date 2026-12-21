@@ -14,3 +14,4 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **ID pelajaran bergaris miring ditunda ke M1.** ID seperti `html-basics/01-what-is-html` belum cocok dengan rute `/lesson/:id`. Sekarang alamat itu menampilkan "Halaman nggak ketemu" (dikunci di tes).
 - **`CodagameApp` pakai `StatefulWidget`.** Router dibuat sekali, tidak dibuat ulang tiap rebuild.
 - **Lokasi alat:** Java 17 lewat pacman, Flutter di `~/development/flutter`, Android SDK di `~/Android/Sdk` (tanpa Android Studio).
+- **Emulator `codagame_pixel`** (Pixel 7, Android 36, x86_64 dengan KVM) untuk uji Android tanpa HP. Pemilik belum punya kabel data.

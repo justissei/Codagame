@@ -8,21 +8,20 @@
 - Tes rute (10 tes), analisis ketat, dan format: semua lolos.
 - `flutter build web` berhasil, layar Beranda dan "Halaman nggak ketemu" sudah dicek di browser.
 - Folder proyek (bagian 12), README, DECISIONS, `.env.example`.
+- Java 17, Android SDK 36, dan emulator `codagame_pixel`. `flutter doctor` centang untuk Flutter, Android, dan Chrome.
+- APK debug jalan di emulator: Beranda muncul, tombol back di Beranda menutup aplikasi.
 
 **Belum:**
-- Java 17 belum terpasang, jadi Android SDK belum lengkap dan aplikasi belum dicoba di HP.
+- Coba di HP asli (belum ada kabel data; bisa juga lewat wireless debugging, lihat README).
 
-**Langkah berikutnya:**
-1. Pasang Java, lengkapi Android SDK, lalu coba di HP.
-2. Pilih gaya UI baru (brainstorming), tulis `DESIGN.md`, lalu M0b: design system.
+**Langkah berikutnya:** pilih gaya UI baru (brainstorming), tulis `DESIGN.md`, lalu M0b: design system.
 
 ## Cara coba di HP
 
-Lihat README bagian "Jalankan". Singkatnya: nyalakan USB debugging, colok HP, lalu `flutter run`. Yang harus terlihat: tulisan "Beranda" di tengah layar. Tombol back Android di Beranda harus menutup aplikasi.
+Lihat README bagian "Jalankan". Tanpa HP: pilih emulator `codagame_pixel` di VS Code lalu F5. Yang harus terlihat: tulisan "Beranda" di tengah layar. Tombol back Android di Beranda harus menutup aplikasi.
 
 ## Butuh dari pemilik
 
-- [ ] Jalankan `sudo pacman -S --needed jdk17-openjdk`.
-- [ ] Coba aplikasinya di HP (setelah Java terpasang).
+- [ ] Coba aplikasinya di HP asli kalau sempat (kabel atau wireless debugging).
 - [ ] Pilih arah gaya UI baru (dibahas di sesi brainstorming berikutnya).
 - [ ] Pilih mode antislop: 1 (dicek SAAT membuat UI) atau 2 (dicek SETELAH selesai).
