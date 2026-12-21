@@ -17,20 +17,20 @@ Aplikasi yang mengajari orang dari nol sampai bisa membangun web sendiri, dimula
 
 ## 3. Cara pemilik proyek bekerja
 
-- Dia membangun dari HP Android (Claude Code di aplikasi Claude, sesi cloud ke repo GitHub) dan dari desktop Linux (Claude Code CLI).
+- Dia membangun dari laptop Linux (CachyOS, Claude Code CLI). Semua urusan kode diserahkan ke Claude; dia sendiri belajar HTML, CSS, dan JavaScript lewat aplikasi ini.
 - Tidak ada Mac. Jangan memakai langkah yang butuh Xcode atau Mac.
-- Uji Android di HP sendiri lewat Expo Go atau development build. Uji web di browser.
+- Uji Android di HP sendiri lewat `flutter run` dari laptop (kabel USB atau wireless debugging), dengan hot reload. Uji web di browser.
 - Jaga perintah tetap sederhana dan tulis di README cara menjalankan semuanya dari Linux.
 
 ## 4. Stack
 
-- **Aplikasi:** Expo (SDK terbaru yang stabil), Expo Router, TypeScript mode strict. Satu kode untuk web, Android, dan iOS.
-- **Backend:** Supabase (Auth, Postgres, Row Level Security). Paket gratis.
-- **Hosting web:** Vercel, dari hasil `npx expo export -p web`.
-- **Build Android:** EAS Build (paket gratis: 15 build Android per bulan), hanya untuk build percobaan di MVP.
-- **Validasi data:** zod untuk skema konten dan data dari Supabase.
-- **Tes:** Jest dengan jest-expo dan React Native Testing Library. Logika murni (streak, pengecekan jawaban, skema) wajib dites.
-- **Lint dan format:** ESLint dan Prettier.
+- **Aplikasi:** Flutter (channel stable terbaru) dan Dart, navigasi dengan go_router. Satu kode untuk web, Android, dan iOS.
+- **Backend:** Supabase (Auth, Postgres, Row Level Security) lewat `supabase_flutter`. Paket gratis.
+- **Hosting web:** Vercel, dari hasil `flutter build web`.
+- **Build Android:** `flutter build apk` di laptop, hanya untuk build percobaan di MVP.
+- **Validasi data:** kelas model Dart dengan `fromJson` yang menolak data salah format (field hilang, tipe salah, nilai di luar batas), untuk konten dan data dari Supabase.
+- **Tes:** `flutter_test`. Logika murni (streak, pengecekan jawaban, skema) wajib dites.
+- **Lint dan format:** `flutter analyze` (aturan `flutter_lints` plus mode ketat) dan `dart format`.
 - Jangan menambah layanan berbayar atau library besar tanpa bertanya ke pemilik proyek dulu.
 
 ## 5. Aturan main (wajib, berlaku sejak MVP)
@@ -56,13 +56,13 @@ Aturan ini menjawab keluhan pengguna terhadap aplikasi belajar lain.
 - Sinkron progres HP dan komputer.
 - XP per pelajaran, streak harian, streak freeze, target harian.
 - Kotak hadiah setelah menyelesaikan bab: isinya kosmetik (tema editor, stiker) dan tidak bisa dibeli.
-- Satu pengingat harian lokal di jam pilihan pengguna (Android dan iOS lewat expo-notifications). Mati secara bawaan, pengguna menyalakan sendiri. Web tidak memakai notifikasi di MVP.
+- Satu pengingat harian lokal di jam pilihan pengguna (Android dan iOS lewat flutter_local_notifications). Mati secara bawaan, pengguna menyalakan sendiri. Web tidak memakai notifikasi di MVP.
 - Pelajaran dibundel di aplikasi, jadi bisa dipakai saat sinyal jelek. Progres yang belum terkirim diantre lalu dikirim saat online.
 
 ## 7. Konten pelajaran
 
 - **Semua konten harus orisinal.** Jangan menyalin judul, teks, soal, atau urutan persis dari kelas online berbayar milik pemilik proyek atau sumber lain. Urutan topik disusun sendiri dari roadmap fullstack umum. Ide dan urutan umum (HTML, lalu CSS, lalu JavaScript) boleh; kata-kata dan soal harus ditulis baru.
-- Konten disimpan sebagai file di `content/` dan divalidasi dengan skema zod saat tes dan saat build.
+- Konten disimpan sebagai file di `content/` dan divalidasi oleh model Dart (`fromJson`) saat tes dan saat aplikasi memuatnya.
 - Konten boleh ditulis Claude, tapi tiap pelajaran harus lolos daftar cek: satu konsep, maksimal 5 menit, contoh kode benar dan sudah dijalankan, petunjuk tidak langsung membocorkan jawaban, bahasa santai dan jelas.
 - Struktur file:
 
@@ -120,10 +120,11 @@ Jangan pernah menilai kode dengan mencocokkan teks persis. Spasi, tanda kutip, d
 ## 9. Sandbox dan preview
 
 - **Web:** `<iframe sandbox="allow-scripts" srcdoc="...">` tanpa `allow-same-origin`. Kode pengguna dan harness pengecek disuntik ke `srcdoc`. Hasil dikirim ke aplikasi lewat `postMessage`.
-- **Android dan iOS:** `react-native-webview` dengan HTML harness yang sama, hasil lewat `onMessage`.
+- **Web (Flutter):** iframe itu ditampilkan lewat `HtmlElementView` dan `package:web`.
+- **Android dan iOS:** `webview_flutter` dengan HTML harness yang sama, hasil lewat `JavaScriptChannel`.
 - Content-Security-Policy di dalam sandbox: tanpa akses jaringan (`default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:`).
 - Batas waktu 2 detik. Kalau tidak ada balasan (misalnya loop tanpa akhir), muat ulang sandbox dan tampilkan pesan "Kodemu kelamaan jalan, mungkin ada loop yang nggak berhenti".
-- Satu file harness bersama (`src/sandbox/harness.ts`) yang dipakai web dan native, supaya hasil cek selalu sama.
+- Satu file harness bersama (`assets/sandbox/harness.js`, JavaScript biasa karena berjalan di dalam sandbox) yang dipakai web dan native, supaya hasil cek selalu sama. Semua jenis `checks` diimplementasikan di dalamnya.
 - Tangkap `console.log` dan error, tampilkan di panel konsol di bawah preview.
 
 ## 10. Data (Supabase)
@@ -184,7 +185,7 @@ create table error_reports (
 - Satu hari dihitung aktif kalau pengguna menyelesaikan minimal `daily_goal_lessons` pelajaran pada tanggal lokalnya.
 - Streak = jumlah hari aktif berturut-turut sampai hari ini atau kemarin.
 - Satu hari bolong otomatis ditutup freeze kalau ada. Pengguna mendapat 1 freeze tiap 7 hari aktif, maksimal menyimpan 2.
-- Logika streak ditulis sebagai fungsi murni di `src/lib/streak.ts` dan dites (termasuk ganti zona waktu dan pergantian bulan).
+- Logika streak ditulis sebagai fungsi murni di `lib/logic/streak.dart` dan dites (termasuk ganti zona waktu dan pergantian bulan).
 
 ## 11. Layar
 
@@ -204,48 +205,46 @@ Tata letak harus enak dipakai satu tangan di HP (target sentuh minimal 44 px) da
 ## 12. Struktur proyek
 
 ```
-app/                      # rute Expo Router (bagian 11)
-  _layout.tsx index.tsx path.tsx auth.tsx settings.tsx +not-found.tsx
-  lesson/[id]/index.tsx lesson/[id]/done.tsx
-  project/[chapterId].tsx reward/[chapterId].tsx
-src/
-  components/             # UI umum: Button, ProgressBar, SymbolBar, CodeEditor
-  exercises/              # satu komponen per jenis latihan
-  sandbox/                # harness.ts, SandboxWeb.tsx, SandboxNative.tsx
-  checks/                 # implementasi tiap jenis check
-  lib/                    # streak.ts, xp.ts, content.ts (loader + zod), sync.ts
+lib/
+  main.dart               # titik masuk aplikasi
+  router.dart             # rute go_router (bagian 11)
+  screens/                # satu file per layar di bagian 11
+  widgets/                # UI umum: tombol, progress bar, baris simbol, editor kode
+  exercises/              # satu widget per jenis latihan
+  sandbox/                # tampilan sandbox web (iframe) dan native (webview)
+  logic/                  # streak.dart, xp.dart, content.dart (loader + model), sync.dart
   store/                  # state lokal dan antrean sinkron
-  supabase/               # client dan tipe
+  supabase/               # client dan model
   theme/                  # warna, jarak, target sentuh 44 px
-content/                  # pelajaran (bagian 7)
-assets/                   # ikon, splash (wajib untuk Expo)
+content/                  # pelajaran (bagian 7), didaftarkan sebagai aset di pubspec.yaml
+assets/                   # ikon, gambar, sandbox/harness.js
+android/ web/             # folder platform buatan Flutter (iOS ditambah nanti, di luar MVP)
 supabase/migrations/
 supabase/tests/           # tes RLS
-__tests__/                # cermin src: lib/, checks/, content/
-scripts/                  # skrip bantu (termux-env.sh)
+test/                     # cermin lib/: logic/, screens/, content/
 docs/superpowers/specs/   # dokumen desain
 .claude/skills/           # skill wajib (lihat "Skill wajib")
 CLAUDE.md PROGRESS.md DECISIONS.md DESIGN.md README.md .env.example
-app.json tsconfig.json eslint.config.js .prettierrc jest.config.js
+pubspec.yaml analysis_options.yaml
 ```
 
-Aturan nama: komponen `PascalCase.tsx`, logika `camelCase.ts`, konten `kebab-case` dengan awalan angka (`01-what-is-html.json`). Folder kosong diberi `.gitkeep`.
+Aturan nama: file Dart `snake_case.dart` (aturan Dart), kelas `PascalCase`, konten `kebab-case` dengan awalan angka (`01-what-is-html.json`). Folder kosong diberi `.gitkeep`.
 
 ## 13. Milestone
 
-Kerjakan berurutan. Tiap milestone selesai kalau semua cek lolos dan `npm test` hijau. Buat commit kecil dan jelaskan cara mencobanya di HP.
+Kerjakan berurutan. Tiap milestone selesai kalau semua cek lolos dan `flutter test` hijau. Buat commit kecil dan jelaskan cara mencobanya di HP.
 
 | # | Isi | Cek selesai |
 |---|---|---|
-| M0 | Repo, Expo + Expo Router + TypeScript strict, ESLint, Prettier, Jest, README cara jalan dari Linux | `npx expo start` jalan di Expo Go di HP Android dan di browser; `npm test` dan lint lolos |
-| M1 | Skema konten zod, loader, 3 pelajaran contoh, pemutar pelajaran dengan langkah `explain` dan `multiple_choice` | Pelajaran contoh bisa diselesaikan dari awal sampai layar ringkasan di HP dan web; konten yang salah format bikin tes gagal |
+| M0 | Repo, Flutter + go_router, analisis ketat, format, tes, README cara jalan dari Linux | `flutter run` jalan di HP Android (dari laptop) dan di Chrome; `flutter test` dan `flutter analyze` lolos |
+| M1 | Model konten Dart, loader, 3 pelajaran contoh, pemutar pelajaran dengan langkah `explain` dan `multiple_choice` | Pelajaran contoh bisa diselesaikan dari awal sampai layar ringkasan di HP dan web; konten yang salah format bikin tes gagal |
 | M2 | Latihan `parsons` dan `fill_blank` (token ketuk), petunjuk bertahap | Bisa dikerjakan hanya dengan ketukan di HP; urutan alternatif yang benar ikut diterima |
 | M3 | Sandbox web dan native, harness bersama, `code_edit` dengan preview langsung, panel konsol, semua jenis `checks` | Kode benar dengan spasi atau tanda kutip berbeda tetap lolos; loop tanpa akhir berhenti setelah 2 detik dengan pesan ramah; tidak ada request jaringan dari sandbox |
 | M4 | Supabase: migrasi, RLS, login email, sinkron progres, progres tamu digabung saat login, antrean offline | Selesai pelajaran di HP lalu terlihat selesai di web; pengguna A tidak bisa membaca data pengguna B (dites) |
-| M5 | XP, streak, freeze, target harian, layar "cukup untuk hari ini", kotak hadiah bab, pengingat lokal opsional | Tes `streak.ts` lolos untuk zona waktu dan pergantian bulan; tidak ada notifikasi tanpa izin pengguna |
+| M5 | XP, streak, freeze, target harian, layar "cukup untuk hari ini", kotak hadiah bab, pengingat lokal opsional | Tes `streak.dart` lolos untuk zona waktu dan pergantian bulan; tidak ada notifikasi tanpa izin pengguna |
 | M6 | Tombol lapor salah, editor HP dengan baris simbol, rapikan tampilan HP dan komputer | Laporan masuk ke `error_reports`; editor nyaman dipakai di HP |
 | M7 | Konten lengkap: 3 bab, sekitar 30 pelajaran, 3 mini proyek, semua orisinal dan lolos daftar cek | Semua pelajaran lolos validasi skema; tiap `code_edit` punya contoh jawaban benar yang lolos `checks` di tes |
-| M8 | Rilis percobaan: web di Vercel (dengan manifest PWA), build Android percobaan lewat EAS | Web bisa dibuka di HP dan komputer lewat link Vercel; APK percobaan terpasang di HP pemilik proyek |
+| M8 | Rilis percobaan: web di Vercel (dengan manifest PWA), APK percobaan dari `flutter build apk` | Web bisa dibuka di HP dan komputer lewat link Vercel; APK percobaan terpasang di HP pemilik proyek |
 
 ## 14. Di luar MVP (jangan dikerjakan dulu)
 
@@ -281,7 +280,7 @@ Tiga skill ini terpasang di `.claude/skills/` (ikut ter-commit, jadi sesi cloud 
 
 1. Baca `PROGRESS.md` dan `DECISIONS.md` dulu, supaya sesi dari HP dan dari Linux nyambung.
 2. Tulis rencana singkat untuk satu milestone (atau satu bagiannya), lalu kerjakan.
-3. Sebelum commit, jalankan `npx tsc --noEmit`, lint, dan `npm test`. Commit hanya kalau semuanya lolos.
+3. Sebelum commit, jalankan `dart format --set-exit-if-changed .`, `flutter analyze`, dan `flutter test`. Commit hanya kalau semuanya lolos.
 4. Akhiri sesi dengan memperbarui `PROGRESS.md`: apa yang selesai, apa yang belum, langkah berikutnya, dan cara mencobanya di HP.
 
 ### Git
