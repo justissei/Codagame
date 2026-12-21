@@ -1,0 +1,90 @@
+# Codagame
+
+Aplikasi buat belajar bikin web dari nol: HTML, CSS, lalu JavaScript. Satu pelajaran 3 sampai 5 menit, bisa dipakai di HP maupun di komputer.
+
+Dibangun pakai Flutter, jadi satu kode jalan di Android dan web.
+
+## Pasang alat (Linux, sekali saja)
+
+1. Java 17 (butuh sudo):
+
+   ```sh
+   sudo pacman -S --needed jdk17-openjdk
+   ```
+
+2. Flutter:
+
+   ```sh
+   git clone -b stable --depth 1 https://github.com/flutter/flutter.git ~/development/flutter
+   ```
+
+3. Android SDK tanpa Android Studio. Unduh "command line tools only" untuk Linux dari developer.android.com/studio, lalu ekstrak ke `~/Android/Sdk/cmdline-tools/latest`. Setelah itu:
+
+   ```sh
+   sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+   ```
+
+   Kalau `flutter doctor` minta versi lain, pasang versi yang dia sebut.
+
+4. Tambahkan ke `~/.config/fish/config.fish` (fish):
+
+   ```fish
+   set -gx ANDROID_HOME $HOME/Android/Sdk
+   set -gx CHROME_EXECUTABLE /usr/bin/chromium
+   fish_add_path $HOME/development/flutter/bin $ANDROID_HOME/platform-tools $ANDROID_HOME/cmdline-tools/latest/bin
+   ```
+
+   Pakai zsh? Isi yang sama dalam bentuk `export` di `~/.zshrc`.
+
+5. Setujui lisensi Android, lalu cek:
+
+   ```sh
+   flutter doctor --android-licenses
+   flutter doctor
+   ```
+
+   Flutter, Android toolchain, dan Chrome harus centang. Peringatan soal Linux desktop atau Android Studio boleh diabaikan.
+
+## Jalankan
+
+Ambil dependensi dulu: `flutter pub get`.
+
+**Di browser:**
+
+```sh
+flutter run -d chrome
+```
+
+**Di HP Android lewat kabel:**
+
+1. Nyalakan Opsi pengembang: Setelan → Tentang ponsel → ketuk "Nomor build" 7 kali.
+2. Di Opsi pengembang, nyalakan "USB debugging".
+3. Colok HP ke laptop, izinkan saat HP bertanya.
+4. Cek HP terbaca: `flutter devices`
+5. Jalankan: `flutter run`
+
+**Di HP tanpa kabel (wireless debugging, Android 11 ke atas):** nyalakan "Wireless debugging" di Opsi pengembang, pilih "Pair device with pairing code", lalu:
+
+```sh
+adb pair IP:PORT_PAIRING      # masukkan kode dari HP
+adb connect IP:PORT           # port yang tampil di layar Wireless debugging
+flutter run
+```
+
+Saat aplikasi jalan, tekan `r` untuk hot reload (perubahan langsung muncul) dan `R` untuk restart penuh.
+
+## Cek sebelum commit
+
+```sh
+dart format --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+
+Ketiganya harus lolos.
+
+## Dokumen lain
+
+- `CLAUDE.md`: brief proyek dan aturan main.
+- `PROGRESS.md`: apa yang sudah dan belum selesai.
+- `DECISIONS.md`: keputusan teknis dan alasannya.
