@@ -1,0 +1,70 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'palette.dart';
+
+/// Material 3 theme for one Lantai tegel palette: flat, no elevation.
+ThemeData buildTheme(Palette p, Brightness b) {
+  TextStyle style(double size, FontWeight weight, Color color) =>
+      TextStyle(fontSize: size, fontWeight: weight, color: color);
+  final radius6 = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(6),
+  );
+
+  return ThemeData(
+    useMaterial3: true,
+    brightness: b,
+    fontFamily: 'Lexend',
+    colorScheme: ColorScheme.fromSeed(seedColor: p.action, brightness: b)
+        .copyWith(
+          primary: p.action,
+          onPrimary: p.onAction,
+          surface: p.surface,
+          onSurface: p.ink,
+        ),
+    scaffoldBackgroundColor: p.ground,
+    // The Android default sparkle is a visual effect the spec bans.
+    splashFactory: InkRipple.splashFactory,
+    textTheme: TextTheme(
+      bodySmall: style(13, FontWeight.w400, p.inkMuted),
+      bodyMedium: style(15, FontWeight.w400, p.ink),
+      labelLarge: style(16, FontWeight.w500, p.ink),
+      titleMedium: style(18, FontWeight.w600, p.ink),
+      headlineSmall: style(24, FontWeight.w600, p.ink).copyWith(height: 1.25),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: p.action,
+        foregroundColor: p.onAction,
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        shape: radius6,
+        elevation: 0,
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: p.surface,
+      height: 72,
+      elevation: 0,
+      indicatorColor: p.tileEmpty,
+      indicatorShape: radius6,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? style(12, FontWeight.w500, p.ink)
+            : style(12, FontWeight.w400, p.inkMuted),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected) ? p.ink : p.inkMuted,
+        ),
+      ),
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.ground,
+      foregroundColor: p.ink,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    extensions: [p],
+  );
+}
