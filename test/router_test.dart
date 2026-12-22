@@ -1,10 +1,16 @@
 import 'package:codagame/router.dart';
+import 'package:codagame/screens/placeholder_screen.dart';
+import 'package:codagame/theme/app_theme.dart';
+import 'package:codagame/theme/palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> pumpAt(WidgetTester tester, String url) async {
   await tester.pumpWidget(
-    MaterialApp.router(routerConfig: createRouter(initialLocation: url)),
+    MaterialApp.router(
+      theme: buildTheme(Palette.light, Brightness.light),
+      routerConfig: createRouter(initialLocation: url),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -26,9 +32,13 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpAt(tester, url);
 
-      expect(find.text(title), findsOneWidget);
+      final header = find.descendant(
+        of: find.byType(PlaceholderScreen),
+        matching: find.text(title),
+      );
+      expect(header, findsOneWidget);
       expect(
-        tester.getSemantics(find.text(title)),
+        tester.getSemantics(header),
         isSemantics(label: title, isHeader: true),
       );
       handle.dispose();
@@ -43,7 +53,43 @@ void main() {
 
     await tester.tap(find.text('Balik ke beranda'));
     await tester.pumpAndSettle();
-    expect(find.text('Beranda'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  for (final url in ['/', '/path', '/settings']) {
+    testWidgets('$url shows the bottom navigation', (tester) async {
+      await pumpAt(tester, url);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+  }
+
+  for (final url in ['/lesson/x', '/auth']) {
+    testWidgets('$url is full screen without navigation', (tester) async {
+      await pumpAt(tester, url);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+  }
+
+  testWidgets('nav switches between Jalur and Pengaturan', (tester) async {
+    await pumpAt(tester, '/');
+    await tester.tap(find.text('Jalur'));
+    await tester.pumpAndSettle();
+    expect(find.text('Peta jalur'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Pengaturan'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(PlaceholderScreen),
+        matching: find.text('Pengaturan'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('lesson id with a slash shows not-found (decided in M1)', (

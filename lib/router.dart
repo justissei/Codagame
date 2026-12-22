@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'screens/not_found_screen.dart';
 import 'screens/placeholder_screen.dart';
+import 'widgets/app_shell.dart';
 
 GoRouter createRouter({String initialLocation = '/'}) {
   GoRoute page(String path, String Function(GoRouterState) title) => GoRoute(
@@ -13,8 +14,15 @@ GoRouter createRouter({String initialLocation = '/'}) {
     initialLocation: initialLocation,
     errorBuilder: (context, state) => const NotFoundScreen(),
     routes: [
-      page('/', (_) => 'Beranda'),
-      page('/path', (_) => 'Peta jalur'),
+      ShellRoute(
+        builder: (context, state, child) =>
+            AppShell(location: state.uri.path, child: child),
+        routes: [
+          page('/', (_) => 'Beranda'),
+          page('/path', (_) => 'Peta jalur'),
+          page('/settings', (_) => 'Pengaturan'),
+        ],
+      ),
       GoRoute(
         path: '/lesson/:id',
         builder: (context, state) =>
@@ -27,7 +35,6 @@ GoRouter createRouter({String initialLocation = '/'}) {
       ),
       page('/reward/:chapterId', (_) => 'Kotak hadiah'),
       page('/auth', (_) => 'Masuk'),
-      page('/settings', (_) => 'Pengaturan'),
     ],
   );
 }
