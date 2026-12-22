@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:codagame/logic/content.dart';
+import 'package:codagame/sandbox/sandbox_document.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/chromium.dart';
 
 void main() {
   test('all content loads and validates', () async {
@@ -29,5 +32,41 @@ void main() {
         );
       }
     }
+  });
+
+  test('solutions pass their checks and wrong code does not', () async {
+    final course = await loadCourse((p) => File(p).readAsString());
+    final chromium = await Chromium.start();
+    addTearDown(chromium.stop);
+    var ran = 0;
+    for (final lesson in course.lessons) {
+      for (final step in lesson.steps.whereType<Exercise>()) {
+        if (step.checks.isEmpty) continue;
+        ran++;
+        final where = '${lesson.id} ${step.id}';
+        Future<bool> passes(List<String> answer) async {
+          final job = SandboxJob(step.programFor(answer)!, checks: step.checks);
+          return (await chromium.run(job)).report.allPassed;
+        }
+
+        switch (step) {
+          case CodeEditStep(:final solution, :final starter):
+            expect(await passes([solution]), isTrue, reason: where);
+            expect(await passes([starter]), isFalse, reason: '$where starter');
+          case FillBlankStep(:final solution, :final tokens):
+            expect(await passes(solution), isTrue, reason: where);
+            // Filling every blank with one wrong token must fail somewhere.
+            final wrong = [
+              for (final t in tokens)
+                if (!solution.every((s) => s == t))
+                  await passes(List.filled(solution.length, t)),
+            ];
+            expect(wrong, contains(false), reason: '$where wrong fills');
+          default:
+            fail('$where has checks but no solution to run');
+        }
+      }
+    }
+    expect(ran, greaterThan(0));
   });
 }

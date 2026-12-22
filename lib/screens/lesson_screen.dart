@@ -2,6 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../sandbox/sandbox_document.dart';
+import '../sandbox/sandbox_session.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
 import '../exercises/fill_blank_exercise.dart';
@@ -27,7 +29,33 @@ class _LessonScreenState extends State<LessonScreen> {
   bool _missedOnce = false;
   int _hintsShown = 0;
   bool _finishing = false;
+  bool _checking = false;
+  SandboxReport? _report;
+  SandboxSession? _session;
   final _endKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _openSession();
+  }
+
+  @override
+  void dispose() {
+    _session?.dispose();
+    super.dispose();
+  }
+
+  /// Each step that runs code gets a fresh sandbox.
+  void _openSession() {
+    _session?.dispose();
+    _session = switch (_step) {
+      Exercise(:final checks) when checks.isNotEmpty => SandboxSession(
+        hidden: true,
+      ),
+      _ => null,
+    };
+  }
 
   /// Brings the feedback and hint button into view on short screens.
   void _showEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -40,9 +68,28 @@ class _LessonScreenState extends State<LessonScreen> {
 
   void _close() => context.canPop() ? context.pop() : context.go('/');
 
-  void _check(Exercise q) {
+  Future<void> _check(Exercise q) async {
+    final answer = _answer!;
+    final session = _session;
+    SandboxReport? report;
+    if (session != null) {
+      setState(() {
+        _checking = true;
+        _report = null;
+        _correct = null;
+      });
+      report = await session.run(
+        SandboxJob(q.programFor(answer)!, checks: q.checks),
+      );
+      // An edit during the run makes this verdict about older code.
+      if (!mounted || report == null || !identical(answer, _answer)) return;
+    }
     setState(() {
-      _correct = q.isCorrect(_answer!);
+      _checking = false;
+      _report = report;
+      // A sandbox that did not start says nothing about the answer.
+      if (report?.failedToLoad ?? false) return;
+      _correct = report?.allPassed ?? q.isCorrect(answer);
       if (!_correct!) _missedOnce = true;
     });
     _showEnd();
@@ -51,6 +98,8 @@ class _LessonScreenState extends State<LessonScreen> {
   void _answered(List<String>? answer) => setState(() {
     _answer = answer;
     _correct = null;
+    _report = null;
+    _checking = false;
   });
 
   Future<void> _next() async {
@@ -61,6 +110,8 @@ class _LessonScreenState extends State<LessonScreen> {
         _missedOnce = false;
         _hintsShown = 0;
         _correct = null;
+        _report = null;
+        _openSession();
       });
       return;
     }
@@ -79,6 +130,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final (String label, VoidCallback? onPressed) = switch (step) {
       ExplainStep() => ('Lanjut', _next),
       Exercise() when _correct == true => ('Lanjut', _next),
+      Exercise() when _checking => ('Mengecek...', null),
       Exercise() => (
         'Cek jawaban',
         _answer == null ? null : () => _check(step),
@@ -192,9 +244,18 @@ class _LessonScreenState extends State<LessonScreen> {
           CodeEditStep() => const SizedBox.shrink(),
         },
       ),
-      if (_correct != null) ...[
+      if (_correct != null || _report != null) ...[
         const SizedBox(height: 16),
-        _Feedback(correct: _correct!, color: _correct! ? p.success : p.error),
+        _Feedback(
+          switch (_report) {
+            SandboxReport(failedToLoad: true) =>
+              'Hasilnya belum bisa dimuat. Coba cek sekali lagi.',
+            SandboxReport(timedOut: true) => loopMessage,
+            _ => locked ? 'Benar!' : 'Belum tepat, coba lagi.',
+          },
+          correct: locked,
+          color: locked ? p.success : p.error,
+        ),
       ],
       if (_hintsShown > 0)
         Semantics(
@@ -235,8 +296,9 @@ class _LessonScreenState extends State<LessonScreen> {
 }
 
 class _Feedback extends StatelessWidget {
-  const _Feedback({required this.correct, required this.color});
+  const _Feedback(this.message, {required this.correct, required this.color});
 
+  final String message;
   final bool correct;
   final Color color;
 
@@ -252,7 +314,7 @@ class _Feedback extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            correct ? 'Benar!' : 'Belum tepat, coba lagi.',
+            message,
             style: Theme.of(context).textTheme.bodyMedium!
                 .copyWith(color: color),
           ),
