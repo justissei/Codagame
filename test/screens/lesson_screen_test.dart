@@ -167,6 +167,34 @@ void main() {
       expect(find.text('Minta petunjuk').hitTestable(), findsOneWidget);
     });
 
+    testWidgets('a drop clears feedback and keeps hints', (tester) async {
+      await pumpApp(tester, '/lesson/a/03-three');
+      await arrange(tester, ['<p>', '</p>', 'Halo']);
+      await tapText(tester, 'Minta petunjuk');
+      final from = find.bySemanticsLabel(
+        'Baris 3: Halo, ketuk untuk mengembalikan',
+      );
+      final r = tester.getRect(
+        find.bySemanticsLabel('Baris 1: <p>, ketuk untuk mengembalikan'),
+      );
+      final start = tester.getCenter(from);
+      final to = Offset(r.center.dx, r.top + r.height / 4);
+      final g = await tester.startGesture(start);
+      await tester.pump(const Duration(milliseconds: 400));
+      for (var i = 1; i <= 5; i++) {
+        await g.moveTo(Offset.lerp(start, to, i / 5)!);
+        await tester.pump();
+      }
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Belum tepat, coba lagi.'), findsNothing);
+      expect(find.text('Petunjuk 1'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Baris 1: Halo, ketuk untuk mengembalikan'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('hints stay after editing the answer', (tester) async {
       await pumpApp(tester, '/lesson/a/03-three');
       await arrange(tester, ['<p>', '</p>', 'Halo']);
