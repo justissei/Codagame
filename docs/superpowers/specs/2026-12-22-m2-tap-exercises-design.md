@@ -18,7 +18,6 @@ CLAUDE.md M2 done check: every exercise can be finished with taps alone on a pho
 - Dragging. Tap only (decided with the owner: drag misses easily on a small screen).
 - Running code. CLAUDE.md wants code fills checked by running them in the sandbox; the sandbox is M3. In M2 fill_blank compares against `accepted` only. M3 adds run-based `checks` for code fills.
 - Report-error button (M6), `code_edit` (M3), more lessons (M7).
-- Random shuffling at runtime. The author writes `lines` already scrambled.
 
 ## Anti-goals
 
@@ -44,6 +43,7 @@ Susun jadi paragraf yang benar:
             [ Cek jawaban ]
 ```
 
+- Every time the step opens, the pool is shuffled (owner's choice). A shuffle that already equals a correct order is reshuffled. The shuffle source is injectable so tests are deterministic.
 - Tap a line in the pool: it is appended to the answer. Tap a line in the answer: it goes back to the pool (in its original pool position).
 - Empty answer area shows "Ketuk baris di bawah untuk menyusun".
 - "Cek jawaban" is enabled once the answer has at least one line. Correct means the answer list equals one of `solutions` exactly. A wrong answer keeps the arrangement so it can be adjusted; changing it clears the feedback (same as multiple choice). Locked after a correct answer.
@@ -56,6 +56,7 @@ Susun jadi paragraf yang benar:
 ```
 
 - The template is shown like the code block, with each blank as a tappable box.
+- The token row is shuffled every time the step opens, like the parsons pool.
 - Tapping a token fills the first empty blank. Tokens are not used up (one token can fill several blanks). Tapping a filled blank empties it.
 - "Cek jawaban" is enabled when every blank is filled. Correct means the fill list equals one of `accepted`. Wrong keeps the fills; changes clear the feedback; locked after correct.
 
@@ -74,7 +75,7 @@ Susun jadi paragraf yang benar:
 
 Validation (FormatException with the field path, as M1):
 - Both: `id`, `prompt` non-empty; `hints` 1 to 3.
-- parsons: at least 2 lines, unique ids, non-empty `code`; at least 1 solution; each solution non-empty, only known ids, no id twice; `lines` order must not already equal a solution.
+- parsons: at least 2 lines, unique ids, non-empty `code`; at least 1 solution; each solution non-empty, only known ids, no id twice; not every ordering of the lines may be a solution (so a wrong starting order always exists).
 - fill_blank: blanks are `___` in `template`, at least 1; tokens at least 2, unique; at least 1 accepted fill; each fill has one entry per blank and only uses tokens.
 
 ## Approach (owner picked 1)
