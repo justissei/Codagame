@@ -17,7 +17,6 @@ Future<void> pumpAt(WidgetTester tester, String url) async {
 
 void main() {
   const cases = {
-    '/': 'Beranda',
     '/path': 'Peta jalur',
     '/lesson/abc': 'Pelajaran abc',
     '/lesson/abc/done': 'Selesai!',
@@ -54,6 +53,11 @@ void main() {
     await tester.tap(find.text('Balik ke beranda'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('/ shows Beranda', (tester) async {
+    await pumpAt(tester, '/');
+    expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
   });
 
   for (final url in ['/', '/path', '/settings']) {

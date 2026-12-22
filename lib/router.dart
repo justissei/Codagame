@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'screens/home_screen.dart';
 import 'screens/not_found_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'widgets/app_shell.dart';
@@ -18,7 +19,7 @@ GoRouter createRouter({String initialLocation = '/'}) {
         builder: (context, state, child) =>
             AppShell(location: state.uri.path, child: child),
         routes: [
-          page('/', (_) => 'Beranda'),
+          GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
           page('/path', (_) => 'Peta jalur'),
           page('/settings', (_) => 'Pengaturan'),
         ],
