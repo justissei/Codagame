@@ -1,0 +1,36 @@
+import '../store/progress_store.dart';
+
+enum BackendError { offline, wrongCode, tooMany, other }
+
+class BackendException implements Exception {
+  const BackendException(this.error, [this.cause]);
+
+  final BackendError error;
+  final Object? cause;
+
+  @override
+  String toString() => 'BackendException(${error.name}): $cause';
+}
+
+/// The account server. Every method may throw a [BackendException].
+abstract interface class Backend {
+  /// The account with a session on this device; null when there is none.
+  String? get userId;
+  String? get email;
+
+  /// Fires when a session starts or ends.
+  Stream<void> get authChanges;
+
+  Future<void> sendCode(String email);
+  Future<void> verifyCode(String email, String code);
+
+  /// Ends the session on this device only. Works offline.
+  Future<void> signOut();
+
+  Future<void> saveProgress(
+    String userId,
+    List<LessonRecord> rows,
+    int Function(String lessonId) xpOf,
+  );
+  Future<List<LessonRecord>> fetchProgress(String userId);
+}

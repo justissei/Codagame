@@ -1,0 +1,139 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../store/progress_store.dart';
+import '../supabase/backend.dart';
+
+/// The learner's account on this device, and the traffic between the progress
+/// saved here and the server.
+class AccountSync extends ChangeNotifier {
+  AccountSync(
+    this._progress, {
+    Backend? backend,
+    required int Function(String lessonId) xpOf,
+  }) : _backend = backend,
+       _xpOf = xpOf {
+    _progress.addListener(_progressChanged);
+    _authChanges = backend?.authChanges.listen((_) => notifyListeners());
+  }
+
+  final ProgressStore _progress;
+  final Backend? _backend;
+  final int Function(String lessonId) _xpOf;
+  StreamSubscription<void>? _authChanges;
+  Future<void>? _running;
+  bool _again = false;
+  bool _failed = false;
+
+  /// Whether this build knows an account server at all.
+  bool get available => _backend != null;
+
+  bool get signedIn => available && _progress.owner != null;
+
+  /// The progress belongs to an account, but its session is gone.
+  bool get sessionEnded => signedIn && _backend!.userId != _progress.owner;
+
+  String? get email => _backend?.email;
+
+  /// Whether the last sync failed.
+  bool get failed => _failed;
+
+  int get unsent => _progress.unsent.length;
+
+  void _progressChanged() {
+    if (unsent > 0) unawaited(sync());
+    notifyListeners();
+  }
+
+  /// Sends what the account lacks, then adds what this device lacks. Never
+  /// throws. A call during a sync makes it run once more.
+  Future<void> sync() {
+    if (_running case final running?) {
+      _again = true;
+      return running;
+    }
+    return _running = _syncUntilDone().whenComplete(() => _running = null);
+  }
+
+  Future<void> _syncUntilDone() async {
+    var ok = true;
+    do {
+      _again = false;
+      ok = await _syncOnce();
+    } while (_again && ok);
+  }
+
+  /// False when the server could not be reached or refused.
+  Future<bool> _syncOnce() async {
+    final backend = _backend;
+    final user = _progress.owner;
+    if (backend == null || user == null || backend.userId != user) return true;
+    try {
+      final rows = _progress.unsent;
+      if (rows.isNotEmpty) {
+        await backend.saveProgress(user, rows, _xpOf);
+        // Signing out or switching accounts meanwhile makes the answer stale.
+        if (_progress.owner != user) return true;
+        await _progress.markSent([for (final row in rows) row.lessonId]);
+      }
+      final remote = await backend.fetchProgress(user);
+      if (_progress.owner != user) return true;
+      await _progress.mergeRemote(remote);
+      _setFailed(false);
+      return true;
+    } on BackendException catch (e) {
+      debugPrint('Sync failed: $e');
+      if (_progress.owner == user) _setFailed(true);
+      return false;
+    }
+  }
+
+  void _setFailed(bool value) {
+    if (_failed == value) return;
+    _failed = value;
+    notifyListeners();
+  }
+
+  Future<void> sendCode(String email) => _backend!.sendCode(email);
+
+  /// Signs in and takes this device's progress along. False when the learner
+  /// chose to keep another account's unsent lessons instead.
+  Future<bool> verifyCode(
+    String email,
+    String code, {
+    required Future<bool> Function(int unsent) confirmDiscard,
+  }) async {
+    final backend = _backend!;
+    await backend.verifyCode(email, code);
+    final user = backend.userId!;
+    final switching = _progress.owner != null && _progress.owner != user;
+    if (switching && unsent > 0 && !await confirmDiscard(unsent)) {
+      await backend.signOut();
+      return false;
+    }
+    await _progress.adopt(user);
+    unawaited(sync());
+    return true;
+  }
+
+  /// Signs out and removes the account's progress from this device. False when
+  /// some of it could not be sent first; nothing has changed then.
+  Future<bool> signOut({bool discardUnsent = false}) async {
+    if (!discardUnsent && unsent > 0) {
+      await sync();
+      if (unsent > 0) return false;
+    }
+    await _progress.clear();
+    _setFailed(false);
+    await _backend!.signOut();
+    return true;
+  }
+
+  @override
+  void dispose() {
+    _progress.removeListener(_progressChanged);
+    unawaited(_authChanges?.cancel());
+    super.dispose();
+  }
+}
