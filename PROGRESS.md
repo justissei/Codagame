@@ -12,9 +12,9 @@ Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan men
 - Pemutar pelajaran untuk penjelasan dan pilihan ganda: jawaban salah boleh dicoba lagi, ada layar ringkasan dengan XP, dan tombol pelajaran berikutnya.
 - Progres disimpan di HP. Beranda memakai progres asli: pelajaran berikutnya, total XP, dan satu ubin per pelajaran selesai.
 - Tampilan "sedang memuat" dan pesan kalau pelajaran gagal dimuat.
-- 72 tes lolos. Dicek di web: main sampai selesai, progres tetap ada setelah dimuat ulang, link langsung ke pelajaran, dan tombol tutup.
+- 71 tes lolos. Dicek di web: main sampai selesai, progres tetap ada setelah dimuat ulang, link langsung ke pelajaran, dan tombol tutup.
 
-**Belum:** cek ulang di HP (HP sempat tidak terotorisasi).
+- Dicek di HP (Infinix X6853), mode gelap dan terang: main sampai selesai dengan satu jawaban salah, "Pelajaran berikutnya", tombol tutup dan tombol Back HP balik ke Beranda, progres tetap ada setelah aplikasi ditutup paksa.
 
 **Langkah berikutnya:** M2: latihan `parsons` dan `fill_blank`, serta petunjuk bertahap (isi petunjuknya sudah ditulis di tiap soal).
 
@@ -30,5 +30,4 @@ Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan men
 
 ## Butuh dari pemilik
 
-- [ ] Izinkan USB debugging di HP lagi supaya M1 bisa dicek di HP.
 - [ ] Setuju merge `m1-lesson-player` ke `main`?
