@@ -187,4 +187,26 @@ void main() {
     expect(step.readsSolved(['d', 'b', 'a', 'c']), isTrue);
     expect(step.readsSolved(['c', 'd', 'b', 'a']), isFalse);
   });
+
+  group('multiple_choice code', () {
+    Map<String, Object?> mc() => {
+      'kind': 'multiple_choice',
+      'id': 'q',
+      'prompt': 'Apa yang tampil?',
+      'hints': ['h'],
+      'choices': [
+        {'id': 'a', 'text': 'A'},
+        {'id': 'b', 'text': 'B'},
+      ],
+      'answerId': 'a',
+    };
+    test('is optional', () {
+      expect((parse(mc()) as MultipleChoiceStep).code, isNull);
+    });
+    test('is read when given', () {
+      final step = parse(mc()..['code'] = '<p>Hai</p>') as MultipleChoiceStep;
+      expect(step.code, '<p>Hai</p>');
+    });
+    test('must be text', () => bad(mc()..['code'] = 3, 'code'));
+  });
 }

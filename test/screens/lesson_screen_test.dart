@@ -108,6 +108,13 @@ void main() {
     expect(find.text('Pilih yang benar?'), findsNothing);
   });
 
+  testWidgets('a question can show code', (tester) async {
+    await pumpApp(tester, '/lesson/a/02-two');
+    await tapText(tester, 'Lanjut');
+    expect(find.text('Pilih yang benar?'), findsOneWidget);
+    expect(find.text('<h1>Hai</h1>'), findsOneWidget);
+  });
+
   group('hints', () {
     testWidgets('no hint button before a wrong answer', (tester) async {
       await pumpApp(tester, '/lesson/a/01-one');

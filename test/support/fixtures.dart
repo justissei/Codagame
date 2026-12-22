@@ -7,19 +7,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Lesson _lesson(String id, String title) => Lesson(
+Lesson _lesson(String id, String title, {String? questionCode}) => Lesson(
   id: id,
   title: title,
   minutes: 3,
   xp: 10,
-  steps: const [
-    ExplainStep('Penjelasan **singkat**.', '<p>hi</p>'),
+  steps: [
+    const ExplainStep('Penjelasan **singkat**.', '<p>hi</p>'),
     MultipleChoiceStep(
       id: 'q1',
       prompt: 'Pilih yang benar?',
-      hints: ['Petunjuk'],
-      choices: [Choice('x', 'Salah'), Choice('y', 'Benar')],
+      hints: const ['Petunjuk'],
+      choices: const [Choice('x', 'Salah'), Choice('y', 'Benar')],
       answerId: 'y',
+      code: questionCode,
     ),
   ],
 );
@@ -32,7 +33,7 @@ Course testCourse() => Course([
     miniProject: 'Proyek',
     lessons: [
       _lesson('a/01-one', 'Pelajaran satu'),
-      _lesson('a/02-two', 'Pelajaran dua'),
+      _lesson('a/02-two', 'Pelajaran dua', questionCode: '<h1>Hai</h1>'),
       const Lesson(
         id: 'a/03-three',
         title: 'Pelajaran tiga',
