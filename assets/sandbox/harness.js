@@ -9,8 +9,14 @@
   const host = window.parent;
   const native = window.Sandbox;
 
+  const now = performance.now.bind(performance);
+
+  const MAX_LINES = 200;
+  const LOOP = 'Kodemu kelamaan jalan, mungkin ada loop yang nggak berhenti';
+
   let run = 0;
   let quiet = false;
+  let printed = 0;
   const lines = [];
   const errors = [];
 
@@ -22,7 +28,15 @@
   }
 
   function print(level, text) {
-    if (!quiet) send({ type: 'console', level: level, text: text });
+    if (quiet) return;
+    printed++;
+    // Errors still get through after the limit, but not without end.
+    if (printed > MAX_LINES * (level === 'error' ? 2 : 1)) {
+      if (printed !== MAX_LINES + 1) return;
+      level = 'log';
+      text = 'Sisanya tidak ditampilkan, terlalu banyak baris.';
+    }
+    send({ type: 'console', level: level, text: text });
   }
 
   function fail(text) {
@@ -46,7 +60,7 @@
   function takeOverConsole() {
     const log = (level) => (...values) => {
       const text = values.map(show).join(' ');
-      if (!quiet) lines.push(text);
+      if (!quiet && lines.length <= MAX_LINES) lines.push(text);
       print(level, text);
     };
     console.log = console.info = console.debug = console.warn = log('log');
@@ -60,15 +74,178 @@
 
   function watchErrors() {
     window.addEventListener('error', (e) => {
-      if (e.message) fail(e.message.replace(/^Uncaught /, ''));
+      if (e.error === loopError || !e.message) return;
+      fail(e.message.replace(/^Uncaught /, ''));
     });
-    window.addEventListener('unhandledrejection', (e) => fail(show(e.reason)));
+    window.addEventListener('unhandledrejection', (e) => {
+      if (e.reason !== loopError) fail(show(e.reason));
+    });
     // A blocked page load would replace the preview with a browser error.
     window.addEventListener('click', (e) => {
       const link = e.target instanceof Element && e.target.closest('a[href]');
       if (link && !link.getAttribute('href').startsWith('#')) e.preventDefault();
     });
     window.addEventListener('submit', (e) => e.preventDefault());
+  }
+
+  // ---- Loop guard ----
+  //
+  // An endless loop can freeze the whole app in some browsers, so no timer
+  // outside can stop it. Every loop condition gets a time check instead.
+
+  const loopError = new Error(LOOP);
+  let limitMs = 0;
+  let started = 0;
+  let stopped = false;
+  let timedOut = false;
+
+  /// Throws once the current task has run past the limit. The timeout can
+  /// only fire after the task has ended, so it marks where the next one starts.
+  function tick() {
+    if (!started) {
+      started = now();
+      stopped = false;
+      later(() => (started = 0), 0);
+    } else if (now() - started > limitMs) {
+      if (!stopped) {
+        stopped = timedOut = true;
+        fail(LOOP);
+      }
+      throw loopError;
+    }
+    return true;
+  }
+
+  function* each(items) {
+    for (const item of items) {
+      tick();
+      yield item;
+    }
+  }
+
+  const CLOSE = { '(': ')', '[': ']', '{': '}' };
+  const WORD = /[\w$\u0080-\uffff]/;
+  // After these a slash starts a regular expression, not a division.
+  const BEFORE_REGEX =
+    /^(|[^\w$)\]}]|return|typeof|case|in|of|do|else|void|delete|throw|new|await|yield)$/;
+
+  /// Adds the time check to every loop in [source].
+  function guard(source) {
+    /// First index at or after [i] that is not a space or comment.
+    function skipSpace(i) {
+      const m = /^(?:\s|\/\/.*|\/\*[\s\S]*?\*\/)*/.exec(source.slice(i));
+      return i + m[0].length;
+    }
+
+    /// Copies from [i] to the matching [close], and notes where the top level
+    /// has semicolons and the `of` of a for loop.
+    function scan(i, close) {
+      let text = '';
+      let before = '';
+      const semicolons = [];
+      let of = -1;
+      const copyTo = (end) => {
+        text += source.slice(i, end);
+        i = end;
+      };
+      const copyMatch = (pattern) => {
+        const m = pattern.exec(source.slice(i));
+        copyTo(m ? i + m[0].length : i + 1);
+      };
+
+      while (i < source.length && source[i] !== close) {
+        const c = source[i];
+        const space = skipSpace(i);
+        if (space > i) {
+          copyTo(space);
+        } else if (c === '"' || c === "'") {
+          copyMatch(/^(["'])(?:\\[\s\S]|(?!\1)[^\\])*\1?/);
+          before = 'x';
+        } else if (c === '`') {
+          copyTo(i + 1);
+          while (i < source.length && source[i] !== '`') {
+            if (source[i] === '\\') copyTo(i + 2);
+            else if (source.startsWith('${', i)) {
+              const inner = scan(i + 2, '}');
+              text += '${' + inner.text;
+              i = inner.end;
+            } else copyTo(i + 1);
+          }
+          copyTo(i + 1);
+          before = 'x';
+        } else if (c === '/' && BEFORE_REGEX.test(before)) {
+          copyMatch(/^\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^\/\\\[\n])+\/\w*/);
+          before = 'x';
+        } else if (WORD.test(c)) {
+          let end = i;
+          while (end < source.length && WORD.test(source[end])) end++;
+          const word = source.slice(i, end);
+          const paren = skipSpace(end);
+          const loops = word === 'while' || word === 'for';
+          if (loops && before !== '.' && source[paren] === '(') {
+            const inner = scan(paren + 1, ')');
+            text += word + '(' + guardHead(word, inner) + ')';
+            i = inner.end + 1;
+            before = '';
+            continue;
+          }
+          const declares = /^(|const|let|var)$/.test(before);
+          if (word === 'of' && of < 0 && !declares) of = text.length;
+          copyTo(end);
+          before = before === '.' ? 'x' : word;
+        } else if (CLOSE[c]) {
+          const inner = scan(i + 1, CLOSE[c]);
+          text += c + inner.text;
+          i = inner.end;
+          before = CLOSE[c];
+          copyTo(i + 1);
+        } else {
+          if (c === ';') semicolons.push(text.length);
+          const twice = (c === '+' || c === '-') && source[i + 1] === c;
+          copyTo(i + (twice ? 2 : 1));
+          // `i++ / 2` divides, so a postfix keeps the value before it.
+          if (!twice || BEFORE_REGEX.test(before)) before = c;
+        }
+      }
+      return { text: text, end: i, semicolons: semicolons, of: of };
+    }
+
+    // The line breaks end a possible comment before the closing bracket.
+    function guardHead(word, head) {
+      const text = head.text;
+      if (word === 'while') return '__tick()&&(' + text + '\n)';
+      if (head.semicolons.length === 2) {
+        const [a, b] = head.semicolons;
+        const condition = text.slice(a + 1, b);
+        return (
+          text.slice(0, a + 1) +
+          '__tick()&&(' + (condition.trim() ? condition : 'true') + '\n)' +
+          text.slice(b)
+        );
+      }
+      if (head.of >= 0) {
+        const items = text.slice(head.of + 2);
+        return text.slice(0, head.of) + 'of __each(' + items + '\n)';
+      }
+      return text;
+    }
+
+    return scan(0, null).text;
+  }
+
+  function guardPage(html) {
+    return html.replace(
+      /(<script\b(?:"[^"]*"|'[^']*'|[^'">])*>)([\s\S]*?)(?=<\/script|$)/gi,
+      (_, tag, code) => tag + guard(code),
+    );
+  }
+
+  function guardAttributes() {
+    for (const element of document.querySelectorAll('*')) {
+      for (const a of [...element.attributes]) {
+        if (a.name.startsWith('on')) element.setAttribute(a.name, guard(a.value));
+      }
+    }
   }
 
   // ---- Checks ----
@@ -182,17 +359,21 @@
   // ---- Start ----
 
   function pageSource(job) {
-    if (job.language === 'html') return job.code;
+    if (job.language === 'html') return guardPage(job.code);
+    const html = guardPage(job.html);
     if (job.language === 'css') {
-      return job.html + '\n<style>\n' + job.code + '\n</style>';
+      return html + '\n<style>\n' + job.code + '\n</style>';
     }
-    const code = job.code.replace(/<\/(?=script)/gi, '<\\/');
-    return job.html + '\n<script>\n' + code + '\n</' + 'script>';
+    const code = guard(job.code).replace(/<\/(?=script)/gi, '<\\/');
+    return html + '\n<script>\n' + code + '\n</' + 'script>';
   }
 
   window.__start = function (job) {
     delete window.__start;
     run = job.run;
+    limitMs = job.limitMs;
+    window.__tick = tick;
+    window.__each = each;
     send({ type: 'ready' });
     takeOverConsole();
     watchErrors();
@@ -200,10 +381,11 @@
     document
       .querySelectorAll('script, meta:not([name=viewport])')
       .forEach((e) => e.remove());
+    window.addEventListener('DOMContentLoaded', guardAttributes);
     window.addEventListener('load', () =>
       later(() => {
         const passed = job.checks.map((c) => verdict(c, job));
-        send({ type: 'report', passed: passed, timedOut: false });
+        send({ type: 'report', passed: passed, timedOut: timedOut });
       }, 0),
     );
     document.write(pageSource(job));
