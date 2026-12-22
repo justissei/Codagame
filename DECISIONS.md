@@ -32,3 +32,16 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Lantai ubin maksimal 360 px lebar,** supaya di layar komputer tidak mengalahkan tombol Lanjutkan.
 - **Animasi ubin baru ditunda** sampai ada kejadian "pelajaran selesai" (M1/M5).
 - **Uji Android di HP pemilik (Infinix X6853) lewat kabel,** bukan emulator lagi.
+
+## M1
+
+- **Library `shared_preferences`.** Pemilik memilih progres disimpan di HP mulai M1, supaya bisa belajar dari hari ke hari sebelum ada akun. Isinya cuma daftar ID pelajaran yang selesai. Di M4 diganti atau digabung dengan Supabase (lihat `PROGRESS.md`, "Catatan untuk M4").
+- **Rute pelajaran `/lesson/:chapterId/:lessonId`.** ID pelajaran tetap pakai garis miring (`html-basics/01-what-is-html`).
+- **Markdown versi kecil buatan sendiri:** paragraf, `**tebal**`, dan `` `kode` ``. Paket markdown resmi Flutter sudah dihentikan, dan isi pelajaran tidak butuh lebih dari itu.
+- **Kelas `LessonStep`, bukan `Step`.** Nama `Step` bentrok dengan widget bawaan Material.
+- **Warna benar `#3D6B4A`/`#9CC9A7` dan salah `#A23E2C`/`#EE9A85`** (terang/gelap). Lolos AA. Umpan balik selalu teks plus ikon, bukan warna saja.
+- **Menutup pelajaran di tengah tidak menyimpan apa pun.** Satu pelajaran cuma 3 sampai 5 menit.
+- **Streak belum ditampilkan** sampai M5. Angka palsu dilarang. XP tampil karena dihitung dari pelajaran yang benar-benar selesai.
+- **Pilihan jawaban terkunci setelah benar,** supaya hasilnya tetap terbaca.
+- **Bab tanpa pelajaran tampil "Segera hadir".**
+- **`TextButton` ditema kotak radius 6 dan minimal 48 dp.** Bentuk bawaannya pil, dilarang desain.
