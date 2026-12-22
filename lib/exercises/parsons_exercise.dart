@@ -33,6 +33,13 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
   late final List<ParsonsLine> _pool;
   final List<ParsonsLine> _answer = [];
 
+  /// Answer slot under a dragged line, for the drop indicator.
+  int? _hoverSlot;
+
+  /// The line that last landed in the answer, and a counter to replay its bounce.
+  ParsonsLine? _landed;
+  int _lands = 0;
+
   @override
   void initState() {
     super.initState();
@@ -48,16 +55,35 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
     widget.onChanged(_answer.isEmpty ? null : [for (final l in _answer) l.id]);
   }
 
+  void _land(ParsonsLine line) {
+    _landed = line;
+    _lands++;
+  }
+
+  void _hover(int? slot) {
+    if (slot != _hoverSlot) setState(() => _hoverSlot = slot);
+  }
+
+  /// Upper half of answer line [i] means the slot above it, lower half below.
+  int _slotAt(BuildContext box, int i, Offset global) {
+    final r = box.findRenderObject()! as RenderBox;
+    return r.globalToLocal(global).dy < r.size.height / 2 ? i : i + 1;
+  }
+
   /// Puts [line] at [slot] of the answer; a drop that changes nothing is ignored.
   void _drop(ParsonsLine line, int slot) {
     final next = placeAt(_answer, line, slot);
-    if (listEquals(next, _answer)) return;
-    _set(
-      () => _answer
+    if (listEquals(next, _answer)) return _hover(null);
+    _set(() {
+      _hoverSlot = null;
+      _answer
         ..clear()
-        ..addAll(next),
-    );
+        ..addAll(next);
+      _land(line);
+    });
   }
+
+  bool _accepts(DragTargetDetails<ParsonsLine> _) => !widget.locked;
 
   /// A piece that can also be held for 300 ms and dragged.
   Widget _draggable(ParsonsLine line, Widget piece) => LayoutBuilder(
@@ -67,6 +93,7 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
       maxSimultaneousDrags: widget.locked ? 0 : 1,
       dragAnchorStrategy: pointerDragAnchorStrategy,
       onDragStarted: HapticFeedback.selectionClick,
+      onDragEnd: (_) => _hover(null),
       feedback: ConstrainedBox(
         key: const ValueKey('parsons-drag-feedback'),
         constraints: BoxConstraints(maxWidth: c.maxWidth),
@@ -81,7 +108,64 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
     ),
   );
 
-  bool _accepts(DragTargetDetails<ParsonsLine> _) => !widget.locked;
+  /// Experimental: the line that just landed springs from 0.92 to full size.
+  Widget _bounce(ParsonsLine line, Widget piece) {
+    if (line != _landed) return piece;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(_lands),
+      tween: Tween(begin: 0.92, end: 1),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 400),
+      curve: Curves.elasticOut,
+      builder: (_, v, child) => Transform.scale(
+        key: const ValueKey('parsons-bounce'),
+        scale: v,
+        child: child,
+      ),
+      child: piece,
+    );
+  }
+
+  /// A 2 px bar in the gap where a dragged line would land.
+  Widget _slotBar(int slot, Palette p, {bool below = false}) => Positioned(
+    top: below ? null : -5,
+    bottom: below ? -5 : null,
+    left: 0,
+    right: 0,
+    child: SizedBox(
+      key: ValueKey('parsons-slot-$slot'),
+      height: 2,
+      child: ColoredBox(color: p.action),
+    ),
+  );
+
+  Widget _answerLine(int i, ParsonsLine l, Palette p) {
+    final piece = TapPiece(
+      leading: '${i + 1}',
+      text: l.code,
+      code: true,
+      semanticsLabel: 'Baris ${i + 1}: ${l.code}, ketuk untuk mengembalikan',
+      onTap: widget.locked ? null : () => _set(() => _answer.removeAt(i)),
+    );
+    final last = i == _answer.length - 1;
+    return Builder(
+      builder: (box) => DragTarget<ParsonsLine>(
+        onWillAcceptWithDetails: _accepts,
+        onAcceptWithDetails: (d) => _drop(d.data, _slotAt(box, i, d.offset)),
+        onMove: (d) => _hover(_slotAt(box, i, d.offset)),
+        onLeave: (_) => _hover(null),
+        builder: (context, _, _) => Stack(
+          clipBehavior: Clip.none,
+          children: [
+            _bounce(l, _draggable(l, piece)),
+            if (_hoverSlot == i) _slotBar(i, p),
+            if (last && _hoverSlot == i + 1) _slotBar(i + 1, p, below: true),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +178,8 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
         DragTarget<ParsonsLine>(
           onWillAcceptWithDetails: _accepts,
           onAcceptWithDetails: (d) => _drop(d.data, _answer.length),
+          onMove: (_) => _hover(_answer.length),
+          onLeave: (_) => _hover(null),
           builder: (context, _, _) => DecoratedBox(
             decoration: BoxDecoration(
               color: p.tileEmpty,
@@ -117,33 +203,7 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
                       children: [
                         for (final (i, l) in _answer.indexed) ...[
                           if (i > 0) const SizedBox(height: 8),
-                          Builder(
-                            builder: (box) => DragTarget<ParsonsLine>(
-                              onWillAcceptWithDetails: _accepts,
-                              // Upper half drops above this line, lower half below.
-                              onAcceptWithDetails: (d) {
-                                final r = box.findRenderObject()! as RenderBox;
-                                final y = r.globalToLocal(d.offset).dy;
-                                _drop(
-                                  d.data,
-                                  y < r.size.height / 2 ? i : i + 1,
-                                );
-                              },
-                              builder: (context, _, _) => _draggable(
-                                l,
-                                TapPiece(
-                                  leading: '${i + 1}',
-                                  text: l.code,
-                                  code: true,
-                                  semanticsLabel:
-                                      'Baris ${i + 1}: ${l.code}, ketuk untuk mengembalikan',
-                                  onTap: locked
-                                      ? null
-                                      : () => _set(() => _answer.removeAt(i)),
-                                ),
-                              ),
-                            ),
-                          ),
+                          _answerLine(i, l, p),
                         ],
                       ],
                     ),
@@ -154,7 +214,10 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
         DragTarget<ParsonsLine>(
           onWillAcceptWithDetails: (d) =>
               _accepts(d) && _answer.contains(d.data),
-          onAcceptWithDetails: (d) => _set(() => _answer.remove(d.data)),
+          onAcceptWithDetails: (d) => _set(() {
+            _hoverSlot = null;
+            _answer.remove(d.data);
+          }),
           builder: (context, _, _) => ConstrainedBox(
             // Never 0 tall, so a line can always be dropped back.
             constraints: const BoxConstraints(minHeight: 48),
@@ -170,7 +233,12 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
                         text: l.code,
                         code: true,
                         semanticsLabel: '${l.code}, ketuk untuk memasukkan',
-                        onTap: locked ? null : () => _set(() => _answer.add(l)),
+                        onTap: locked
+                            ? null
+                            : () => _set(() {
+                                _answer.add(l);
+                                _land(l);
+                              }),
                       ),
                     ),
               ],

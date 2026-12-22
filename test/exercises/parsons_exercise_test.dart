@@ -29,6 +29,7 @@ Future<List<List<String>?>> pump(
   int seed = 1,
   Size size = const Size(390, 844),
   double textScale = 1,
+  bool reduceMotion = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -39,6 +40,7 @@ Future<List<List<String>?>> pump(
       data: MediaQueryData(
         size: size,
         textScaler: TextScaler.linear(textScale),
+        disableAnimations: reduceMotion,
       ),
       child: MaterialApp(
         theme: buildTheme(Palette.light, Brightness.light),
@@ -275,6 +277,63 @@ void main() {
         ),
       );
       expect(calls, isEmpty);
+    });
+  });
+
+  group('drag look', () {
+    const line1 = 'Baris 1: <p>, ketuk untuk mengembalikan';
+
+    testWidgets('indicator marks the slot while dragging', (tester) async {
+      await pump(tester);
+      await tester.tap(find.bySemanticsLabel('<p>, ketuk untuk memasukkan'));
+      await tester.pump();
+      final start = tester.getCenter(find.text('Halo'));
+      final g = await tester.startGesture(start);
+      await tester.pump(const Duration(milliseconds: 400));
+      await g.moveTo(upperHalf(tester, line1));
+      await tester.pump();
+      await g.moveBy(const Offset(0, 1));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('parsons-slot-0')), findsOneWidget);
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('parsons-slot-0')), findsNothing);
+    });
+
+    testWidgets('drag feedback keeps the piece width', (tester) async {
+      await pump(tester, size: const Size(320, 640), textScale: 2);
+      final piece = find.bySemanticsLabel('Halo, ketuk untuk memasukkan');
+      final width = tester.getSize(piece).width;
+      final g = await tester.startGesture(tester.getCenter(piece));
+      await tester.pump(const Duration(milliseconds: 400));
+      await g.moveBy(const Offset(0, 40));
+      await tester.pump();
+      final feedback = find.byKey(const ValueKey('parsons-drag-feedback'));
+      expect(tester.getSize(feedback).width, lessThanOrEqualTo(width + 0.5));
+      expect(tester.takeException(), isNull);
+      await g.up();
+      await tester.pumpAndSettle();
+    });
+
+    double scale(WidgetTester t) => t
+        .widget<Transform>(find.byKey(const ValueKey('parsons-bounce')))
+        .transform
+        .storage[0]; // x scale
+
+    testWidgets('bounce plays when a line lands', (tester) async {
+      await pump(tester);
+      await tester.tap(find.bySemanticsLabel('<p>, ketuk untuk memasukkan'));
+      await tester.pump();
+      expect(scale(tester), lessThan(1));
+      await tester.pumpAndSettle();
+      expect(scale(tester), closeTo(1, 0.001));
+    });
+
+    testWidgets('no bounce under reduced motion', (tester) async {
+      await pump(tester, reduceMotion: true);
+      await tester.tap(find.bySemanticsLabel('<p>, ketuk untuk memasukkan'));
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isFalse);
     });
   });
 }
