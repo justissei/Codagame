@@ -61,18 +61,13 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'Lanjut dari kemarin · $demoChapter',
-                        style: text.bodySmall,
-                      ),
-                      const SizedBox(height: 4),
                       Semantics(
                         header: true,
                         child: Text(demoLessonTitle, style: text.headlineSmall),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Pelajaran $demoLessonNumber · '
+                        '$demoChapter · Pelajaran $demoLessonNumber · '
                         '$demoLessonMinutes menit',
                         style: text.bodySmall,
                       ),
@@ -102,10 +97,17 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const TileFloor(
-                  label: demoChapter,
-                  done: demoDone,
-                  total: demoTotal,
+                // Keeps the floor from outweighing the continue button on wide screens.
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 360),
+                    child: const TileFloor(
+                      label: demoChapter,
+                      done: demoDone,
+                      total: demoTotal,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 for (final chapter in demoOtherChapters) ...[

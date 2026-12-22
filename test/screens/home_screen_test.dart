@@ -1,6 +1,7 @@
 import 'package:codagame/router.dart';
 import 'package:codagame/theme/app_theme.dart';
 import 'package:codagame/theme/palette.dart';
+import 'package:codagame/widgets/tile_floor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,6 +45,16 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('Belum mulai'), findsNWidgets(2));
+    expect(find.text('HTML dasar · Pelajaran 4 · 4 menit'), findsOneWidget);
+    expect(find.textContaining('kemarin'), findsNothing);
+  });
+
+  testWidgets('tile floor stays at most 360 wide on desktop', (tester) async {
+    await pumpHome(tester, size: const Size(1280, 800));
+    expect(
+      tester.getSize(find.byType(TileFloor)).width,
+      lessThanOrEqualTo(360),
+    );
   });
 
   testWidgets('continue opens the lesson route', (tester) async {
