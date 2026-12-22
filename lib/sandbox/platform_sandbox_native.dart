@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -34,7 +36,12 @@ class _WebViewSandbox implements PlatformSandbox {
   void load(String document) => _controller.loadHtmlString(document);
 
   @override
-  Widget get view => WebViewWidget(controller: _controller);
+  Widget get view => WebViewWidget(
+    controller: _controller,
+    // Otherwise the lesson around it takes every swipe, and a page taller
+    // than the preview could not be scrolled.
+    gestureRecognizers: const {Factory(EagerGestureRecognizer.new)},
+  );
 
   /// The controller has no dispose; an empty page stops running code.
   @override

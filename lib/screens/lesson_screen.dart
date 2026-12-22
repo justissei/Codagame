@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,10 +7,12 @@ import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
+import '../exercises/code_edit_exercise.dart';
 import '../exercises/fill_blank_exercise.dart';
 import '../exercises/multiple_choice_exercise.dart';
 import '../exercises/parsons_exercise.dart';
 import '../widgets/markdown_text.dart';
+import '../widgets/symbol_row.dart';
 
 /// Plays one lesson step by step; stores it as finished on the last step.
 class LessonScreen extends StatefulWidget {
@@ -34,24 +37,49 @@ class _LessonScreenState extends State<LessonScreen> {
   SandboxSession? _session;
   final _endKey = GlobalKey();
 
+  // The code of a code_edit step; the symbol row below needs them too.
+  final _code = TextEditingController();
+  final _codeFocus = FocusNode();
+  String _lastCode = '';
+
   @override
   void initState() {
     super.initState();
-    _openSession();
+    _code.addListener(_codeChanged);
+    _codeFocus.addListener(() => setState(() {}));
+    _openStep();
   }
 
   @override
   void dispose() {
     _session?.dispose();
+    _code.dispose();
+    _codeFocus.dispose();
     super.dispose();
   }
 
+  List<String>? get _codeAnswer =>
+      _code.text.trim().isEmpty ? null : [_code.text];
+
+  void _codeChanged() {
+    // Moving the cursor notifies too.
+    if (_code.text == _lastCode) return;
+    _lastCode = _code.text;
+    _answered(_codeAnswer);
+  }
+
   /// Each step that runs code gets a fresh sandbox.
-  void _openSession() {
+  void _openStep() {
+    final step = _step;
+    if (step is CodeEditStep) {
+      _lastCode = step.starter;
+      _code.text = step.starter;
+      _answer = _codeAnswer;
+    }
     _session?.dispose();
-    _session = switch (_step) {
+    _session = switch (step) {
       Exercise(:final checks) when checks.isNotEmpty => SandboxSession(
-        hidden: true,
+        hidden: step is! CodeEditStep,
       ),
       _ => null,
     };
@@ -82,7 +110,12 @@ class _LessonScreenState extends State<LessonScreen> {
         SandboxJob(q.programFor(answer)!, checks: q.checks),
       );
       // An edit during the run makes this verdict about older code.
-      if (!mounted || report == null || !identical(answer, _answer)) return;
+      if (!mounted || !identical(answer, _answer)) return;
+      if (report == null) {
+        // A preview took its place; let the learner check again.
+        setState(() => _checking = false);
+        return;
+      }
     }
     setState(() {
       _checking = false;
@@ -111,7 +144,7 @@ class _LessonScreenState extends State<LessonScreen> {
         _hintsShown = 0;
         _correct = null;
         _report = null;
-        _openSession();
+        _openStep();
       });
       return;
     }
@@ -136,6 +169,16 @@ class _LessonScreenState extends State<LessonScreen> {
         _answer == null ? null : () => _check(step),
       ),
     };
+
+    // Android keeps the focus after its keyboard is closed, so focus alone
+    // would hide the button for good.
+    final typingCode =
+        _codeFocus.hasFocus &&
+        MediaQuery.viewInsetsOf(context).bottom > 0 &&
+        switch (defaultTargetPlatform) {
+          TargetPlatform.android || TargetPlatform.iOS => true,
+          _ => false,
+        };
 
     return Scaffold(
       body: SafeArea(
@@ -200,10 +243,16 @@ class _LessonScreenState extends State<LessonScreen> {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                  child: FilledButton(onPressed: onPressed, child: Text(label)),
-                ),
+                if (typingCode)
+                  SymbolRow(controller: _code)
+                else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    child: FilledButton(
+                      onPressed: onPressed,
+                      child: Text(label),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -241,7 +290,15 @@ class _LessonScreenState extends State<LessonScreen> {
             locked: locked,
             onChanged: _answered,
           ),
-          CodeEditStep() => const SizedBox.shrink(),
+          CodeEditStep() => CodeEditExercise(
+            step: q,
+            controller: _code,
+            focusNode: _codeFocus,
+            sandbox: _session!,
+            checking: _checking,
+            report: _report,
+            locked: locked,
+          ),
         },
       ),
       if (_correct != null || _report != null) ...[

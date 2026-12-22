@@ -93,6 +93,7 @@ Future<void> pumpApp(
   Size size = const Size(390, 844),
   double textScale = 1,
   ThemeMode mode = ThemeMode.light,
+  double keyboard = 0,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -103,6 +104,7 @@ Future<void> pumpApp(
       data: MediaQueryData(
         size: size,
         textScaler: TextScaler.linear(textScale),
+        viewInsets: EdgeInsets.only(bottom: keyboard),
       ),
       child: MaterialApp.router(
         theme: buildTheme(Palette.light, Brightness.light),
