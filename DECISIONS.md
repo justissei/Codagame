@@ -75,3 +75,5 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Font kode Atkinson Hyperlegible Mono,** dibundel (52 KB, lisensi OFL). Di web, `monospace` ternyata tampil sebagai huruf biasa. Font ini dibuat supaya `l`, `1`, `I`, `0`, dan `O` mudah dibedakan.
 - **Sandbox yang gagal dimuat tidak dihitung salah.** Pengguna diminta mengecek sekali lagi.
 - **Panel konsol paling tinggi 160 px** dan bisa digulir sendiri, supaya 200 baris log tidak mendorong hasil cek ke bawah.
+- **`webview_flutter_platform_interface` ditambah untuk tes saja.** Paket ini sudah ikut terpasang bersama `webview_flutter`. Tes butuh WebView tiruan, karena bug "Mengecek..." di Android tidak terlihat oleh tes yang memakai sandbox tiruan.
+- **Link `#` di preview digulir oleh harness,** tidak lewat alamat halaman. Pindah alamat bisa diblokir di Android, dan cara gulir bawaan browser ikut menggeser aplikasinya. Akibatnya `:target` di CSS tidak jalan di preview.

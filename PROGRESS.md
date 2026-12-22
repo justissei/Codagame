@@ -52,9 +52,16 @@ Permintaan pemilik setelah mencoba M2 di HP:
 - Loop tanpa akhir berhenti sendiri dan pesannya menjelaskan kenapa.
 - Jenis soal baru `code_edit`: editor dengan nomor baris, tab Kode dan Hasil, daftar cek, konsol, dan tombol "Ulang dari awal". Di HP ada baris tombol simbol di atas keyboard.
 - Soal isian di pelajaran 2 sekarang dicek dengan menjalankan kodenya. Pelajaran 3 punya soal menulis kode.
-- 217 tes lolos. Tesnya menjalankan harness di Chromium sungguhan.
+- 234 tes lolos. Tesnya menjalankan harness di Chromium sungguhan.
 
 - Dicek di Chromium dan Firefox: jawaban benar dan salah, tanda kutip dan spasi yang berbeda, tag yang lupa ditutup, loop tanpa akhir, dan kode yang mencoba membuka internet (tidak ada yang lolos). Layar 390 dan 1280 px serta mode gelap dicek di Chromium.
+- Dicek di emulator Android dengan kasus yang sama, ditambah keyboard dan baris simbol, gulir di dalam preview, link di dalam halaman, dialog "Ulang dari awal", mode gelap, dan teks besar.
+
+Yang dibetulkan dari cek emulator dan dua kali review:
+- Di Android, tombol bisa tertahan di "Mengecek..." setelah kode yang kelamaan jalan.
+- Loop di `onclick` atau `onerror` yang jalan sebelum halaman selesai dimuat dulu tidak berhenti. Ini juga yang paling mungkin membuat satu tes pernah macet.
+- Mengetuk nomor baris atau pinggir editor sekarang membuka keyboard, dan kode yang digeser tidak lagi menempel ke nomor baris.
+- Cek CSS sekarang membaca `transition` dengan benar.
 
 **Belum:** cek di HP pemilik.
 
@@ -81,10 +88,15 @@ Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). 
 - Sebab akibat: apa yang terjadi di layar kalau kodenya diubah, salah, atau lupa ditulis.
 - Tetap satu konsep dan maksimal 5 menit. Kalau tidak muat, pecah jadi dua pelajaran.
 
+Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
+- Check `:not(:empty)` menganggap spasi sebagai isi. Tentukan apakah perlu check khusus "ada tulisannya".
+- Sandbox selalu punya meta viewport sendiri, jadi `selectorExists` untuk tag itu selalu lolos, walau pengguna belum menulisnya.
+
 ## Catatan untuk M8
 
 - Versi web masih mengunduh mesin gambar Flutter (CanvasKit) dan font Roboto dari server Google. Saat rilis, coba `flutter build web --no-web-resources-cdn` supaya semuanya datang dari situs sendiri.
 
 ## Butuh dari pemilik
 
-- Izinkan USB debugging lagi di HP (kotak dialog "Izinkan debugging USB?"), supaya M3 bisa dicek di sana.
+- Colok HP untuk cek M3. Terakhir kali sambungannya putus-putus dan log laptop mencatat error USB, jadi coba kabel atau port lain dulu.
+- Persetujuan merge `m3-sandbox` ke `main`.
