@@ -3,6 +3,7 @@ import 'package:codagame/theme/palette.dart';
 import 'package:codagame/widgets/code_editor.dart';
 import 'package:codagame/widgets/side_scroll.dart';
 import 'package:codagame/widgets/symbol_row.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -290,6 +291,23 @@ void main() {
       expect(tester.testTextInput.isVisible, isTrue, reason: '$spot');
     }
   });
+
+  testWidgets('a tap on the numbers keeps the focus', (tester) async {
+    await pump(tester);
+    focus.requestFocus();
+    await tester.pump();
+    var changes = 0;
+    focus.addListener(() => changes++);
+    final box = tester.getRect(find.byType(CodeEditor));
+    // Flutter treats a mouse like a touch on the web: outside means unfocus.
+    await tester.tapAt(
+      box.topLeft + const Offset(16, 20),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+    expect(changes, 0);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('a tap on the edge does nothing while read only', (tester) async {
     await pump(tester, readOnly: true);

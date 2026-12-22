@@ -83,8 +83,16 @@
     } catch (e) {
       // A lone % is no code for a character.
     }
-    if (target) scrollBy(0, target.getBoundingClientRect().top);
-    else if (id === '' || id === 'top') scrollTo(0, 0);
+    if (!target) {
+      if (id === '' || id === 'top') scrollTo(0, 0);
+      return;
+    }
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const top = (e) => e.getBoundingClientRect().top;
+    for (let box = target.parentElement; box; box = box.parentElement) {
+      box.scrollBy(0, top(target) - top(box) - margin);
+    }
+    scrollBy(0, top(target) - margin);
   }
 
   function watchErrors() {
@@ -287,17 +295,22 @@
 
   function guardAttributes(elements) {
     for (const element of elements) {
-      for (const a of [...(element.attributes ?? [])]) {
-        if (!a.name.startsWith('on') || /__(tick|each)\(/.test(a.value)) continue;
-        element.setAttribute(a.name, guard(a.value));
+      for (const name of element.getAttributeNames?.() ?? []) {
+        if (!name.startsWith('on')) continue;
+        const value = element.getAttribute(name);
+        if (/__(tick|each)\(/.test(value)) continue;
+        const guarded = guard(value);
+        // Setting it again would undo a handler that a script has put there.
+        if (guarded !== value) element.setAttribute(name, guarded);
       }
     }
   }
 
   /// Guards an `on...` attribute just before it runs, also on elements made by
   /// a script or used before the page is done.
-  /// shortcut: a direct `b.onclick()` before DOMContentLoaded is not guarded;
-  /// rewrite the attributes in guardPage if learners run into it.
+  /// shortcut: a direct `b.onclick()` and a click on an element that is not in
+  /// the page can still run unguarded; rewrite the attributes in guardPage if
+  /// learners run into it.
   function guardHandlers() {
     const before = (e) => guardAttributes(e.composedPath());
     for (const name in window) {
@@ -307,6 +320,8 @@
         passive: true,
       });
     }
+    // The load event of an image never reaches the window.
+    document.addEventListener('load', before, true);
     window.addEventListener('DOMContentLoaded', () =>
       guardAttributes(document.querySelectorAll('*')),
     );

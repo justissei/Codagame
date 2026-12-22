@@ -55,66 +55,69 @@ class CodeEditor extends StatelessWidget {
       ),
     );
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      onTap: readOnly ? null : _open,
-      child: ListenableBuilder(
-        listenable: focusNode,
-        builder: (context, child) => Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: p.surface,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          foregroundDecoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
-            border: focusNode.hasFocus
-                ? Border.all(color: p.action, width: 2)
-                : null,
-          ),
-          child: child,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              // The gap on the right stays when the code scrolls.
-              padding: const EdgeInsets.fromLTRB(12, 12, 8, 0),
-              child: ExcludeSemantics(
-                child: ValueListenableBuilder(
-                  valueListenable: controller,
-                  builder: (context, value, _) => Text(
-                    [
-                      for (
-                        var i = 1;
-                        i <= '\n'.allMatches(value.text).length + 1;
-                        i++
-                      )
-                        '$i',
-                    ].join('\n'),
-                    textAlign: TextAlign.right,
-                    style: style.copyWith(color: p.inkMuted),
-                    strutStyle: strut,
-                  ),
-                ),
-              ),
+    // Part of the field, or the tap would first take the focus away.
+    return TextFieldTapRegion(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: readOnly ? null : _open,
+        child: ListenableBuilder(
+          listenable: focusNode,
+          builder: (context, child) => Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(6),
             ),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) => SideScroll(
-                  padding: _padding,
-                  color: p.surface,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minWidth: box.maxWidth - _padding.horizontal,
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6),
+              border: focusNode.hasFocus
+                  ? Border.all(color: p.action, width: 2)
+                  : null,
+            ),
+            child: child,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                // The gap on the right stays when the code scrolls.
+                padding: const EdgeInsets.fromLTRB(12, 12, 8, 0),
+                child: ExcludeSemantics(
+                  child: ValueListenableBuilder(
+                    valueListenable: controller,
+                    builder: (context, value, _) => Text(
+                      [
+                        for (
+                          var i = 1;
+                          i <= '\n'.allMatches(value.text).length + 1;
+                          i++
+                        )
+                          '$i',
+                      ].join('\n'),
+                      textAlign: TextAlign.right,
+                      style: style.copyWith(color: p.inkMuted),
+                      strutStyle: strut,
                     ),
-                    child: IntrinsicWidth(child: field),
                   ),
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) => SideScroll(
+                    padding: _padding,
+                    color: p.surface,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: box.maxWidth - _padding.horizontal,
+                      ),
+                      child: IntrinsicWidth(child: field),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

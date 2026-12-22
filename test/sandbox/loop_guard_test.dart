@@ -65,6 +65,9 @@ void main() {
       // These run before the page is done, or on an element made later.
       '<b id="b" onclick="while(true){}">x</b><script>b.click()</script>',
       '<img src="data:," onerror="while(true){}">',
+      '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///'
+          'yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" '
+          'onload="while(true){}">',
       '<b id="b"></b><script>onload = () => setTimeout(() => {'
           "b.innerHTML = '<i onclick=\"while(true){}\">x</i>';"
           'b.firstChild.click() }, 60)</script>',
@@ -75,6 +78,42 @@ void main() {
         linger: const Duration(milliseconds: 600),
       );
       expect(r.texts, [loopMessage], reason: code);
+    }
+  });
+
+  test('the guard leaves handlers set by a script alone', () async {
+    const clicks =
+        '<script>const mulai = () => { console.log("mulai"); '
+        'b.onclick = berhenti };'
+        'const berhenti = () => { console.log("berhenti"); b.onclick = mulai };'
+        'setTimeout(() => { b.click(); b.click(); b.click() }, 60)</script>';
+    for (final (code, lines) in [
+      ('<b id="b" onclick="mulai()">x</b>$clicks', 'mulai berhenti mulai'),
+      (
+        '<b id="b" onclick="console.log(1); this.onclick = null">x</b>'
+            '<script>setTimeout(() => { b.click(); b.click() }, 60)</script>',
+        '1',
+      ),
+      // Blocked like every image from the network, the spare one too.
+      (
+        '<img src="foto.png" '
+            '''onerror="this.onerror=null; this.src='cadangan.png'">'''
+            '<script>onload = () => console.log("selesai")</script>',
+        'selesai',
+      ),
+      (
+        '<b id="b">x</b><script>var attributes = { a: 1 };'
+            'setTimeout(() => { b.click(); console.log("ok") }, 60)</script>',
+        'ok',
+      ),
+    ]) {
+      final r = await run(
+        code,
+        language: 'html',
+        linger: const Duration(milliseconds: 300),
+      );
+      expect(r.texts.join(' '), lines, reason: code);
+      expect(r.report.timedOut, isFalse, reason: code);
     }
   });
 

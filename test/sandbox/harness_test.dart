@@ -380,6 +380,29 @@ void main() {
     }
   });
 
+  test('links keep the scroll margin and scroll inner boxes', () async {
+    for (final (style, position) in [
+      ('#b{scroll-margin-top:80px}', 80),
+      ('html,body{height:100%;margin:0}main{height:100%;overflow:auto}', 0),
+    ]) {
+      final r = await chromium.run(
+        SandboxJob(
+          CodeProgram(
+            language: 'html',
+            code:
+                '<style>$style</style><main><a id="a" href="#b">x</a>'
+                '<div style="height:3000px"></div><div id="b">y</div>'
+                '<div style="height:3000px"></div></main>'
+                '<script>setTimeout(() => { a.click(); console.log('
+                'Math.round(b.getBoundingClientRect().top)) }, 50)</script>',
+          ),
+        ),
+        linger: const Duration(milliseconds: 300),
+      );
+      expect(r.texts, ['$position'], reason: style);
+    }
+  });
+
   test('a link the learner handles does not scroll', () async {
     final r = await chromium.run(
       const SandboxJob(
