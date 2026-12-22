@@ -133,6 +133,33 @@ void main() {
       },
     );
 
+    testWidgets('feedback scrolls into view on a short screen', (tester) async {
+      await pumpApp(
+        tester,
+        '/lesson/a/03-three',
+        size: const Size(320, 480),
+        textScale: 2,
+      );
+      for (final c in ['<p>', '</p>', 'Halo']) {
+        final piece = find.bySemanticsLabel('$c, ketuk untuk memasukkan');
+        await tester.scrollUntilVisible(piece, 100);
+        await tester.tap(piece);
+        await tester.pumpAndSettle();
+      }
+      // Back to the top, as a learner would be after reading the prompt.
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, 2000),
+      );
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Cek jawaban');
+      expect(
+        find.text('Belum tepat, coba lagi.').hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.text('Minta petunjuk').hitTestable(), findsOneWidget);
+    });
+
     testWidgets('hints stay after editing the answer', (tester) async {
       await pumpApp(tester, '/lesson/a/03-three');
       await arrange(tester, ['<p>', '</p>', 'Halo']);

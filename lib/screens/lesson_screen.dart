@@ -27,16 +27,26 @@ class _LessonScreenState extends State<LessonScreen> {
   bool _missedOnce = false;
   int _hintsShown = 0;
   bool _finishing = false;
+  final _endKey = GlobalKey();
+
+  /// Brings the feedback and hint button into view on short screens.
+  void _showEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final end = _endKey.currentContext;
+    if (end != null && end.mounted) Scrollable.ensureVisible(end, alignment: 1);
+  });
 
   LessonStep get _step => widget.lesson.steps[_index];
   bool get _isLast => _index == widget.lesson.steps.length - 1;
 
   void _close() => context.canPop() ? context.pop() : context.go('/');
 
-  void _check(Exercise q) => setState(() {
-    _correct = q.isCorrect(_answer!);
-    if (!_correct!) _missedOnce = true;
-  });
+  void _check(Exercise q) {
+    setState(() {
+      _correct = q.isCorrect(_answer!);
+      if (!_correct!) _missedOnce = true;
+    });
+    _showEnd();
+  }
 
   void _answered(List<String>? answer) => setState(() {
     _answer = answer;
@@ -106,30 +116,36 @@ class _LessonScreenState extends State<LessonScreen> {
                   ),
                 ),
                 Expanded(
-                  child: ListView(
+                  // Builds every child (unlike ListView) so the end can be
+                  // scrolled into view; keyed so each step starts at the top.
+                  child: SingleChildScrollView(
+                    key: ValueKey(_index),
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                    children: [
-                      if (_index == 0) ...[
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            widget.lesson.title,
-                            style: text.headlineSmall,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_index == 0) ...[
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              widget.lesson.title,
+                              style: text.headlineSmall,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      ...switch (step) {
-                        ExplainStep(:final markdown, :final code) => [
-                          MarkdownText(markdown),
-                          if (code != null) ...[
-                            const SizedBox(height: 16),
-                            CodeBlock(code),
-                          ],
+                          const SizedBox(height: 16),
                         ],
-                        Exercise() => _question(step, p, text),
-                      },
-                    ],
+                        ...switch (step) {
+                          ExplainStep(:final markdown, :final code) => [
+                            MarkdownText(markdown),
+                            if (code != null) ...[
+                              const SizedBox(height: 16),
+                              CodeBlock(code),
+                            ],
+                          ],
+                          Exercise() => _question(step, p, text),
+                        },
+                      ],
+                    ),
                   ),
                 ),
                 Padding(
@@ -200,11 +216,15 @@ class _LessonScreenState extends State<LessonScreen> {
           child: TextButton(
             // No side padding, so the label lines up with the text above.
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            onPressed: () => setState(() => _hintsShown++),
+            onPressed: () {
+              setState(() => _hintsShown++);
+              _showEnd();
+            },
             child: const Text('Minta petunjuk'),
           ),
         ),
       ],
+      SizedBox(key: _endKey),
     ];
   }
 }
