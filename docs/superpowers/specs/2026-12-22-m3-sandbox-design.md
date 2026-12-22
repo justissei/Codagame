@@ -42,7 +42,7 @@ Tab Kode                  Tab Hasil (after Cek)
                           +--------------------+
 ```
 
-- The preview updates while typing, 500 ms after the last key, also while its tab is hidden.
+- Opening Hasil runs the current code at once. Side by side, the preview updates 500 ms after the last key. A hidden preview does not run, because the web cannot run a view that is not shown.
 - Opening Hasil closes the keyboard.
 - "Cek jawaban" runs the code, opens Hasil and lists every check as passed or missing, with an icon and text. Hints appear after the first miss, as in M2. Editing after a check clears the list.
 - The console sits under the preview and only shows when it has output or an error.
@@ -102,9 +102,9 @@ Tested in Chromium and Firefox: browsers repair broken HTML. `<p>Aku</h1>` becom
 
 Measured with an 8 second loop in a sandboxed iframe: Chromium kept the page responsive, Firefox froze it, and Chromium with iframe isolation turned off froze it too. A timer in the app is therefore not enough.
 
-- The harness adds a time check to the condition of every `while`, `do while` and `for (;;)` before running a script, including scripts and event handlers inside the learner's HTML. It skips strings, comments, templates and regular expressions. If the changed script no longer parses, it does not run and counts as an internal error, so a guard bug shows up in tests and never as a freeze.
+- The harness adds a time check to the condition of every `while`, `do while` and `for (;;)` before running a script, including scripts and event handlers inside the learner's HTML. It skips strings, comments, templates and regular expressions. `for...of` is covered too. If the changed script no longer parses, it does not run and shows as a syntax error, never as a freeze.
 - Limit: 2 seconds for a check, 200 ms for the live preview, so typing never stalls for long.
-- The app also waits at most 3 seconds for an answer, then rebuilds the sandbox and shows the same message.
+- The app also waits at most 3 seconds for an answer once the sandbox has started, then rebuilds the sandbox and shows the same message.
 
 ## Approaches
 
