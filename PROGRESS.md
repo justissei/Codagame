@@ -66,6 +66,7 @@ Permintaan pemilik setelah mencoba M2 di HP:
 ## Catatan untuk M7
 
 Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). Tiga pelajaran yang ada baru contoh untuk menguji pemutar. Di M7, tulis ulang ketiganya dan pakai patokan ini untuk semua pelajaran:
+- **Fundamental harus kuat** (permintaan pemilik). Dahulukan paham cara kerjanya daripada hafal banyak tag. Konsep dasar diulang lagi di pelajaran berikutnya, dan pelajaran baru tidak memakai hal yang belum diajarkan.
 - Penjelasan: apa itu, dan kenapa dibutuhkan.
 - Contoh kode yang bisa dilihat hasilnya, lebih dari satu kalau konsepnya butuh.
 - Sebab akibat: apa yang terjadi di layar kalau kodenya diubah, salah, atau lupa ditulis.
