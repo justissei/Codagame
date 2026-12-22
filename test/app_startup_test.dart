@@ -25,4 +25,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pelajaran gagal dimuat'), findsOneWidget);
   });
+
+  testWidgets('opens the address the app was started with', (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue =
+        '/lesson/a/02-two';
+    addTearDown(
+      tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
+    );
+    final done = Completer<(Course, ProgressStore)>();
+    await tester.pumpWidget(CodagameApp(load: () => done.future));
+    done.complete((testCourse(), await testStore()));
+    await tester.pumpAndSettle();
+    expect(find.text('Pelajaran dua'), findsOneWidget);
+    expect(find.text('Lanjut'), findsOneWidget);
+  });
 }
