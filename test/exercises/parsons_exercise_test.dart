@@ -60,6 +60,24 @@ Future<List<List<String>?>> pump(
   return calls;
 }
 
+/// Holds [from] past the 300 ms delay, drags to [to] and drops.
+Future<void> holdAndDrag(WidgetTester t, Finder from, Offset to) async {
+  final start = t.getCenter(from);
+  final g = await t.startGesture(start);
+  await t.pump(const Duration(milliseconds: 400));
+  for (var i = 1; i <= 5; i++) {
+    await g.moveTo(Offset.lerp(start, to, i / 5)!);
+    await t.pump();
+  }
+  await g.up();
+  await t.pumpAndSettle();
+}
+
+Offset upperHalf(WidgetTester t, String label) {
+  final r = t.getRect(find.bySemanticsLabel(label));
+  return Offset(r.center.dx, r.top + r.height / 4);
+}
+
 void main() {
   testWidgets('tap builds the answer in order', (tester) async {
     final calls = await pump(tester);
@@ -93,7 +111,10 @@ void main() {
     );
     await tester.pump();
     expect(calls.last, isNull);
-    expect(find.text('Ketuk baris di bawah untuk menyusun'), findsOneWidget);
+    expect(
+      find.text('Ketuk atau tahan baris di bawah untuk menyusun'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('starts on an unsolved order', (tester) async {
@@ -167,5 +188,93 @@ void main() {
     await tester.tap(find.textContaining('Ini kalimat'));
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  group('drag', () {
+    Future<void> tapIn(WidgetTester t, String code) async {
+      await t.tap(find.bySemanticsLabel('$code, ketuk untuk memasukkan'));
+      await t.pump();
+    }
+
+    testWidgets('drag a pool line to the top of the answer', (tester) async {
+      final calls = await pump(tester);
+      await tapIn(tester, '<p>');
+      await holdAndDrag(
+        tester,
+        find.text('Halo'),
+        upperHalf(tester, 'Baris 1: <p>, ketuk untuk mengembalikan'),
+      );
+      expect(calls.last, ['b', 'a']);
+    });
+
+    testWidgets('drag inside the answer reorders', (tester) async {
+      final calls = await pump(tester);
+      await tapIn(tester, '<p>');
+      await tapIn(tester, 'Halo');
+      await holdAndDrag(
+        tester,
+        find.bySemanticsLabel('Baris 2: Halo, ketuk untuk mengembalikan'),
+        upperHalf(tester, 'Baris 1: <p>, ketuk untuk mengembalikan'),
+      );
+      expect(calls.last, ['b', 'a']);
+    });
+
+    testWidgets('drag the only answer line back to the pool', (tester) async {
+      final calls = await pump(tester);
+      await tapIn(tester, '<p>');
+      await holdAndDrag(
+        tester,
+        find.bySemanticsLabel('Baris 1: <p>, ketuk untuk mengembalikan'),
+        tester.getCenter(find.text('Halo')),
+      );
+      expect(calls.last, isNull);
+      expect(
+        find.text('Ketuk atau tahan baris di bawah untuk menyusun'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('drop outside changes nothing', (tester) async {
+      final calls = await pump(tester);
+      await tapIn(tester, '<p>');
+      final before = calls.length;
+      await holdAndDrag(
+        tester,
+        find.bySemanticsLabel('Baris 1: <p>, ketuk untuk mengembalikan'),
+        const Offset(200, 800),
+      );
+      expect(calls.length, before);
+      expect(
+        find.bySemanticsLabel('Baris 1: <p>, ketuk untuk mengembalikan'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a short press does not start a drag', (tester) async {
+      final calls = await pump(tester);
+      final g = await tester.startGesture(tester.getCenter(find.text('Halo')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await g.moveBy(const Offset(0, -200));
+      await tester.pump();
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+      expect(
+        find.bySemanticsLabel('Halo, ketuk untuk memasukkan'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('locked lines cannot be dragged', (tester) async {
+      final calls = await pump(tester, locked: true);
+      await holdAndDrag(
+        tester,
+        find.text('Halo'),
+        tester.getCenter(
+          find.text('Ketuk atau tahan baris di bawah untuk menyusun'),
+        ),
+      );
+      expect(calls, isEmpty);
+    });
   });
 }
