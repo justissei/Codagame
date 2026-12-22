@@ -25,7 +25,13 @@ Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan men
 - Soal isian di pelajaran 2, soal susun baris di pelajaran 3.
 - 109 tes lolos.
 
-Dicek di web (lebar 390 dan 1280) dan di HP (mode gelap dan terang): jawaban salah, petunjuk muncul, urutan baris alternatif diterima, baris pengecoh boleh ditinggal, kotak isian bisa dikosongkan lagi, sampai layar ringkasan. Yang dibetulkan saat cek: pelajaran baru tidak lagi memakai jawaban pelajaran sebelumnya, link langsung tidak lagi lari ke Beranda, nomor baris tetap rapi saat kode panjang, dan kode di soal isian turun ke baris baru supaya kotak kedua tidak terpotong di HP.
+Dicek di web (lebar 390 dan 1280) dan di HP (mode gelap dan terang), dari jawaban salah sampai layar ringkasan. Petunjuk muncul setelah salah, urutan baris alternatif diterima, baris pengecoh boleh ditinggal, dan kotak isian bisa dikosongkan lagi.
+
+Empat hal dibetulkan saat cek:
+- Pindah pelajaran lewat link tidak lagi membawa jawaban dari pelajaran sebelumnya.
+- Link langsung ke pelajaran tidak lagi lari ke Beranda.
+- Nomor baris di soal susun tetap rapi saat kodenya turun ke baris kedua.
+- Kode di soal isian turun ke baris baru, jadi kotak kedua tidak terpotong di HP.
 
 **Langkah berikutnya:** M3: sandbox web dan native, `code_edit`, panel konsol, semua jenis `checks`.
 
