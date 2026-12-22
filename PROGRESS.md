@@ -52,12 +52,12 @@ Permintaan pemilik setelah mencoba M2 di HP:
 - Loop tanpa akhir berhenti sendiri dan pesannya menjelaskan kenapa.
 - Jenis soal baru `code_edit`: editor dengan nomor baris, tab Kode dan Hasil, daftar cek, konsol, dan tombol "Ulang dari awal". Di HP ada baris tombol simbol di atas keyboard.
 - Soal isian di pelajaran 2 sekarang dicek dengan menjalankan kodenya. Pelajaran 3 punya soal menulis kode.
-- 234 tes lolos. Tesnya menjalankan harness di Chromium sungguhan.
+- 237 tes lolos. Tesnya menjalankan harness di Chromium sungguhan.
 
 - Dicek di Chromium dan Firefox: jawaban benar dan salah, tanda kutip dan spasi yang berbeda, tag yang lupa ditutup, loop tanpa akhir, dan kode yang mencoba membuka internet (tidak ada yang lolos). Layar 390 dan 1280 px serta mode gelap dicek di Chromium.
 - Dicek di emulator Android dengan kasus yang sama, ditambah keyboard dan baris simbol, gulir di dalam preview, link di dalam halaman, dialog "Ulang dari awal", mode gelap, dan teks besar.
 
-Yang dibetulkan dari cek emulator dan dua kali review:
+Yang dibetulkan dari cek emulator dan tiga kali review:
 - Di Android, tombol bisa tertahan di "Mengecek..." setelah kode yang kelamaan jalan.
 - Loop di `onclick` atau `onerror` yang jalan sebelum halaman selesai dimuat dulu tidak berhenti. Ini juga yang paling mungkin membuat satu tes pernah macet.
 - Mengetuk nomor baris atau pinggir editor sekarang membuka keyboard, dan kode yang digeser tidak lagi menempel ke nomor baris.
