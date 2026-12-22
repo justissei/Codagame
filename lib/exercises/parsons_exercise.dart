@@ -117,7 +117,7 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
     ),
   );
 
-  /// Experimental: the line that just landed springs from 0.92 to full size.
+  /// The line that just landed springs from 0.92 to full size.
   Widget _bounce(ParsonsLine line, Widget piece) {
     if (line != _landed) return piece;
     return TweenAnimationBuilder<double>(

@@ -54,7 +54,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Setelah Cek atau Minta petunjuk, layar menggulir ke pesan di bawah.** Di HP kecil pesan itu bisa ada di luar layar. Isi langkah sekarang dibangun sekaligus (bukan `ListView`) supaya bisa digulir ke sana, dan tiap langkah mulai dari atas.
 - **Baris soal susun bisa diketuk atau ditahan lalu diseret** (permintaan pemilik). Ketuk tetap ada supaya semua soal bisa selesai hanya dengan ketukan, dan TalkBack tetap memakai ketuk.
 - **Baris baru bisa diseret setelah ditahan 300 ms.** Kalau lebih cepat, usapan untuk menggulir layar ikut mengangkat baris.
-- **Efek pantul saat baris masuk masih percobaan.** Pemilik menilainya di HP dan boleh membuangnya. Mati kalau HP minta animasi dikurangi.
+- **Efek pantul saat baris masuk dipertahankan.** Pemilik memutuskannya setelah masa percobaan (2026-12-22). Mati kalau HP minta animasi dikurangi.
 - **Petunjuk berdiri sendiri.** Pemutar pelajaran tidak punya tombol kembali, jadi petunjuk tidak boleh menyuruh melihat "penjelasan tadi". Soal yang butuh contoh menampilkan kodenya sendiri lewat field `code` opsional di pilihan ganda.
 - **Kotak kode yang bisa digeser diberi garis geser dan ujung kanan yang memudar**, supaya pemula tahu masih ada kode di kanan.
 - **Baris susun dan potongan isian diacak tiap kali soal dibuka** (pilihan pemilik). Urutan acak yang kebetulan sudah benar diacak ulang.

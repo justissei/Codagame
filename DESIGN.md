@@ -43,7 +43,7 @@ Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the ap
 
 ## Motion
 
-Press ripple (`InkRipple`, not the Android sparkle) and default route transitions only. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. Experimental (owner trial): a parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion.
+Press ripple (`InkRipple`, not the Android sparkle) and default route transitions only. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. A parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion.
 
 ## Components
 

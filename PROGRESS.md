@@ -33,13 +33,13 @@ Empat hal dibetulkan saat cek:
 - Nomor baris di soal susun tetap rapi saat kodenya turun ke baris kedua.
 - Kode di soal isian turun ke baris baru, jadi kotak kedua tidak terpotong di HP.
 
-## M2 rapikan (branch `m2-polish`)
+## M2 rapikan (sudah di `main`)
 
 Permintaan pemilik setelah mencoba M2 di HP:
 - Petunjuk ditulis ulang supaya bisa dipahami tanpa harus ingat penjelasan sebelumnya. Dua soal "dari contoh tadi" sekarang menampilkan kodenya sendiri.
 - Kotak kode yang bisa digeser punya garis geser dan ujung kanan yang memudar.
 - Baris soal susun bisa ditahan lalu diseret: masuk ke kotak jawaban, pindah urutan, atau kembali ke bawah. Ketuk tetap jalan.
-- Efek pantul saat baris masuk (percobaan, silakan dinilai).
+- Efek pantul saat baris masuk (disetujui pemilik).
 - Dari review M2: soal susun tidak pernah dibuka dalam urutan yang sudah benar, layar menggulir ke pesan setelah Cek, dan petunjuk soal isian tidak lagi membocorkan jawaban.
 - Dari review akhir: baris yang dilepas di celah jatuh di celah itu, salinan baris tetap di bawah jari, garis geser terbaca di mode terang, dan enam petunjuk ditulis ulang.
 - 137 tes lolos. Sudah dicek di HP, mode gelap dan terang.
@@ -65,5 +65,4 @@ Permintaan pemilik setelah mencoba M2 di HP:
 
 ## Butuh dari pemilik
 
-- [ ] Efek pantul di soal susun: dipertahankan atau dibuang?
-- [ ] Setuju merge `m2-polish` ke `main`?
+Tidak ada untuk saat ini.
