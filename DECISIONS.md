@@ -50,6 +50,8 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 
 - **Latihan cukup diketuk, tanpa seret.** Seret di layar kecil gampang meleset, dan `CLAUDE.md` minta bisa selesai hanya dengan ketukan.
 - **Petunjuk baru ditawarkan setelah salah sekali** (pilihan pemilik). Tiap ketukan "Minta petunjuk" membuka satu petunjuk. Gratis, tanpa potong XP. Petunjuk direset di langkah berikutnya.
+- **Soal susun tidak boleh dibuka dalam urutan yang sudah benar**, juga kalau ada baris pengecoh. Baris yang tidak dipakai jawaban dilewati saat mengecek urutan awal. Konten ditolak kalau semua urutan dari baris yang dipakai dianggap benar.
+- **Setelah Cek atau Minta petunjuk, layar menggulir ke pesan di bawah.** Di HP kecil pesan itu bisa ada di luar layar. Isi langkah sekarang dibangun sekaligus (bukan `ListView`) supaya bisa digulir ke sana, dan tiap langkah mulai dari atas.
 - **Baris susun dan potongan isian diacak tiap kali soal dibuka** (pilihan pemilik). Urutan acak yang kebetulan sudah benar diacak ulang.
 - **Potongan isian tidak habis dipakai:** satu potongan bisa mengisi beberapa kotak (misalnya `h1` pembuka dan penutup).
 - **Isian dicocokkan dengan daftar `accepted` sampai sandbox ada di M3.** Karena potongannya diketuk, spasi dan tanda kutip tidak mungkin beda. Isian kode pindah ke `checks` di M3.

@@ -88,7 +88,7 @@ Validation (FormatException with the field path, as M1):
 
 - No new library. Lexend, Palette and the M1 components (FilledButton, TextButton, `_Feedback`, CodeBlock style) are reused.
 - Touch targets at least 48 dp; every tappable piece has a semantics label ("Baris 2: Aku belajar HTML., ketuk untuk mengembalikan", "Kotak 1 kosong", "Kotak 1: h1, ketuk untuk mengosongkan").
-- Code text is monospace and never wraps mid-token; long lines scroll horizontally like CodeBlock.
+- Code text is monospace. Long lines wrap between words so every piece and blank stays on screen (changed during the phone check: sideways scrolling hid the second blank). A token with no spaces can still break mid-word.
 - Copy follows antislop: no em dash, Indonesian santai.
 - Lessons stay 3 to 5 minutes; adjust `minutes` if a lesson grows.
 
