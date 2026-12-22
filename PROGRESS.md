@@ -1,27 +1,31 @@
 # Progres
 
-## M0: Setup Flutter (branch `m0-setup`)
+## M0: Setup Flutter (selesai, sudah di `main`)
+
+Flutter, go_router, analisis ketat, tes rute, README cara jalan dari Linux. Jalan di Chrome, emulator, dan HP asli.
+
+## M0b: Design system "Lantai tegel" (branch `m0b-design-system`)
 
 **Sudah:**
-- Flutter stable (Dart 3.14) di `~/development/flutter`, Android command-line tools di `~/Android/Sdk`.
-- Kerangka aplikasi: semua rute dari `CLAUDE.md` bagian 11 tampil sebagai layar berisi judul saja. Alamat yang tidak dikenal menampilkan "Halaman nggak ketemu".
-- Tes rute (10 tes), analisis ketat, dan format: semua lolos.
-- `flutter build web` berhasil, layar Beranda dan "Halaman nggak ketemu" sudah dicek di browser.
-- Folder proyek (bagian 12), README, DECISIONS, `.env.example`.
-- Java 17, Android SDK 36, dan emulator `codagame_pixel`. `flutter doctor` centang untuk Flutter, Android, dan Chrome.
-- APK debug jalan di emulator: Beranda muncul, tombol back di Beranda menutup aplikasi.
+- Tema terang dan gelap (ikut pengaturan HP), warna di `lib/theme/`, font Lexend dibundel.
+- Lantai ubin progres bab (`TileFloor`), panel, dan menu bawah Beranda/Jalur/Pengaturan.
+- Beranda sesuai sketsa, dengan data contoh.
+- `DESIGN.md` berisi arah desain lengkap.
+- 34 tes lolos (kontras warna, status ubin, rute, Beranda di HP sempit, layar lebar, dan mode gelap).
+- Dicoba di HP Infinix lewat kabel dengan hot reload, terang dan gelap: Lanjutkan → pelajaran, Back → Beranda, Jalur, Pengaturan. Dicek juga di web pada lebar 390 dan 1280, tanpa error di console.
 
-**Belum:**
-- Coba di HP asli (belum ada kabel data; bisa juga lewat wireless debugging, lihat README).
+**Belum:** layar selain Beranda masih berisi judul saja (diisi di milestone masing-masing). Angka di Beranda masih contoh.
 
-**Langkah berikutnya:** pilih gaya UI baru (brainstorming), tulis `DESIGN.md`, lalu M0b: design system.
+**Langkah berikutnya:** merge M0b ke `main` (kalau pemilik setuju), lalu M1: model konten, loader, 3 pelajaran contoh, pemutar pelajaran.
 
 ## Cara coba di HP
 
-Lihat README bagian "Jalankan". Tanpa HP: pilih emulator `codagame_pixel` di VS Code lalu F5. Yang harus terlihat: tulisan "Beranda" di tengah layar. Tombol back Android di Beranda harus menutup aplikasi.
+1. Colok HP, pastikan USB debugging nyala.
+2. Di terminal folder proyek: `flutter run`. Pilih HP-nya kalau ditanya.
+3. Saat aplikasi jalan, ubah kode lalu tekan `r` di terminal untuk hot reload (atau simpan file di VS Code kalau jalan lewat F5).
+
+Yang harus terlihat: Beranda dengan tombol "Lanjutkan pelajaran" dan lantai ubin "3 dari 10 selesai". Ganti HP ke mode gelap, dan aplikasinya ikut gelap.
 
 ## Butuh dari pemilik
 
-- [ ] Coba aplikasinya di HP asli kalau sempat (kabel atau wireless debugging).
-- [ ] Pilih arah gaya UI baru (dibahas di sesi brainstorming berikutnya).
-- [ ] Pilih mode antislop: 1 (dicek SAAT membuat UI) atau 2 (dicek SETELAH selesai).
+- [ ] Setuju merge `m0b-design-system` ke `main`?

@@ -15,3 +15,20 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **`CodagameApp` pakai `StatefulWidget`.** Router dibuat sekali, tidak dibuat ulang tiap rebuild.
 - **Lokasi alat:** Java 17 lewat pacman, Flutter di `~/development/flutter`, Android SDK di `~/Android/Sdk` (tanpa Android Studio).
 - **Emulator `codagame_pixel`** (Pixel 7, Android 36, x86_64 dengan KVM) untuk uji Android tanpa HP. Pemilik belum punya kabel data.
+
+## M0b
+
+- **Gaya UI "Lantai tegel".** Detail di `DESIGN.md` dan `docs/superpowers/specs/2026-12-21-ui-style-design.md`.
+- **Mode antislop: 1 (dicek saat membuat UI).** Dipilih pemilik.
+- **Font Lexend dibundel, tanpa paket `google_fonts`.** `google_fonts` mengunduh font saat aplikasi jalan, jadi gagal waktu offline. Lisensi OFL ikut terdaftar di halaman lisensi aplikasi.
+- **Warna di `Palette` (ThemeExtension).** Satu tempat untuk semua warna, terang dan gelap.
+- **Tiga warna gelap ditentukan sendiri** (ubin kosong `#303A34`, bingkai ubin berikutnya `#D98A6E`, motif `#C9A15A`), karena spec belum mengaturnya. Lolos tes kontras.
+- **Efek tekan `InkRipple`, bukan sparkle bawaan Android.** Sparkle termasuk efek yang dilarang desain.
+- **Tombol utama = `FilledButton` yang ditema, tanpa widget pembungkus.** Tidak ada perilaku tambahan yang perlu dibungkus.
+- **Menu bawah lewat `ShellRoute`** untuk `/`, `/path`, `/settings`. Layar pelajaran tanpa menu.
+- **Tombol "Lanjutkan pelajaran" pakai `push`.** Dengan `go`, tombol back di layar pelajaran menutup aplikasi (ketemu saat dicoba di HP).
+- **Beranda pakai data contoh** (`lib/screens/home_demo_data.dart`) sampai progres asli ada di M1 dan M5.
+- **Label "Lanjut dari kemarin" dihapus dari sketsa.** Pola label di atas judul dilarang impeccable, dan "kemarin" belum ada datanya. Nama bab pindah ke baris keterangan.
+- **Lantai ubin maksimal 360 px lebar,** supaya di layar komputer tidak mengalahkan tombol Lanjutkan.
+- **Animasi ubin baru ditunda** sampai ada kejadian "pelajaran selesai" (M1/M5).
+- **Uji Android di HP pemilik (Infinix X6853) lewat kabel,** bukan emulator lagi.
