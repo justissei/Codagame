@@ -43,7 +43,8 @@ class _WebViewSandbox implements PlatformSandbox {
     gestureRecognizers: const {Factory(EagerGestureRecognizer.new)},
   );
 
-  /// The controller has no dispose; an empty page stops running code.
+  /// The controller has no dispose; an empty page stops running code. An empty
+  /// string would be refused in debug builds.
   @override
-  void dispose() => _controller.loadHtmlString('');
+  void dispose() => _controller.loadHtmlString('<!doctype html>');
 }
