@@ -189,6 +189,7 @@ class _LessonScreenState extends State<LessonScreen> {
             locked: locked,
             onChanged: _answered,
           ),
+          CodeEditStep() => const SizedBox.shrink(),
         },
       ),
       if (_correct != null) ...[

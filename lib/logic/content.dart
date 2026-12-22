@@ -51,6 +51,7 @@ sealed class LessonStep {
       'multiple_choice' => MultipleChoiceStep._fromJson(m, p),
       'parsons' => ParsonsStep._fromJson(m, p),
       'fill_blank' => FillBlankStep._fromJson(m, p),
+      'code_edit' => CodeEditStep._fromJson(m, p),
       final kind => _fail('${p}kind', 'unsupported kind "$kind"'),
     };
   }
@@ -62,13 +63,112 @@ class ExplainStep extends LessonStep {
   final String? code;
 }
 
-/// A step the learner answers. Every answer is a list of ids or tokens.
+/// A step the learner answers. Every answer is a list of ids, tokens or code.
 sealed class Exercise extends LessonStep {
   const Exercise();
   String get id;
   String get prompt;
   List<String> get hints;
   bool isCorrect(List<String> answer);
+
+  /// Checks to run on [programFor]; empty when [isCorrect] decides.
+  List<Check> get checks => const [];
+
+  /// The code to run for [answer], or null when nothing has to run.
+  CodeProgram? programFor(List<String> answer) => null;
+}
+
+/// Code to run in the sandbox. [html] is the fixed page for css and js.
+class CodeProgram {
+  const CodeProgram({
+    required this.language,
+    required this.code,
+    this.html = '',
+  });
+  final String language;
+  final String code;
+  final String html;
+}
+
+String _language(Map<String, Object?> m, String p) {
+  final language = _str(m, 'language', p);
+  return const {'html', 'css', 'js'}.contains(language)
+      ? language
+      : _fail('${p}language', 'must be html, css or js');
+}
+
+/// One thing the sandbox verifies about the learner's code.
+class Check {
+  const Check({
+    required this.kind,
+    required this.label,
+    required this.message,
+    this.args = const {},
+  });
+
+  factory Check._fromJson(Object? json, String path) {
+    final m = _map(json, path);
+    final p = '$path.';
+    final kind = _str(m, 'kind', p);
+    String selector() => _str(m, 'selector', p);
+    final args = switch (kind) {
+      'selectorExists' => {'selector': selector()},
+      'elementCount' => {
+        'selector': selector(),
+        'count': switch (_field<int>(m, 'count', p)) {
+          < 0 => _fail('${p}count', 'must be 0 or more'),
+          final n => n,
+        },
+      },
+      'textContains' => {'selector': selector(), 'text': _str(m, 'text', p)},
+      'attributeEquals' => {
+        'selector': selector(),
+        'attribute': _str(m, 'attribute', p),
+        'value': _field<String>(m, 'value', p),
+      },
+      'computedStyleEquals' => {
+        'selector': selector(),
+        'property': _str(m, 'property', p),
+        'value': _str(m, 'value', p),
+      },
+      'consoleOutputEquals' => {'lines': _strings(m, 'lines', p)},
+      'functionReturns' => {
+        'name': switch (_str(m, 'name', p)) {
+          final n when RegExp(r'^[A-Za-z_$][\w$]*$').hasMatch(n) => n,
+          _ => _fail('${p}name', 'must be a function name'),
+        },
+        'args': _list(m, 'args', p),
+        'value': m.containsKey('value')
+            ? m['value']
+            : _fail('${p}value', 'is missing'),
+      },
+      'tagsClosed' || 'noErrors' => <String, Object?>{},
+      _ => _fail('${p}kind', 'unsupported check "$kind"'),
+    };
+    return Check(
+      kind: kind,
+      label: _str(m, 'label', p),
+      message: _str(m, 'message', p),
+      args: args,
+    );
+  }
+
+  final String kind;
+
+  /// Shown when the check passes, and [message] when it fails.
+  final String label;
+  final String message;
+  final Map<String, Object?> args;
+
+  Map<String, Object?> toJson() => {'kind': kind, ...args};
+}
+
+List<Check> _checks(Map<String, Object?> m, String p) {
+  final checks = [
+    for (final (i, c) in _list(m, 'checks', p).indexed)
+      Check._fromJson(c, '${p}checks[$i]'),
+  ];
+  return checks.isEmpty ? _fail('${p}checks', 'needs at least 1') : checks;
 }
 
 List<String> _hints(Map<String, Object?> m, String p) {
@@ -239,7 +339,10 @@ class FillBlankStep extends Exercise {
     required this.hints,
     required this.template,
     required this.tokens,
-    required this.accepted,
+    this.accepted = const [],
+    this.checks = const [],
+    this.solution = const [],
+    this.language = 'html',
   });
 
   factory FillBlankStep._fromJson(Map<String, Object?> m, String p) {
@@ -251,8 +354,21 @@ class FillBlankStep extends Exercise {
     if (tokens.length < 2 || tokens.toSet().length != tokens.length) {
       _fail('${p}tokens', 'needs at least 2 unique tokens');
     }
-    final accepted = _stringLists(m, 'accepted', p);
-    if (accepted.isEmpty) _fail('${p}accepted', 'needs at least 1 fill');
+    if (m.containsKey('accepted') == m.containsKey('checks')) {
+      _fail('${p}accepted', 'needs either accepted or checks');
+    }
+    final runs = m.containsKey('checks');
+    final solution = runs ? _strings(m, 'solution', p) : const <String>[];
+    if (runs &&
+        (solution.length != blanks || !solution.every(tokens.contains))) {
+      _fail('${p}solution', 'needs one known token per blank');
+    }
+    final accepted = runs
+        ? const <List<String>>[]
+        : _stringLists(m, 'accepted', p);
+    if (!runs && accepted.isEmpty) {
+      _fail('${p}accepted', 'needs at least 1 fill');
+    }
     for (final (i, a) in accepted.indexed) {
       if (a.length != blanks || !a.every(tokens.contains)) {
         _fail('${p}accepted[$i]', 'needs one known token per blank');
@@ -265,6 +381,9 @@ class FillBlankStep extends Exercise {
       template: template,
       tokens: tokens,
       accepted: accepted,
+      checks: runs ? _checks(m, p) : const [],
+      solution: solution,
+      language: m['language'] == null ? 'html' : _language(m, p),
     );
   }
 
@@ -278,12 +397,79 @@ class FillBlankStep extends Exercise {
   final List<String> hints;
   final String template;
   final List<String> tokens;
+
+  /// Correct fills, for questions that are not code. Empty with [checks].
   final List<List<String>> accepted;
+  @override
+  final List<Check> checks;
+
+  /// A fill that passes [checks]; tests run it.
+  final List<String> solution;
+  final String language;
 
   int get blankCount => blank.allMatches(template).length;
 
   @override
   bool isCorrect(List<String> answer) => _oneOf(accepted, answer);
+
+  @override
+  CodeProgram? programFor(List<String> answer) {
+    if (checks.isEmpty) return null;
+    var i = 0;
+    return CodeProgram(
+      language: language,
+      code: template.replaceAllMapped(blank, (_) => answer[i++]),
+    );
+  }
+}
+
+/// Code the learner types; its answer is the one string `[code]`.
+class CodeEditStep extends Exercise {
+  const CodeEditStep({
+    required this.id,
+    required this.prompt,
+    required this.hints,
+    required this.language,
+    required this.starter,
+    required this.solution,
+    required this.checks,
+    this.html = '',
+  });
+
+  factory CodeEditStep._fromJson(Map<String, Object?> m, String p) =>
+      CodeEditStep(
+        id: _str(m, 'id', p),
+        prompt: _str(m, 'prompt', p),
+        hints: _hints(m, p),
+        language: _language(m, p),
+        starter: _field<String>(m, 'starter', p),
+        solution: _str(m, 'solution', p),
+        checks: _checks(m, p),
+        html: m['html'] == null ? '' : _str(m, 'html', p),
+      );
+
+  @override
+  final String id;
+  @override
+  final String prompt;
+  @override
+  final List<String> hints;
+  final String language;
+  final String starter;
+
+  /// Code that passes [checks]; tests run it.
+  final String solution;
+  @override
+  final List<Check> checks;
+  final String html;
+
+  @override
+  bool isCorrect(List<String> answer) =>
+      throw UnsupportedError('Only running the code can tell');
+
+  @override
+  CodeProgram programFor(List<String> answer) =>
+      CodeProgram(language: language, code: answer.single, html: html);
 }
 
 class Lesson {
