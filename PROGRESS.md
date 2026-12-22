@@ -44,7 +44,7 @@ Permintaan pemilik setelah mencoba M2 di HP:
 - Dari review akhir: baris yang dilepas di celah jatuh di celah itu, salinan baris tetap di bawah jari, garis geser terbaca di mode terang, dan enam petunjuk ditulis ulang.
 - 137 tes lolos. Sudah dicek di HP, mode gelap dan terang.
 
-## M3: Kode dijalankan sungguhan (branch `m3-sandbox`)
+## M3: Kode dijalankan sungguhan (selesai, sudah di `main`)
 
 **Sudah:**
 - Kode pengguna jalan di kotak tertutup (sandbox) yang sama untuk web dan Android, tanpa akses jaringan.
@@ -99,4 +99,3 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 ## Butuh dari pemilik
 
 - Colok HP untuk cek M3. Terakhir kali sambungannya putus-putus dan log laptop mencatat error USB, jadi coba kabel atau port lain dulu.
-- Persetujuan merge `m3-sandbox` ke `main`.
