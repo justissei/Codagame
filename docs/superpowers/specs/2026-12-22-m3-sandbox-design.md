@@ -1,6 +1,6 @@
 # M3: sandbox, code_edit and checks
 
-Status: waiting for owner approval.
+Status: approved by the owner on 2026-12-22, including `tagsClosed`.
 
 ## Intent
 
