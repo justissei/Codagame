@@ -63,3 +63,8 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Baris kode panjang di potongan ketuk turun ke baris baru di spasi,** bukan digulir ke samping, supaya semua potongan tetap kelihatan di layar 320 px.
 - **Pelajaran 2 dan 3 jadi 4 menit** setelah ditambah soal isian dan susun baris.
 
+## M3
+
+- **Library `webview_flutter` dan `web`.** Keduanya sudah disebut di `CLAUDE.md` bagian 9. `webview_flutter` menjalankan kode pengguna di Android, `web` membuat iframe di browser.
+- **Loop tanpa akhir dihentikan dari dalam.** Di Firefox, loop di dalam iframe membekukan seluruh aplikasi, jadi pengatur waktu di luar tidak sempat jalan. Harness menyisipkan pemeriksaan waktu di syarat tiap loop.
+- **`web/index.html` melarang iframe membuka alamat lain** (`frame-src 'none'`). CSP di dalam sandbox tidak mencegah kode pindah halaman.

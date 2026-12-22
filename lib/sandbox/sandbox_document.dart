@@ -13,6 +13,10 @@ class SandboxJob {
   final int limitMs;
 }
 
+/// Shown when a loop had to be stopped; the harness prints the same text.
+const loopMessage =
+    'Kodemu kelamaan jalan, mungkin ada loop yang nggak berhenti';
+
 const _csp =
     "default-src 'none'; script-src 'unsafe-inline'; "
     "style-src 'unsafe-inline'; img-src data:; "

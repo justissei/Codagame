@@ -4,8 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/chromium.dart';
 
-const _stopped = 'Kodemu kelamaan jalan, mungkin ada loop yang nggak berhenti';
-
 void main() {
   late Chromium chromium;
   setUpAll(() async => chromium = await Chromium.start());
@@ -40,7 +38,7 @@ void main() {
       final r = await run(code);
       expect(r.report.timedOut, isTrue, reason: code);
       expect(r.report.allPassed, isFalse, reason: code);
-      expect(r.texts, [_stopped], reason: code);
+      expect(r.texts, [loopMessage], reason: code);
       expect(r.console.single.isError, isTrue);
     }
     final next = await run("console.log('ok')");
@@ -69,7 +67,7 @@ void main() {
         language: 'html',
         linger: const Duration(milliseconds: 600),
       );
-      expect(r.texts, [_stopped], reason: code);
+      expect(r.texts, [loopMessage], reason: code);
     }
   });
 
