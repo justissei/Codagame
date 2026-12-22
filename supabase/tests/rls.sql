@@ -1,0 +1,86 @@
+-- Row level security tests. Everything runs in one transaction and is rolled
+-- back, so it leaves no rows behind. A failing case raises and stops the run.
+begin;
+
+insert into auth.users (id, aud, role, email) values
+  ('00000000-0000-4000-8000-00000000000a', 'authenticated', 'authenticated', 'rls-a@example.com'),
+  ('00000000-0000-4000-8000-00000000000b', 'authenticated', 'authenticated', 'rls-b@example.com');
+
+-- Passes only when the statement fails with this SQLSTATE.
+create function public.expect_error(statement text, state text) returns void
+language plpgsql as $$
+begin
+  begin
+    execute statement;
+  exception when others then
+    if sqlstate = state then return; end if;
+    raise exception 'expected %, got % (%) for: %', state, sqlstate, sqlerrm, statement;
+  end;
+  raise exception 'expected %, but it was allowed: %', state, statement;
+end $$;
+
+-- Passes only when the statement touches or returns this many rows.
+create function public.expect_rows(statement text, expected int) returns void
+language plpgsql as $$
+declare n int;
+begin
+  execute statement;
+  get diagnostics n = row_count;
+  if n <> expected then
+    raise exception 'expected % rows, got % for: %', expected, n, statement;
+  end if;
+end $$;
+
+grant execute on function public.expect_error, public.expect_rows to anon, authenticated;
+
+-- B has a profile and one finished lesson.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+select public.expect_rows($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000b')$$, 1);
+select public.expect_rows($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000b', 'a/01', now(), 10)$$, 1);
+
+-- From here on, A.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+
+-- A can add their own rows.
+select public.expect_rows($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000a')$$, 1);
+select public.expect_rows($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/01', '2026-01-01T00:00:00Z', 10)$$, 1);
+
+-- The same lesson again changes nothing.
+select public.expect_rows($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/01', '2026-02-02T00:00:00Z', 10) on conflict (user_id, lesson_id) do nothing$$, 0);
+select public.expect_rows($$select 1 from public.lesson_progress where completed_at = '2026-01-01T00:00:00Z'$$, 1);
+
+-- A sees only A.
+select public.expect_rows($$select 1 from public.lesson_progress$$, 1);
+select public.expect_rows($$select 1 from public.profiles$$, 1);
+select public.expect_rows($$select 1 from public.lesson_progress where user_id = '00000000-0000-4000-8000-00000000000b'$$, 0);
+
+-- A cannot write as B.
+select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000b', 'a/02', now(), 10)$$, '42501');
+select public.expect_error($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000b')$$, '42501');
+select public.expect_rows($$update public.profiles set display_name = 'x' where id = '00000000-0000-4000-8000-00000000000b'$$, 0);
+select public.expect_error($$update public.profiles set id = '00000000-0000-4000-8000-00000000000b'$$, '42501');
+
+-- A can change their own profile, but a finished lesson stays finished.
+select public.expect_rows($$update public.profiles set display_name = 'x'$$, 1);
+select public.expect_error($$update public.lesson_progress set xp = 1000$$, '42501');
+select public.expect_error($$delete from public.lesson_progress$$, '42501');
+select public.expect_error($$delete from public.profiles$$, '42501');
+
+-- Values outside the limits are refused.
+select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'x', now(), 10)$$, '23514');
+select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/' || repeat('b', 99), now(), 10)$$, '23514');
+select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), 1001)$$, '23514');
+select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), -1)$$, '23514');
+select public.expect_error($$update public.profiles set daily_goal_lessons = 0$$, '23514');
+select public.expect_error($$update public.profiles set display_name = repeat('x', 51)$$, '23514');
+
+-- Without signing in there is no access at all.
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select public.expect_error($$select 1 from public.profiles$$, '42501');
+select public.expect_error($$select 1 from public.lesson_progress$$, '42501');
+select public.expect_error($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000a')$$, '42501');
+select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), 10)$$, '42501');
+
+rollback;
