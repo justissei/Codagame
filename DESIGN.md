@@ -32,7 +32,7 @@ Theme follows the phone's setting. Every text pair is AA, enforced by `test/them
 
 ## Type
 
-Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the app). Chosen because it was designed for reading fluency, which suits beginners reading on phones for long stretches. Scale: 13 meta, 15 body, 16 button, 18 brand, 24 screen title. Code font is picked in M3.
+Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the app). Chosen because it was designed for reading fluency, which suits beginners reading on phones for long stretches. Scale: 13 meta, 15 body, 16 button, 18 brand, 24 screen title. Code: Atkinson Hyperlegible Mono 400 (`codeFont`), bundled, OFL; made to tell `l 1 I 0 O` apart, which matters when a beginner copies code.
 
 ## Space, shape, depth
 
@@ -55,7 +55,11 @@ Press ripple (`InkRipple`, not the Android sparkle) and default route transition
 - Parsons drag: hold a line 300 ms to lift it (light haptic). The lifted copy is the same piece at elevation 4 and the same width; its source stays at 40% opacity. A 2 px action bar in the gap marks where it lands. Dropping on the pool returns it.
 - Code blocks that scroll sideways show a thin scrollbar and a 40 px fade to tileEmpty at the right edge while more code is hidden.
 - Hints: offered as a "Minta petunjuk" text button under the feedback after the first wrong answer; each revealed hint is a muted "Petunjuk N" label (bodySmall) over the hint (bodyMedium), 16 apart.
-- `MarkdownText` and `CodeBlock` (`lib/widgets/markdown_text.dart`): lesson prose with bold and inline code; code samples on a tileEmpty field, platform monospace until M3 picks a code font.
+- `MarkdownText` and `CodeBlock` (`lib/widgets/markdown_text.dart`): lesson prose with bold and inline code; code samples on a tileEmpty field, in `codeFont`.
+- `CodeEditor` (`lib/widgets/code_editor.dart`): surface field, radius 6, 2 px action border while focused, inkMuted line numbers, at least 8 lines. Long lines scroll with the same bar and fade as code samples (`SideScroll`).
+- `SymbolRow` (`lib/widgets/symbol_row.dart`): 48x48 keys on a tileEmpty strip, in place of the bottom button while the phone keyboard is open.
+- `code_edit`: tabs Kode and Hasil with a 2 px action underline; from 640 px both sides show and the tabs go away. The preview is 240 px tall and white in both themes, like a browser page. Each check is a row with a check or cross icon in success or error and ink text. The console is a tileEmpty field, at most 160 px tall, shown only when it has lines.
+- Dialogs: surface, radius 6, no elevation, two text buttons.
 - Text buttons: radius 6, min 48, action colour (ink in dark).
 - `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. Lesson, project, reward and auth screens are full screen.
 

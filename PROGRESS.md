@@ -44,7 +44,19 @@ Permintaan pemilik setelah mencoba M2 di HP:
 - Dari review akhir: baris yang dilepas di celah jatuh di celah itu, salinan baris tetap di bawah jari, garis geser terbaca di mode terang, dan enam petunjuk ditulis ulang.
 - 137 tes lolos. Sudah dicek di HP, mode gelap dan terang.
 
-**Langkah berikutnya:** M3: sandbox web dan native, `code_edit`, panel konsol, semua jenis `checks`.
+## M3: Kode dijalankan sungguhan (branch `m3-sandbox`)
+
+**Sudah:**
+- Kode pengguna jalan di kotak tertutup (sandbox) yang sama untuk web dan Android, tanpa akses jaringan.
+- Sembilan jenis `checks`, termasuk `tagsClosed` untuk tag yang lupa ditutup.
+- Loop tanpa akhir berhenti sendiri dan pesannya menjelaskan kenapa.
+- Jenis soal baru `code_edit`: editor dengan nomor baris, tab Kode dan Hasil, daftar cek, konsol, dan tombol "Ulang dari awal". Di HP ada baris tombol simbol di atas keyboard.
+- Soal isian di pelajaran 2 sekarang dicek dengan menjalankan kodenya. Pelajaran 3 punya soal menulis kode.
+- 217 tes lolos. Tesnya menjalankan harness di Chromium sungguhan.
+
+- Dicek di Chromium dan Firefox: jawaban benar dan salah, tanda kutip dan spasi yang berbeda, tag yang lupa ditutup, loop tanpa akhir, dan kode yang mencoba membuka internet (tidak ada yang lolos). Layar 390 dan 1280 px serta mode gelap dicek di Chromium.
+
+**Belum:** cek di HP pemilik.
 
 ## Cara coba di HP
 
@@ -52,12 +64,9 @@ Permintaan pemilik setelah mencoba M2 di HP:
 2. Di Beranda, ketuk "Lanjutkan pelajaran", kerjakan sampai "Pelajaran selesai!", lalu "Balik ke beranda". Ubin pertama terpasang dan XP jadi 10.
 3. Tutup aplikasinya lalu buka lagi: progresnya masih ada.
 4. Pelajaran 2, soal terakhir: isi kotak kosong dengan mengetuk potongan. Coba salah dulu, lalu ketuk "Minta petunjuk".
-5. Pelajaran 3, soal terakhir: susun baris kodenya. Satu baris adalah pengecoh dan tidak dipakai.
+5. Pelajaran 3, soal kedua dari akhir: susun baris kodenya. Satu baris adalah pengecoh dan tidak dipakai.
 6. Di soal yang sama, tahan sebuah baris sebentar sampai HP bergetar, lalu seret ke kotak jawaban. Garis berwarna menunjukkan tempat baris akan jatuh.
-
-## Catatan untuk M3
-
-- Soal isian yang berupa kode masih dicocokkan dengan `accepted`. Setelah sandbox ada, pindahkan ke `checks` yang menjalankan kodenya.
+7. Soal berikutnya: tulis kodenya, buka tab Hasil untuk melihat halamannya, lalu ketuk "Cek jawaban". Coba hapus satu tag penutup dan lihat apa yang berubah.
 
 ## Catatan untuk M4
 
@@ -72,6 +81,10 @@ Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). 
 - Sebab akibat: apa yang terjadi di layar kalau kodenya diubah, salah, atau lupa ditulis.
 - Tetap satu konsep dan maksimal 5 menit. Kalau tidak muat, pecah jadi dua pelajaran.
 
+## Catatan untuk M8
+
+- Versi web masih mengunduh mesin gambar Flutter (CanvasKit) dan font Roboto dari server Google. Saat rilis, coba `flutter build web --no-web-resources-cdn` supaya semuanya datang dari situs sendiri.
+
 ## Butuh dari pemilik
 
-Tidak ada untuk saat ini.
+- Izinkan USB debugging lagi di HP (kotak dialog "Izinkan debugging USB?"), supaya M3 bisa dicek di sana.

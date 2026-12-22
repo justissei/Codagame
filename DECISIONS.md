@@ -68,3 +68,10 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Library `webview_flutter` dan `web`.** Keduanya sudah disebut di `CLAUDE.md` bagian 9. `webview_flutter` menjalankan kode pengguna di Android, `web` membuat iframe di browser.
 - **Loop tanpa akhir dihentikan dari dalam.** Di Firefox, loop di dalam iframe membekukan seluruh aplikasi, jadi pengatur waktu di luar tidak sempat jalan. Harness menyisipkan pemeriksaan waktu di syarat tiap loop.
 - **`web/index.html` melarang iframe membuka alamat lain** (`frame-src 'none'`). CSP di dalam sandbox tidak mencegah kode pindah halaman.
+- **Check tambahan `tagsClosed`** (disetujui pemilik). Browser membetulkan tag yang salah tanpa bilang: `<h1>Halo` tetap jadi judul. Tanpa check ini, soal tentang tag penutup bisa lolos walau tag penutupnya tidak ada.
+- **Kode dan hasil dipisah jadi dua tab di HP** (pilihan pemilik). Mulai lebar 640 px keduanya berdampingan.
+- **Hasil hanya jalan saat kelihatan.** Di web, tampilan yang disembunyikan tidak bisa menjalankan kode. Membuka tab Hasil langsung menjalankan kode terbaru.
+- **Baris simbol muncul kalau editor sedang dipakai dan keyboard terbuka.** Di Android, menutup keyboard dengan tombol Back tidak melepas editor, jadi tombol Cek bisa hilang terus kalau patokannya cuma editor.
+- **Font kode Atkinson Hyperlegible Mono,** dibundel (52 KB, lisensi OFL). Di web, `monospace` ternyata tampil sebagai huruf biasa. Font ini dibuat supaya `l`, `1`, `I`, `0`, dan `O` mudah dibedakan.
+- **Sandbox yang gagal dimuat tidak dihitung salah.** Pengguna diminta mengecek sekali lagi.
+- **Panel konsol paling tinggi 160 px** dan bisa digulir sendiri, supaya 200 baris log tidak mendorong hasil cek ke bawah.
