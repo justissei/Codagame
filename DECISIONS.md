@@ -45,3 +45,14 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Pilihan jawaban terkunci setelah benar,** supaya hasilnya tetap terbaca.
 - **Bab tanpa pelajaran tampil "Segera hadir".**
 - **`TextButton` ditema kotak radius 6 dan minimal 48 dp.** Bentuk bawaannya pil, dilarang desain.
+
+## M2
+
+- **Latihan cukup diketuk, tanpa seret.** Seret di layar kecil gampang meleset, dan `CLAUDE.md` minta bisa selesai hanya dengan ketukan.
+- **Petunjuk baru ditawarkan setelah salah sekali** (pilihan pemilik). Tiap ketukan "Minta petunjuk" membuka satu petunjuk. Gratis, tanpa potong XP. Petunjuk direset di langkah berikutnya.
+- **Baris susun dan potongan isian diacak tiap kali soal dibuka** (pilihan pemilik). Urutan acak yang kebetulan sudah benar diacak ulang.
+- **Potongan isian tidak habis dipakai:** satu potongan bisa mengisi beberapa kotak (misalnya `h1` pembuka dan penutup).
+- **Isian dicocokkan dengan daftar `accepted` sampai sandbox ada di M3.** Karena potongannya diketuk, spasi dan tanda kutip tidak mungkin beda. Isian kode pindah ke `checks` di M3.
+- **Baris kode panjang di potongan ketuk turun ke baris baru di spasi,** bukan digulir ke samping, supaya semua potongan tetap kelihatan di layar 320 px.
+- **Pelajaran 2 dan 3 jadi 4 menit** setelah ditambah soal isian dan susun baris.
+

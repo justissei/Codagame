@@ -4,7 +4,7 @@
 
 Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan menu bawah.
 
-## M1: Pemutar pelajaran (branch `m1-lesson-player`)
+## M1: Pemutar pelajaran (selesai, sudah di `main`)
 
 **Sudah:**
 - Model konten yang ketat (`lib/logic/content.dart`). File pelajaran yang salah format langsung bikin tes gagal, dan pesannya menyebut bagian yang salah.
@@ -16,13 +16,30 @@ Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan men
 
 - Dicek di HP (Infinix X6853), mode gelap dan terang: main sampai selesai dengan satu jawaban salah, "Pelajaran berikutnya", tombol tutup dan tombol Back HP balik ke Beranda, progres tetap ada setelah aplikasi ditutup paksa.
 
-**Langkah berikutnya:** M2: latihan `parsons` dan `fill_blank`, serta petunjuk bertahap (isi petunjuknya sudah ditulis di tiap soal).
+## M2: Susun baris, isian, petunjuk (branch `m2-tap-exercises`)
+
+**Sudah:**
+- Latihan susun baris (`parsons`): ketuk baris untuk menyusun, ketuk lagi untuk mengembalikan. Semua urutan benar yang ditulis diterima, baris pengecoh ikut diacak.
+- Latihan isian (`fill_blank`): ketuk potongan untuk mengisi kotak kosong, ketuk kotak untuk mengosongkan.
+- Petunjuk bertahap di semua jenis soal, ditawarkan setelah salah sekali.
+- Soal isian di pelajaran 2, soal susun baris di pelajaran 3.
+- 106 tes lolos.
+
+**Belum:** cek di HP dan web.
+
+**Langkah berikutnya:** M3: sandbox web dan native, `code_edit`, panel konsol, semua jenis `checks`.
 
 ## Cara coba di HP
 
 1. Colok HP (USB debugging nyala), lalu `flutter run` di folder proyek.
 2. Di Beranda, ketuk "Lanjutkan pelajaran", kerjakan sampai "Pelajaran selesai!", lalu "Balik ke beranda". Ubin pertama terpasang dan XP jadi 10.
 3. Tutup aplikasinya lalu buka lagi: progresnya masih ada.
+4. Pelajaran 2, soal terakhir: isi kotak kosong dengan mengetuk potongan. Coba salah dulu, lalu ketuk "Minta petunjuk".
+5. Pelajaran 3, soal terakhir: susun baris kodenya. Satu baris adalah pengecoh dan tidak dipakai.
+
+## Catatan untuk M3
+
+- Soal isian yang berupa kode masih dicocokkan dengan `accepted`. Setelah sandbox ada, pindahkan ke `checks` yang menjalankan kodenya.
 
 ## Catatan untuk M4
 
@@ -30,4 +47,4 @@ Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan men
 
 ## Butuh dari pemilik
 
-- [ ] Setuju merge `m1-lesson-player` ke `main`?
+- [ ] Setuju merge `m2-tap-exercises` ke `main`?
