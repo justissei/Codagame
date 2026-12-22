@@ -41,7 +41,7 @@ Permintaan pemilik setelah mencoba M2 di HP:
 - Baris soal susun bisa ditahan lalu diseret: masuk ke kotak jawaban, pindah urutan, atau kembali ke bawah. Ketuk tetap jalan.
 - Efek pantul saat baris masuk (percobaan, silakan dinilai).
 - Dari review M2: soal susun tidak pernah dibuka dalam urutan yang sudah benar, layar menggulir ke pesan setelah Cek, dan petunjuk soal isian tidak lagi membocorkan jawaban.
-- 134 tes lolos.
+- 137 tes lolos.
 
 **Langkah berikutnya:** M3: sandbox web dan native, `code_edit`, panel konsol, semua jenis `checks`.
 
