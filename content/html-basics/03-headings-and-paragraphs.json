@@ -14,7 +14,8 @@
       "id": "q1",
       "prompt": "Tag apa yang cocok untuk judul utama halaman?",
       "hints": [
-        "Nama tag HTML diambil dari bahasa Inggris. Judul dalam bahasa Inggris adalah heading."
+        "Nama tag HTML diambil dari bahasa Inggris.",
+        "Judul dalam bahasa Inggris adalah heading."
       ],
       "choices": [
         {
@@ -43,7 +44,7 @@
       "prompt": "Ada berapa paragraf di kode ini?",
       "code": "<h1>Resep Nasi Goreng</h1>\n<p>Siapkan nasi, telur, dan kecap.</p>\n<p>Tumis bawang sampai harum.</p>",
       "hints": [
-        "Hitung baris yang memakai tag <p> saja. Judul <h1> tidak ikut dihitung."
+        "Tidak semua baris adalah paragraf."
       ],
       "choices": [
         {
@@ -66,7 +67,7 @@
       "id": "q3",
       "prompt": "Kamu mau menulis kalimat pembuka di bawah judul. Kode mana yang tepat?",
       "hints": [
-        "Kalimat pembuka itu teks biasa, bukan judul.",
+        "Kalimat pembuka itu teks biasa.",
         "Tag penutup harus punya garis miring /."
       ],
       "choices": [

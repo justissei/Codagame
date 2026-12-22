@@ -13,8 +13,8 @@
       "id": "q1",
       "prompt": "HTML dipakai untuk apa?",
       "hints": [
-        "HTML bukan bahasa untuk berhitung.",
-        "Kode HTML dibaca oleh browser di HP atau laptopmu, bukan disimpan di server."
+        "Ingat namanya: HyperText Markup Language. Markup artinya penanda.",
+        "Pikirkan siapa yang membaca penanda itu sebelum halaman tampil."
       ],
       "choices": [
         {
@@ -43,7 +43,7 @@
       "prompt": "Kalau kode ini dibuka di browser, apa yang tampil di layar?",
       "code": "<h1>Halo, dunia!</h1>\n<p>Ini halaman pertamaku.</p>",
       "hints": [
-        "Kata di dalam tanda < dan > adalah perintah untuk browser, bukan untuk dibaca orang."
+        "Bayangkan kamu browser: tanda < dan > itu untukmu atau untuk pembaca?"
       ],
       "choices": [
         {
