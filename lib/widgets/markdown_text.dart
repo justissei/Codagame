@@ -55,10 +55,32 @@ class MarkdownText extends StatelessWidget {
 }
 
 /// A code sample: flat field, monospace, scrolls sideways for long lines.
-class CodeBlock extends StatelessWidget {
+class CodeBlock extends StatefulWidget {
   const CodeBlock(this.code, {super.key});
 
   final String code;
+
+  @override
+  State<CodeBlock> createState() => _CodeBlockState();
+}
+
+class _CodeBlockState extends State<CodeBlock> {
+  final _scroll = ScrollController();
+
+  /// True while code is hidden past the right edge.
+  bool _more = false;
+
+  bool _track(ScrollMetrics m) {
+    final more = m.extentAfter > 0.5;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,10 +90,49 @@ class CodeBlock extends StatelessWidget {
         color: p.tileEmpty,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.all(12),
-        child: Text(code, style: _codeStyle(p).copyWith(height: 1.5)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: Stack(
+          children: [
+            NotificationListener<ScrollMetricsNotification>(
+              onNotification: (n) => _track(n.metrics),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) => _track(n.metrics),
+                // Visible bar and fade tell beginners the code scrolls sideways.
+                child: Scrollbar(
+                  controller: _scroll,
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: _scroll,
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 18),
+                    child: Text(
+                      widget.code,
+                      style: _codeStyle(p).copyWith(height: 1.5),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_more)
+              Positioned(
+                key: const ValueKey('code-more-fade'),
+                top: 0,
+                right: 0,
+                bottom: 0,
+                width: 40,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [p.tileEmpty.withValues(alpha: 0), p.tileEmpty],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

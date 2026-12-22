@@ -34,4 +34,42 @@ void main() {
       hasLength(2),
     );
   });
+
+  Future<void> pumpCode(WidgetTester tester, String text) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Palette.light, Brightness.light),
+        home: Scaffold(body: CodeBlock(text)),
+      ),
+    );
+    await tester.pump();
+  }
+
+  const fade = ValueKey('code-more-fade');
+
+  testWidgets('wide code shows a scrollbar and a fade at the right', (
+    tester,
+  ) async {
+    await pumpCode(
+      tester,
+      '<p>Siapkan nasi, telur, dan kecap manis secukupnya.</p>',
+    );
+    expect(find.byKey(fade), findsOneWidget);
+    final bar = tester.widget<Scrollbar>(find.byType(Scrollbar));
+    expect(bar.thumbVisibility, isTrue);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(-2000, 0),
+    );
+    await tester.pump();
+    expect(find.byKey(fade), findsNothing, reason: 'no fade at the end');
+  });
+
+  testWidgets('short code shows no fade', (tester) async {
+    await pumpCode(tester, '<p>Hai</p>');
+    expect(find.byKey(fade), findsNothing);
+  });
 }
