@@ -25,8 +25,10 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 | terracotta | `#B5654A` | `#D98A6E` | next-tile outline |
 | action | `#9E553C` | `#D98A6E` | primary button fill |
 | onAction | `#FFFFFF` | `#1C2420` | primary button text |
+| success | `#3D6B4A` | `#9CC9A7` | right-answer feedback text and icon |
+| error | `#A23E2C` | `#EE9A85` | wrong-answer feedback text and icon |
 
-Theme follows the phone's setting. Every text pair is AA, enforced by `test/theme/contrast_test.dart`. Widgets never use raw hex. Error and success colours arrive in M2 from the same earth range.
+Theme follows the phone's setting. Every text pair is AA, enforced by `test/theme/contrast_test.dart`. Widgets never use raw hex. Feedback is always text plus icon, never colour alone.
 
 ## Type
 
@@ -48,6 +50,9 @@ Press ripple (`InkRipple`, not the Android sparkle) and default route transition
 - `Panel` (`lib/widgets/panel.dart`): surface field, radius 6, padding 20 (rows use 16/14).
 - Primary button: themed `FilledButton`, full width in panels.
 - `TileFloor` (`lib/widgets/tile_floor.dart`): 5 columns, gap 4, max 360 wide. States: empty (plain), next (terracotta 2 px outline), finished (sage with ochre quarter circles at two corners and a ground-coloured centre dot). Read by screen readers as one sentence. The motif is used for chapter progress only, never as decoration.
+- Lesson player (`lib/screens/lesson_screen.dart`): close button and a 4 px sage step bar on top; one full-width button at the bottom ("Lanjut" or "Cek jawaban"). Choices are surface panels, min 48 tall, with a 2 px action border when picked.
+- `MarkdownText` and `CodeBlock` (`lib/widgets/markdown_text.dart`): lesson prose with bold and inline code; code samples on a tileEmpty field, platform monospace until M3 picks a code font.
+- Text buttons: radius 6, min 48, action colour (ink in dark).
 - `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. Lesson, project, reward and auth screens are full screen.
 
 ## Rules

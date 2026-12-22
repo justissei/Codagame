@@ -1,31 +1,33 @@
 # Progres
 
-## M0: Setup Flutter (selesai, sudah di `main`)
+## M0 dan M0b (selesai, sudah di `main`)
 
-Flutter, go_router, analisis ketat, tes rute, README cara jalan dari Linux. Jalan di Chrome, emulator, dan HP asli.
+Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan menu bawah.
 
-## M0b: Design system "Lantai tegel" (branch `m0b-design-system`)
+## M1: Pemutar pelajaran (branch `m1-lesson-player`)
 
 **Sudah:**
-- Tema terang dan gelap (ikut pengaturan HP), warna di `lib/theme/`, font Lexend dibundel.
-- Lantai ubin progres bab (`TileFloor`), panel, dan menu bawah Beranda/Jalur/Pengaturan.
-- Beranda sesuai sketsa, dengan data contoh.
-- `DESIGN.md` berisi arah desain lengkap.
-- 34 tes lolos (kontras warna, status ubin, rute, Beranda di HP sempit, layar lebar, dan mode gelap).
-- Dicoba di HP Infinix lewat kabel dengan hot reload, terang dan gelap: Lanjutkan → pelajaran, Back → Beranda, Jalur, Pengaturan. Dicek juga di web pada lebar 390 dan 1280, tanpa error di console.
+- Model konten yang ketat (`lib/logic/content.dart`). File pelajaran yang salah format langsung bikin tes gagal, dan pesannya menyebut bagian yang salah.
+- 3 pelajaran HTML dasar: Apa itu HTML, Tag dan elemen, Judul dan paragraf.
+- Pemutar pelajaran untuk penjelasan dan pilihan ganda: jawaban salah boleh dicoba lagi, ada layar ringkasan dengan XP, dan tombol pelajaran berikutnya.
+- Progres disimpan di HP. Beranda memakai progres asli: pelajaran berikutnya, total XP, dan satu ubin per pelajaran selesai.
+- Tampilan "sedang memuat" dan pesan kalau pelajaran gagal dimuat.
+- 71 tes lolos. Dicek di web: main sampai selesai, progres tetap ada setelah dimuat ulang, link langsung ke pelajaran, dan tombol tutup.
 
-**Belum:** layar selain Beranda masih berisi judul saja (diisi di milestone masing-masing). Angka di Beranda masih contoh.
+- Dicek di HP (Infinix X6853), mode gelap dan terang: main sampai selesai dengan satu jawaban salah, "Pelajaran berikutnya", tombol tutup dan tombol Back HP balik ke Beranda, progres tetap ada setelah aplikasi ditutup paksa.
 
-**Langkah berikutnya:** merge M0b ke `main` (kalau pemilik setuju), lalu M1: model konten, loader, 3 pelajaran contoh, pemutar pelajaran.
+**Langkah berikutnya:** M2: latihan `parsons` dan `fill_blank`, serta petunjuk bertahap (isi petunjuknya sudah ditulis di tiap soal).
 
 ## Cara coba di HP
 
-1. Colok HP, pastikan USB debugging nyala.
-2. Di terminal folder proyek: `flutter run`. Pilih HP-nya kalau ditanya.
-3. Saat aplikasi jalan, ubah kode lalu tekan `r` di terminal untuk hot reload (atau simpan file di VS Code kalau jalan lewat F5).
+1. Colok HP (USB debugging nyala), lalu `flutter run` di folder proyek.
+2. Di Beranda, ketuk "Lanjutkan pelajaran", kerjakan sampai "Pelajaran selesai!", lalu "Balik ke beranda". Ubin pertama terpasang dan XP jadi 10.
+3. Tutup aplikasinya lalu buka lagi: progresnya masih ada.
 
-Yang harus terlihat: Beranda dengan tombol "Lanjutkan pelajaran" dan lantai ubin "3 dari 10 selesai". Ganti HP ke mode gelap, dan aplikasinya ikut gelap.
+## Catatan untuk M4
+
+- `lib/store/progress_store.dart` (tanda `// M4:`) masih menyimpan progres di HP saja. Saat login ada: gabungkan progres tamu ke tabel `lesson_progress` di Supabase, jadikan penyimpanan ini antrean offline, dan migrasikan key `completed_lessons_v1` kalau formatnya berubah.
 
 ## Butuh dari pemilik
 
-- [ ] Setuju merge `m0b-design-system` ke `main`?
+- [ ] Setuju merge `m1-lesson-player` ke `main`?

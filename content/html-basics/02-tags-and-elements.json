@@ -1,0 +1,87 @@
+{
+  "id": "html-basics/02-tags-and-elements",
+  "title": "Tag dan elemen",
+  "minutes": 3,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Petunjuk di dalam `<` dan `>` namanya **tag**. Kebanyakan tag datang berpasangan: **tag pembuka** seperti `<p>` dan **tag penutup** seperti `</p>`.\n\nBedanya cuma satu: tag penutup punya garis miring `/` setelah tanda `<`.",
+      "code": "<p>Aku belajar HTML.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Mana tag penutup untuk paragraf?",
+      "hints": [
+        "Bandingkan dua tag di contoh kode tadi."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<p>"
+        },
+        {
+          "id": "b",
+          "text": "</p>"
+        },
+        {
+          "id": "c",
+          "text": "(/p)"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tag pembuka, isi, dan tag penutup kalau digabung disebut **elemen**.\n\nJadi `<p>Aku belajar HTML.</p>` adalah satu elemen paragraf. Isinya adalah tulisan `Aku belajar HTML.`"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Di elemen <p>Halo</p>, mana yang disebut isi?",
+      "hints": [
+        "Ingat, tag sendiri tidak tampil di layar."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<p>"
+        },
+        {
+          "id": "b",
+          "text": "Halo"
+        },
+        {
+          "id": "c",
+          "text": "</p>"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Elemen <p>Halo belum lengkap. Apa yang kurang?",
+      "hints": [
+        "Hitung ada berapa tag di kode itu.",
+        "Bandingkan dengan elemen lengkap di penjelasan tadi."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tag penutup"
+        },
+        {
+          "id": "b",
+          "text": "Tulisannya terlalu pendek"
+        },
+        {
+          "id": "c",
+          "text": "Huruf p harus besar"
+        }
+      ],
+      "answerId": "a"
+    }
+  ]
+}

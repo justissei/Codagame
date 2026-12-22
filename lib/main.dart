@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'logic/content.dart';
 import 'router.dart';
+import 'store/progress_store.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette.dart';
 
@@ -16,24 +19,114 @@ void main() {
   runApp(const CodagameApp());
 }
 
+Future<(Course, ProgressStore)> _loadFromAssets() async =>
+    (await loadCourse(rootBundle.loadString), await ProgressStore.load());
+
 class CodagameApp extends StatefulWidget {
-  const CodagameApp({super.key});
+  const CodagameApp({super.key, this.load = _loadFromAssets});
+
+  final Future<(Course, ProgressStore)> Function() load;
 
   @override
   State<CodagameApp> createState() => _CodagameAppState();
 }
 
 class _CodagameAppState extends State<CodagameApp> {
-  final _router = createRouter();
+  GoRouter? _router;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.load().then(
+      (loaded) {
+        final (course, progress) = loaded;
+        if (mounted) {
+          setState(
+            () => _router = createRouter(course: course, progress: progress),
+          );
+        }
+      },
+      onError: (Object e, StackTrace s) {
+        debugPrint('Content failed to load: $e\n$s');
+        if (mounted) setState(() => _failed = true);
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
+    final theme = buildTheme(Palette.light, Brightness.light);
+    final darkTheme = buildTheme(Palette.dark, Brightness.dark);
+    final router = _router;
+    if (router != null) {
+      return MaterialApp.router(
+        title: 'Codagame',
+        theme: theme,
+        darkTheme: darkTheme,
+        themeMode: ThemeMode.system,
+        routerConfig: router,
+      );
+    }
+    return MaterialApp(
       title: 'Codagame',
-      theme: buildTheme(Palette.light, Brightness.light),
-      darkTheme: buildTheme(Palette.dark, Brightness.dark),
+      theme: theme,
+      darkTheme: darkTheme,
       themeMode: ThemeMode.system,
-      routerConfig: _router,
+      home: _failed ? const _LoadError() : const _Loading(),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: Semantics(
+        label: 'Memuat pelajaran',
+        child: CircularProgressIndicator(
+          color: Theme.of(context).extension<Palette>()!.action,
+        ),
+      ),
+    ),
+  );
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Pelajaran gagal dimuat',
+                    style: text.headlineSmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Coba tutup lalu buka lagi aplikasinya.',
+                  style: text.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -36,6 +36,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   go_router: ^18.2.1
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -91,6 +92,10 @@ flutter:
   # see https://flutter.dev/to/font-from-package
   assets:
     - assets/fonts/OFL.txt
+    - content/
+    - content/html-basics/
+    - content/css-basics/
+    - content/js-basics/
   fonts:
     - family: Lexend
       fonts:

@@ -1,0 +1,64 @@
+{
+  "id": "html-basics/01-what-is-html",
+  "title": "Apa itu HTML",
+  "minutes": 3,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Setiap halaman web yang kamu buka sebenarnya cuma **teks biasa**. Browser membaca teks itu, lalu menyusunnya jadi tampilan yang kamu lihat.\n\nTeks itu ditulis dengan **HTML**, singkatan dari HyperText Markup Language. HTML bukan bahasa untuk berhitung. Tugasnya memberi tahu browser bagian mana yang judul, mana yang paragraf, dan mana yang gambar."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "HTML dipakai untuk apa?",
+      "hints": [
+        "Ingat lagi tugas HTML yang disebut di penjelasan tadi.",
+        "Pikirkan apa yang dibaca browser sebelum menampilkan halaman."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Memberi tahu browser susunan isi halaman"
+        },
+        {
+          "id": "b",
+          "text": "Menghitung angka di halaman"
+        },
+        {
+          "id": "c",
+          "text": "Menyimpan data pengguna di server"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Coba lihat contoh kecil ini. Kata yang diapit tanda `<` dan `>` adalah petunjuk untuk browser.\n\nPetunjuk itu **tidak muncul** di layar. Yang muncul cuma tulisan di antaranya.",
+      "code": "<h1>Halo, dunia!</h1>\n<p>Ini halaman pertamaku.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Dari contoh tadi, apa yang tampil di layar browser?",
+      "hints": [
+        "Baca lagi kalimat terakhir di penjelasan sebelumnya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tulisan lengkap beserta tanda < dan >"
+        },
+        {
+          "id": "b",
+          "text": "Halo, dunia! dan Ini halaman pertamaku."
+        },
+        {
+          "id": "c",
+          "text": "Tidak ada, karena browser tidak membaca HTML"
+        }
+      ],
+      "answerId": "b"
+    }
+  ]
+}

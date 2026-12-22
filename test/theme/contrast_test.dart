@@ -25,8 +25,18 @@ void main() {
       expect(contrast(p.inkMuted, p.surface), greaterThanOrEqualTo(4.5));
       expect(contrast(p.onAction, p.action), greaterThanOrEqualTo(4.5));
       expect(contrast(p.terracotta, p.surface), greaterThanOrEqualTo(3.0));
+      for (final c in [p.success, p.error]) {
+        expect(contrast(c, p.surface), greaterThanOrEqualTo(4.5));
+        expect(contrast(c, p.ground), greaterThanOrEqualTo(4.5));
+      }
     });
   }
+
+  test('light text-button colour (action) is AA on ground and surface', () {
+    final p = Palette.light;
+    expect(contrast(p.action, p.ground), greaterThanOrEqualTo(4.5));
+    expect(contrast(p.action, p.surface), greaterThanOrEqualTo(4.5));
+  });
 
   test('buildTheme uses Lexend and no elevation', () {
     final t = buildTheme(Palette.light, Brightness.light);
@@ -35,6 +45,12 @@ void main() {
     expect(t.extension<Palette>(), Palette.light);
     expect(t.scaffoldBackgroundColor, Palette.light.ground);
     expect(t.navigationBarTheme.elevation, 0);
+    final textShape = t.textButtonTheme.style!.shape!.resolve({});
+    expect(
+      textShape,
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      reason: 'no pill-shaped text buttons',
+    );
     expect(
       t.filledButtonTheme.style!.textStyle!.resolve({})!.fontFamily,
       'Lexend',

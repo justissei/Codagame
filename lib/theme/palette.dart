@@ -14,6 +14,8 @@ class Palette extends ThemeExtension<Palette> {
     required this.terracotta,
     required this.action,
     required this.onAction,
+    required this.success,
+    required this.error,
   });
 
   final Color ground;
@@ -26,6 +28,8 @@ class Palette extends ThemeExtension<Palette> {
   final Color terracotta;
   final Color action;
   final Color onAction;
+  final Color success;
+  final Color error;
 
   static const light = Palette(
     ground: Color(0xFFE8ECE4),
@@ -38,6 +42,8 @@ class Palette extends ThemeExtension<Palette> {
     terracotta: Color(0xFFB5654A),
     action: Color(0xFF9E553C),
     onAction: Color(0xFFFFFFFF),
+    success: Color(0xFF3D6B4A),
+    error: Color(0xFFA23E2C),
   );
 
   static const dark = Palette(
@@ -51,6 +57,8 @@ class Palette extends ThemeExtension<Palette> {
     terracotta: Color(0xFFD98A6E),
     action: Color(0xFFD98A6E),
     onAction: Color(0xFF1C2420),
+    success: Color(0xFF9CC9A7),
+    error: Color(0xFFEE9A85),
   );
 
   @override
@@ -65,6 +73,8 @@ class Palette extends ThemeExtension<Palette> {
     Color? terracotta,
     Color? action,
     Color? onAction,
+    Color? success,
+    Color? error,
   }) => Palette(
     ground: ground ?? this.ground,
     surface: surface ?? this.surface,
@@ -76,6 +86,8 @@ class Palette extends ThemeExtension<Palette> {
     terracotta: terracotta ?? this.terracotta,
     action: action ?? this.action,
     onAction: onAction ?? this.onAction,
+    success: success ?? this.success,
+    error: error ?? this.error,
   );
 
   // No themed colour animation is needed, so switch at the midpoint.

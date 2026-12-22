@@ -1,0 +1,78 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/palette.dart';
+
+final _inline = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`');
+
+/// Spans for `**bold**` and `` `code` ``; anything else stays literal.
+List<InlineSpan> parseInline(String text, {required TextStyle code}) {
+  final spans = <InlineSpan>[];
+  var at = 0;
+  for (final m in _inline.allMatches(text)) {
+    if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
+    spans.add(
+      m[1] != null
+          ? TextSpan(
+              text: m[1],
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            )
+          : TextSpan(text: m[2], style: code),
+    );
+    at = m.end;
+  }
+  if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
+  return spans;
+}
+
+TextStyle _codeStyle(Palette p) =>
+    TextStyle(fontFamily: 'monospace', color: p.ink, fontSize: 14);
+
+/// Lesson prose: paragraphs split on blank lines, bold and inline code.
+class MarkdownText extends StatelessWidget {
+  const MarkdownText(this.markdown, {super.key});
+
+  final String markdown;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    final code = _codeStyle(p).copyWith(backgroundColor: p.tileEmpty);
+    final paragraphs = markdown.split(RegExp(r'\n\s*\n'));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, para) in paragraphs.indexed) ...[
+          if (i > 0) const SizedBox(height: 12),
+          Text.rich(
+            TextSpan(children: parseInline(para.trim(), code: code)),
+            style: Theme.of(context).textTheme.bodyMedium!
+                .copyWith(height: 1.5),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A code sample: flat field, monospace, scrolls sideways for long lines.
+class CodeBlock extends StatelessWidget {
+  const CodeBlock(this.code, {super.key});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.tileEmpty,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.all(12),
+        child: Text(code, style: _codeStyle(p).copyWith(height: 1.5)),
+      ),
+    );
+  }
+}
