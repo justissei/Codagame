@@ -1,7 +1,7 @@
 {
   "id": "html-basics/03-headings-and-paragraphs",
   "title": "Judul dan paragraf",
-  "minutes": 4,
+  "minutes": 5,
   "xp": 10,
   "steps": [
     {
@@ -123,6 +123,38 @@
           "c",
           "b"
         ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Buat halaman kecil tentang hobimu: satu judul utama, lalu dua paragraf di bawahnya.",
+      "hints": [
+        "Mulai dengan mengisi tulisan di antara <h1> dan </h1>.",
+        "Tiap paragraf punya tag pembuka dan penutup sendiri."
+      ],
+      "language": "html",
+      "starter": "<h1></h1>",
+      "solution": "<h1>Main Gitar</h1>\n<p>Aku belajar gitar sejak SMP.</p>\n<p>Lagu pertamaku cuma pakai tiga kunci.</p>",
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "h1:not(:empty)",
+          "label": "Judul utama sudah terisi",
+          "message": "Judul h1 belum ada tulisannya"
+        },
+        {
+          "kind": "elementCount",
+          "selector": "h1 ~ p:not(:empty)",
+          "count": 2,
+          "label": "Ada dua paragraf di bawah judul",
+          "message": "Di bawah judul harus ada dua paragraf p yang berisi tulisan"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
       ]
     }
   ]

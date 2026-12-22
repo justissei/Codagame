@@ -20,6 +20,7 @@ void main() {
     expect(steps.whereType<MultipleChoiceStep>(), isNotEmpty);
     expect(steps.whereType<ParsonsStep>(), isNotEmpty);
     expect(steps.whereType<FillBlankStep>(), isNotEmpty);
+    expect(steps.whereType<CodeEditStep>(), isNotEmpty);
   });
 
   test('no em dash in content', () {
