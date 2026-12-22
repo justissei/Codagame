@@ -4,8 +4,12 @@ import 'palette.dart';
 
 /// Material 3 theme for one Lantai tegel palette: flat, no elevation.
 ThemeData buildTheme(Palette p, Brightness b) {
-  TextStyle style(double size, FontWeight weight, Color color) =>
-      TextStyle(fontSize: size, fontWeight: weight, color: color);
+  TextStyle style(double size, FontWeight weight, Color color) => TextStyle(
+    fontFamily: 'Lexend',
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
   final radius6 = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(6),
   );
@@ -39,7 +43,11 @@ ThemeData buildTheme(Palette p, Brightness b) {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: radius6,
         elevation: 0,
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        textStyle: const TextStyle(
+          fontFamily: 'Lexend',
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(

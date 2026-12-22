@@ -35,5 +35,13 @@ void main() {
     expect(t.extension<Palette>(), Palette.light);
     expect(t.scaffoldBackgroundColor, Palette.light.ground);
     expect(t.navigationBarTheme.elevation, 0);
+    expect(
+      t.filledButtonTheme.style!.textStyle!.resolve({})!.fontFamily,
+      'Lexend',
+    );
+    expect(
+      t.navigationBarTheme.labelTextStyle!.resolve({})!.fontFamily,
+      'Lexend',
+    );
   });
 }
