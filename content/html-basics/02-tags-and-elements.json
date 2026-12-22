@@ -1,7 +1,7 @@
 {
   "id": "html-basics/02-tags-and-elements",
   "title": "Tag dan elemen",
-  "minutes": 3,
+  "minutes": 4,
   "xp": 10,
   "steps": [
     {
@@ -82,6 +82,27 @@
         }
       ],
       "answerId": "a"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q4",
+      "prompt": "Lengkapi elemen ini supaya jadi paragraf yang utuh.",
+      "hints": [
+        "Tag pembuka dan tag penutup selalu memakai nama yang sama.",
+        "Nama tag untuk paragraf cuma satu huruf."
+      ],
+      "template": "<___>Aku suka belajar HTML.</___>",
+      "tokens": [
+        "p",
+        "h1",
+        "title"
+      ],
+      "accepted": [
+        [
+          "p",
+          "p"
+        ]
+      ]
     }
   ]
 }
