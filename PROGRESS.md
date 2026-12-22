@@ -23,9 +23,9 @@ Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan men
 - Latihan isian (`fill_blank`): ketuk potongan untuk mengisi kotak kosong, ketuk kotak untuk mengosongkan.
 - Petunjuk bertahap di semua jenis soal, ditawarkan setelah salah sekali.
 - Soal isian di pelajaran 2, soal susun baris di pelajaran 3.
-- 106 tes lolos.
+- 109 tes lolos.
 
-**Belum:** cek di HP dan web.
+Dicek di web (lebar 390 dan 1280) dan di HP (mode gelap dan terang): jawaban salah, petunjuk muncul, urutan baris alternatif diterima, baris pengecoh boleh ditinggal, kotak isian bisa dikosongkan lagi, sampai layar ringkasan. Yang dibetulkan saat cek: pelajaran baru tidak lagi memakai jawaban pelajaran sebelumnya, link langsung tidak lagi lari ke Beranda, nomor baris tetap rapi saat kode panjang, dan kode di soal isian turun ke baris baru supaya kotak kedua tidak terpotong di HP.
 
 **Langkah berikutnya:** M3: sandbox web dan native, `code_edit`, panel konsol, semua jenis `checks`.
 
