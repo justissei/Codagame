@@ -1,0 +1,150 @@
+import 'dart:convert';
+
+import 'package:codagame/logic/content.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, Object?> validLesson({String id = 'c/01-x'}) => {
+  'id': id,
+  'title': 'Judul',
+  'minutes': 3,
+  'xp': 10,
+  'steps': [
+    {'kind': 'explain', 'markdown': 'Halo **dunia**', 'code': '<p>hi</p>'},
+    {
+      'kind': 'multiple_choice',
+      'id': 'q1',
+      'prompt': 'Pilih?',
+      'hints': ['Petunjuk'],
+      'choices': [
+        {'id': 'a', 'text': 'A'},
+        {'id': 'b', 'text': 'B'},
+      ],
+      'answerId': 'b',
+    },
+  ],
+};
+
+Map<String, Object?> question(Map<String, Object?> l) =>
+    (l['steps']! as List)[1] as Map<String, Object?>;
+
+void expectBad(Map<String, Object?> json, [String? inMessage]) {
+  expect(
+    () => Lesson.fromJson(json, expectedId: 'c/01-x'),
+    throwsA(
+      isA<FormatException>().having(
+        (e) => e.message,
+        'message',
+        contains(inMessage ?? ''),
+      ),
+    ),
+  );
+}
+
+void main() {
+  test('valid lesson parses', () {
+    final l = Lesson.fromJson(validLesson(), expectedId: 'c/01-x');
+    expect(l.steps, hasLength(2));
+    expect(l.steps[0], isA<ExplainStep>());
+    final q = l.steps[1] as MultipleChoiceStep;
+    expect(q.answerId, 'b');
+    expect(q.choices.map((c) => c.id), ['a', 'b']);
+  });
+
+  group('rejects', () {
+    test(
+      'missing title',
+      () => expectBad(validLesson()..remove('title'), 'title'),
+    );
+    test(
+      'minutes as string',
+      () => expectBad(validLesson()..['minutes'] = '3', 'minutes'),
+    );
+    test(
+      'minutes above 5',
+      () => expectBad(validLesson()..['minutes'] = 6, 'minutes'),
+    );
+    test('xp of 0', () => expectBad(validLesson()..['xp'] = 0, 'xp'));
+    test('no steps', () => expectBad(validLesson()..['steps'] = [], 'steps'));
+    test('no hints', () {
+      final l = validLesson();
+      question(l)['hints'] = <String>[];
+      expectBad(l, 'steps[1].hints');
+    });
+    test('four hints', () {
+      final l = validLesson();
+      question(l)['hints'] = ['1', '2', '3', '4'];
+      expectBad(l, 'steps[1].hints');
+    });
+    test('duplicate choice ids', () {
+      final l = validLesson();
+      question(l)['choices'] = [
+        {'id': 'a', 'text': 'A'},
+        {'id': 'a', 'text': 'B'},
+      ];
+      expectBad(l, 'steps[1].choices');
+    });
+    test('answerId not a choice', () {
+      final l = validLesson();
+      question(l)['answerId'] = 'z';
+      expectBad(l, 'steps[1].answerId');
+    });
+    test('unsupported kind', () {
+      final l = validLesson();
+      question(l)['kind'] = 'parsons';
+      expectBad(l, 'steps[1].kind');
+    });
+    test(
+      'id not matching file',
+      () => expectBad(validLesson(id: 'c/02-y'), 'id'),
+    );
+  });
+
+  Future<String> Function(String) reader(Map<String, Object?> files) =>
+      (path) async {
+        final f = files[path];
+        if (f == null) throw StateError('missing $path');
+        return jsonEncode(f);
+      };
+
+  final files = <String, Object?>{
+    'content/path.json': {
+      'chapters': ['c', 'd'],
+    },
+    'content/c/chapter.json': {
+      'title': 'Bab C',
+      'description': 'Desc',
+      'miniProject': 'Proyek',
+      'lessons': ['01-x', '02-y'],
+    },
+    'content/c/01-x.json': validLesson(),
+    'content/c/02-y.json': validLesson(id: 'c/02-y'),
+    'content/d/chapter.json': {
+      'title': 'Bab D',
+      'description': 'Desc',
+      'miniProject': 'Proyek',
+      'lessons': <String>[],
+    },
+  };
+
+  test('loadCourse reads path order', () async {
+    final course = await loadCourse(reader(files));
+    expect(course.chapters.map((c) => c.id), ['c', 'd']);
+    expect(course.lessons.map((l) => l.id), ['c/01-x', 'c/02-y']);
+    expect(course.nextAfter('c/01-x')!.id, 'c/02-y');
+    expect(course.nextAfter('c/02-y'), isNull);
+    expect(course.chapterOf(course.lessons.first).title, 'Bab C');
+    expect(course.lessonById('x/y'), isNull);
+    expect(course.chapters[1].lessons, isEmpty);
+  });
+
+  test('duplicate lesson id across path throws', () async {
+    final dup = Map.of(files)
+      ..['content/c/chapter.json'] = {
+        'title': 'Bab C',
+        'description': 'Desc',
+        'miniProject': 'Proyek',
+        'lessons': ['01-x', '01-x'],
+      };
+    expect(loadCourse(reader(dup)), throwsFormatException);
+  });
+}
