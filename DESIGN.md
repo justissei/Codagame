@@ -43,7 +43,7 @@ Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the ap
 
 ## Motion
 
-Press ripple (`InkRipple`, not the Android sparkle) and default route transitions only. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion.
+Press ripple (`InkRipple`, not the Android sparkle) and default route transitions only. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. Experimental (owner trial): a parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion.
 
 ## Components
 
@@ -52,6 +52,8 @@ Press ripple (`InkRipple`, not the Android sparkle) and default route transition
 - `TileFloor` (`lib/widgets/tile_floor.dart`): 5 columns, gap 4, max 360 wide. States: empty (plain), next (terracotta 2 px outline), finished (sage with ochre quarter circles at two corners and a ground-coloured centre dot). Read by screen readers as one sentence. The motif is used for chapter progress only, never as decoration.
 - Lesson player (`lib/screens/lesson_screen.dart`): close button and a 4 px sage step bar on top; one full-width button at the bottom ("Lanjut" or "Cek jawaban"). Choices are surface panels, min 48 tall, with a 2 px action border when picked.
 - `TapPiece` (`lib/exercises/tap_piece.dart`): every tappable answer piece (choice, parsons line, fill token, blank). Surface fill, radius 6, min 48, 2 px action border when picked; code pieces are monospace 14 and wrap at spaces. Parsons answer area and fill template sit on a tileEmpty field.
+- Parsons drag: hold a line 300 ms to lift it (light haptic). The lifted copy is the same piece at elevation 4 and the same width; its source stays at 40% opacity. A 2 px action bar in the gap marks where it lands. Dropping on the pool returns it.
+- Code blocks that scroll sideways show a thin scrollbar and a 40 px fade to tileEmpty at the right edge while more code is hidden.
 - Hints: offered as a "Minta petunjuk" text button under the feedback after the first wrong answer; each revealed hint is a muted "Petunjuk N" label (bodySmall) over the hint (bodyMedium), 16 apart.
 - `MarkdownText` and `CodeBlock` (`lib/widgets/markdown_text.dart`): lesson prose with bold and inline code; code samples on a tileEmpty field, platform monospace until M3 picks a code font.
 - Text buttons: radius 6, min 48, action colour (ink in dark).
