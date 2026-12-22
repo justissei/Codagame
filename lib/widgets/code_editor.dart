@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/palette.dart';
@@ -16,6 +17,13 @@ class CodeEditor extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool readOnly;
+
+  /// Taps beside the field: the line numbers and the empty edge.
+  void _open() {
+    focusNode.requestFocus();
+    // A focused field whose keyboard was closed does not reopen it by itself.
+    SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,60 +53,66 @@ class CodeEditor extends StatelessWidget {
       ),
     );
 
-    return ListenableBuilder(
-      listenable: focusNode,
-      builder: (context, child) => Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        foregroundDecoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
-          border: focusNode.hasFocus
-              ? Border.all(color: p.action, width: 2)
-              : null,
-        ),
-        child: child,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 12, top: 12),
-            child: ExcludeSemantics(
-              child: ValueListenableBuilder(
-                valueListenable: controller,
-                builder: (context, value, _) => Text(
-                  [
-                    for (
-                      var i = 1;
-                      i <= '\n'.allMatches(value.text).length + 1;
-                      i++
-                    )
-                      '$i',
-                  ].join('\n'),
-                  textAlign: TextAlign.right,
-                  style: style.copyWith(color: p.inkMuted),
-                  strutStyle: strut,
-                ),
-              ),
-            ),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: readOnly ? null : _open,
+      child: ListenableBuilder(
+        listenable: focusNode,
+        builder: (context, child) => Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(6),
           ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, box) => SideScroll(
-                color: p.surface,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: box.maxWidth - SideScroll.codePadding.horizontal,
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(6),
+            border: focusNode.hasFocus
+                ? Border.all(color: p.action, width: 2)
+                : null,
+          ),
+          child: child,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 12, top: 12),
+              child: ExcludeSemantics(
+                child: ValueListenableBuilder(
+                  valueListenable: controller,
+                  builder: (context, value, _) => Text(
+                    [
+                      for (
+                        var i = 1;
+                        i <= '\n'.allMatches(value.text).length + 1;
+                        i++
+                      )
+                        '$i',
+                    ].join('\n'),
+                    textAlign: TextAlign.right,
+                    style: style.copyWith(color: p.inkMuted),
+                    strutStyle: strut,
                   ),
-                  child: IntrinsicWidth(child: field),
                 ),
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) => SideScroll(
+                  color: p.surface,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth:
+                          box.maxWidth - SideScroll.codePadding.horizontal,
+                    ),
+                    child: IntrinsicWidth(child: field),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

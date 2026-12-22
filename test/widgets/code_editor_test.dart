@@ -238,4 +238,31 @@ void main() {
       isTrue,
     );
   });
+
+  testWidgets('a tap on the numbers or the edge opens the keyboard', (
+    tester,
+  ) async {
+    controller.text = '<h1></h1>';
+    await pump(tester);
+    final box = tester.getRect(find.byType(CodeEditor));
+    for (final spot in [
+      box.topLeft + const Offset(16, 20),
+      box.bottomRight - const Offset(4, 30),
+    ]) {
+      // Back closes the keyboard but leaves the focus.
+      tester.testTextInput.hide();
+      await tester.tapAt(spot);
+      await tester.pump();
+      expect(focus.hasFocus, isTrue, reason: '$spot');
+      expect(tester.testTextInput.isVisible, isTrue, reason: '$spot');
+    }
+  });
+
+  testWidgets('a tap on the edge does nothing while read only', (tester) async {
+    await pump(tester, readOnly: true);
+    final box = tester.getRect(find.byType(CodeEditor));
+    await tester.tapAt(box.topLeft + const Offset(16, 20));
+    await tester.pump();
+    expect(focus.hasFocus, isFalse);
+  });
 }
