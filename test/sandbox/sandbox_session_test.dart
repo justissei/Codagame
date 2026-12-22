@@ -145,4 +145,17 @@ void main() {
       ),
     );
   });
+
+  testWidgets('a page that keeps reloading is given up on', (tester) async {
+    final made = FakeSandbox.install();
+    final s = SandboxSession(hidden: true);
+    addTearDown(s.dispose);
+    final results = start(s);
+    await tester.pump();
+    for (var i = 0; i < 40 && results.isEmpty; i++) {
+      made.first.ready();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(results.single!.timedOut, isTrue);
+  });
 }

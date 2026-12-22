@@ -2,16 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/palette.dart';
 
-/// Scrolls code sideways. The visible bar and the fade to [color] tell
-/// beginners that more code is hidden on the right.
+/// Scrolls sideways. The visible bar and the fade to [color] tell beginners
+/// that more is hidden on the right.
 class SideScroll extends StatefulWidget {
-  const SideScroll({super.key, required this.color, required this.child});
+  const SideScroll({
+    super.key,
+    required this.color,
+    required this.child,
+    this.padding = codePadding,
+  });
 
-  /// The field behind the code.
+  /// The field behind [child].
   final Color color;
   final Widget child;
 
-  static const padding = EdgeInsets.fromLTRB(12, 12, 12, 18);
+  final EdgeInsets padding;
+
+  static const codePadding = EdgeInsets.fromLTRB(12, 12, 12, 18);
 
   @override
   State<SideScroll> createState() => _SideScrollState();
@@ -53,7 +60,7 @@ class _SideScrollState extends State<SideScroll> {
             child: SingleChildScrollView(
               controller: _scroll,
               scrollDirection: Axis.horizontal,
-              padding: SideScroll.padding,
+              padding: widget.padding,
               child: widget.child,
             ),
           ),

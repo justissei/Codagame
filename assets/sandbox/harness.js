@@ -16,7 +16,7 @@
 
   let run = 0;
   let quiet = false;
-  let printed = 0;
+  const printed = { log: 0, error: 0 };
   const lines = [];
   const errors = [];
 
@@ -29,10 +29,10 @@
 
   function print(level, text) {
     if (quiet) return;
-    printed++;
-    // Errors still get through after the limit, but not without end.
-    if (printed > MAX_LINES * (level === 'error' ? 2 : 1)) {
-      if (printed !== MAX_LINES + 1) return;
+    // Counted apart, so an error still shows after too many logs.
+    printed[level]++;
+    if (printed[level] > MAX_LINES) {
+      if (printed[level] !== MAX_LINES + 1) return;
       level = 'log';
       text = 'Sisanya tidak ditampilkan, terlalu banyak baris.';
     }
@@ -70,6 +70,9 @@
     window.confirm = () => false;
     window.prompt = () => null;
     window.open = () => null;
+    // The page's CSP does not cover these connections.
+    delete window.RTCPeerConnection;
+    delete window.webkitRTCPeerConnection;
   }
 
   function watchErrors() {
@@ -80,10 +83,16 @@
     window.addEventListener('unhandledrejection', (e) => {
       if (e.reason !== loopError) fail(show(e.reason));
     });
-    // A blocked page load would replace the preview with a browser error.
+    // Even a # link would load another address here, and the blocked load
+    // would replace the preview with a browser error.
     window.addEventListener('click', (e) => {
       const link = e.target instanceof Element && e.target.closest('a[href]');
-      if (link && !link.getAttribute('href').startsWith('#')) e.preventDefault();
+      if (!link) return;
+      e.preventDefault();
+      const href = link.getAttribute('href');
+      if (href.startsWith('#')) {
+        document.getElementById(href.slice(1))?.scrollIntoView();
+      }
     });
     window.addEventListener('submit', (e) => e.preventDefault());
   }
@@ -97,6 +106,7 @@
   let limitMs = 0;
   let started = 0;
   let stopped = false;
+  let ticks = 0;
   let timedOut = false;
 
   /// Throws once the current task has run past the limit. The timeout can
@@ -106,7 +116,8 @@
       started = now();
       stopped = false;
       later(() => (started = 0), 0);
-    } else if (now() - started > limitMs) {
+      // Reading the clock costs more than a short loop body, so not every time.
+    } else if (stopped || (++ticks % 32 === 0 && now() - started > limitMs)) {
       if (!stopped) {
         stopped = timedOut = true;
         fail(LOOP);
@@ -116,11 +127,19 @@
     return true;
   }
 
-  function* each(items) {
+  function* ticking(items) {
     for (const item of items) {
       tick();
       yield item;
     }
+  }
+
+  function each(items) {
+    // The browser's own message would name `__each`.
+    if (typeof items?.[Symbol.iterator] !== 'function') {
+      throw new TypeError(show(items) + ' is not iterable');
+    }
+    return ticking(items);
   }
 
   const CLOSE = { '(': ')', '[': ']', '{': '}' };
@@ -159,7 +178,7 @@
         if (space > i) {
           copyTo(space);
         } else if (c === '"' || c === "'") {
-          copyMatch(/^(["'])(?:\\[\s\S]|(?!\1)[^\\])*\1?/);
+          copyMatch(/^(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1?/);
           before = 'x';
         } else if (c === '`') {
           copyTo(i + 1);
@@ -197,7 +216,8 @@
           const inner = scan(i + 1, CLOSE[c]);
           text += c + inner.text;
           i = inner.end;
-          before = CLOSE[c];
+          // After `if (...)` a statement starts, so a slash is a regex.
+          before = c === '(' && before === 'if' ? '' : CLOSE[c];
           copyTo(i + 1);
         } else {
           if (c === ';') semicolons.push(text.length);
@@ -312,14 +332,18 @@
   }
 
   function sameStyle(element, property, value) {
-    const actual = getComputedStyle(element).getPropertyValue(property);
-    const copy = element.cloneNode(false);
-    copy.style.setProperty(property, value, 'important');
-    if (!copy.style.getPropertyValue(property)) return false;
-    element.after(copy);
-    const expected = getComputedStyle(copy).getPropertyValue(property);
-    copy.remove();
-    return actual === expected;
+    const read = () => getComputedStyle(element).getPropertyValue(property);
+    const own = element.getAttribute('style');
+    // Set on the element itself: a copy beside it would change the layout.
+    element.style.setProperty('transition', 'none', 'important');
+    const actual = read();
+    element.style.removeProperty(property);
+    element.style.setProperty(property, value, 'important');
+    const valid = element.style.getPropertyValue(property) !== '';
+    const expected = read();
+    if (own === null) element.removeAttribute('style');
+    else element.setAttribute('style', own);
+    return valid && actual === expected;
   }
 
   const plain = (text) => text.replace(/\s+/g, ' ').trim().toLowerCase();

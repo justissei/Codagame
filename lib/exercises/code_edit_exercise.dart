@@ -133,12 +133,16 @@ class _CodeEditExerciseState extends State<CodeEditExercise>
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TabBar(
-              controller: _tabs,
-              tabs: const [
-                Tab(height: 48, text: 'Kode'),
-                Tab(height: 48, text: 'Hasil'),
-              ],
+            // On the web, hiding the page would end a running check.
+            IgnorePointer(
+              ignoring: widget.checking,
+              child: TabBar(
+                controller: _tabs,
+                tabs: const [
+                  Tab(height: 48, text: 'Kode'),
+                  Tab(height: 48, text: 'Hasil'),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             // Kept alive, so undo and the scroll position survive a look at

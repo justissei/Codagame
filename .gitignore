@@ -54,3 +54,4 @@ graphify-out/
 __pycache__/
 # Widget Preview related
 .widget_preview/
+/android/.kotlin/

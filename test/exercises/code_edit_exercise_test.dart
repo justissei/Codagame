@@ -139,13 +139,13 @@ void main() {
     expect(find.text('Minta petunjuk'), findsOneWidget);
   });
 
-  testWidgets('switching tabs during a check does not cancel it', (
-    tester,
-  ) async {
+  testWidgets('the tabs wait until a check is done', (tester) async {
     final made = await open(tester);
     await tap(tester, 'Cek jawaban');
-    await tap(tester, 'Kode');
-    await tap(tester, 'Hasil');
+    // On the web, hiding the page would end its run.
+    await tester.tap(find.text('Kode'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(_preview, findsOneWidget);
     expect(made.single.documents, hasLength(1));
     made.single
       ..ready()

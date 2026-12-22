@@ -255,4 +255,98 @@ void main() {
     await chromium.hitFromHost();
     expect(chromium.hits, before + 1, reason: 'the counter itself works');
   });
+
+  test('computedStyleEquals does not disturb the layout', () async {
+    const width = {
+      'kind': 'computedStyleEquals',
+      'selector': '.kartu',
+      'property': 'width',
+    };
+    const cards = '<div class="kartu">a</div>';
+    await verdicts(
+      {...width, 'value': '200px'},
+      {
+        '<style>.baris{display:flex;width:300px} .kartu{width:200px}</style>'
+                '<div class="baris">$cards</div>':
+            true,
+        '<style>.kartu{width:200px;transition:width 1s}</style>$cards': true,
+        '<style>.kartu{width:210px;transition:width 1s}</style>$cards': false,
+        '<div class="kartu" style="width:200px !important">a</div>': true,
+      },
+    );
+    await verdicts(
+      {...width, 'value': '100px'},
+      {
+        '<style>.baris{display:flex;width:360px} .kartu{width:100px}</style>'
+                '<div class="baris">$cards$cards$cards</div>':
+            true,
+      },
+    );
+    await verdicts(
+      {
+        'kind': 'computedStyleEquals',
+        'selector': ':root',
+        'property': 'color',
+        'value': 'red',
+      },
+      {
+        '<style>:root{color:#f00}</style>': true,
+        '<style>:root{color:blue}</style>': false,
+      },
+    );
+    final kept = await chromium.run(
+      const SandboxJob(
+        CodeProgram(
+          language: 'html',
+          code:
+              '<p style="color: red">a</p><script>setTimeout(() => '
+              "console.log(document.querySelector('p').outerHTML), 200)"
+              '</script>',
+        ),
+        checks: [
+          Check(
+            kind: 'computedStyleEquals',
+            label: 'Ya',
+            message: 'Belum',
+            args: {'selector': 'p', 'property': 'color', 'value': 'red'},
+          ),
+        ],
+      ),
+      linger: const Duration(milliseconds: 500),
+    );
+    expect(kept.texts, ['<p style="color: red">a</p>']);
+  });
+
+  test('a link inside the page keeps the page alive', () async {
+    for (final href in ['#', '#b', '#tidak-ada', 'https://example.com']) {
+      final r = await chromium.run(
+        SandboxJob(
+          CodeProgram(
+            language: 'html',
+            code:
+                '<a id="a" href="$href">x</a><div style="height:3000px"></div>'
+                '<p id="b">y</p><script>setTimeout(() => a.click(), 50);'
+                "setTimeout(() => console.log('hidup', scrollY > 0), 400)"
+                '</script>',
+          ),
+        ),
+        linger: const Duration(milliseconds: 800),
+      );
+      expect(r.texts, ['hidup ${href == '#b'}'], reason: href);
+    }
+  });
+
+  test('no peer connections, which the CSP would not stop', () async {
+    final r = await chromium.run(
+      const SandboxJob(
+        CodeProgram(
+          language: 'js',
+          code:
+              'console.log(typeof RTCPeerConnection, '
+              'typeof webkitRTCPeerConnection)',
+        ),
+      ),
+    );
+    expect(r.texts, ['undefined undefined']);
+  });
 }

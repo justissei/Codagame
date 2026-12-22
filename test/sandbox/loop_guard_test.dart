@@ -34,6 +34,7 @@ void main() {
       'async function f() { while (true) await null } f()',
       'x: while (true) { for (;;) continue x }',
       r'`${(() => { while (true) {} })()}`',
+      r'''if (0) /['"]/.test(1); while (true) {}''',
     ]) {
       final r = await run(code);
       expect(r.report.timedOut, isTrue, reason: code);
@@ -117,5 +118,29 @@ void main() {
     expect(r.console, hasLength(201));
     expect(r.texts[199], '199');
     expect(r.texts.last, 'Sisanya tidak ditampilkan, terlalu banyak baris.');
+  });
+
+  test('errors are shown even after too many lines', () async {
+    final loop = await run("while (true) console.log('a')");
+    expect(loop.texts, hasLength(202));
+    expect(loop.texts.last, loopMessage);
+
+    final broken = await run(
+      'for (let i = 0; i < 500; i++) console.log(i)\nx.y',
+    );
+    expect(broken.texts, hasLength(202));
+    expect(broken.texts.last, contains('x is not defined'));
+
+    final many = await run('for (let i = 0; i < 900; i++) console.error(i)');
+    expect(many.texts.length, lessThanOrEqualTo(201));
+  });
+
+  test('looping over something else names what the learner wrote', () async {
+    expect((await run('for (const x of 5) {}')).texts, [
+      'TypeError: 5 is not iterable',
+    ]);
+    expect((await run('let a; for (const x of a) {}')).texts, [
+      'TypeError: undefined is not iterable',
+    ]);
   });
 }

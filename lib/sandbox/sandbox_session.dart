@@ -27,6 +27,7 @@ class SandboxSession extends ChangeNotifier {
   final List<ConsoleLine> _console = [];
   Completer<SandboxReport?>? _pending;
   Timer? _timer;
+  bool _started = false;
   int _run = 0;
 
   // Shared, so a message from a replaced sandbox never matches a later run.
@@ -45,6 +46,7 @@ class SandboxSession extends ChangeNotifier {
     _finish(null);
     final done = _pending = Completer();
     final run = _run = ++_lastRun;
+    _started = false;
     rootBundle.loadString('assets/sandbox/harness.js').then((harness) {
       if (_pending != done) return;
       _timer = Timer(
@@ -60,7 +62,9 @@ class SandboxSession extends ChangeNotifier {
     switch (decodeMessage(raw, _run)) {
       case SandboxReady():
         _console.clear();
-        if (_pending != null) {
+        // Only the first time: a page that keeps reloading must not win time.
+        if (_pending != null && !_started) {
+          _started = true;
           _timer?.cancel();
           _timer = Timer(const Duration(seconds: 3), () {
             _console.add(const ConsoleLine(loopMessage, isError: true));

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/palette.dart';
 import 'markdown_text.dart';
+import 'side_scroll.dart';
 
 const _symbols = {
   '<': 'kurang dari',
@@ -53,8 +54,9 @@ class SymbolRow extends StatelessWidget {
     return TextFieldTapRegion(
       child: Material(
         color: p.tileEmpty,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        child: SideScroll(
+          color: p.tileEmpty,
+          padding: EdgeInsets.zero,
           child: Row(
             children: [
               for (final MapEntry(key: symbol, value: name) in _symbols.entries)

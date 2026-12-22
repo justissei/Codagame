@@ -122,6 +122,22 @@ void main() {
     expect(controller.text, names.values.join());
   });
 
+  testWidgets('the row shows that more symbols are hidden', (tester) async {
+    tester.view.physicalSize = const Size(384, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester);
+    await tester.pump();
+    final fade = find.descendant(
+      of: find.byType(SymbolRow),
+      matching: find.byKey(const ValueKey('code-more-fade')),
+    );
+    expect(fade, findsOneWidget);
+    await tester.ensureVisible(find.bySemanticsLabel('titik dua'));
+    await tester.pumpAndSettle();
+    expect(fade, findsNothing);
+  });
+
   testWidgets('a symbol on a long line stays in view', (tester) async {
     controller.text = 'x' * 200;
     await pump(tester);

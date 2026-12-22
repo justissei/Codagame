@@ -91,7 +91,7 @@ class CodeEditor extends StatelessWidget {
                 color: p.surface,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    minWidth: box.maxWidth - SideScroll.padding.horizontal,
+                    minWidth: box.maxWidth - SideScroll.codePadding.horizontal,
                   ),
                   child: IntrinsicWidth(child: field),
                 ),
