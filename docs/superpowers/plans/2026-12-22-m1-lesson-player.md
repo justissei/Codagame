@@ -242,7 +242,7 @@ Both are tested at ≥ 4.5 against `surface` and `ground` in each palette.
 
 - [ ] **Step 2: Run them.** Expected: FAIL.
 
-- [ ] **Step 3: Implement the screens and routes.** `main.dart` keeps compiling in this task by passing placeholder values is not allowed. Instead, Task 6 owns `main`. Until then, `main.dart` builds the router inside its own temporary `FutureBuilder`. Do Task 6 Step 3's loader now if that is simpler, and ledger the choice.
+- [ ] **Step 3: Implement the screens and routes.** `createRouter` now needs a course and a store, so `main.dart` gets a minimal loader here (load both, then build the app). Task 6 adds its loading and error UI.
 
 - [ ] **Step 4: Run all tests.** Expected: PASS.
 
