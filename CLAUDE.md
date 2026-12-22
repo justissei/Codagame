@@ -268,12 +268,13 @@ Kerjakan berurutan. Tiap milestone selesai kalau semua cek lolos dan `flutter te
 
 ### Skill wajib
 
-Tiga skill ini terpasang di `.claude/skills/` (ikut ter-commit, jadi sesi cloud dari HP juga punya) dan **selalu dipakai**:
+Empat skill ini terpasang di `.claude/skills/` (ikut ter-commit, jadi sesi cloud dari HP juga punya) dan **selalu dipakai**:
 
 - **ui-ux-pro-max** (`.claude/skills/ui-ux-pro-max/`, dari github.com/nextlevelbuilder/ui-ux-pro-max-skill): pakai tiap kali merancang, membangun, atau meninjau layar, komponen, warna, tipografi, atau tata letak.
 - **antislop** (`.claude/skills/antislop*/`, dari github.com/miqdadbadjuber/anti-slop): pakai tiap kali membuat atau mengubah UI, teks yang dilihat pengguna (termasuk isi pelajaran), atau komentar kode. Sertakan laporan PASS/FAIL-nya.
 - **ponytail** (`.claude/skills/ponytail*/`, dari github.com/DietrichGebert/ponytail): pakai tiap kali menulis, memperbaiki, merapikan, atau meninjau kode. Ambil perubahan terkecil yang menyelesaikan tugas secara penuh, tanpa fitur atau abstraksi yang tidak diminta. Tidak boleh memotong apa yang diminta di dokumen desain, validasi, keamanan, atau aksesibilitas.
-- Subagent yang mengerjakan tugas UI atau teks wajib diberi tahu untuk memakai ui-ux-pro-max dan antislop. Subagent yang menulis kode wajib diberi tahu untuk memakai ponytail.
+- **humanizer** (`.claude/skills/humanizer/`, dari github.com/blader/humanizer): pakai tiap kali menulis atau menyunting teks yang dibaca orang (isi pelajaran, teks di layar, README, PROGRESS.md, pesan ke pemilik proyek). Skill ini ditulis untuk bahasa Inggris; untuk teks Indonesia pakai polanya (pembuka bertele-tele, daftar tiga yang dipaksakan, bahasa jualan, kalimat penutup yang mengulang), bukan contoh kata Inggrisnya. Jangan ubah blok kode, isi soal, atau jawaban.
+- Subagent yang mengerjakan tugas UI atau teks wajib diberi tahu untuk memakai ui-ux-pro-max, antislop, dan humanizer. Subagent yang menulis kode wajib diberi tahu untuk memakai ponytail.
 - Arah desain (warna, font, gaya) ditulis di `DESIGN.md` di root; antislop membutuhkannya.
 
 ### Alur tiap sesi
