@@ -336,4 +336,57 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
   });
+
+  group('drop spots', () {
+    Future<void> tapIn(WidgetTester t, String code) async {
+      await t.tap(find.bySemanticsLabel('$code, ketuk untuk memasukkan'));
+      await t.pump();
+    }
+
+    Rect line(WidgetTester t, int n, String code) => t.getRect(
+      find.bySemanticsLabel('Baris $n: $code, ketuk untuk mengembalikan'),
+    );
+
+    testWidgets('a drop in the gap between lines lands there', (tester) async {
+      final calls = await pump(tester);
+      await tapIn(tester, '<p>');
+      await tapIn(tester, '</p>');
+      final gap = Offset(
+        line(tester, 1, '<p>').center.dx,
+        (line(tester, 1, '<p>').bottom + line(tester, 2, '</p>').top) / 2,
+      );
+      await holdAndDrag(tester, find.text('Halo'), gap);
+      expect(calls.last, ['a', 'b', 'c']);
+    });
+
+    testWidgets('a drop just above the first line lands first', (tester) async {
+      final calls = await pump(tester);
+      await tapIn(tester, '<p>');
+      final top = line(tester, 1, '<p>');
+      await holdAndDrag(
+        tester,
+        find.text('Halo'),
+        Offset(top.center.dx, top.top - 4),
+      );
+      expect(calls.last, ['b', 'a']);
+    });
+
+    testWidgets('the lifted copy stays where it was picked up', (tester) async {
+      await pump(tester, size: const Size(320, 640));
+      await tapIn(tester, '<p>');
+      await tester.pumpAndSettle(); // Measure after the bounce.
+      final source = line(tester, 1, '<p>');
+      final g = await tester.startGesture(source.center);
+      await tester.pump(const Duration(milliseconds: 400));
+      await g.moveBy(const Offset(0, 1));
+      await tester.pump();
+      final copy = tester.getRect(
+        find.byKey(const ValueKey('parsons-drag-feedback')),
+      );
+      expect(copy.left, closeTo(source.left, 2));
+      expect(copy.right, lessThanOrEqualTo(320));
+      await g.up();
+      await tester.pumpAndSettle();
+    });
+  });
 }

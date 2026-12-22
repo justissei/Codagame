@@ -40,6 +40,9 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
   ParsonsLine? _landed;
   int _lands = 0;
 
+  /// Where inside the lifted line the finger holds it.
+  Offset _grab = Offset.zero;
+
   @override
   void initState() {
     super.initState();
@@ -64,10 +67,15 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
     if (slot != _hoverSlot) setState(() => _hoverSlot = slot);
   }
 
+  /// Space above each answer line. It belongs to that line's drop target.
+  static const _gap = 8.0;
+
   /// Upper half of answer line [i] means the slot above it, lower half below.
-  int _slotAt(BuildContext box, int i, Offset global) {
+  /// [copy] is the top left of the lifted copy, so the finger is at + [_grab].
+  int _slotAt(BuildContext box, int i, Offset copy) {
     final r = box.findRenderObject()! as RenderBox;
-    return r.globalToLocal(global).dy < r.size.height / 2 ? i : i + 1;
+    final y = r.globalToLocal(copy + _grab).dy;
+    return y < (r.size.height + _gap) / 2 ? i : i + 1;
   }
 
   /// Puts [line] at [slot] of the answer; a drop that changes nothing is ignored.
@@ -91,7 +99,8 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
       data: line,
       delay: const Duration(milliseconds: 300),
       maxSimultaneousDrags: widget.locked ? 0 : 1,
-      dragAnchorStrategy: pointerDragAnchorStrategy,
+      dragAnchorStrategy: (d, context, position) =>
+          _grab = childDragAnchorStrategy(d, context, position),
       onDragStarted: HapticFeedback.selectionClick,
       onDragEnd: (_) => _hover(null),
       feedback: ConstrainedBox(
@@ -155,13 +164,16 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
         onAcceptWithDetails: (d) => _drop(d.data, _slotAt(box, i, d.offset)),
         onMove: (d) => _hover(_slotAt(box, i, d.offset)),
         onLeave: (_) => _hover(null),
-        builder: (context, _, _) => Stack(
-          clipBehavior: Clip.none,
-          children: [
-            _bounce(l, _draggable(l, piece)),
-            if (_hoverSlot == i) _slotBar(i, p),
-            if (last && _hoverSlot == i + 1) _slotBar(i + 1, p, below: true),
-          ],
+        builder: (context, _, _) => Padding(
+          padding: const EdgeInsets.fromLTRB(8, _gap, 8, 0),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              _bounce(l, _draggable(l, piece)),
+              if (_hoverSlot == i) _slotBar(i, p),
+              if (last && _hoverSlot == i + 1) _slotBar(i + 1, p, below: true),
+            ],
+          ),
         ),
       ),
     );
@@ -186,7 +198,9 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: _answer.isEmpty
+                  ? const EdgeInsets.all(8)
+                  : const EdgeInsets.only(bottom: 8),
               child: _answer.isEmpty
                   ? ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48),
@@ -201,10 +215,8 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final (i, l) in _answer.indexed) ...[
-                          if (i > 0) const SizedBox(height: 8),
+                        for (final (i, l) in _answer.indexed)
                           _answerLine(i, l, p),
-                        ],
                       ],
                     ),
             ),
