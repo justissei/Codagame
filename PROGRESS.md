@@ -16,7 +16,7 @@ Setup Flutter, lalu design system "Lantai tegel" (`DESIGN.md`), Beranda, dan men
 
 - Dicek di HP (Infinix X6853), mode gelap dan terang: main sampai selesai dengan satu jawaban salah, "Pelajaran berikutnya", tombol tutup dan tombol Back HP balik ke Beranda, progres tetap ada setelah aplikasi ditutup paksa.
 
-## M2: Susun baris, isian, petunjuk (branch `m2-tap-exercises`)
+## M2: Susun baris, isian, petunjuk (selesai, sudah di `main`)
 
 **Sudah:**
 - Latihan susun baris (`parsons`): ketuk baris untuk menyusun, ketuk lagi untuk mengembalikan. Semua urutan benar yang ditulis diterima, baris pengecoh ikut diacak.
@@ -33,6 +33,17 @@ Empat hal dibetulkan saat cek:
 - Nomor baris di soal susun tetap rapi saat kodenya turun ke baris kedua.
 - Kode di soal isian turun ke baris baru, jadi kotak kedua tidak terpotong di HP.
 
+## M2 rapikan (sudah di `main`)
+
+Permintaan pemilik setelah mencoba M2 di HP:
+- Petunjuk ditulis ulang supaya bisa dipahami tanpa harus ingat penjelasan sebelumnya. Dua soal "dari contoh tadi" sekarang menampilkan kodenya sendiri.
+- Kotak kode yang bisa digeser punya garis geser dan ujung kanan yang memudar.
+- Baris soal susun bisa ditahan lalu diseret: masuk ke kotak jawaban, pindah urutan, atau kembali ke bawah. Ketuk tetap jalan.
+- Efek pantul saat baris masuk (disetujui pemilik).
+- Dari review M2: soal susun tidak pernah dibuka dalam urutan yang sudah benar, layar menggulir ke pesan setelah Cek, dan petunjuk soal isian tidak lagi membocorkan jawaban.
+- Dari review akhir: baris yang dilepas di celah jatuh di celah itu, salinan baris tetap di bawah jari, garis geser terbaca di mode terang, dan enam petunjuk ditulis ulang.
+- 137 tes lolos. Sudah dicek di HP, mode gelap dan terang.
+
 **Langkah berikutnya:** M3: sandbox web dan native, `code_edit`, panel konsol, semua jenis `checks`.
 
 ## Cara coba di HP
@@ -42,6 +53,7 @@ Empat hal dibetulkan saat cek:
 3. Tutup aplikasinya lalu buka lagi: progresnya masih ada.
 4. Pelajaran 2, soal terakhir: isi kotak kosong dengan mengetuk potongan. Coba salah dulu, lalu ketuk "Minta petunjuk".
 5. Pelajaran 3, soal terakhir: susun baris kodenya. Satu baris adalah pengecoh dan tidak dipakai.
+6. Di soal yang sama, tahan sebuah baris sebentar sampai HP bergetar, lalu seret ke kotak jawaban. Garis berwarna menunjukkan tempat baris akan jatuh.
 
 ## Catatan untuk M3
 
@@ -53,4 +65,4 @@ Empat hal dibetulkan saat cek:
 
 ## Butuh dari pemilik
 
-- [ ] Setuju merge `m2-tap-exercises` ke `main`?
+Tidak ada untuk saat ini.

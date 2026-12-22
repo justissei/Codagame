@@ -167,6 +167,10 @@ class _LessonScreenState extends State<LessonScreen> {
     return [
       Semantics(header: true, child: Text(q.prompt, style: text.titleMedium)),
       const SizedBox(height: 16),
+      if (q case MultipleChoiceStep(:final code?)) ...[
+        CodeBlock(code),
+        const SizedBox(height: 16),
+      ],
       KeyedSubtree(
         key: ValueKey(_index),
         child: switch (q) {

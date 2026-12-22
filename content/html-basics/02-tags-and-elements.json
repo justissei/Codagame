@@ -14,7 +14,8 @@
       "id": "q1",
       "prompt": "Mana tag penutup untuk paragraf?",
       "hints": [
-        "Bandingkan dua tag di contoh kode tadi."
+        "Tag penutup tetap memakai tanda < dan >, sama seperti tag pembuka.",
+        "Bedanya, tag penutup punya satu tanda tambahan di depan nama tag."
       ],
       "choices": [
         {
@@ -41,7 +42,7 @@
       "id": "q2",
       "prompt": "Di elemen <p>Halo</p>, mana yang disebut isi?",
       "hints": [
-        "Ingat, tag sendiri tidak tampil di layar."
+        "Isi adalah bagian yang tampil di layar. Tag tidak ikut tampil."
       ],
       "choices": [
         {
@@ -64,8 +65,8 @@
       "id": "q3",
       "prompt": "Elemen <p>Halo belum lengkap. Apa yang kurang?",
       "hints": [
-        "Hitung ada berapa tag di kode itu.",
-        "Bandingkan dengan elemen lengkap di penjelasan tadi."
+        "Elemen yang lengkap punya dua tag: satu sebelum tulisan, satu sesudahnya.",
+        "Coba lihat bagian paling akhir dari kode <p>Halo."
       ],
       "choices": [
         {
@@ -89,7 +90,7 @@
       "prompt": "Lengkapi elemen ini supaya jadi paragraf yang utuh.",
       "hints": [
         "Tag pembuka dan tag penutup selalu memakai nama yang sama.",
-        "Lihat lagi contoh elemen paragraf di awal pelajaran ini."
+        "Nama tag paragraf diambil dari kata bahasa Inggris paragraph."
       ],
       "template": "<___>Aku suka belajar HTML.</___>",
       "tokens": [

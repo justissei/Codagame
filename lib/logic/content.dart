@@ -101,6 +101,7 @@ class MultipleChoiceStep extends Exercise {
     required this.hints,
     required this.choices,
     required this.answerId,
+    this.code,
   });
 
   factory MultipleChoiceStep._fromJson(Map<String, Object?> m, String p) {
@@ -127,6 +128,7 @@ class MultipleChoiceStep extends Exercise {
       hints: hints,
       choices: choices,
       answerId: answerId,
+      code: m['code'] == null ? null : _str(m, 'code', p),
     );
   }
 
@@ -138,6 +140,9 @@ class MultipleChoiceStep extends Exercise {
   final List<String> hints;
   final List<Choice> choices;
   final String answerId;
+
+  /// Optional code shown under the prompt, so the question stands alone.
+  final String? code;
 
   @override
   bool isCorrect(List<String> answer) =>
