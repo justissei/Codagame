@@ -1,0 +1,143 @@
+import 'package:codagame/logic/content.dart';
+import 'package:codagame/sandbox/sandbox_document.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/fake_sandbox.dart';
+import '../support/fixtures.dart';
+
+const _check = Check(
+  kind: 'tagsClosed',
+  label: 'Tag cocok',
+  message: 'Tag belum cocok',
+);
+
+const _fill = FillBlankStep(
+  id: 'f1',
+  prompt: 'Lengkapi?',
+  hints: ['Pembuka dan penutup sama.'],
+  template: '<___>Halo</p>',
+  tokens: ['h1', 'p'],
+  checks: [_check],
+  solution: ['p'],
+);
+
+Course _course(List<LessonStep> steps) => Course([
+  Chapter(
+    id: 'a',
+    title: 'Bab A',
+    description: 'Desc',
+    miniProject: 'Proyek',
+    lessons: [
+      Lesson(id: 'a/01', title: 'Satu', minutes: 3, xp: 10, steps: steps),
+    ],
+  ),
+]);
+
+FilledButton button(WidgetTester t) =>
+    t.widget<FilledButton>(find.byType(FilledButton));
+
+void main() {
+  /// Opens a fill_blank that runs code, fills it and taps Cek.
+  Future<List<FakeSandbox>> check(
+    WidgetTester tester, {
+    List<LessonStep> steps = const [_fill],
+  }) async {
+    final made = FakeSandbox.install();
+    await pumpApp(tester, '/lesson/a/01', course: _course(steps));
+    await tester.tap(find.bySemanticsLabel('p, ketuk untuk mengisi'));
+    await tester.pump();
+    await tester.tap(find.text('Cek jawaban'));
+    await tester.pump();
+    return made;
+  }
+
+  Future<void> answer(
+    WidgetTester tester,
+    FakeSandbox sandbox,
+    List<bool> passed, {
+    bool timedOut = false,
+  }) async {
+    sandbox
+      ..ready()
+      ..report(passed, timedOut: timedOut);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a passing run is right', (tester) async {
+    final made = await check(tester);
+    expect(made.single.hidden, isTrue);
+    expect(made.single.job['code'], '<p>Halo</p>');
+    expect(made.single.job['limitMs'], 2000);
+    expect(find.text('Mengecek...'), findsOneWidget);
+    expect(button(tester).onPressed, isNull);
+    await answer(tester, made.single, [true]);
+    expect(find.text('Benar!'), findsOneWidget);
+    expect(find.text('Lanjut'), findsOneWidget);
+  });
+
+  testWidgets('a failing run is a miss and offers a hint', (tester) async {
+    final made = await check(tester);
+    await answer(tester, made.single, [false]);
+    expect(find.text('Belum tepat, coba lagi.'), findsOneWidget);
+    expect(find.text('Minta petunjuk'), findsOneWidget);
+  });
+
+  testWidgets('an endless loop is explained', (tester) async {
+    final made = await check(tester);
+    await answer(tester, made.single, [true], timedOut: true);
+    expect(find.text(loopMessage), findsOneWidget);
+    expect(find.text('Benar!'), findsNothing);
+  });
+
+  testWidgets('a sandbox that never starts is not a miss', (tester) async {
+    await check(tester);
+    await tester.pump(const Duration(seconds: 11));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Hasilnya belum bisa dimuat. Coba cek sekali lagi.'),
+      findsOneWidget,
+    );
+    expect(find.text('Minta petunjuk'), findsNothing);
+    expect(button(tester).onPressed, isNotNull, reason: 'can try again');
+  });
+
+  testWidgets('an edit during a check drops its verdict', (tester) async {
+    final made = await check(tester);
+    await tester.tap(
+      find.bySemanticsLabel('Kotak 1: p, ketuk untuk mengosongkan'),
+    );
+    await tester.pump();
+    await answer(tester, made.single, [true]);
+    expect(find.text('Benar!'), findsNothing);
+    expect(find.text('Cek jawaban'), findsOneWidget);
+  });
+
+  testWidgets('closing during a check is safe', (tester) async {
+    final made = await check(tester);
+    await tester.tap(find.text('Mengecek...'), warnIfMissed: false);
+    await tester.pump();
+    expect(made.single.documents, hasLength(1));
+    await tester.tap(find.byTooltip('Tutup'));
+    await tester.pumpAndSettle();
+    expect(made.single.disposed, isTrue);
+    made.single
+      ..ready()
+      ..report([true]);
+    await tester.pump(const Duration(seconds: 20));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each step gets its own sandbox', (tester) async {
+    final made = await check(
+      tester,
+      steps: const [_fill, ExplainStep('Selesai.')],
+    );
+    await answer(tester, made.single, [true]);
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selesai.'), findsOneWidget);
+    expect(made.single.disposed, isTrue);
+    expect(made, hasLength(1));
+  });
+}

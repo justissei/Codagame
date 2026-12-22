@@ -110,7 +110,7 @@ type Exercise = {
 
 Jenis `checks` yang didukung di MVP:
 
-- **HTML/CSS:** `selectorExists` (misalnya ada `h1`), `textContains`, `attributeEquals`, `computedStyleEquals` (misalnya `color` pada `h1`), `elementCount`.
+- **HTML/CSS:** `selectorExists` (misalnya ada `h1`), `textContains`, `attributeEquals`, `computedStyleEquals` (misalnya `color` pada `h1`), `elementCount`, `tagsClosed` (tiap tag yang butuh penutup punya penutup yang cocok; browser diam-diam membetulkan tag yang salah, jadi check lain tidak bisa melihatnya).
 - **JavaScript:** `consoleOutputEquals`, `functionReturns` (panggil fungsi pengguna dengan argumen tertentu dan bandingkan hasilnya), `noErrors`.
 
 Setiap check punya pesan gagal yang ramah, misalnya "Belum ada judul `h1` di halamanmu".

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import '../theme/palette.dart';
+import 'side_scroll.dart';
 
 final _inline = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`');
 
@@ -24,8 +26,9 @@ List<InlineSpan> parseInline(String text, {required TextStyle code}) {
   return spans;
 }
 
-TextStyle _codeStyle(Palette p) =>
-    TextStyle(fontFamily: 'monospace', color: p.ink, fontSize: 14);
+/// The one style for code: samples and the editor share it.
+TextStyle codeStyle(Palette p) =>
+    TextStyle(fontFamily: codeFont, color: p.ink, fontSize: 14);
 
 /// Lesson prose: paragraphs split on blank lines, bold and inline code.
 class MarkdownText extends StatelessWidget {
@@ -36,7 +39,7 @@ class MarkdownText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
-    final code = _codeStyle(p).copyWith(backgroundColor: p.tileEmpty);
+    final code = codeStyle(p).copyWith(backgroundColor: p.tileEmpty);
     final paragraphs = markdown.split(RegExp(r'\n\s*\n'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,86 +58,21 @@ class MarkdownText extends StatelessWidget {
 }
 
 /// A code sample: flat field, monospace, scrolls sideways for long lines.
-class CodeBlock extends StatefulWidget {
+class CodeBlock extends StatelessWidget {
   const CodeBlock(this.code, {super.key});
 
   final String code;
 
   @override
-  State<CodeBlock> createState() => _CodeBlockState();
-}
-
-class _CodeBlockState extends State<CodeBlock> {
-  final _scroll = ScrollController();
-
-  /// True while code is hidden past the right edge.
-  bool _more = false;
-
-  bool _track(ScrollMetrics m) {
-    final more = m.extentAfter > 0.5;
-    if (more != _more) setState(() => _more = more);
-    return false;
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: ColoredBox(
         color: p.tileEmpty,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        child: Stack(
-          children: [
-            NotificationListener<ScrollMetricsNotification>(
-              onNotification: (n) => _track(n.metrics),
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (n) => _track(n.metrics),
-                // Visible bar and fade tell beginners the code scrolls sideways.
-                child: RawScrollbar(
-                  controller: _scroll,
-                  thumbVisibility: true,
-                  thumbColor: p.inkMuted,
-                  thickness: 4,
-                  radius: const Radius.circular(2),
-                  child: SingleChildScrollView(
-                    controller: _scroll,
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 18),
-                    child: Text(
-                      widget.code,
-                      style: _codeStyle(p).copyWith(height: 1.5),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (_more)
-              Positioned(
-                key: const ValueKey('code-more-fade'),
-                top: 0,
-                right: 0,
-                bottom: 0,
-                width: 40,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [p.tileEmpty.withValues(alpha: 0), p.tileEmpty],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        child: SideScroll(
+          color: p.tileEmpty,
+          child: Text(code, style: codeStyle(p).copyWith(height: 1.5)),
         ),
       ),
     );

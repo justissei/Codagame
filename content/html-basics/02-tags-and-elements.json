@@ -98,11 +98,22 @@
         "h1",
         "title"
       ],
-      "accepted": [
-        [
-          "p",
-          "p"
-        ]
+      "solution": [
+        "p",
+        "p"
+      ],
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "p",
+          "label": "Ada paragraf",
+          "message": "Belum ada paragraf p"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Tag pembuka dan penutup cocok",
+          "message": "Tag pembuka dan penutupnya belum cocok"
+        }
       ]
     }
   ]

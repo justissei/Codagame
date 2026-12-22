@@ -90,7 +90,7 @@ flutter analyze
 flutter test
 ```
 
-Ketiganya harus lolos.
+Ketiganya harus lolos. Tes pengecek kode memakai Chromium. Kalau belum ada: `sudo pacman -S chromium`.
 
 ## Dokumen lain
 
