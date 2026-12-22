@@ -8,14 +8,9 @@ import '../supabase/backend.dart';
 /// The learner's account on this device, and the traffic between the progress
 /// saved here and the server.
 class AccountSync extends ChangeNotifier {
-  AccountSync(
-    this._progress, {
-    Backend? backend,
-    required int Function(String lessonId) xpOf,
-  }) : _backend = backend,
-       _xpOf = xpOf {
+  AccountSync(this._progress, {this._backend, required this._xpOf}) {
     _progress.addListener(_progressChanged);
-    _authChanges = backend?.authChanges.listen((_) => notifyListeners());
+    _authChanges = _backend?.authChanges.listen((_) => notifyListeners());
   }
 
   final ProgressStore _progress;

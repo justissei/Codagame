@@ -77,3 +77,14 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Panel konsol paling tinggi 160 px** dan bisa digulir sendiri, supaya 200 baris log tidak mendorong hasil cek ke bawah.
 - **`webview_flutter_platform_interface` ditambah untuk tes saja.** Paket ini sudah ikut terpasang bersama `webview_flutter`. Tes butuh WebView tiruan, karena bug "Mengecek..." di Android tidak terlihat oleh tes yang memakai sandbox tiruan.
 - **Link `#` di preview digulir oleh harness,** tidak lewat alamat halaman. Pindah alamat bisa diblokir di Android, dan cara gulir bawaan browser ikut menggeser aplikasinya. Akibatnya `:target` di CSS tidak jalan di preview.
+
+## M4
+
+- **Library `supabase_flutter` 2.x.** Sudah disebut di `CLAUDE.md` bagian 4. Versi 3 masih prarilis (dicek 2026-12-23). Hanya `lib/supabase/supabase_backend.dart` yang memakainya, jadi pindah versi nanti cukup di satu file.
+- **Login pakai kode, bukan link.** Link di email membuka browser, bukan aplikasinya.
+- **Baru tabel `profiles` dan `lesson_progress`.** Empat tabel lain dibuat di milestone yang memakainya, supaya aturannya masih bisa berubah tanpa mengubah migrasi yang sudah jalan.
+- **Baris `profiles` dibuat oleh aplikasi saat sinkron pertama,** bukan oleh trigger. Trigger butuh fungsi yang melewati Row Level Security.
+- **Pelajaran yang sudah terkirim tidak bisa diubah atau dihapus pengguna.** Kalau dua perangkat menyelesaikan pelajaran yang sama, catatan yang pertama sampai yang dipakai.
+- **Tes Row Level Security ada di `supabase/tests/rls.sql`,** dijalankan langsung di database lalu dibatalkan. Supabase lokal butuh Docker, yang terlalu berat untuk laptop ini.
+- **Kunci publik bernama `SUPABASE_PUBLISHABLE_KEY`.** Kunci `anon` yang lama akan dihentikan Supabase.
+- **Tanpa kunci di `.env`, aplikasi jalan sebagai tamu** tanpa tombol login, jadi proyek ini tetap bisa dicoba tanpa akun Supabase.

@@ -67,7 +67,7 @@ Yang dibetulkan dari cek emulator dan tiga kali review:
 
 ## Cara coba di HP
 
-1. Colok HP (USB debugging nyala), lalu `flutter run` di folder proyek.
+1. Colok HP (USB debugging nyala), lalu `flutter run --dart-define-from-file=.env` di folder proyek.
 2. Di Beranda, ketuk "Lanjutkan pelajaran", kerjakan sampai "Pelajaran selesai!", lalu "Balik ke beranda". Ubin pertama terpasang dan XP jadi 10.
 3. Tutup aplikasinya lalu buka lagi: progresnya masih ada.
 4. Pelajaran 2, soal terakhir: isi kotak kosong dengan mengetuk potongan. Coba salah dulu, lalu ketuk "Minta petunjuk".

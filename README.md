@@ -49,10 +49,12 @@ Dibangun pakai Flutter, jadi satu kode jalan di Android dan web.
 
 Ambil dependensi dulu: `flutter pub get`.
 
+Lalu buat file kunci Supabase (cukup sekali): `cp .env.example .env`, dan isi dua barisnya. File `.env` tidak ikut ter-commit. Perintah `flutter run` tanpa `--dart-define-from-file=.env` tetap jalan, tapi aplikasinya tidak punya login.
+
 **Di browser:**
 
 ```sh
-flutter run -d chrome
+flutter run -d chrome --dart-define-from-file=.env
 ```
 
 **Di HP Android lewat kabel:**
@@ -61,14 +63,14 @@ flutter run -d chrome
 2. Di Opsi pengembang, nyalakan "USB debugging".
 3. Colok HP ke laptop, izinkan saat HP bertanya.
 4. Cek HP terbaca: `flutter devices`
-5. Jalankan: `flutter run`
+5. Jalankan: `flutter run --dart-define-from-file=.env`
 
 **Di HP tanpa kabel (wireless debugging, Android 11 ke atas):** nyalakan "Wireless debugging" di Opsi pengembang, pilih "Pair device with pairing code", lalu:
 
 ```sh
 adb pair IP:PORT_PAIRING      # masukkan kode dari HP
 adb connect IP:PORT           # port yang tampil di layar Wireless debugging
-flutter run
+flutter run --dart-define-from-file=.env
 ```
 
 **Di emulator Android (tanpa HP):** pasang sekali:
@@ -78,7 +80,7 @@ sdkmanager "emulator" "system-images;android-36;google_apis;x86_64"
 avdmanager create avd -n codagame_pixel -k "system-images;android-36;google_apis;x86_64" -d pixel_7
 ```
 
-Lalu di VS Code: klik nama perangkat di pojok kanan bawah, pilih `codagame_pixel`, tekan F5. Atau dari terminal: `flutter emulators --launch codagame_pixel`, lalu `flutter run`. Boot pertama lambat dan kadang muncul "System UI isn't responding"; pilih "Wait".
+Lalu di VS Code: klik nama perangkat di pojok kanan bawah, pilih `codagame_pixel`, tekan F5. Atau dari terminal: `flutter emulators --launch codagame_pixel`, lalu `flutter run --dart-define-from-file=.env`. Boot pertama lambat dan kadang muncul "System UI isn't responding"; pilih "Wait".
 
 Saat aplikasi jalan, tekan `r` untuk hot reload (perubahan langsung muncul) dan `R` untuk restart penuh.
 

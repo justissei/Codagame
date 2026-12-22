@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Signing in and syncing. The debug and profile manifests have it too. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="codagame"
         android:name="${applicationName}"

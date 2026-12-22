@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'logic/content.dart';
+import 'logic/sync.dart';
 import 'router.dart';
 import 'store/progress_store.dart';
+import 'supabase/backend.dart';
+import 'supabase/supabase_backend.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette.dart';
 
@@ -25,13 +30,44 @@ void main() {
   runApp(const CodagameApp());
 }
 
-Future<(Course, ProgressStore)> _loadFromAssets() async =>
-    (await loadCourse(rootBundle.loadString), await ProgressStore.load());
+typedef Loaded = (Course, ProgressStore, AccountSync);
+
+Future<Loaded> _loadFromAssets() async {
+  final course = await loadCourse(rootBundle.loadString);
+  final progress = await ProgressStore.load();
+  return (
+    course,
+    progress,
+    await openAccount(course, progress, connectBackend),
+  );
+}
+
+/// Accounts are extra: when the server client fails or stalls, the app opens
+/// without them. The first sync runs in the background.
+Future<AccountSync> openAccount(
+  Course course,
+  ProgressStore progress,
+  Future<Backend?> Function() connect,
+) async {
+  Backend? backend;
+  try {
+    backend = await connect().timeout(const Duration(seconds: 3));
+  } catch (e) {
+    debugPrint('Accounts are unavailable: $e');
+  }
+  final account = AccountSync(
+    progress,
+    backend: backend,
+    xpOf: (id) => course.lessonById(id)?.xp ?? 0,
+  );
+  unawaited(account.sync());
+  return account;
+}
 
 class CodagameApp extends StatefulWidget {
   const CodagameApp({super.key, this.load = _loadFromAssets});
 
-  final Future<(Course, ProgressStore)> Function() load;
+  final Future<Loaded> Function() load;
 
   @override
   State<CodagameApp> createState() => _CodagameAppState();
@@ -39,6 +75,8 @@ class CodagameApp extends StatefulWidget {
 
 class _CodagameAppState extends State<CodagameApp> {
   GoRouter? _router;
+  AccountSync? _account;
+  late final AppLifecycleListener _lifecycle;
   bool _failed = false;
   // The address the app was opened at (a web link); kept for the router,
   // because the loading screen below would otherwise reset it to "/".
@@ -47,17 +85,19 @@ class _CodagameAppState extends State<CodagameApp> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => _account?.sync());
     widget.load().then(
       (loaded) {
-        final (course, progress) = loaded;
+        final (course, progress, account) = loaded;
         if (mounted) {
-          setState(
-            () => _router = createRouter(
+          setState(() {
+            _account = account;
+            _router = createRouter(
               initialLocation: _start,
               course: course,
               progress: progress,
-            ),
-          );
+            );
+          });
         }
       },
       onError: (Object e, StackTrace s) {
@@ -65,6 +105,12 @@ class _CodagameAppState extends State<CodagameApp> {
         if (mounted) setState(() => _failed = true);
       },
     );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   @override
