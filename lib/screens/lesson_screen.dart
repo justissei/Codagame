@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
+import '../exercises/fill_blank_exercise.dart';
+import '../exercises/multiple_choice_exercise.dart';
+import '../exercises/parsons_exercise.dart';
 import '../widgets/markdown_text.dart';
 
 /// Plays one lesson step by step; stores it as finished on the last step.
@@ -19,23 +22,44 @@ class LessonScreen extends StatefulWidget {
 
 class _LessonScreenState extends State<LessonScreen> {
   int _index = 0;
-  String? _picked;
+  List<String>? _answer;
   bool? _correct;
+  bool _missedOnce = false;
+  int _hintsShown = 0;
   bool _finishing = false;
+  final _endKey = GlobalKey();
+
+  /// Brings the feedback and hint button into view on short screens.
+  void _showEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final end = _endKey.currentContext;
+    if (end != null && end.mounted) Scrollable.ensureVisible(end, alignment: 1);
+  });
 
   LessonStep get _step => widget.lesson.steps[_index];
   bool get _isLast => _index == widget.lesson.steps.length - 1;
 
   void _close() => context.canPop() ? context.pop() : context.go('/');
 
-  void _check(MultipleChoiceStep q) =>
-      setState(() => _correct = _picked == q.answerId);
+  void _check(Exercise q) {
+    setState(() {
+      _correct = q.isCorrect(_answer!);
+      if (!_correct!) _missedOnce = true;
+    });
+    _showEnd();
+  }
+
+  void _answered(List<String>? answer) => setState(() {
+    _answer = answer;
+    _correct = null;
+  });
 
   Future<void> _next() async {
     if (!_isLast) {
       setState(() {
         _index++;
-        _picked = null;
+        _answer = null;
+        _missedOnce = false;
+        _hintsShown = 0;
         _correct = null;
       });
       return;
@@ -54,10 +78,10 @@ class _LessonScreenState extends State<LessonScreen> {
 
     final (String label, VoidCallback? onPressed) = switch (step) {
       ExplainStep() => ('Lanjut', _next),
-      MultipleChoiceStep() when _correct == true => ('Lanjut', _next),
-      MultipleChoiceStep() => (
+      Exercise() when _correct == true => ('Lanjut', _next),
+      Exercise() => (
         'Cek jawaban',
-        _picked == null ? null : () => _check(step),
+        _answer == null ? null : () => _check(step),
       ),
     };
 
@@ -92,30 +116,36 @@ class _LessonScreenState extends State<LessonScreen> {
                   ),
                 ),
                 Expanded(
-                  child: ListView(
+                  // Builds every child (unlike ListView) so the end can be
+                  // scrolled into view; keyed so each step starts at the top.
+                  child: SingleChildScrollView(
+                    key: ValueKey(_index),
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                    children: [
-                      if (_index == 0) ...[
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            widget.lesson.title,
-                            style: text.headlineSmall,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_index == 0) ...[
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              widget.lesson.title,
+                              style: text.headlineSmall,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      ...switch (step) {
-                        ExplainStep(:final markdown, :final code) => [
-                          MarkdownText(markdown),
-                          if (code != null) ...[
-                            const SizedBox(height: 16),
-                            CodeBlock(code),
-                          ],
+                          const SizedBox(height: 16),
                         ],
-                        MultipleChoiceStep() => _question(step, p, text),
-                      },
-                    ],
+                        ...switch (step) {
+                          ExplainStep(:final markdown, :final code) => [
+                            MarkdownText(markdown),
+                            if (code != null) ...[
+                              const SizedBox(height: 16),
+                              CodeBlock(code),
+                            ],
+                          ],
+                          Exercise() => _question(step, p, text),
+                        },
+                      ],
+                    ),
                   ),
                 ),
                 Padding(
@@ -130,70 +160,72 @@ class _LessonScreenState extends State<LessonScreen> {
     );
   }
 
-  List<Widget> _question(MultipleChoiceStep q, Palette p, TextTheme text) => [
-    Semantics(header: true, child: Text(q.prompt, style: text.titleMedium)),
-    const SizedBox(height: 16),
-    for (final c in q.choices) ...[
-      _ChoiceTile(
-        text: c.text,
-        selected: _picked == c.id,
-        // Locked once answered right, so the result stays readable.
-        onTap: _correct == true
-            ? null
-            : () => setState(() {
-                _picked = c.id;
-                _correct = null;
-              }),
+  List<Widget> _question(Exercise q, Palette p, TextTheme text) {
+    // Locked once answered right, so the result stays readable.
+    final locked = _correct == true;
+    final hintsLeft = _missedOnce && !locked && _hintsShown < q.hints.length;
+    return [
+      Semantics(header: true, child: Text(q.prompt, style: text.titleMedium)),
+      const SizedBox(height: 16),
+      KeyedSubtree(
+        key: ValueKey(_index),
+        child: switch (q) {
+          MultipleChoiceStep() => MultipleChoiceExercise(
+            step: q,
+            locked: locked,
+            onChanged: _answered,
+          ),
+          ParsonsStep() => ParsonsExercise(
+            step: q,
+            locked: locked,
+            onChanged: _answered,
+          ),
+          FillBlankStep() => FillBlankExercise(
+            step: q,
+            locked: locked,
+            onChanged: _answered,
+          ),
+        },
       ),
-      const SizedBox(height: 8),
-    ],
-    if (_correct != null) ...[
-      const SizedBox(height: 8),
-      _Feedback(correct: _correct!, color: _correct! ? p.success : p.error),
-    ],
-  ];
-}
-
-class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile({
-    required this.text,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String text;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(6),
-      side: BorderSide(
-        color: selected ? p.action : Colors.transparent,
-        width: 2,
-      ),
-    );
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: selected,
-      child: Material(
-        color: p.surface,
-        shape: shape,
-        child: InkWell(
-          customBorder: shape,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
-            ),
+      if (_correct != null) ...[
+        const SizedBox(height: 16),
+        _Feedback(correct: _correct!, color: _correct! ? p.success : p.error),
+      ],
+      if (_hintsShown > 0)
+        Semantics(
+          liveRegion: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, h) in q.hints.take(_hintsShown).indexed) ...[
+                const SizedBox(height: 16),
+                Text(
+                  'Petunjuk ${i + 1}',
+                  style: text.bodySmall!.copyWith(color: p.inkMuted),
+                ),
+                const SizedBox(height: 4),
+                Text(h, style: text.bodyMedium),
+              ],
+            ],
           ),
         ),
-      ),
-    );
+      if (hintsLeft) ...[
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            // No side padding, so the label lines up with the text above.
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: () {
+              setState(() => _hintsShown++);
+              _showEnd();
+            },
+            child: const Text('Minta petunjuk'),
+          ),
+        ),
+      ],
+      SizedBox(key: _endKey),
+    ];
   }
 }
 

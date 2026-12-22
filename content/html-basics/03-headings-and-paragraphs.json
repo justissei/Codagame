@@ -1,7 +1,7 @@
 {
   "id": "html-basics/03-headings-and-paragraphs",
   "title": "Judul dan paragraf",
-  "minutes": 3,
+  "minutes": 4,
   "xp": 10,
   "steps": [
     {
@@ -83,6 +83,45 @@
         }
       ],
       "answerId": "b"
+    },
+    {
+      "kind": "parsons",
+      "id": "q4",
+      "prompt": "Susun baris kode ini: judul di paling atas, lalu dua paragraf di bawahnya.",
+      "hints": [
+        "Judul utama biasanya ditaruh paling atas.",
+        "Ada satu baris yang memakai tag paragraf untuk judul. Baris itu tidak dipakai."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "<h1>Catatan Belajar</h1>"
+        },
+        {
+          "id": "b",
+          "code": "<p>Hari ini aku kenal tag h1 dan p.</p>"
+        },
+        {
+          "id": "c",
+          "code": "<p>Ternyata menulis HTML tidak sesulit itu.</p>"
+        },
+        {
+          "id": "d",
+          "code": "<p>Catatan Belajar</p>"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        [
+          "a",
+          "c",
+          "b"
+        ]
+      ]
     }
   ]
 }

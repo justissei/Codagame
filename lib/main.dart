@@ -34,6 +34,9 @@ class CodagameApp extends StatefulWidget {
 class _CodagameAppState extends State<CodagameApp> {
   GoRouter? _router;
   bool _failed = false;
+  // The address the app was opened at (a web link); kept for the router,
+  // because the loading screen below would otherwise reset it to "/".
+  final _start = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
 
   @override
   void initState() {
@@ -43,7 +46,11 @@ class _CodagameAppState extends State<CodagameApp> {
         final (course, progress) = loaded;
         if (mounted) {
           setState(
-            () => _router = createRouter(course: course, progress: progress),
+            () => _router = createRouter(
+              initialLocation: _start,
+              course: course,
+              progress: progress,
+            ),
           );
         }
       },
@@ -73,7 +80,8 @@ class _CodagameAppState extends State<CodagameApp> {
       theme: theme,
       darkTheme: darkTheme,
       themeMode: ThemeMode.system,
-      home: _failed ? const _LoadError() : const _Loading(),
+      // No navigator here, so the start address is left for the router.
+      builder: (_, _) => _failed ? const _LoadError() : const _Loading(),
     );
   }
 }

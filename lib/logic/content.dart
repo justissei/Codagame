@@ -49,6 +49,8 @@ sealed class LessonStep {
         m['code'] == null ? null : _str(m, 'code', p),
       ),
       'multiple_choice' => MultipleChoiceStep._fromJson(m, p),
+      'parsons' => ParsonsStep._fromJson(m, p),
+      'fill_blank' => FillBlankStep._fromJson(m, p),
       final kind => _fail('${p}kind', 'unsupported kind "$kind"'),
     };
   }
@@ -60,7 +62,39 @@ class ExplainStep extends LessonStep {
   final String? code;
 }
 
-class MultipleChoiceStep extends LessonStep {
+/// A step the learner answers. Every answer is a list of ids or tokens.
+sealed class Exercise extends LessonStep {
+  const Exercise();
+  String get id;
+  String get prompt;
+  List<String> get hints;
+  bool isCorrect(List<String> answer);
+}
+
+List<String> _hints(Map<String, Object?> m, String p) {
+  final hints = _strings(m, 'hints', p);
+  if (hints.isEmpty || hints.length > 3) {
+    _fail('${p}hints', 'needs 1 to 3 hints');
+  }
+  return hints;
+}
+
+/// String lists of a list field, e.g. `solutions` or `accepted`.
+List<List<String>> _stringLists(Map<String, Object?> m, String key, String p) =>
+    [
+      for (final (i, v) in _list(m, key, p).indexed)
+        v is List<Object?> && v.every((e) => e is String)
+            ? v.cast<String>()
+            : _fail('$p$key[$i]', 'must be a list of strings'),
+    ];
+
+bool _oneOf(List<List<String>> options, List<String> answer) =>
+    options.any((o) => _same(o, answer));
+
+bool _same(List<String> a, List<String> b) =>
+    a.length == b.length && a.indexed.every((e) => b[e.$1] == e.$2);
+
+class MultipleChoiceStep extends Exercise {
   const MultipleChoiceStep({
     required this.id,
     required this.prompt,
@@ -70,10 +104,7 @@ class MultipleChoiceStep extends LessonStep {
   });
 
   factory MultipleChoiceStep._fromJson(Map<String, Object?> m, String p) {
-    final hints = _strings(m, 'hints', p);
-    if (hints.isEmpty || hints.length > 3) {
-      _fail('${p}hints', 'needs 1 to 3 hints');
-    }
+    final hints = _hints(m, p);
     final choices = [
       for (final (i, c) in _list(m, 'choices', p).indexed)
         () {
@@ -99,11 +130,155 @@ class MultipleChoiceStep extends LessonStep {
     );
   }
 
+  @override
   final String id;
+  @override
   final String prompt;
+  @override
   final List<String> hints;
   final List<Choice> choices;
   final String answerId;
+
+  @override
+  bool isCorrect(List<String> answer) =>
+      answer.length == 1 && answer.single == answerId;
+}
+
+class ParsonsLine {
+  const ParsonsLine(this.id, this.code);
+  final String id;
+  final String code;
+}
+
+/// Lines to put in order. Lines in no solution are distractors.
+class ParsonsStep extends Exercise {
+  const ParsonsStep({
+    required this.id,
+    required this.prompt,
+    required this.hints,
+    required this.lines,
+    required this.solutions,
+  });
+
+  factory ParsonsStep._fromJson(Map<String, Object?> m, String p) {
+    final hints = _hints(m, p);
+    final lines = [
+      for (final (i, l) in _list(m, 'lines', p).indexed)
+        () {
+          final lm = _map(l, '${p}lines[$i]');
+          final lp = '${p}lines[$i].';
+          return ParsonsLine(_str(lm, 'id', lp), _str(lm, 'code', lp));
+        }(),
+    ];
+    final ids = lines.map((l) => l.id).toSet();
+    if (lines.length < 2 || ids.length != lines.length) {
+      _fail('${p}lines', 'needs at least 2 lines with unique ids');
+    }
+    final solutions = _stringLists(m, 'solutions', p);
+    if (solutions.isEmpty) _fail('${p}solutions', 'needs at least 1 order');
+    for (final (i, s) in solutions.indexed) {
+      if (s.isEmpty || s.toSet().length != s.length || !ids.containsAll(s)) {
+        _fail('${p}solutions[$i]', 'must use known line ids, each once');
+      }
+    }
+    // Group solutions by the lines they use: if every ordering of one group
+    // is a solution, any shuffle already reads as solved.
+    final bySet = <String, Set<String>>{};
+    for (final s in solutions) {
+      (bySet[([...s]..sort()).join('\u0000')] ??= {}).add(s.join('\u0000'));
+    }
+    for (final entry in bySet.entries) {
+      var orderings = 1;
+      for (var k = 2; k <= entry.key.split('\u0000').length; k++) {
+        orderings *= k;
+      }
+      if (entry.value.length >= orderings) {
+        _fail('${p}solutions', 'every order is correct, nothing to solve');
+      }
+    }
+    return ParsonsStep(
+      id: _str(m, 'id', p),
+      prompt: _str(m, 'prompt', p),
+      hints: hints,
+      lines: lines,
+      solutions: solutions,
+    );
+  }
+
+  @override
+  final String id;
+  @override
+  final String prompt;
+  @override
+  final List<String> hints;
+  final List<ParsonsLine> lines;
+  final List<List<String>> solutions;
+
+  @override
+  bool isCorrect(List<String> answer) => _oneOf(solutions, answer);
+
+  /// Whether [order] already reads as a solution once unused lines are skipped.
+  bool readsSolved(List<String> order) => solutions.any(
+    (s) => _same([
+      for (final id in order)
+        if (s.contains(id)) id,
+    ], s),
+  );
+}
+
+/// Code with `___` blanks filled by tapping tokens.
+class FillBlankStep extends Exercise {
+  const FillBlankStep({
+    required this.id,
+    required this.prompt,
+    required this.hints,
+    required this.template,
+    required this.tokens,
+    required this.accepted,
+  });
+
+  factory FillBlankStep._fromJson(Map<String, Object?> m, String p) {
+    final hints = _hints(m, p);
+    final template = _str(m, 'template', p);
+    final blanks = blank.allMatches(template).length;
+    if (blanks == 0) _fail('${p}template', 'needs at least 1 ___ blank');
+    final tokens = _strings(m, 'tokens', p);
+    if (tokens.length < 2 || tokens.toSet().length != tokens.length) {
+      _fail('${p}tokens', 'needs at least 2 unique tokens');
+    }
+    final accepted = _stringLists(m, 'accepted', p);
+    if (accepted.isEmpty) _fail('${p}accepted', 'needs at least 1 fill');
+    for (final (i, a) in accepted.indexed) {
+      if (a.length != blanks || !a.every(tokens.contains)) {
+        _fail('${p}accepted[$i]', 'needs one known token per blank');
+      }
+    }
+    return FillBlankStep(
+      id: _str(m, 'id', p),
+      prompt: _str(m, 'prompt', p),
+      hints: hints,
+      template: template,
+      tokens: tokens,
+      accepted: accepted,
+    );
+  }
+
+  static const blank = '___';
+
+  @override
+  final String id;
+  @override
+  final String prompt;
+  @override
+  final List<String> hints;
+  final String template;
+  final List<String> tokens;
+  final List<List<String>> accepted;
+
+  int get blankCount => blank.allMatches(template).length;
+
+  @override
+  bool isCorrect(List<String> answer) => _oneOf(accepted, answer);
 }
 
 class Lesson {
