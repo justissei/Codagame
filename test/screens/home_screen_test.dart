@@ -13,21 +13,50 @@ Future<void> pumpHome(
 }) => pumpApp(tester, '/', size: size, textScale: textScale, mode: mode);
 
 void main() {
-  testWidgets('home shows sketch copy', (tester) async {
+  testWidgets('fresh start points at first lesson', (tester) async {
     await pumpHome(tester);
-    for (final text in [
-      'Codagame',
-      'Judul dan paragraf',
-      'Lanjutkan pelajaran',
-      '3 dari 10 selesai',
-      'CSS dasar',
-      'JavaScript dasar',
-    ]) {
-      expect(find.text(text), findsOneWidget, reason: text);
-    }
-    expect(find.text('Belum mulai'), findsNWidgets(2));
-    expect(find.text('HTML dasar · Pelajaran 4 · 4 menit'), findsOneWidget);
-    expect(find.textContaining('kemarin'), findsNothing);
+    expect(find.text('Pelajaran satu'), findsOneWidget);
+    expect(find.text('Bab A · Pelajaran 1 · 3 menit'), findsOneWidget);
+    expect(find.text('0 XP'), findsOneWidget);
+    expect(find.text('0 dari 2 selesai'), findsOneWidget);
+    expect(find.text('Segera hadir'), findsOneWidget);
+    expect(find.textContaining('hari'), findsNothing, reason: 'no streak yet');
+  });
+
+  testWidgets('after one lesson the floor advances', (tester) async {
+    await pumpApp(tester, '/', progress: await testStore({'a/01-one'}));
+    expect(find.text('Pelajaran dua'), findsOneWidget);
+    expect(find.text('10 XP'), findsOneWidget);
+    expect(find.text('1 dari 2 selesai'), findsOneWidget);
+  });
+
+  testWidgets('all done shows finished panel', (tester) async {
+    await pumpApp(
+      tester,
+      '/',
+      progress: await testStore({'a/01-one', 'a/02-two'}),
+    );
+    expect(find.text('Semua pelajaran yang ada sudah selesai'), findsOneWidget);
+    expect(find.text('Lanjutkan pelajaran'), findsNothing);
+    expect(find.text('2 dari 2 selesai'), findsOneWidget);
+  });
+
+  testWidgets('finishing a lesson updates Beranda', (tester) async {
+    await pumpHome(tester);
+    await tester.tap(find.text('Lanjutkan pelajaran'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Benar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cek jawaban'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Balik ke beranda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pelajaran dua'), findsOneWidget);
+    expect(find.text('1 dari 2 selesai'), findsOneWidget);
   });
 
   testWidgets('tile floor stays at most 360 wide on desktop', (tester) async {
