@@ -13,8 +13,8 @@
       "id": "q1",
       "prompt": "HTML dipakai untuk apa?",
       "hints": [
-        "Ingat lagi tugas HTML yang disebut di penjelasan tadi.",
-        "Pikirkan apa yang dibaca browser sebelum menampilkan halaman."
+        "HTML bukan bahasa untuk berhitung.",
+        "Kode HTML dibaca oleh browser di HP atau laptopmu, bukan disimpan di server."
       ],
       "choices": [
         {
@@ -40,9 +40,10 @@
     {
       "kind": "multiple_choice",
       "id": "q2",
-      "prompt": "Dari contoh tadi, apa yang tampil di layar browser?",
+      "prompt": "Kalau kode ini dibuka di browser, apa yang tampil di layar?",
+      "code": "<h1>Halo, dunia!</h1>\n<p>Ini halaman pertamaku.</p>",
       "hints": [
-        "Baca lagi kalimat terakhir di penjelasan sebelumnya."
+        "Kata di dalam tanda < dan > adalah perintah untuk browser, bukan untuk dibaca orang."
       ],
       "choices": [
         {
