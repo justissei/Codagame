@@ -89,7 +89,7 @@
       "prompt": "Lengkapi elemen ini supaya jadi paragraf yang utuh.",
       "hints": [
         "Tag pembuka dan tag penutup selalu memakai nama yang sama.",
-        "Nama tag untuk paragraf cuma satu huruf."
+        "Lihat lagi contoh elemen paragraf di awal pelajaran ini."
       ],
       "template": "<___>Aku suka belajar HTML.</___>",
       "tokens": [
