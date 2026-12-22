@@ -18,6 +18,8 @@ class CodeEditor extends StatelessWidget {
   final FocusNode focusNode;
   final bool readOnly;
 
+  static final _padding = SideScroll.codePadding.copyWith(left: 4);
+
   /// Taps beside the field: the line numbers and the empty edge.
   void _open() {
     focusNode.requestFocus();
@@ -77,7 +79,8 @@ class CodeEditor extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 12, top: 12),
+              // The gap on the right stays when the code scrolls.
+              padding: const EdgeInsets.fromLTRB(12, 12, 8, 0),
               child: ExcludeSemantics(
                 child: ValueListenableBuilder(
                   valueListenable: controller,
@@ -100,11 +103,11 @@ class CodeEditor extends StatelessWidget {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, box) => SideScroll(
+                  padding: _padding,
                   color: p.surface,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minWidth:
-                          box.maxWidth - SideScroll.codePadding.horizontal,
+                      minWidth: box.maxWidth - _padding.horizontal,
                     ),
                     child: IntrinsicWidth(child: field),
                   ),

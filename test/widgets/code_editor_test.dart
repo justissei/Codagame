@@ -1,6 +1,7 @@
 import 'package:codagame/theme/app_theme.dart';
 import 'package:codagame/theme/palette.dart';
 import 'package:codagame/widgets/code_editor.dart';
+import 'package:codagame/widgets/side_scroll.dart';
 import 'package:codagame/widgets/symbol_row.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -195,6 +196,21 @@ void main() {
       }
     });
   }
+
+  testWidgets('scrolled code stays clear of the line numbers', (tester) async {
+    controller.text = 'x' * 200;
+    await pump(tester);
+    final number = tester.getRect(
+      find.descendant(of: find.byType(CodeEditor), matching: find.text('1')),
+    );
+    final code = tester.getRect(
+      find.descendant(
+        of: find.byType(CodeEditor),
+        matching: find.byType(SideScroll),
+      ),
+    );
+    expect(code.left - number.right, greaterThanOrEqualTo(8));
+  });
 
   testWidgets('new lines get a number', (tester) async {
     await pump(tester);
