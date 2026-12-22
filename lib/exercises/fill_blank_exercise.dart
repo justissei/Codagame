@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import 'tap_piece.dart';
 
@@ -47,7 +48,7 @@ class _FillBlankExerciseState extends State<FillBlankExercise> {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final code = Theme.of(context).textTheme.bodyMedium!
-        .copyWith(fontFamily: 'monospace', fontSize: 14);
+        .copyWith(fontFamily: codeFont, fontSize: 14);
     final locked = widget.locked;
     var blank = 0;
     final rows = [

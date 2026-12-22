@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import 'side_scroll.dart';
 
@@ -27,7 +28,7 @@ List<InlineSpan> parseInline(String text, {required TextStyle code}) {
 
 /// The one style for code: samples and the editor share it.
 TextStyle codeStyle(Palette p) =>
-    TextStyle(fontFamily: 'monospace', color: p.ink, fontSize: 14);
+    TextStyle(fontFamily: codeFont, color: p.ink, fontSize: 14);
 
 /// Lesson prose: paragraphs split on blank lines, bold and inline code.
 class MarkdownText extends StatelessWidget {

@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
 
+/// For everything the learner reads or types as code.
+const codeFont = 'Atkinson Hyperlegible Mono';
+
 /// Material 3 theme for one Lantai tegel palette: flat, no elevation.
 ThemeData buildTheme(Palette p, Brightness b) {
   TextStyle style(double size, FontWeight weight, Color color) => TextStyle(

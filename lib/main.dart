@@ -10,11 +10,17 @@ import 'theme/app_theme.dart';
 import 'theme/palette.dart';
 
 void main() {
-  // The bundled Lexend font is OFL licensed; ship its licence text.
+  // The bundled fonts are OFL licensed; ship their licence texts.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
       'Lexend',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(
+      [codeFont],
+      await rootBundle.loadString(
+        'assets/fonts/OFL-AtkinsonHyperlegibleMono.txt',
+      ),
+    );
   });
   runApp(const CodagameApp());
 }

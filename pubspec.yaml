@@ -94,6 +94,7 @@ flutter:
   # see https://flutter.dev/to/font-from-package
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/OFL-AtkinsonHyperlegibleMono.txt
     - assets/sandbox/harness.js
     - content/
     - content/html-basics/
@@ -108,3 +109,6 @@ flutter:
           weight: 500
         - asset: assets/fonts/Lexend-SemiBold.ttf
           weight: 600
+    - family: Atkinson Hyperlegible Mono
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegibleMono-Regular.ttf
