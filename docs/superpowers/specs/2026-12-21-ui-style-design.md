@@ -1,6 +1,6 @@
 # Codagame UI style: "Lantai tegel"
 
-Date: 2026-12-21. Status: waiting for owner approval. Feeds M0b (design system).
+Date: 2026-12-21. Status: approved by the owner on 2026-12-22. Feeds M0b (design system).
 
 ## Intent and why
 
@@ -107,6 +107,6 @@ Reading this as: a phone-first learning app for Indonesian beginners, in a flat 
 - The monospace face for code (M3).
 - Error and success colours (M2).
 
-## Open for the owner
+## Owner decisions
 
-- Dark mode: proposed to follow the phone's setting. Say if you want light only.
+- Dark mode follows the phone's setting (approved 2026-12-22).
