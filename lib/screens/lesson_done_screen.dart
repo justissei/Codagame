@@ -45,9 +45,6 @@ class LessonDoneScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                   ],
                   TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                    ),
                     onPressed: () => context.go('/'),
                     child: const Text('Balik ke beranda'),
                   ),

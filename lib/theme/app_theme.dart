@@ -50,6 +50,14 @@ ThemeData buildTheme(Palette p, Brightness b) {
         ),
       ),
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: b == Brightness.light ? p.action : p.ink,
+        minimumSize: const Size(48, 48),
+        shape: radius6,
+        textStyle: style(16, FontWeight.w500, p.action),
+      ),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: p.surface,
       height: 72,
