@@ -1,0 +1,10 @@
+{
+  "title": "HTML dasar",
+  "description": "Kenali tag, elemen, judul, dan paragraf sampai bisa bikin halaman sederhana.",
+  "miniProject": "Halaman profil",
+  "lessons": [
+    "01-what-is-html",
+    "02-tags-and-elements",
+    "03-headings-and-paragraphs"
+  ]
+}

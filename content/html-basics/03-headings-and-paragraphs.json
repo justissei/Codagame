@@ -1,0 +1,88 @@
+{
+  "id": "html-basics/03-headings-and-paragraphs",
+  "title": "Judul dan paragraf",
+  "minutes": 3,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Untuk judul utama, HTML punya tag `<h1>`. Huruf **h** berasal dari kata heading, artinya judul. Browser menampilkannya besar dan tebal.",
+      "code": "<h1>Resep Nasi Goreng</h1>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Tag apa yang cocok untuk judul utama halaman?",
+      "hints": [
+        "Ingat huruf pertama tag itu dan artinya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<p>"
+        },
+        {
+          "id": "b",
+          "text": "<h1>"
+        },
+        {
+          "id": "c",
+          "text": "<judul>"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Untuk teks biasa, pakai `<p>`, dari kata paragraph. Satu `<p>` untuk satu paragraf.\n\nBiasanya halaman diawali satu judul `<h1>`, lalu beberapa paragraf di bawahnya.",
+      "code": "<h1>Resep Nasi Goreng</h1>\n<p>Siapkan nasi, telur, dan kecap.</p>\n<p>Tumis bawang sampai harum.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Di contoh tadi, ada berapa paragraf?",
+      "hints": [
+        "Judul tidak ikut dihitung."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Kamu mau menulis kalimat pembuka di bawah judul. Kode mana yang tepat?",
+      "hints": [
+        "Kalimat ini bukan judul.",
+        "Periksa juga tag penutupnya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<h1>Aku suka masak.</h1>"
+        },
+        {
+          "id": "b",
+          "text": "<p>Aku suka masak.</p>"
+        },
+        {
+          "id": "c",
+          "text": "<p>Aku suka masak.<p>"
+        }
+      ],
+      "answerId": "b"
+    }
+  ]
+}
