@@ -25,6 +25,10 @@ void main() {
       expect(contrast(p.inkMuted, p.surface), greaterThanOrEqualTo(4.5));
       expect(contrast(p.onAction, p.action), greaterThanOrEqualTo(4.5));
       expect(contrast(p.terracotta, p.surface), greaterThanOrEqualTo(3.0));
+      for (final c in [p.success, p.error]) {
+        expect(contrast(c, p.surface), greaterThanOrEqualTo(4.5));
+        expect(contrast(c, p.ground), greaterThanOrEqualTo(4.5));
+      }
     });
   }
 
