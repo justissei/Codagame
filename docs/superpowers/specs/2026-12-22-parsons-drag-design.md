@@ -19,13 +19,15 @@ Tapping works, but arranging lines by dragging them feels more natural to beginn
 - Drop in the answer: the line goes at that spot. Drop on the pool: it goes back to the pool. Drop anywhere else: nothing changes.
 - A drop counts as an edit, like a tap: it clears the "Belum tepat" feedback and keeps any revealed hints.
 - Locked (after a correct answer): no tap, no drag.
-- The pool keeps its shuffled order. A returned line goes to the end of the pool, the same as with tapping.
+- **Bounce (experimental, owner request):** a line that lands in the answer, by drop or by tap, scales from 0.92 to 1 with a short elastic spring (about 400 ms). Off when the phone asks for reduced motion. The owner judges it on the phone and may drop it.
+- The pool keeps its shuffled order. A returned line goes back to its own spot in the pool, the same as with tapping.
+- The empty answer area reads "Ketuk atau tahan baris di bawah untuk menyusun", so learners find out that holding works too.
 
 ## Accessibility
 
 - Screen readers keep using taps. Labels stay as they are now.
 - Line numbers in the answer update after every drop.
-- Under reduced motion, nothing animates except the line following the finger.
+- Under reduced motion, nothing animates (no bounce) except the line following the finger.
 
 ## Build notes (left to the builder)
 
