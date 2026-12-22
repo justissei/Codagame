@@ -1,4 +1,5 @@
 import 'package:codagame/logic/content.dart';
+import 'package:codagame/logic/sync.dart';
 import 'package:codagame/router.dart';
 import 'package:codagame/store/progress_store.dart';
 import 'package:codagame/theme/app_theme.dart';
@@ -25,7 +26,7 @@ Lesson _lesson(String id, String title, {String? questionCode}) => Lesson(
   ],
 );
 
-Course testCourse() => Course([
+Course testCourse({bool secondChapter = false}) => Course([
   Chapter(
     id: 'a',
     title: 'Bab A',
@@ -69,12 +70,12 @@ Course testCourse() => Course([
       ),
     ],
   ),
-  const Chapter(
+  Chapter(
     id: 'b',
     title: 'Bab B',
     description: 'Desc',
     miniProject: 'Proyek',
-    lessons: [],
+    lessons: [if (secondChapter) _lesson('b/01-next', 'Bab dua, satu')],
   ),
 ]);
 
@@ -90,6 +91,7 @@ Future<void> pumpApp(
   String url, {
   Course? course,
   ProgressStore? progress,
+  AccountSync? account,
   Size size = const Size(390, 844),
   double textScale = 1,
   ThemeMode mode = ThemeMode.light,
@@ -114,6 +116,7 @@ Future<void> pumpApp(
           initialLocation: url,
           course: course ?? testCourse(),
           progress: store,
+          account: account ?? AccountSync(store, xpOf: (_) => 10),
         ),
       ),
     ),

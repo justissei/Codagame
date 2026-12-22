@@ -16,6 +16,10 @@ ThemeData buildTheme(Palette p, Brightness b) {
   final radius6 = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(6),
   );
+  OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(6),
+    borderSide: BorderSide(color: color, width: width),
+  );
 
   return ThemeData(
     useMaterial3: true,
@@ -60,6 +64,17 @@ ThemeData buildTheme(Palette p, Brightness b) {
         shape: radius6,
         textStyle: style(16, FontWeight.w500, p.action),
       ),
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: p.surface,
+      labelStyle: style(15, FontWeight.w400, p.inkMuted),
+      errorStyle: style(13, FontWeight.w400, p.error),
+      errorMaxLines: 3,
+      enabledBorder: border(p.inkMuted, 1),
+      focusedBorder: border(p.action, 2),
+      errorBorder: border(p.error, 1),
+      focusedErrorBorder: border(p.error, 2),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: p.surface,

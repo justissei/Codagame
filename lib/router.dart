@@ -1,12 +1,16 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'logic/access.dart';
 import 'logic/content.dart';
+import 'logic/sync.dart';
+import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/lesson_done_screen.dart';
 import 'screens/lesson_screen.dart';
 import 'screens/not_found_screen.dart';
 import 'screens/placeholder_screen.dart';
+import 'screens/settings_screen.dart';
 import 'store/progress_store.dart';
 import 'widgets/app_shell.dart';
 
@@ -14,6 +18,7 @@ GoRouter createRouter({
   String initialLocation = '/',
   required Course course,
   required ProgressStore progress,
+  required AccountSync account,
 }) {
   Lesson? lessonOf(GoRouterState s) => course.lessonById(
     '${s.pathParameters['chapterId']}/${s.pathParameters['lessonId']}',
@@ -34,15 +39,30 @@ GoRouter createRouter({
         routes: [
           GoRoute(
             path: '/',
-            builder: (context, state) =>
-                HomeScreen(course: course, progress: progress),
+            builder: (context, state) => HomeScreen(
+              course: course,
+              progress: progress,
+              account: account,
+            ),
           ),
           page('/path', (_) => 'Peta jalur'),
-          page('/settings', (_) => 'Pengaturan'),
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => SettingsScreen(account: account),
+          ),
         ],
       ),
       GoRoute(
         path: '/lesson/:chapterId/:lessonId',
+        redirect: (context, state) {
+          final lesson = lessonOf(state);
+          return lesson != null && needsLogin(course, lesson.id, account)
+              ? Uri(
+                  path: '/auth',
+                  queryParameters: {'next': '/lesson/${lesson.id}'},
+                ).toString()
+              : null;
+        },
         builder: (context, state) {
           final lesson = lessonOf(state);
           return lesson == null
@@ -63,6 +83,7 @@ GoRouter createRouter({
                   : LessonDoneScreen(
                       lesson: lesson,
                       next: course.nextAfter(lesson.id),
+                      account: account,
                     );
             },
           ),
@@ -73,7 +94,17 @@ GoRouter createRouter({
         (s) => 'Mini proyek ${s.pathParameters['chapterId']}',
       ),
       page('/reward/:chapterId', (_) => 'Kotak hadiah'),
-      page('/auth', (_) => 'Masuk'),
+      GoRoute(
+        path: '/auth',
+        redirect: (context, state) =>
+            !account.available || (account.signedIn && !account.sessionEnded)
+            ? '/settings'
+            : null,
+        builder: (context, state) => AuthScreen(
+          account: account,
+          next: state.uri.queryParameters['next'],
+        ),
+      ),
     ],
   );
 }

@@ -96,6 +96,7 @@ class _CodagameAppState extends State<CodagameApp> {
               initialLocation: _start,
               course: course,
               progress: progress,
+              account: account,
             );
           });
         }

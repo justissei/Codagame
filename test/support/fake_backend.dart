@@ -23,7 +23,8 @@ class FakeBackend implements Backend {
   /// Thrown by every call that needs the network.
   BackendError? failWith;
 
-  /// While set, saving or fetching waits for it.
+  /// While set, the call waits for it.
+  Completer<void>? holdCode;
   Completer<void>? holdSave;
   Completer<void>? holdFetch;
 
@@ -43,6 +44,7 @@ class FakeBackend implements Backend {
 
   @override
   Future<void> sendCode(String email) async {
+    await holdCode?.future;
     _network();
     codesSentTo.add(email);
   }

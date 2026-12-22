@@ -1,4 +1,5 @@
 import 'package:codagame/screens/placeholder_screen.dart';
+import 'package:codagame/screens/settings_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +10,6 @@ void main() {
     '/path': 'Peta jalur',
     '/project/html-basics': 'Mini proyek html-basics',
     '/reward/html-basics': 'Kotak hadiah',
-    '/auth': 'Masuk',
-    '/settings': 'Pengaturan',
   };
 
   for (final MapEntry(key: url, value: title) in placeholders.entries) {
@@ -33,6 +32,14 @@ void main() {
   testWidgets('/ shows Beranda', (tester) async {
     await pumpApp(tester, '/');
     expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
+  });
+
+  testWidgets('/auth leads to Pengaturan without an account server', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/auth');
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Pengaturan'), findsWidgets);
   });
 
   testWidgets('known lesson id with a slash opens the lesson', (tester) async {
@@ -61,7 +68,7 @@ void main() {
     });
   }
 
-  for (final url in ['/lesson/a/01-one', '/auth']) {
+  for (final url in ['/lesson/a/01-one']) {
     testWidgets('$url is full screen without navigation', (tester) async {
       await pumpApp(tester, url);
       expect(find.byType(NavigationBar), findsNothing);
@@ -81,12 +88,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(PlaceholderScreen),
-        matching: find.text('Pengaturan'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byType(SettingsScreen), findsOneWidget);
   });
 }

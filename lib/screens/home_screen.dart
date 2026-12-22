@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/access.dart';
 import '../logic/content.dart';
+import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
 import '../widgets/panel.dart';
@@ -11,10 +13,16 @@ import 'home_logic.dart';
 /// Beranda: one thing to do (continue the next lesson), then the
 /// current chapter's tile floor and the other chapters.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.course, required this.progress});
+  const HomeScreen({
+    super.key,
+    required this.course,
+    required this.progress,
+    required this.account,
+  });
 
   final Course course;
   final ProgressStore progress;
+  final AccountSync account;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -23,7 +31,7 @@ class HomeScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListenableBuilder(
-            listenable: progress,
+            listenable: Listenable.merge([progress, account]),
             builder: (context, _) => _content(context, progress.done),
           ),
         ),
@@ -99,7 +107,11 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () => context.push('/lesson/${next.id}'),
-                      child: const Text('Lanjutkan pelajaran'),
+                      child: Text(
+                        needsLogin(course, next.id, account)
+                            ? 'Masuk untuk lanjut'
+                            : 'Lanjutkan pelajaran',
+                      ),
                     ),
                   ],
                 ),
