@@ -1,5 +1,6 @@
 import 'package:codagame/screens/lesson_done_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fixtures.dart';
@@ -92,6 +93,19 @@ void main() {
     await tapText(tester, 'Cek jawaban');
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
     expect(find.text('Belum tepat, coba lagi.'), findsOneWidget);
+  });
+
+  testWidgets('switching lessons by URL starts the new lesson fresh', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/lesson/a/01-one');
+    await tapText(tester, 'Lanjut');
+    expect(find.text('Pilih yang benar?'), findsOneWidget);
+    GoRouter.of(tester.element(find.text('Pilih yang benar?')))
+        .go('/lesson/a/02-two');
+    await tester.pumpAndSettle();
+    expect(find.text('Pelajaran dua'), findsOneWidget);
+    expect(find.text('Pilih yang benar?'), findsNothing);
   });
 
   group('hints', () {

@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'logic/content.dart';
 import 'screens/home_screen.dart';
@@ -46,7 +47,11 @@ GoRouter createRouter({
           final lesson = lessonOf(state);
           return lesson == null
               ? const NotFoundScreen()
-              : LessonScreen(lesson: lesson, progress: progress);
+              : LessonScreen(
+                  key: ValueKey(lesson.id),
+                  lesson: lesson,
+                  progress: progress,
+                );
         },
         routes: [
           GoRoute(
