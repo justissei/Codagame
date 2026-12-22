@@ -10,8 +10,8 @@ void main() {
   test('chapterStatus covers every case', () {
     expect(chapterStatus(b, {}), 'Segera hadir');
     expect(chapterStatus(a, {}), 'Belum mulai');
-    expect(chapterStatus(a, {'a/01-one'}), '1 dari 2 selesai');
-    expect(chapterStatus(a, {'a/01-one', 'a/02-two'}), 'Selesai');
+    expect(chapterStatus(a, {'a/01-one'}), '1 dari 3 selesai');
+    expect(chapterStatus(a, {'a/01-one', 'a/02-two', 'a/03-three'}), 'Selesai');
   });
 
   test('totalXp sums finished lessons only', () {

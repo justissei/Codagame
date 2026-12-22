@@ -33,6 +33,39 @@ Course testCourse() => Course([
     lessons: [
       _lesson('a/01-one', 'Pelajaran satu'),
       _lesson('a/02-two', 'Pelajaran dua'),
+      const Lesson(
+        id: 'a/03-three',
+        title: 'Pelajaran tiga',
+        minutes: 3,
+        xp: 10,
+        steps: [
+          ParsonsStep(
+            id: 'p1',
+            prompt: 'Susun paragrafnya?',
+            hints: ['Mulai dari tag pembuka.', 'Tag penutup di akhir.'],
+            lines: [
+              ParsonsLine('a', '<p>'),
+              ParsonsLine('b', 'Halo'),
+              ParsonsLine('c', '</p>'),
+              ParsonsLine('d', '<h1>'),
+            ],
+            solutions: [
+              ['a', 'b', 'c'],
+            ],
+          ),
+          FillBlankStep(
+            id: 'f1',
+            prompt: 'Lengkapi tagnya?',
+            hints: ['Pembuka dan penutup harus sama.'],
+            template: '<___>Halo</___>',
+            tokens: ['h1', 'p'],
+            accepted: [
+              ['h1', 'h1'],
+              ['p', 'p'],
+            ],
+          ),
+        ],
+      ),
     ],
   ),
   const Chapter(

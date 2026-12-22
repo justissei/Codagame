@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
+import '../exercises/fill_blank_exercise.dart';
 import '../exercises/multiple_choice_exercise.dart';
+import '../exercises/parsons_exercise.dart';
 import '../widgets/markdown_text.dart';
 
 /// Plays one lesson step by step; stores it as finished on the last step.
@@ -22,6 +24,8 @@ class _LessonScreenState extends State<LessonScreen> {
   int _index = 0;
   List<String>? _answer;
   bool? _correct;
+  bool _missedOnce = false;
+  int _hintsShown = 0;
   bool _finishing = false;
 
   LessonStep get _step => widget.lesson.steps[_index];
@@ -29,7 +33,10 @@ class _LessonScreenState extends State<LessonScreen> {
 
   void _close() => context.canPop() ? context.pop() : context.go('/');
 
-  void _check(Exercise q) => setState(() => _correct = q.isCorrect(_answer!));
+  void _check(Exercise q) => setState(() {
+    _correct = q.isCorrect(_answer!);
+    if (!_correct!) _missedOnce = true;
+  });
 
   void _answered(List<String>? answer) => setState(() {
     _answer = answer;
@@ -41,6 +48,8 @@ class _LessonScreenState extends State<LessonScreen> {
       setState(() {
         _index++;
         _answer = null;
+        _missedOnce = false;
+        _hintsShown = 0;
         _correct = null;
       });
       return;
@@ -59,13 +68,11 @@ class _LessonScreenState extends State<LessonScreen> {
 
     final (String label, VoidCallback? onPressed) = switch (step) {
       ExplainStep() => ('Lanjut', _next),
-      MultipleChoiceStep() when _correct == true => ('Lanjut', _next),
-      MultipleChoiceStep() => (
+      Exercise() when _correct == true => ('Lanjut', _next),
+      Exercise() => (
         'Cek jawaban',
         _answer == null ? null : () => _check(step),
       ),
-      // Wired up in M2 Task 4; no content uses these kinds yet.
-      ParsonsStep() || FillBlankStep() => throw UnimplementedError(),
     };
 
     return Scaffold(
@@ -120,9 +127,7 @@ class _LessonScreenState extends State<LessonScreen> {
                             CodeBlock(code),
                           ],
                         ],
-                        MultipleChoiceStep() => _question(step, p, text),
-                        ParsonsStep() ||
-                        FillBlankStep() => throw UnimplementedError(),
+                        Exercise() => _question(step, p, text),
                       },
                     ],
                   ),
@@ -139,23 +144,67 @@ class _LessonScreenState extends State<LessonScreen> {
     );
   }
 
-  List<Widget> _question(MultipleChoiceStep q, Palette p, TextTheme text) => [
-    Semantics(header: true, child: Text(q.prompt, style: text.titleMedium)),
-    const SizedBox(height: 16),
-    KeyedSubtree(
-      key: ValueKey(_index),
-      child: MultipleChoiceExercise(
-        step: q,
-        // Locked once answered right, so the result stays readable.
-        locked: _correct == true,
-        onChanged: _answered,
+  List<Widget> _question(Exercise q, Palette p, TextTheme text) {
+    // Locked once answered right, so the result stays readable.
+    final locked = _correct == true;
+    final hintsLeft = _missedOnce && !locked && _hintsShown < q.hints.length;
+    return [
+      Semantics(header: true, child: Text(q.prompt, style: text.titleMedium)),
+      const SizedBox(height: 16),
+      KeyedSubtree(
+        key: ValueKey(_index),
+        child: switch (q) {
+          MultipleChoiceStep() => MultipleChoiceExercise(
+            step: q,
+            locked: locked,
+            onChanged: _answered,
+          ),
+          ParsonsStep() => ParsonsExercise(
+            step: q,
+            locked: locked,
+            onChanged: _answered,
+          ),
+          FillBlankStep() => FillBlankExercise(
+            step: q,
+            locked: locked,
+            onChanged: _answered,
+          ),
+        },
       ),
-    ),
-    if (_correct != null) ...[
-      const SizedBox(height: 8),
-      _Feedback(correct: _correct!, color: _correct! ? p.success : p.error),
-    ],
-  ];
+      if (_correct != null) ...[
+        const SizedBox(height: 16),
+        _Feedback(correct: _correct!, color: _correct! ? p.success : p.error),
+      ],
+      if (_hintsShown > 0)
+        Semantics(
+          liveRegion: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, h) in q.hints.take(_hintsShown).indexed) ...[
+                const SizedBox(height: 16),
+                Text(
+                  'Petunjuk ${i + 1}',
+                  style: text.bodySmall!.copyWith(color: p.inkMuted),
+                ),
+                const SizedBox(height: 4),
+                Text(h, style: text.bodyMedium),
+              ],
+            ],
+          ),
+        ),
+      if (hintsLeft) ...[
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => setState(() => _hintsShown++),
+            child: const Text('Minta petunjuk'),
+          ),
+        ),
+      ],
+    ];
+  }
 }
 
 class _Feedback extends StatelessWidget {

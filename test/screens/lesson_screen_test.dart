@@ -20,6 +20,19 @@ Future<void> finishLesson(WidgetTester t) async {
   await tapText(t, 'Lanjut');
 }
 
+Future<void> tapLabel(WidgetTester t, String label) async {
+  await t.tap(find.bySemanticsLabel(label));
+  await t.pumpAndSettle();
+}
+
+/// Puts the parsons lines of a/03-three in the given order and checks.
+Future<void> arrange(WidgetTester t, List<String> codes) async {
+  for (final c in codes) {
+    await tapLabel(t, '$c, ketuk untuk memasukkan');
+  }
+  await tapText(t, 'Cek jawaban');
+}
+
 void main() {
   testWidgets('explain then question flow', (tester) async {
     final store = await testStore();
@@ -52,13 +65,6 @@ void main() {
     expect(find.text('Pelajaran dua'), findsOneWidget);
   });
 
-  testWidgets('last lesson has no next button', (tester) async {
-    await pumpApp(tester, '/lesson/a/02-two');
-    await finishLesson(tester);
-    expect(find.text('Pelajaran selesai!'), findsOneWidget);
-    expect(find.text('Pelajaran berikutnya'), findsNothing);
-  });
-
   testWidgets('close without history goes home', (tester) async {
     await pumpApp(tester, '/lesson/a/01-one');
     await tester.tap(find.byTooltip('Tutup'));
@@ -86,5 +92,69 @@ void main() {
     await tapText(tester, 'Cek jawaban');
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
     expect(find.text('Belum tepat, coba lagi.'), findsOneWidget);
+  });
+
+  group('hints', () {
+    testWidgets('no hint button before a wrong answer', (tester) async {
+      await pumpApp(tester, '/lesson/a/01-one');
+      await tapText(tester, 'Lanjut');
+      expect(find.text('Minta petunjuk'), findsNothing);
+      await tapText(tester, 'Salah');
+      expect(find.text('Minta petunjuk'), findsNothing);
+    });
+
+    testWidgets(
+      'hint button appears after a wrong answer and reveals hints one by one',
+      (tester) async {
+        await pumpApp(tester, '/lesson/a/03-three');
+        await arrange(tester, ['<p>', '</p>', 'Halo']);
+        expect(find.text('Belum tepat, coba lagi.'), findsOneWidget);
+        await tapText(tester, 'Minta petunjuk');
+        expect(find.text('Petunjuk 1'), findsOneWidget);
+        expect(find.text('Mulai dari tag pembuka.'), findsOneWidget);
+        expect(find.text('Tag penutup di akhir.'), findsNothing);
+        await tapText(tester, 'Minta petunjuk');
+        expect(find.text('Tag penutup di akhir.'), findsOneWidget);
+        expect(find.text('Minta petunjuk'), findsNothing);
+      },
+    );
+
+    testWidgets('hints stay after editing the answer', (tester) async {
+      await pumpApp(tester, '/lesson/a/03-three');
+      await arrange(tester, ['<p>', '</p>', 'Halo']);
+      await tapText(tester, 'Minta petunjuk');
+      await tapLabel(tester, 'Baris 3: Halo, ketuk untuk mengembalikan');
+      expect(find.text('Belum tepat, coba lagi.'), findsNothing);
+      expect(find.text('Mulai dari tag pembuka.'), findsOneWidget);
+    });
+
+    testWidgets('next step resets hints', (tester) async {
+      await pumpApp(tester, '/lesson/a/03-three');
+      await arrange(tester, ['<p>', '</p>', 'Halo']);
+      await tapText(tester, 'Minta petunjuk');
+      await tapLabel(tester, 'Baris 3: Halo, ketuk untuk mengembalikan');
+      await tapLabel(tester, 'Baris 2: </p>, ketuk untuk mengembalikan');
+      await arrange(tester, ['Halo', '</p>']);
+      expect(find.text('Benar!'), findsOneWidget);
+      await tapText(tester, 'Lanjut');
+      expect(find.text('Lengkapi tagnya?'), findsOneWidget);
+      expect(find.text('Mulai dari tag pembuka.'), findsNothing);
+      expect(find.text('Minta petunjuk'), findsNothing);
+    });
+  });
+
+  testWidgets('parsons then fill_blank reach the summary', (tester) async {
+    await pumpApp(tester, '/lesson/a/03-three');
+    await arrange(tester, ['<p>', 'Halo', '</p>']);
+    expect(find.text('Benar!'), findsOneWidget);
+    await tapText(tester, 'Lanjut');
+    await tapLabel(tester, 'p, ketuk untuk mengisi');
+    expect(button(tester).onPressed, isNull);
+    await tapLabel(tester, 'p, ketuk untuk mengisi');
+    await tapText(tester, 'Cek jawaban');
+    expect(find.text('Benar!'), findsOneWidget);
+    await tapText(tester, 'Lanjut');
+    expect(find.text('Pelajaran selesai!'), findsOneWidget);
+    expect(find.text('Pelajaran berikutnya'), findsNothing);
   });
 }
