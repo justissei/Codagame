@@ -99,5 +99,7 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 ## Butuh dari pemilik
 
 - Colok HP untuk cek M3. Terakhir kali sambungannya putus-putus dan log laptop mencatat error USB, jadi coba kabel atau port lain dulu.
-- Untuk M4, proyek Supabase baru bernama `codagame` (region Singapore, paket Free). Proyek yang sudah ada di akun pemilik berisi data toko online, jadi jangan disentuh.
-- Untuk kode OTP, SMTP sendiri di proyek itu. Email bawaan Supabase cuma 2 per jam, hanya ke anggota tim, dan templatenya tidak bisa diubah di proyek Free baru. Rencananya memakai akun Gmail khusus dengan sandi aplikasi, dan pemilik yang mengisinya di dashboard.
+- Baca rencana M4 di `docs/superpowers/plans/2026-12-23-m4-accounts-sync.md`, lalu setujui atau minta ubah.
+- Di akhir M4: coba login di HP dengan kode dari email sungguhan.
+
+Proyek Supabase untuk M4 sudah dibuat pemilik (`Codagame`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
