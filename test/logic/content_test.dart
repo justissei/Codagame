@@ -90,7 +90,7 @@ void main() {
     });
     test('unsupported kind', () {
       final l = validLesson();
-      question(l)['kind'] = 'parsons';
+      question(l)['kind'] = 'code_edit';
       expectBad(l, 'steps[1].kind');
     });
     test(

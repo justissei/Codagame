@@ -59,6 +59,8 @@ class _LessonScreenState extends State<LessonScreen> {
         'Cek jawaban',
         _picked == null ? null : () => _check(step),
       ),
+      // Wired up in M2 Task 4; no content uses these kinds yet.
+      ParsonsStep() || FillBlankStep() => throw UnimplementedError(),
     };
 
     return Scaffold(
@@ -114,6 +116,8 @@ class _LessonScreenState extends State<LessonScreen> {
                           ],
                         ],
                         MultipleChoiceStep() => _question(step, p, text),
+                        ParsonsStep() ||
+                        FillBlankStep() => throw UnimplementedError(),
                       },
                     ],
                   ),
