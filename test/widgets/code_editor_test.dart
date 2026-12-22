@@ -1,0 +1,225 @@
+import 'package:codagame/theme/app_theme.dart';
+import 'package:codagame/theme/palette.dart';
+import 'package:codagame/widgets/code_editor.dart';
+import 'package:codagame/widgets/symbol_row.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late TextEditingController controller;
+  late FocusNode focus;
+
+  setUp(() {
+    controller = TextEditingController();
+    focus = FocusNode();
+  });
+  tearDown(() {
+    controller.dispose();
+    focus.dispose();
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    double textScale = 1,
+    bool readOnly = false,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: buildTheme(Palette.light, Brightness.light),
+      home: MediaQuery.withClampedTextScaling(
+        minScaleFactor: textScale,
+        maxScaleFactor: textScale,
+        child: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                CodeEditor(
+                  controller: controller,
+                  focusNode: focus,
+                  readOnly: readOnly,
+                ),
+                SymbolRow(controller: controller),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  RenderEditable editable(WidgetTester tester) =>
+      tester.state<EditableTextState>(find.byType(EditableText)).renderEditable;
+
+  /// Caret position on screen for [offset] in the text.
+  Rect caret(WidgetTester tester, int offset) {
+    final box = editable(tester);
+    final local = box.getLocalRectForCaret(TextPosition(offset: offset));
+    return local.shift(box.localToGlobal(Offset.zero));
+  }
+
+  group('insertAtCursor', () {
+    test('symbol replaces the selection and ends composing', () {
+      controller.value = const TextEditingValue(
+        text: 'abcd',
+        selection: TextSelection(baseOffset: 1, extentOffset: 3),
+        composing: TextRange(start: 0, end: 4),
+      );
+      insertAtCursor(controller, '<');
+      expect(controller.text, 'a<d');
+      expect(controller.selection, const TextSelection.collapsed(offset: 2));
+      expect(controller.value.composing, TextRange.empty);
+    });
+
+    test('a backwards selection is replaced too', () {
+      controller.value = const TextEditingValue(
+        text: 'abcd',
+        selection: TextSelection(baseOffset: 3, extentOffset: 1),
+      );
+      insertAtCursor(controller, '<');
+      expect(controller.text, 'a<d');
+      expect(controller.selection, const TextSelection.collapsed(offset: 2));
+    });
+
+    test('goes to the end without a valid selection', () {
+      controller.value = const TextEditingValue(text: 'ab');
+      insertAtCursor(controller, '>');
+      expect(controller.text, 'ab>');
+      expect(controller.selection, const TextSelection.collapsed(offset: 3));
+    });
+  });
+
+  testWidgets('symbols are named, big enough and keep the focus', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byType(EditableText));
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+
+    const names = {
+      'kurang dari': '<',
+      'lebih dari': '>',
+      'garis miring': '/',
+      'kurung kurawal buka': '{',
+      'kurung kurawal tutup': '}',
+      'kurung buka': '(',
+      'kurung tutup': ')',
+      'titik koma': ';',
+      'sama dengan': '=',
+      'kutip dua': '"',
+      'kutip satu': "'",
+      'titik dua': ':',
+    };
+    for (final name in names.keys) {
+      final key = find.bySemanticsLabel(name);
+      await tester.ensureVisible(key);
+      await tester.pump();
+      expect(tester.getSize(key), const Size(48, 48), reason: name);
+      await tester.tap(key);
+      await tester.pump();
+      expect(focus.hasFocus, isTrue, reason: name);
+    }
+    expect(controller.text, names.values.join());
+  });
+
+  testWidgets('a symbol on a long line stays in view', (tester) async {
+    controller.text = 'x' * 200;
+    await pump(tester);
+    focus.requestFocus();
+    controller.selection = const TextSelection.collapsed(offset: 200);
+    await tester.pump();
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(find.bySemanticsLabel('kurang dari'));
+      await tester.pumpAndSettle();
+    }
+    expect(controller.text, endsWith('x${'<' * 10}'));
+    expect(caret(tester, 210).left, inInclusiveRange(0, 800));
+  });
+
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('line numbers match their lines at text scale $scale', (
+      tester,
+    ) async {
+      controller.text = 'a\nb\nc';
+      await pump(tester, textScale: scale);
+      final numbers = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('1\n2\n3'),
+          matching: find.byType(RichText),
+        ),
+      );
+      final top = numbers.localToGlobal(Offset.zero).dy;
+      for (final line in [0, 1, 2]) {
+        final at = TextPosition(offset: line * 2);
+        final box = editable(tester);
+        final number = numbers.getOffsetForCaret(at, Rect.zero).dy + top;
+        final code = box.getEndpointsForSelection(
+          TextSelection.fromPosition(at),
+        );
+        final codeBottom = box.localToGlobal(code.single.point).dy;
+        final numberBottom = number + numbers.getFullHeightForCaret(at);
+        expect(numberBottom, moreOrLessEquals(codeBottom, epsilon: 1));
+      }
+    });
+  }
+
+  testWidgets('new lines get a number', (tester) async {
+    await pump(tester);
+    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText), 'a\n');
+    await tester.pump();
+    expect(find.text('1\n2'), findsOneWidget);
+  });
+
+  testWidgets('a long line does not wrap', (tester) async {
+    controller.text = 'x' * 200;
+    await pump(tester);
+    expect(caret(tester, 199).top, caret(tester, 0).top);
+    expect(find.byKey(const ValueKey('code-more-fade')), findsNothing);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('code-more-fade')), findsOneWidget);
+  });
+
+  testWidgets('is at least 8 lines tall and tappable across its width', (
+    tester,
+  ) async {
+    await pump(tester);
+    final box = tester.getRect(find.byType(EditableText));
+    expect(box.height, greaterThanOrEqualTo(8 * 21));
+    expect(box.width, greaterThan(700));
+    await tester.tapAt(box.bottomRight - const Offset(8, 8));
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+  });
+
+  testWidgets('the keyboard does not change the code', (tester) async {
+    await pump(tester);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.autocorrect, isFalse);
+    expect(field.enableSuggestions, isFalse);
+    expect(field.smartDashesType, SmartDashesType.disabled);
+    expect(field.smartQuotesType, SmartQuotesType.disabled);
+    expect(field.textCapitalization, TextCapitalization.none);
+    expect(field.keyboardType, TextInputType.multiline);
+  });
+
+  testWidgets('is read as an editor, without the line numbers', (tester) async {
+    final handle = tester.ensureSemantics();
+    controller.text = 'abc';
+    await pump(tester);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Editor kode')),
+      isSemantics(isTextField: true, value: 'abc'),
+    );
+    expect(find.bySemanticsLabel('1'), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('read only keeps the code as it is', (tester) async {
+    await pump(tester, readOnly: true);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).readOnly,
+      isTrue,
+    );
+  });
+}

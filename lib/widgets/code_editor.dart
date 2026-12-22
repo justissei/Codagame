@@ -1,0 +1,105 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/palette.dart';
+import 'markdown_text.dart';
+import 'side_scroll.dart';
+
+/// Plain code field with line numbers; long lines scroll instead of wrapping.
+class CodeEditor extends StatelessWidget {
+  const CodeEditor({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.readOnly,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    final style = codeStyle(p).copyWith(height: 1.5);
+    // The same strut on both sides keeps each number beside its line.
+    final strut = StrutStyle.fromTextStyle(style, forceStrutHeight: true);
+
+    final field = Semantics(
+      label: 'Editor kode',
+      child: TextField(
+        controller: controller,
+        focusNode: focusNode,
+        readOnly: readOnly,
+        style: style,
+        strutStyle: strut,
+        decoration: null,
+        maxLines: null,
+        minLines: 8,
+        keyboardType: TextInputType.multiline,
+        autocorrect: false,
+        enableSuggestions: false,
+        smartDashesType: SmartDashesType.disabled,
+        smartQuotesType: SmartQuotesType.disabled,
+        // Keeps the cursor clear of the fade on the right.
+        scrollPadding: const EdgeInsets.all(40),
+      ),
+    );
+
+    return ListenableBuilder(
+      listenable: focusNode,
+      builder: (context, child) => Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: focusNode.hasFocus
+              ? Border.all(color: p.action, width: 2)
+              : null,
+        ),
+        child: child,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 12),
+            child: ExcludeSemantics(
+              child: ValueListenableBuilder(
+                valueListenable: controller,
+                builder: (context, value, _) => Text(
+                  [
+                    for (
+                      var i = 1;
+                      i <= '\n'.allMatches(value.text).length + 1;
+                      i++
+                    )
+                      '$i',
+                  ].join('\n'),
+                  textAlign: TextAlign.right,
+                  style: style.copyWith(color: p.inkMuted),
+                  strutStyle: strut,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => SideScroll(
+                color: p.surface,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: box.maxWidth - SideScroll.padding.horizontal,
+                  ),
+                  child: IntrinsicWidth(child: field),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
