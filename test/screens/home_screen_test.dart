@@ -53,6 +53,16 @@ void main() {
     expect(find.text('Pelajaran html-basics-04'), findsOneWidget);
   });
 
+  testWidgets('back from the lesson returns to Beranda', (tester) async {
+    await pumpHome(tester);
+    await tester.tap(find.text('Lanjutkan pelajaran'));
+    await tester.pumpAndSettle();
+    final handled = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(handled, isTrue);
+    expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
+  });
+
   testWidgets('home builds in dark theme', (tester) async {
     await pumpHome(tester, mode: ThemeMode.dark);
     final context = tester.element(find.text('Codagame'));

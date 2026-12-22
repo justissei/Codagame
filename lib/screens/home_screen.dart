@@ -78,7 +78,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       FilledButton(
-                        onPressed: () => context.go(demoLessonRoute),
+                        onPressed: () => context.push(demoLessonRoute),
                         child: const Text('Lanjutkan pelajaran'),
                       ),
                     ],
