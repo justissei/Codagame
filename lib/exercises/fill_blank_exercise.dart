@@ -52,12 +52,15 @@ class _FillBlankExerciseState extends State<FillBlankExercise> {
     var blank = 0;
     final rows = [
       for (final line in widget.step.template.split('\n'))
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             for (final (i, part)
                 in line.split(FillBlankStep.blank).indexed) ...[
               if (i > 0) _blank(blank++, locked),
-              if (part.isNotEmpty) Text(part, style: code),
+              // Split after spaces so a long line breaks between words.
+              for (final word in part.split(RegExp(r'(?<=\s)(?=\S)')))
+                if (word.isNotEmpty) Text(word, style: code),
             ],
           ],
         ),
@@ -71,8 +74,7 @@ class _FillBlankExerciseState extends State<FillBlankExercise> {
             color: p.tileEmpty,
             borderRadius: BorderRadius.circular(6),
           ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

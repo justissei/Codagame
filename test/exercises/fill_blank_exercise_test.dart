@@ -99,4 +99,22 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('long line wraps so every blank stays on screen', (tester) async {
+    const long = FillBlankStep(
+      id: 'f',
+      prompt: 'Isi?',
+      hints: ['h'],
+      template: '<___>Aku suka belajar HTML.</___>',
+      tokens: ['p', 'h1'],
+      accepted: [
+        ['p', 'p'],
+      ],
+    );
+    await pump(tester, s: long, size: const Size(320, 640));
+    for (final label in ['Kotak 1 kosong', 'Kotak 2 kosong']) {
+      final rect = tester.getRect(find.bySemanticsLabel(label));
+      expect(rect.right, lessThanOrEqualTo(320), reason: label);
+    }
+  });
 }
