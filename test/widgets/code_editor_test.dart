@@ -138,6 +138,23 @@ void main() {
     expect(fade, findsNothing);
   });
 
+  testWidgets('the scroll bar does not take taps from the symbols', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(384, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester);
+    await tester.pumpAndSettle();
+    final row = tester.getRect(find.byType(SymbolRow));
+    final before = tester.getTopLeft(find.bySemanticsLabel('kurang dari'));
+    // On the bar, right of its thumb.
+    await tester.tapAt(Offset(row.right - 60, row.bottom - 2));
+    await tester.pumpAndSettle();
+    expect(controller.text, hasLength(1));
+    expect(tester.getTopLeft(find.bySemanticsLabel('kurang dari')), before);
+  });
+
   testWidgets('a symbol on a long line stays in view', (tester) async {
     controller.text = 'x' * 200;
     await pump(tester);

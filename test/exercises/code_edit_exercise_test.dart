@@ -1,6 +1,7 @@
 import 'package:codagame/logic/content.dart';
 import 'package:codagame/widgets/code_editor.dart';
 import 'package:codagame/widgets/symbol_row.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -144,6 +145,10 @@ void main() {
     await tap(tester, 'Cek jawaban');
     // On the web, hiding the page would end its run.
     await tester.tap(find.text('Kode'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    Focus.of(tester.element(find.text('Kode'))).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(_preview, findsOneWidget);
     expect(made.single.documents, hasLength(1));

@@ -75,6 +75,18 @@
     delete window.webkitRTCPeerConnection;
   }
 
+  /// Not scrollIntoView, which would also scroll the app around the preview.
+  function scrollToId(id) {
+    let target = document.getElementById(id);
+    try {
+      target ??= document.getElementById(decodeURIComponent(id));
+    } catch (e) {
+      // A lone % is no code for a character.
+    }
+    if (target) scrollBy(0, target.getBoundingClientRect().top);
+    else if (id === '' || id === 'top') scrollTo(0, 0);
+  }
+
   function watchErrors() {
     window.addEventListener('error', (e) => {
       if (e.error === loopError || !e.message) return;
@@ -87,12 +99,10 @@
     // would replace the preview with a browser error.
     window.addEventListener('click', (e) => {
       const link = e.target instanceof Element && e.target.closest('a[href]');
-      if (!link) return;
+      if (!link || e.defaultPrevented) return;
       e.preventDefault();
       const href = link.getAttribute('href');
-      if (href.startsWith('#')) {
-        document.getElementById(href.slice(1))?.scrollIntoView();
-      }
+      if (href.startsWith('#')) scrollToId(href.slice(1));
     });
     window.addEventListener('submit', (e) => e.preventDefault());
   }
@@ -107,20 +117,35 @@
   let started = 0;
   let stopped = false;
   let ticks = 0;
+  let lastRead = 0;
+  let slow = false;
   let timedOut = false;
+
+  /// Reading the clock costs more than a short loop body, so a fast loop reads
+  /// it every 32nd time. The first rounds always do: a list that doubles each
+  /// round fills the memory within 32.
+  function late() {
+    if (++ticks > 100 && !slow && ticks % 32 !== 0) return false;
+    const time = now();
+    slow = time - lastRead > 5;
+    lastRead = time;
+    return time - started > limitMs;
+  }
 
   /// Throws once the current task has run past the limit. The timeout can
   /// only fire after the task has ended, so it marks where the next one starts.
   function tick() {
     if (!started) {
-      started = now();
+      started = lastRead = now();
+      ticks = 0;
       stopped = false;
       later(() => (started = 0), 0);
-      // Reading the clock costs more than a short loop body, so not every time.
-    } else if (stopped || (++ticks % 32 === 0 && now() - started > limitMs)) {
+    } else if (stopped || late()) {
       if (!stopped) {
         stopped = timedOut = true;
-        fail(LOOP);
+        errors.push(LOOP);
+        // Not through print: it must show even after too many errors.
+        if (!quiet) send({ type: 'console', level: 'error', text: LOOP });
       }
       throw loopError;
     }
@@ -260,12 +285,31 @@
     );
   }
 
-  function guardAttributes() {
-    for (const element of document.querySelectorAll('*')) {
-      for (const a of [...element.attributes]) {
-        if (a.name.startsWith('on')) element.setAttribute(a.name, guard(a.value));
+  function guardAttributes(elements) {
+    for (const element of elements) {
+      for (const a of [...(element.attributes ?? [])]) {
+        if (!a.name.startsWith('on') || /__(tick|each)\(/.test(a.value)) continue;
+        element.setAttribute(a.name, guard(a.value));
       }
     }
+  }
+
+  /// Guards an `on...` attribute just before it runs, also on elements made by
+  /// a script or used before the page is done.
+  /// shortcut: a direct `b.onclick()` before DOMContentLoaded is not guarded;
+  /// rewrite the attributes in guardPage if learners run into it.
+  function guardHandlers() {
+    const before = (e) => guardAttributes(e.composedPath());
+    for (const name in window) {
+      if (!name.startsWith('on')) continue;
+      window.addEventListener(name.slice(2), before, {
+        capture: true,
+        passive: true,
+      });
+    }
+    window.addEventListener('DOMContentLoaded', () =>
+      guardAttributes(document.querySelectorAll('*')),
+    );
   }
 
   // ---- Checks ----
@@ -334,13 +378,21 @@
   function sameStyle(element, property, value) {
     const read = () => getComputedStyle(element).getPropertyValue(property);
     const own = element.getAttribute('style');
+    // Changes must show at once, not at the end of a transition.
+    const still = () =>
+      property.startsWith('transition') ||
+      element.style.setProperty('transition', 'none', 'important');
     // Set on the element itself: a copy beside it would change the layout.
-    element.style.setProperty('transition', 'none', 'important');
+    still();
     const actual = read();
     element.style.removeProperty(property);
     element.style.setProperty(property, value, 'important');
     const valid = element.style.getPropertyValue(property) !== '';
     const expected = read();
+    // Go back without a transition too, or the next check reads it halfway.
+    element.setAttribute('style', own ?? '');
+    still();
+    read();
     if (own === null) element.removeAttribute('style');
     else element.setAttribute('style', own);
     return valid && actual === expected;
@@ -405,7 +457,7 @@
     document
       .querySelectorAll('script, meta:not([name=viewport])')
       .forEach((e) => e.remove());
-    window.addEventListener('DOMContentLoaded', guardAttributes);
+    guardHandlers();
     window.addEventListener('load', () =>
       later(() => {
         const passed = job.checks.map((c) => verdict(c, job));

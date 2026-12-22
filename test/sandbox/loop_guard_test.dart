@@ -62,6 +62,12 @@ void main() {
       '<script>setTimeout(() => { while (true) {} }, 60)</script>',
       '<b id="b" onclick="while(true){}">x</b>'
           '<script>setTimeout(() => b.click(), 60)</script>',
+      // These run before the page is done, or on an element made later.
+      '<b id="b" onclick="while(true){}">x</b><script>b.click()</script>',
+      '<img src="data:," onerror="while(true){}">',
+      '<b id="b"></b><script>onload = () => setTimeout(() => {'
+          "b.innerHTML = '<i onclick=\"while(true){}\">x</i>';"
+          'b.firstChild.click() }, 60)</script>',
     ]) {
       final r = await run(
         code,
@@ -118,6 +124,22 @@ void main() {
     expect(r.console, hasLength(201));
     expect(r.texts[199], '199');
     expect(r.texts.last, 'Sisanya tidak ditampilkan, terlalu banyak baris.');
+  });
+
+  test('a loop with a slow body stops soon after the limit', () async {
+    final r = await run(
+      'let n = 0; setTimeout(() => console.log(n));'
+      'const big = Array.from({ length: 1e5 }, Math.random);'
+      'while (true) { n++; big.slice().sort() }',
+      linger: const Duration(milliseconds: 300),
+    );
+    expect(r.report.timedOut, isTrue);
+    expect(int.parse(r.texts.last), lessThan(20));
+  });
+
+  test('a loop full of errors still names the loop', () async {
+    final r = await run("while (true) console.error('a')");
+    expect(r.texts.last, loopMessage);
   });
 
   test('errors are shown even after too many lines', () async {

@@ -136,12 +136,15 @@ class _CodeEditExerciseState extends State<CodeEditExercise>
             // On the web, hiding the page would end a running check.
             IgnorePointer(
               ignoring: widget.checking,
-              child: TabBar(
-                controller: _tabs,
-                tabs: const [
-                  Tab(height: 48, text: 'Kode'),
-                  Tab(height: 48, text: 'Hasil'),
-                ],
+              child: ExcludeFocus(
+                excluding: widget.checking,
+                child: TabBar(
+                  controller: _tabs,
+                  tabs: const [
+                    Tab(height: 48, text: 'Kode'),
+                    Tab(height: 48, text: 'Hasil'),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 12),

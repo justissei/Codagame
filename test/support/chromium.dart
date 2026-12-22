@@ -53,10 +53,14 @@ class Chromium {
     _socket.add(
       jsonEncode({'run': run, 'doc': sandboxDocument(_harness, job, run)}),
     );
-    final report = await done.future.timeout(const Duration(seconds: 15));
-    await Future<void>.delayed(linger);
-    _socket.add(jsonEncode({'run': run}));
-    return ChromiumResult(report, console);
+    try {
+      final report = await done.future.timeout(const Duration(seconds: 15));
+      await Future<void>.delayed(linger);
+      return ChromiumResult(report, console);
+    } finally {
+      // Frames share a process, so a stuck one would hang the next test too.
+      _socket.add(jsonEncode({'run': run}));
+    }
   }
 
   Future<void> hitFromHost() async {

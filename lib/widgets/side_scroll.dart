@@ -54,6 +54,12 @@ class _SideScrollState extends State<SideScroll> {
           child: RawScrollbar(
             controller: _scroll,
             thumbVisibility: true,
+            // On a phone a finger drags the content; a bar that takes taps
+            // would steal them from the symbols above it.
+            interactive: switch (Theme.of(context).platform) {
+              TargetPlatform.android || TargetPlatform.iOS => false,
+              _ => true,
+            },
             thumbColor: Theme.of(context).extension<Palette>()!.inkMuted,
             thickness: 4,
             radius: const Radius.circular(2),

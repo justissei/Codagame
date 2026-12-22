@@ -317,6 +317,87 @@ void main() {
     expect(kept.texts, ['<p style="color: red">a</p>']);
   });
 
+  test('computedStyleEquals reads transitions, and past them', () async {
+    const css = '<style>p{transition:color 1s}</style><p>a</p>';
+    for (final (property, value, passes) in [
+      ('transition', 'color 1s', true),
+      ('transition-duration', '1s', true),
+      ('transition', 'none', false),
+    ]) {
+      await verdicts(
+        {
+          'kind': 'computedStyleEquals',
+          'selector': 'p',
+          'property': property,
+          'value': value,
+        },
+        {css: passes},
+      );
+    }
+
+    // A failed check must not start a transition the next one runs into.
+    Check size(String selector, String value) => Check(
+      kind: 'computedStyleEquals',
+      label: 'Ya',
+      message: 'Belum',
+      args: {'selector': selector, 'property': 'font-size', 'value': value},
+    );
+    final r = await chromium.run(
+      SandboxJob(
+        const CodeProgram(
+          language: 'html',
+          code:
+              '<style>a{font-size:20px;transition:all .3s}</style>'
+              '<a><span>x</span></a>',
+        ),
+        checks: [size('a', '40px'), size('span', '20px')],
+      ),
+    );
+    expect(r.report.passed, [false, true]);
+  });
+
+  test('links to a part of the page scroll there', () async {
+    for (final (href, id, goes) in [
+      ('#tentang%20saya', 'tentang saya', true),
+      ('#100%', '100%', true),
+      ('#', 'b', false),
+      ('#top', 'b', false),
+    ]) {
+      final r = await chromium.run(
+        SandboxJob(
+          CodeProgram(
+            language: 'html',
+            code:
+                '<a id="a" href="$href">x</a><div style="height:3000px"></div>'
+                '<p id="$id">y</p><script>setTimeout(() => {'
+                'scrollTo(0, 100); a.click();'
+                'console.log(scrollY === 0, scrollY > 100) }, 50)</script>',
+          ),
+        ),
+        linger: const Duration(milliseconds: 300),
+      );
+      expect(r.texts, ['${!goes} $goes'], reason: href);
+    }
+  });
+
+  test('a link the learner handles does not scroll', () async {
+    final r = await chromium.run(
+      const SandboxJob(
+        CodeProgram(
+          language: 'html',
+          code:
+              '<a id="a" href="#b">x</a><div style="height:3000px"></div>'
+              '<p id="b">y</p><script>'
+              'a.addEventListener("click", (e) => e.preventDefault());'
+              'setTimeout(() => { a.click(); console.log(scrollY) }, 50)'
+              '</script>',
+        ),
+      ),
+      linger: const Duration(milliseconds: 300),
+    );
+    expect(r.texts, ['0']);
+  });
+
   test('a link inside the page keeps the page alive', () async {
     for (final href in ['#', '#b', '#tidak-ada', 'https://example.com']) {
       final r = await chromium.run(
