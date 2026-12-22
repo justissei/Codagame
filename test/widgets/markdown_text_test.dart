@@ -58,8 +58,10 @@ void main() {
       '<p>Siapkan nasi, telur, dan kecap manis secukupnya.</p>',
     );
     expect(find.byKey(fade), findsOneWidget);
-    final bar = tester.widget<Scrollbar>(find.byType(Scrollbar));
+    final bar = tester.widget<RawScrollbar>(find.byType(RawScrollbar));
     expect(bar.thumbVisibility, isTrue);
+    // Muted ink keeps the thumb visible on the light code field.
+    expect(bar.thumbColor, Palette.light.inkMuted);
     await tester.drag(
       find.byType(SingleChildScrollView),
       const Offset(-2000, 0),

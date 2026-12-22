@@ -99,9 +99,12 @@ class _CodeBlockState extends State<CodeBlock> {
               child: NotificationListener<ScrollNotification>(
                 onNotification: (n) => _track(n.metrics),
                 // Visible bar and fade tell beginners the code scrolls sideways.
-                child: Scrollbar(
+                child: RawScrollbar(
                   controller: _scroll,
                   thumbVisibility: true,
+                  thumbColor: p.inkMuted,
+                  thickness: 4,
+                  radius: const Radius.circular(2),
                   child: SingleChildScrollView(
                     controller: _scroll,
                     scrollDirection: Axis.horizontal,
