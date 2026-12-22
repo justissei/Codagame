@@ -63,6 +63,14 @@ Permintaan pemilik setelah mencoba M2 di HP:
 
 - `lib/store/progress_store.dart` (tanda `// M4:`) masih menyimpan progres di HP saja. Saat login ada: gabungkan progres tamu ke tabel `lesson_progress` di Supabase, jadikan penyimpanan ini antrean offline, dan migrasikan key `completed_lessons_v1` kalau formatnya berubah.
 
+## Catatan untuk M7
+
+Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). Tiga pelajaran yang ada baru contoh untuk menguji pemutar. Di M7, tulis ulang ketiganya dan pakai patokan ini untuk semua pelajaran:
+- Penjelasan: apa itu, dan kenapa dibutuhkan.
+- Contoh kode yang bisa dilihat hasilnya, lebih dari satu kalau konsepnya butuh.
+- Sebab akibat: apa yang terjadi di layar kalau kodenya diubah, salah, atau lupa ditulis.
+- Tetap satu konsep dan maksimal 5 menit. Kalau tidak muat, pecah jadi dua pelajaran.
+
 ## Butuh dari pemilik
 
 Tidak ada untuk saat ini.
