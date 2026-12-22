@@ -11,6 +11,7 @@ class TapPiece extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.code = false,
+    this.leading,
   });
 
   final String text;
@@ -19,10 +20,16 @@ class TapPiece extends StatelessWidget {
   final bool selected;
   final bool code;
 
+  /// Shown before the text, e.g. a line number; wrapped text stays indented.
+  final String? leading;
+
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final body = Theme.of(context).textTheme.bodyMedium!;
+    final style = code
+        ? body.copyWith(fontFamily: 'monospace', fontSize: 14)
+        : body;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(6),
       side: BorderSide(
@@ -45,12 +52,17 @@ class TapPiece extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Text(
-                text,
-                style: code
-                    ? body.copyWith(fontFamily: 'monospace', fontSize: 14)
-                    : body,
-              ),
+              child: leading == null
+                  ? Text(text, style: style)
+                  : Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: Text(leading!, style: style),
+                        ),
+                        Expanded(child: Text(text, style: style)),
+                      ],
+                    ),
             ),
           ),
         ),

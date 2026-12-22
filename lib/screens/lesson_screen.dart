@@ -198,6 +198,8 @@ class _LessonScreenState extends State<LessonScreen> {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
+            // No side padding, so the label lines up with the text above.
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: () => setState(() => _hintsShown++),
             child: const Text('Minta petunjuk'),
           ),

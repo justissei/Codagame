@@ -68,6 +68,9 @@ void main() {
     await tester.tap(find.text('Halo'));
     await tester.pump();
     expect(calls.last, ['a', 'b']);
+    // The number sits apart from the code, so wrapped code stays indented.
+    expect(find.text('<p>'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Baris 1: <p>, ketuk untuk mengembalikan'),
       findsOneWidget,

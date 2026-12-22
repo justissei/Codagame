@@ -77,7 +77,8 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
                       for (final (i, l) in _answer.indexed) ...[
                         if (i > 0) const SizedBox(height: 8),
                         TapPiece(
-                          text: '${i + 1}   ${l.code}',
+                          leading: '${i + 1}',
+                          text: l.code,
                           code: true,
                           semanticsLabel:
                               'Baris ${i + 1}: ${l.code}, ketuk untuk mengembalikan',
