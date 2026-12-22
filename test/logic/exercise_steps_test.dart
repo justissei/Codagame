@@ -105,6 +105,16 @@ void main() {
         'solutions',
       );
     });
+    test('every ordering of the used lines is a solution', () {
+      bad(
+        parsons()
+          ..['solutions'] = [
+            ['a', 'b'],
+            ['b', 'a'],
+          ],
+        'solutions',
+      );
+    });
     test('no hints', () => bad(parsons()..['hints'] = [], 'hints'));
     test(
       'four hints',
@@ -169,5 +179,12 @@ void main() {
     );
     expect(s.isCorrect(['y']), isTrue);
     expect(s.isCorrect(['x']), isFalse);
+  });
+
+  test('readsSolved ignores lines a solution does not use', () {
+    final step = parse(parsons()) as ParsonsStep;
+    expect(step.readsSolved(['a', 'd', 'b', 'c']), isTrue);
+    expect(step.readsSolved(['d', 'b', 'a', 'c']), isTrue);
+    expect(step.readsSolved(['c', 'd', 'b', 'a']), isFalse);
   });
 }

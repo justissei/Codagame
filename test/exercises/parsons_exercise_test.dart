@@ -115,6 +115,31 @@ void main() {
     }
   });
 
+  testWidgets('a distractor does not hide a solved start', (tester) async {
+    const withExtra = ParsonsStep(
+      id: 'p',
+      prompt: 'Susun?',
+      hints: ['h'],
+      lines: [
+        ParsonsLine('a', 'satu'),
+        ParsonsLine('b', 'dua'),
+        ParsonsLine('x', 'lebih'),
+      ],
+      solutions: [
+        ['a', 'b'],
+      ],
+    );
+    for (var seed = 0; seed < 20; seed++) {
+      await pump(tester, s: withExtra, seed: seed);
+      final satu = tester.getTopLeft(find.text('satu'));
+      final dua = tester.getTopLeft(find.text('dua'));
+      final duaFirst =
+          dua.dy < satu.dy || (dua.dy == satu.dy && dua.dx < satu.dx);
+      expect(duaFirst, isTrue, reason: 'seed $seed');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('locked ignores taps', (tester) async {
     final calls = await pump(tester, locked: true);
     await tester.tap(find.text('<p>'));

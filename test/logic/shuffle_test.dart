@@ -25,11 +25,19 @@ void main() {
     expect([...r]..sort(), ['a', 'b', 'c', 'd', 'e']);
   });
 
-  test('gives up after 20 tries with a rotation', () {
-    expect(shuffleUnsolved(['a', 'b', 'c'], Random(1), (_) => true), [
-      'b',
-      'c',
-      'a',
-    ]);
+  test('finds the one unsolved order when most orders are solved', () {
+    for (var seed = 0; seed < 50; seed++) {
+      final r = shuffleUnsolved(
+        ['a', 'b', 'c'],
+        Random(seed),
+        (o) => !listEquals(o, ['c', 'b', 'a']),
+      );
+      expect(r, ['c', 'b', 'a'], reason: 'seed $seed');
+    }
+  });
+
+  test('keeps every item when every order is solved', () {
+    final r = shuffleUnsolved(['a', 'b', 'c'], Random(1), (_) => true);
+    expect([...r]..sort(), ['a', 'b', 'c']);
   });
 }

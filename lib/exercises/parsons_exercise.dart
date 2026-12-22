@@ -36,7 +36,7 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
     _pool = shuffleUnsolved(
       widget.step.lines,
       widget.random ?? Random(),
-      (o) => widget.step.isCorrect([for (final l in o) l.id]),
+      (o) => widget.step.readsSolved([for (final l in o) l.id]),
     );
   }
 

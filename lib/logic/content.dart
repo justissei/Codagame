@@ -181,14 +181,20 @@ class ParsonsStep extends Exercise {
         _fail('${p}solutions[$i]', 'must use known line ids, each once');
       }
     }
-    final distinct = {for (final s in solutions) s.join('\u0000')}.length;
-    var orderings = 1;
-    for (var k = 2; k <= lines.length; k++) {
-      orderings *= k;
+    // Group solutions by the lines they use: if every ordering of one group
+    // is a solution, any shuffle already reads as solved.
+    final bySet = <String, Set<String>>{};
+    for (final s in solutions) {
+      (bySet[([...s]..sort()).join('\u0000')] ??= {}).add(s.join('\u0000'));
     }
-    if (solutions.every((s) => s.length == lines.length) &&
-        distinct >= orderings) {
-      _fail('${p}solutions', 'every order is correct, nothing to solve');
+    for (final entry in bySet.entries) {
+      var orderings = 1;
+      for (var k = 2; k <= entry.key.split('\u0000').length; k++) {
+        orderings *= k;
+      }
+      if (entry.value.length >= orderings) {
+        _fail('${p}solutions', 'every order is correct, nothing to solve');
+      }
     }
     return ParsonsStep(
       id: _str(m, 'id', p),
@@ -210,6 +216,14 @@ class ParsonsStep extends Exercise {
 
   @override
   bool isCorrect(List<String> answer) => _oneOf(solutions, answer);
+
+  /// Whether [order] already reads as a solution once unused lines are skipped.
+  bool readsSolved(List<String> order) => solutions.any(
+    (s) => _same([
+      for (final id in order)
+        if (s.contains(id)) id,
+    ], s),
+  );
 }
 
 /// Code with `___` blanks filled by tapping tokens.

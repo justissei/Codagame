@@ -6,9 +6,10 @@ List<T> shuffleUnsolved<T>(
   Random random,
   bool Function(List<T>) isSolved,
 ) {
-  for (var i = 0; i < 20; i++) {
+  for (var i = 0; i < 200; i++) {
     final copy = [...items]..shuffle(random);
     if (!isSolved(copy)) return copy;
   }
-  return [...items.skip(1), ...items.take(1)];
+  // Content validation rules out "every order is solved", so this is rare.
+  return [...items]..shuffle(random);
 }
