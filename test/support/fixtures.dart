@@ -1,0 +1,86 @@
+import 'package:codagame/logic/content.dart';
+import 'package:codagame/router.dart';
+import 'package:codagame/store/progress_store.dart';
+import 'package:codagame/theme/app_theme.dart';
+import 'package:codagame/theme/palette.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Lesson _lesson(String id, String title) => Lesson(
+  id: id,
+  title: title,
+  minutes: 3,
+  xp: 10,
+  steps: const [
+    ExplainStep('Penjelasan **singkat**.', '<p>hi</p>'),
+    MultipleChoiceStep(
+      id: 'q1',
+      prompt: 'Pilih yang benar?',
+      hints: ['Petunjuk'],
+      choices: [Choice('x', 'Salah'), Choice('y', 'Benar')],
+      answerId: 'y',
+    ),
+  ],
+);
+
+Course testCourse() => Course([
+  Chapter(
+    id: 'a',
+    title: 'Bab A',
+    description: 'Desc',
+    miniProject: 'Proyek',
+    lessons: [
+      _lesson('a/01-one', 'Pelajaran satu'),
+      _lesson('a/02-two', 'Pelajaran dua'),
+    ],
+  ),
+  const Chapter(
+    id: 'b',
+    title: 'Bab B',
+    description: 'Desc',
+    miniProject: 'Proyek',
+    lessons: [],
+  ),
+]);
+
+Future<ProgressStore> testStore([Set<String> done = const {}]) async {
+  SharedPreferences.setMockInitialValues({
+    'completed_lessons_v1': done.toList(),
+  });
+  return ProgressStore.load();
+}
+
+Future<void> pumpApp(
+  WidgetTester tester,
+  String url, {
+  Course? course,
+  ProgressStore? progress,
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  ThemeMode mode = ThemeMode.light,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final store = progress ?? await testStore();
+  await tester.pumpWidget(
+    MediaQuery(
+      data: MediaQueryData(
+        size: size,
+        textScaler: TextScaler.linear(textScale),
+      ),
+      child: MaterialApp.router(
+        theme: buildTheme(Palette.light, Brightness.light),
+        darkTheme: buildTheme(Palette.dark, Brightness.dark),
+        themeMode: mode,
+        routerConfig: createRouter(
+          initialLocation: url,
+          course: course ?? testCourse(),
+          progress: store,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}

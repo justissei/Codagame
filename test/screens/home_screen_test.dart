@@ -1,35 +1,16 @@
-import 'package:codagame/router.dart';
-import 'package:codagame/theme/app_theme.dart';
 import 'package:codagame/theme/palette.dart';
 import 'package:codagame/widgets/tile_floor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/fixtures.dart';
 
 Future<void> pumpHome(
   WidgetTester tester, {
   Size size = const Size(390, 844),
   double textScale = 1,
   ThemeMode mode = ThemeMode.light,
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MediaQuery(
-      data: MediaQueryData(
-        size: size,
-        textScaler: TextScaler.linear(textScale),
-      ),
-      child: MaterialApp.router(
-        theme: buildTheme(Palette.light, Brightness.light),
-        darkTheme: buildTheme(Palette.dark, Brightness.dark),
-        themeMode: mode,
-        routerConfig: createRouter(),
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+}) => pumpApp(tester, '/', size: size, textScale: textScale, mode: mode);
 
 void main() {
   testWidgets('home shows sketch copy', (tester) async {
@@ -61,7 +42,7 @@ void main() {
     await pumpHome(tester);
     await tester.tap(find.text('Lanjutkan pelajaran'));
     await tester.pumpAndSettle();
-    expect(find.text('Pelajaran html-basics-04'), findsOneWidget);
+    expect(find.text('Pelajaran satu'), findsOneWidget);
   });
 
   testWidgets('back from the lesson returns to Beranda', (tester) async {

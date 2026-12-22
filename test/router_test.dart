@@ -1,36 +1,22 @@
-import 'package:codagame/router.dart';
 import 'package:codagame/screens/placeholder_screen.dart';
-import 'package:codagame/theme/app_theme.dart';
-import 'package:codagame/theme/palette.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-Future<void> pumpAt(WidgetTester tester, String url) async {
-  await tester.pumpWidget(
-    MaterialApp.router(
-      theme: buildTheme(Palette.light, Brightness.light),
-      routerConfig: createRouter(initialLocation: url),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+import 'support/fixtures.dart';
 
 void main() {
-  const cases = {
+  const placeholders = {
     '/path': 'Peta jalur',
-    '/lesson/abc': 'Pelajaran abc',
-    '/lesson/abc/done': 'Selesai!',
     '/project/html-basics': 'Mini proyek html-basics',
     '/reward/html-basics': 'Kotak hadiah',
     '/auth': 'Masuk',
     '/settings': 'Pengaturan',
   };
 
-  for (final MapEntry(key: url, value: title) in cases.entries) {
+  for (final MapEntry(key: url, value: title) in placeholders.entries) {
     testWidgets('$url shows "$title" as a header', (tester) async {
       final handle = tester.ensureSemantics();
-      await pumpAt(tester, url);
-
+      await pumpApp(tester, url);
       final header = find.descendant(
         of: find.byType(PlaceholderScreen),
         matching: find.text(title),
@@ -44,38 +30,46 @@ void main() {
     });
   }
 
-  testWidgets('unknown url shows not-found and links back home', (
-    tester,
-  ) async {
-    await pumpAt(tester, '/abc');
-    expect(find.text('Halaman nggak ketemu'), findsOneWidget);
+  testWidgets('/ shows Beranda', (tester) async {
+    await pumpApp(tester, '/');
+    expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
+  });
 
+  testWidgets('known lesson id with a slash opens the lesson', (tester) async {
+    await pumpApp(tester, '/lesson/a/01-one');
+    expect(find.text('Pelajaran satu'), findsOneWidget);
+  });
+
+  for (final url in ['/lesson/a/nope', '/lesson/a/nope/done', '/abc']) {
+    testWidgets('$url shows not-found', (tester) async {
+      await pumpApp(tester, url);
+      expect(find.text('Halaman nggak ketemu'), findsOneWidget);
+    });
+  }
+
+  testWidgets('not-found links back home', (tester) async {
+    await pumpApp(tester, '/abc');
     await tester.tap(find.text('Balik ke beranda'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
-  testWidgets('/ shows Beranda', (tester) async {
-    await pumpAt(tester, '/');
-    expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
-  });
-
   for (final url in ['/', '/path', '/settings']) {
     testWidgets('$url shows the bottom navigation', (tester) async {
-      await pumpAt(tester, url);
+      await pumpApp(tester, url);
       expect(find.byType(NavigationBar), findsOneWidget);
     });
   }
 
-  for (final url in ['/lesson/x', '/auth']) {
+  for (final url in ['/lesson/a/01-one', '/auth']) {
     testWidgets('$url is full screen without navigation', (tester) async {
-      await pumpAt(tester, url);
+      await pumpApp(tester, url);
       expect(find.byType(NavigationBar), findsNothing);
     });
   }
 
   testWidgets('nav switches between Jalur and Pengaturan', (tester) async {
-    await pumpAt(tester, '/');
+    await pumpApp(tester, '/');
     await tester.tap(find.text('Jalur'));
     await tester.pumpAndSettle();
     expect(find.text('Peta jalur'), findsOneWidget);
@@ -94,12 +88,5 @@ void main() {
       ),
       findsOneWidget,
     );
-  });
-
-  testWidgets('lesson id with a slash shows not-found (decided in M1)', (
-    tester,
-  ) async {
-    await pumpAt(tester, '/lesson/html-basics/01-what-is-html');
-    expect(find.text('Halaman nggak ketemu'), findsOneWidget);
   });
 }

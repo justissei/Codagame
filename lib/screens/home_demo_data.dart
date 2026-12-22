@@ -8,5 +8,4 @@ const demoLessonNumber = 4;
 const demoLessonMinutes = 4;
 const demoDone = 3;
 const demoTotal = 10;
-const demoLessonRoute = '/lesson/html-basics-04';
 const demoOtherChapters = ['CSS dasar', 'JavaScript dasar'];
