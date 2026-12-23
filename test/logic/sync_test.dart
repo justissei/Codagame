@@ -242,6 +242,26 @@ void main() {
     },
   );
 
+  test('a late failure of the old account does not stop the new one', () async {
+    await start(
+      server: FakeBackend()
+        ..rows['B'] = {'a/03': (lessonId: 'a/03', completedAt: _t)},
+    );
+    await signIn('A');
+    await account.sync();
+    final hold = backend.holdFetch = Completer();
+    unawaited(account.sync());
+    await pumpEventQueue();
+
+    backend.endSession();
+    await signIn('B');
+    backend.holdFetch = null;
+    hold.completeError(const BackendException(BackendError.slow));
+    await pumpEventQueue();
+    expect(progress.done, {'a/03'});
+    expect(account.failed, isFalse);
+  });
+
   test('a session that ends by itself keeps the progress', () async {
     await start(done: ['a/01']);
     await signIn('A');

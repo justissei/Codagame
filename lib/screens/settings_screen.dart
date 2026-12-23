@@ -90,8 +90,7 @@ class _AccountPanelState extends State<_AccountPanel> {
       _ => (
         account.email ?? 'Akunmu',
         unsent > 0
-            ? '$unsent pelajaran belum terkirim. Dikirim sendiri begitu ada '
-                  'internet.'
+            ? '$unsent pelajaran belum terkirim. Nanti dicoba lagi sendiri.'
             : account.failed
             ? 'Belum tersambung. Nanti dicoba lagi sendiri.'
             : 'Semua progres tersimpan',

@@ -153,6 +153,50 @@ void main() {
     });
   }
 
+  testWidgets('a slow answer to sending still offers the code field', (
+    tester,
+  ) async {
+    await setUpAccount();
+    backend.failWith = BackendError.slow;
+    await open(tester);
+    await sendTo(tester, 'nama@email.com');
+    expect(find.text('Cek emailmu'), findsOneWidget);
+    expect(
+      find.text('Internetnya lambat. Kalau kodenya sudah ada, coba lagi'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the address is remembered while sending, not after a refusal', (
+    tester,
+  ) async {
+    await setUpAccount();
+    final hold = backend.holdCode = Completer();
+    backend.failWith = BackendError.badEmail;
+    await open(tester);
+    await sendTo(tester, 'nama@email.com');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('sign_in_email'), 'nama@email.com');
+
+    hold.complete();
+    await tester.pumpAndSettle();
+    expect(prefs.containsKey('sign_in_email'), isFalse);
+  });
+
+  testWidgets('a refused resend keeps the first code usable', (tester) async {
+    await setUpAccount(
+      pending: 'nama@email.com',
+      sentAgo: const Duration(minutes: 5),
+    );
+    await open(tester);
+    backend.failWith = BackendError.tooMany;
+    await tester.tap(find.text('Kirim ulang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cek emailmu'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('sign_in_email'), 'nama@email.com');
+  });
+
   testWidgets('sends once however often it is tapped', (tester) async {
     await setUpAccount();
     await open(tester);

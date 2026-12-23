@@ -90,6 +90,8 @@ class _AuthScreenState extends State<AuthScreen> {
       debugPrint('Sign in: $e');
       error = switch (e.error) {
         BackendError.offline => 'Nggak ada internet. Coba lagi nanti',
+        BackendError.slow =>
+          'Internetnya lambat. Kalau kodenya sudah ada, coba lagi',
         BackendError.wrongCode => 'Kodenya salah atau sudah kedaluwarsa',
         BackendError.badEmail => 'Emailnya nggak bisa dipakai. Cek lagi ya',
         BackendError.tooMany => 'Terlalu sering minta kode. Tunggu sebentar ya',
@@ -110,8 +112,20 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
     await _request(() async {
-      await widget.account.sendCode(email);
+      final first = _sentTo == null;
+      // Saved up front: Android may close the app before the answer comes.
       await savePendingSignIn(email);
+      try {
+        await widget.account.sendCode(email);
+      } on BackendException catch (e) {
+        if (e.error == BackendError.slow) {
+          // The email may well be on its way.
+          if (mounted) _askForCode(email, _resendWait);
+        } else if (first) {
+          await clearPendingSignIn();
+        }
+        rethrow;
+      }
       if (mounted) _askForCode(email, _resendWait);
     });
   }

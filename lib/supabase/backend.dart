@@ -1,6 +1,6 @@
 import '../store/progress_store.dart';
 
-enum BackendError { offline, wrongCode, badEmail, tooMany, other }
+enum BackendError { offline, slow, wrongCode, badEmail, tooMany, other }
 
 class BackendException implements Exception {
   const BackendException(this.error, [this.cause]);

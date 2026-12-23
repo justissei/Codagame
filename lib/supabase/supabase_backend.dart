@@ -8,6 +8,10 @@ import 'backend.dart';
 
 const _limit = Duration(seconds: 15);
 
+/// Longer for signing in: giving up does not cancel the request, and a code
+/// that reached the server is used up.
+const _signInLimit = Duration(seconds: 60);
+
 /// Opens the account server, or null when this build has no keys for it (see
 /// `.env.example`). Only reads the saved session; needs no connection.
 Future<Backend?> connectBackend({
@@ -42,14 +46,27 @@ class SupabaseBackend implements Backend {
       _client.auth.onAuthStateChange.map<void>((_) {}).handleError((_) {});
 
   @override
-  Future<void> sendCode(String email) =>
-      _call(() => _client.auth.signInWithOtp(email: email));
+  Future<void> sendCode(String email) => _call(
+    () => _client.auth.signInWithOtp(email: email),
+    limit: _signInLimit,
+  );
 
   @override
-  Future<void> verifyCode(String email, String code) => _call(
-    () =>
-        _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
-  );
+  Future<void> verifyCode(String email, String code) async {
+    try {
+      await _call(
+        () => _client.auth.verifyOTP(
+          email: email,
+          token: code,
+          type: OtpType.email,
+        ),
+        limit: _signInLimit,
+      );
+    } on BackendException {
+      // An earlier try may have signed in after its answer came too late.
+      if (this.email != email) rethrow;
+    }
+  }
 
   @override
   Future<void> signOut() async {
@@ -90,11 +107,26 @@ class SupabaseBackend implements Backend {
     return rows.map(parseProgressRow).toList();
   });
 
-  Future<T> _call<T>(Future<T> Function() request) async {
+  Future<T> _call<T>(
+    Future<T> Function() request, {
+    Duration limit = _limit,
+  }) async {
     try {
-      return await request().timeout(_limit);
+      return await _renewing(request).timeout(limit);
     } on Exception catch (e) {
       throw toBackendException(e);
+    }
+  }
+
+  /// The library decides by this device's clock whether a token is still good.
+  /// When that clock is behind, only the server notices.
+  Future<T> _renewing<T>(Future<T> Function() request) async {
+    try {
+      return await request();
+    } on PostgrestException catch (e) {
+      if (e.code != 'PGRST303') rethrow;
+      await _client.auth.refreshSession();
+      return request();
     }
   }
 }
@@ -118,6 +150,7 @@ BackendException toBackendException(Object cause) =>
       AuthException() ||
       PostgrestException() ||
       FormatException() => BackendError.other,
+      TimeoutException() => BackendError.slow,
       // Whatever the http layer throws when it cannot reach the server.
       _ => BackendError.offline,
     }, cause);

@@ -79,7 +79,8 @@ class AccountSync extends ChangeNotifier {
       return true;
     } on BackendException catch (e) {
       debugPrint('Sync failed: $e');
-      if (_progress.owner == user) _setFailed(true);
+      if (_progress.owner != user) return true;
+      _setFailed(true);
       return false;
     }
   }
