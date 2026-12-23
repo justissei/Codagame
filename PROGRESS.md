@@ -65,6 +65,25 @@ Yang dibetulkan dari cek emulator dan tiga kali review:
 
 **Belum:** cek di HP pemilik.
 
+## M4: Akun dan sinkron progres (berhenti di tengah pengecekan, 2026-12-23)
+
+Kodenya selesai di branch `m4-supabase`, belum di-push dan belum digabung ke `main`. 341 tes lolos.
+
+**Sudah:**
+- Masuk dengan kode lewat email, halaman Pengaturan dengan panel akun, dan progres tamu yang ikut ke akun.
+- Progres yang belum terkirim menunggu di perangkat, lalu dikirim saat aplikasi dibuka lagi atau pelajaran berikutnya selesai.
+- Akun A tidak bisa membaca atau mengubah data akun B. Dites di database dan lewat API publik dengan dua akun tes.
+- Masuk dengan kode dicek di browser, memakai kode tes.
+- Review Opus selesai. Yang dibetulkan: masuk saat internet lambat, sinkron saat jam HP terlambat, dan sinkron pertama setelah ganti akun.
+
+**Lanjut dari sini:**
+1. Di emulator: masuk dengan akun tes, selesaikan pelajaran, lalu lihat hasilnya di web. Ulangi dengan mode pesawat. Cek juga mode gelap dan teks besar.
+2. Hapus dua akun tes dari Supabase. Catatan teknisnya ada di `.superpowers/sdd/2026-12-23-m4-accounts-sync/progress.md` (hanya di laptop ini).
+3. Lengkapi `DECISIONS.md` dan `DESIGN.md`, build web penuh, lalu laporan akhir.
+4. Bersama pemilik: coba kode dari email sungguhan di HP, lalu putuskan merge ke `main`.
+
+**Batas yang diketahui:** kalau dua tab browser terbuka dengan akun yang sama dan satu tab keluar, tab lainnya bisa menulis balik progres lama ke komputer itu.
+
 ## Cara coba di HP
 
 1. Colok HP (USB debugging nyala), lalu `flutter run --dart-define-from-file=.env` di folder proyek.
@@ -98,8 +117,8 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
+- Pasang Java 21 sebelum membuat APK rilis: `sudo pacman -S --needed jdk21-openjdk`. Dengan Java 17, alat lint Android berhenti dengan error. `flutter run` ke HP tidak terpengaruh.
 - Colok HP untuk cek M3. Terakhir kali sambungannya putus-putus dan log laptop mencatat error USB, jadi coba kabel atau port lain dulu.
-- Baca rencana M4 di `docs/superpowers/plans/2026-12-23-m4-accounts-sync.md`, lalu setujui atau minta ubah.
 - Di akhir M4: coba login di HP dengan kode dari email sungguhan.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Codagame`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
