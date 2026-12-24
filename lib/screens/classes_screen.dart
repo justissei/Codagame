@@ -81,7 +81,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
     final (classes, soon) = _find(query.toLowerCase());
     return Scaffold(
       body: SafeArea(
-        child: Center(
+        // Not a Center: a short list would hang halfway down the screen.
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             // Not a ListView: that drops the opened boxes once they are far off.

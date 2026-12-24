@@ -61,6 +61,17 @@ void main() {
     expect(find.text('Bab A'), findsNothing);
   });
 
+  testWidgets('the search box stays at the top however few classes match', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/classes');
+    double top() => tester.getTopLeft(find.byType(TextField)).dy;
+    final before = top();
+    expect(before, lessThan(100));
+    await search(tester, 'react');
+    expect(top(), before);
+  });
+
   testWidgets('loose words show the classes that match most of them', (
     tester,
   ) async {

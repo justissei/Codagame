@@ -41,6 +41,16 @@ void main() {
     ]);
   });
 
+  testWidgets('the title stays at the top when a class closes', (tester) async {
+    await pumpApp(tester, '/path');
+    double top() => tester.getTopLeft(find.text('Peta jalur')).dy;
+    expect(top(), 20);
+    await tester.tap(find.text('Bab A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pelajaran satu'), findsNothing);
+    expect(top(), 20);
+  });
+
   for (final (mode, p) in [
     (ThemeMode.light, Palette.light),
     (ThemeMode.dark, Palette.dark),
