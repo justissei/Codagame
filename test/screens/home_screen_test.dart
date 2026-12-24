@@ -170,4 +170,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(fontSize('Pengaturan'), 24);
   });
+
+  testWidgets('greets by name, and a long name still fits', (tester) async {
+    final progress = await testStore();
+    await progress.setName('Rani');
+    await pumpApp(tester, '/', progress: progress);
+    expect(find.text('Halo, Rani'), findsOneWidget);
+    expect(find.text('Kodelima'), findsNothing);
+
+    await progress.setName('W' * 50);
+    await pumpApp(
+      tester,
+      '/',
+      progress: progress,
+      size: const Size(320, 568),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
+  });
 }

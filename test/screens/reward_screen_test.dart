@@ -176,6 +176,8 @@ void main() {
 
   testWidgets('Pengaturan switches the theme and back', (tester) async {
     await open(tester, '/settings', opened: true);
+    await tester.ensureVisible(find.text('Kebun malam'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Kebun malam'));
     await tester.pumpAndSettle();
     expect(progress.editorTheme, _box);

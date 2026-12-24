@@ -176,6 +176,12 @@ void main() {
     'editor theme of the wrong type':
         '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
         '"editorTheme":1}',
+    'name of the wrong type':
+        '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
+        '"name":1}',
+    'reminder past midnight':
+        '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
+        '"reminder":1440}',
     'activity on a day that does not exist':
         '{"owner":null,"lessons":{},"goal":1,"goalSent":true,"activity":'
         '[{"day":"2026-02-31","lesson":"a/01","goal":1,"sent":true}]}',
@@ -211,6 +217,9 @@ void main() {
       'goalSent': true,
       'boxes': <String, Object?>{},
       'editorTheme': null,
+      'name': '',
+      'nameSent': true,
+      'reminder': null,
     });
   });
 
@@ -407,6 +416,49 @@ void main() {
       await store.setGoal(1);
       await store.markActivitySent(sending);
       expect(store.unsentActivity.single.goal, 1);
+    });
+  });
+
+  group('name and reminder', () {
+    late ProgressStore store;
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      store = await ProgressStore.load(now: () => DateTime(2026, 1, 1, 8));
+    });
+
+    test('a name is trimmed and at most 50 characters', () {
+      expect(cleanName('  Rani '), 'Rani');
+      expect(cleanName('   '), '');
+      expect(cleanName('🙂' * 60), '🙂' * 50);
+      expect(cleanName('${'a' * 49} b'), 'a' * 49);
+    });
+
+    test('both survive a restart and are cleared together', () async {
+      expect((store.name, store.unsentName, store.reminder), ('', null, null));
+      await store.setName(' Rani ');
+      await store.setReminder(0);
+      final again = await ProgressStore.load(
+        now: () => DateTime(2026, 1, 1, 8),
+      );
+      expect(
+        (again.name, again.unsentName, again.reminder),
+        ('Rani', 'Rani', 0),
+      );
+      expect(again.reminderTimes, hasLength(13));
+      await again.clear();
+      expect((again.name, again.unsentName, again.reminder), ('', null, null));
+      expect(again.reminderTimes, isEmpty);
+    });
+
+    test('a name changed while the old one is sent stays unsent', () async {
+      await store.setName('Rani');
+      await store.setName('Sari');
+      await store.markNameSent('Rani');
+      await store.mergeName('Rani');
+      expect((store.name, store.unsentName), ('Sari', 'Sari'));
+      await store.markNameSent('Sari');
+      await store.mergeName('Rani');
+      expect((store.name, store.unsentName), ('Rani', null));
     });
   });
 }

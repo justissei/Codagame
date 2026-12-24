@@ -13,6 +13,8 @@ class BackendException implements Exception {
   String toString() => 'BackendException(${error.name}): $cause';
 }
 
+typedef Profile = ({int goal, String name});
+
 /// The account server. Every method may throw a [BackendException].
 abstract interface class Backend {
   /// The account with a session on this device; null when there is none.
@@ -41,8 +43,11 @@ abstract interface class Backend {
 
   Future<void> saveGoal(String userId, int goal);
 
+  /// Empty for no name.
+  Future<void> saveName(String userId, String name);
+
   /// Null when nothing was saved for this account yet.
-  Future<int?> fetchGoal(String userId);
+  Future<Profile?> fetchProfile(String userId);
 
   /// Opened reward boxes, by chapter id.
   Future<void> saveBoxes(String userId, List<String> chapterIds);

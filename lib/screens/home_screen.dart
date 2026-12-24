@@ -54,7 +54,12 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: [
         Ends(
-          Text('Kodelima', style: text.headlineSmall),
+          Text(
+            progress.name.isEmpty ? 'Kodelima' : 'Halo, ${progress.name}',
+            style: text.headlineSmall,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           Text.rich(
             TextSpan(
               children: [

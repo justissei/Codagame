@@ -6,21 +6,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_backend.dart';
+import '../support/fake_reminders.dart';
 import '../support/fixtures.dart';
 
 void main() {
   late FakeBackend backend;
   late ProgressStore progress;
   late AccountSync account;
+  late FakeReminders phone;
 
   Future<void> open(
     WidgetTester tester, {
     bool signedIn = true,
     bool available = true,
+    bool reminders = true,
     Size size = const Size(390, 844),
     double textScale = 1,
   }) async {
     progress = await testStore();
+    phone = FakeReminders();
     backend = FakeBackend(userId: signedIn ? 'nama' : null);
     if (signedIn) await progress.adopt('nama');
     account = AccountSync(
@@ -33,6 +37,7 @@ void main() {
       '/settings',
       progress: progress,
       account: account,
+      reminders: reminders ? phone : null,
       size: size,
       textScale: textScale,
     );
@@ -158,10 +163,120 @@ void main() {
     expect(progress.goal, 5);
   });
 
+  testWidgets('a name is saved, greets in Beranda and can be removed', (
+    tester,
+  ) async {
+    await open(tester);
+    FilledButton save() => tester.widget(find.byType(FilledButton));
+    expect(save().onPressed, isNull);
+    await tester.enterText(find.byType(TextField), '  Rani ');
+    await tester.pump();
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect((progress.name, backend.names['nama']), ('Rani', 'Rani'));
+    expect(find.text('Tersimpan'), findsOneWidget);
+    expect(save().onPressed, isNull);
+
+    await tester.tap(find.text('Beranda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Halo, Rani'), findsOneWidget);
+    await tester.tap(find.text('Pengaturan'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect((progress.name, backend.names['nama']), ('', ''));
+  });
+
+  testWidgets('a synced name shows, but not over what is being typed', (
+    tester,
+  ) async {
+    await open(tester);
+    String typed() =>
+        tester.widget<TextField>(find.byType(TextField)).controller!.text;
+    await progress.mergeName('Rani');
+    await tester.pump();
+    expect(typed(), 'Rani');
+    await tester.enterText(find.byType(TextField), 'Sar');
+    await progress.mergeName('Budi');
+    await tester.pump();
+    expect(typed(), 'Sar');
+  });
+
+  final toggle = find.byType(Switch);
+  Future<void> turnOn(WidgetTester tester) async {
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the reminder asks permission only when turned on', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(phone.asked, 0);
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    await turnOn(tester);
+    expect(phone.asked, 1);
+    expect(find.text('Pilih jam'), findsOneWidget);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(progress.reminder, isNull, reason: 'cancel leaves it off');
+
+    await turnOn(tester);
+    await tester.tap(find.widgetWithText(TextButton, 'Simpan'));
+    await tester.pumpAndSettle();
+    expect(progress.reminder, 19 * 60);
+    expect(find.text('Sekitar jam 19.00'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Ganti jam'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ganti jam'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(progress.reminder, 19 * 60);
+
+    await turnOn(tester);
+    expect(progress.reminder, isNull);
+    expect(find.text('Ganti jam'), findsNothing);
+  });
+
+  testWidgets('a refused permission leaves it off and says what to do', (
+    tester,
+  ) async {
+    await open(tester);
+    phone.allowed = false;
+    await turnOn(tester);
+    expect(find.text('Pilih jam'), findsNothing);
+    expect(find.textContaining('belum diizinkan'), findsOneWidget);
+    expect(progress.reminder, isNull);
+  });
+
+  testWidgets('no reminder panel where the app cannot send any', (
+    tester,
+  ) async {
+    await open(tester, reminders: false);
+    expect(find.text('Pengingat harian'), findsNothing);
+  });
+
+  testWidgets('the time picker fits a small screen with large text', (
+    tester,
+  ) async {
+    await open(tester, size: const Size(320, 568), textScale: 1.6);
+    await turnOn(tester);
+    expect(find.text('Pilih jam'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('fits a small screen with large text', (tester) async {
     await open(tester, size: const Size(320, 480), textScale: 1.5);
     await finishOffline(tester);
     expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Keluar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

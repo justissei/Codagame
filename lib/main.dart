@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'logic/content.dart';
+import 'logic/phone_reminders.dart';
+import 'logic/reminder.dart';
 import 'logic/sync.dart';
 import 'router.dart';
 import 'store/progress_store.dart';
@@ -30,16 +32,18 @@ void main() {
   runApp(const KodelimaApp());
 }
 
-typedef Loaded = (Course, ProgressStore, AccountSync);
+/// The reminders are null where the app can't send any.
+typedef Loaded = (Course, ProgressStore, AccountSync, Reminders?);
 
 Future<Loaded> _loadFromAssets() async {
   final course = await loadCourse(rootBundle.loadString);
   final progress = await ProgressStore.load();
-  return (
-    course,
-    progress,
-    await openAccount(course, progress, connectBackend),
-  );
+  final account = await openAccount(course, progress, connectBackend);
+  final reminders = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+      ? PhoneReminders()
+      : null;
+  if (reminders != null) keepReminders(progress, reminders);
+  return (course, progress, account, reminders);
 }
 
 /// Accounts are extra: when the server client fails or stalls, the app opens
@@ -94,7 +98,7 @@ class _KodelimaAppState extends State<KodelimaApp> {
     );
     widget.load().then(
       (loaded) {
-        final (course, progress, account) = loaded;
+        final (course, progress, account, reminders) = loaded;
         if (mounted) {
           setState(() {
             _progress = progress;
@@ -104,6 +108,7 @@ class _KodelimaAppState extends State<KodelimaApp> {
               course: course,
               progress: progress,
               account: account,
+              reminders: reminders,
             );
           });
         }

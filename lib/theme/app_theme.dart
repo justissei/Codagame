@@ -21,6 +21,10 @@ ThemeData buildTheme(Palette p, Brightness b) {
     borderSide: BorderSide(color: color, width: width),
   );
 
+  WidgetStateColor picked(Color on, Color off) => WidgetStateColor.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? on : off,
+  );
+
   return ThemeData(
     useMaterial3: true,
     brightness: b,
@@ -120,6 +124,26 @@ ThemeData buildTheme(Palette p, Brightness b) {
       shape: radius6,
       titleTextStyle: style(18, FontWeight.w600, p.ink),
       contentTextStyle: style(16, FontWeight.w400, p.ink),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: picked(p.onAction, p.inkMuted),
+      trackColor: picked(p.action, p.tileEmpty),
+      trackOutlineColor: picked(p.action, p.inkMuted),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: p.surface,
+      elevation: 0,
+      shape: radius6,
+      helpTextStyle: style(16, FontWeight.w500, p.ink),
+      hourMinuteShape: radius6,
+      hourMinuteColor: picked(p.action, p.tileEmpty),
+      hourMinuteTextColor: picked(p.onAction, p.ink),
+      hourMinuteTextStyle: style(44, FontWeight.w600, p.ink),
+      timeSelectorSeparatorColor: WidgetStatePropertyAll(p.ink),
+      dialBackgroundColor: p.tileEmpty,
+      dialHandColor: p.action,
+      dialTextColor: picked(p.onAction, p.ink),
+      dialTextStyle: style(16, FontWeight.w400, p.ink),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: p.ground,

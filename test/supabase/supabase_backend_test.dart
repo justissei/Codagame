@@ -226,6 +226,15 @@ void main() {
       expect(jsonDecode(requests.last.body), {'daily_goal_lessons': 3});
     });
 
+    test('the name changes only that column, and empty clears it', () async {
+      answer = (_) async => http.Response('', 204);
+      await backend.saveName('A', 'Rani');
+      expect(requests.last.url.queryParameters['id'], 'eq.A');
+      expect(jsonDecode(requests.last.body), {'display_name': 'Rani'});
+      await backend.saveName('A', '');
+      expect(jsonDecode(requests.last.body), {'display_name': null});
+    });
+
     test('boxes are added without replacing older ones', () async {
       answer = (_) async => http.Response('', 201);
       await backend.saveBoxes('A', ['html-basics']);
@@ -250,13 +259,17 @@ void main() {
       expect(() => parseBoxRow({'reward_id': 1}), throwsFormatException);
     });
 
-    test('an account without a profile has no goal', () async {
+    test('a profile is read back, and may not exist yet', () async {
       answer = (_) async => json(<Object>[]);
-      expect(await backend.fetchGoal('A'), isNull);
+      expect(await backend.fetchProfile('A'), isNull);
       answer = (_) async => json([
-        {'daily_goal_lessons': 4},
+        {'daily_goal_lessons': 4, 'display_name': null},
       ]);
-      expect(await backend.fetchGoal('A'), 4);
+      expect(await backend.fetchProfile('A'), (goal: 4, name: ''));
+      answer = (_) async => json([
+        {'daily_goal_lessons': 1, 'display_name': 'Rani'},
+      ]);
+      expect(await backend.fetchProfile('A'), (goal: 1, name: 'Rani'));
     });
   });
 
@@ -274,9 +287,16 @@ void main() {
     }
     for (final bad in [null, 0, 21, '1']) {
       expect(
-        () => parseGoalRow({'daily_goal_lessons': bad}),
+        () =>
+            parseProfileRow({'daily_goal_lessons': bad, 'display_name': null}),
         throwsFormatException,
       );
+    }
+    for (final bad in [
+      {'daily_goal_lessons': 1},
+      {'daily_goal_lessons': 1, 'display_name': 7},
+    ]) {
+      expect(() => parseProfileRow(bad), throwsFormatException);
     }
   });
 

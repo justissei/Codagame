@@ -101,13 +101,19 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 - Tema editor dipilih di Pengaturan. Yang berubah cuma warna editor kode, bukan seluruh aplikasi.
 - Hadiah ikut ke akun. Tabel `rewards` sudah dipasang di Supabase dan aturan aksesnya sudah dites di sana.
 
+**Selesai (bagian 3, pengingat dan nama):**
+- Pengingat harian di Pengaturan, mati secara bawaan. Izin notifikasi baru diminta saat sakelarnya dinyalakan. Hari yang targetnya sudah tercapai dilewati.
+- Nama panggilan, boleh kosong. Kalau diisi, Beranda menyapa "Halo, Rani". Nama ikut ke akun, jam pengingat tidak.
+
 **Belum:**
-- Cek bagian 1 dan 2 di HP. Baru dilihat lewat gambar hasil tes (mode gelap, terang, dan huruf besar).
-- Bagian 3: pengingat harian dan nama. Rancangannya sudah disetujui.
+- Cek bagian 1, 2, dan 3 di HP, termasuk notifikasinya. Baru dilihat lewat gambar hasil tes (mode gelap, terang, dan huruf besar).
+- Review seluruh branch, lalu minta izin pemilik untuk merge ke `main`.
 
 **Cara coba bagian 1:** ulang satu pelajaran dari Jalur sampai selesai. Muncul "Cukup untuk hari ini!", lalu Beranda menampilkan streak. Ganti target ke 2 di Pengaturan; Beranda jadi "1 dari 2 pelajaran". Dengan 3 pelajaran yang ada sekarang, target 4 dan 5 belum bisa tercapai sampai M7.
 
 **Cara coba bagian 2:** selesaikan ketiga pelajaran HTML, lalu ketuk "Buka kotak hadiah" di ringkasan (atau "Kotak hadiah" di Jalur). Ketuk "Pakai tema ini", lalu ulang pelajaran yang punya editor kode untuk melihat warnanya.
+
+**Cara coba bagian 3:** isi nama di Pengaturan, lalu lihat Beranda. Nyalakan pengingat, izinkan notifikasinya, dan pilih jam beberapa menit dari sekarang. Target hari itu harus belum tercapai, kalau sudah pengingatnya baru muncul besok. Tutup aplikasinya dan tunggu; notifikasinya bisa telat beberapa menit.
 
 ## Cara coba di HP
 

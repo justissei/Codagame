@@ -15,6 +15,7 @@ Future<Loaded> _loaded({Future<Backend?> Function()? connect}) async {
     course,
     progress,
     await openAccount(course, progress, connect ?? () async => null),
+    null,
   );
 }
 
@@ -88,6 +89,7 @@ void main() {
           course,
           progress,
           await openAccount(course, progress, () async => backend),
+          null,
         ),
       ),
     );

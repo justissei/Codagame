@@ -3,10 +3,18 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logic/reminder.dart' as reminders;
 import '../logic/streak.dart';
 
 const _key = 'progress_v2';
 const _oldKey = 'completed_lessons_v1';
+
+const _maxName = 50;
+
+/// A name as the account takes it: at most 50 characters, counted like the
+/// server does.
+String cleanName(String name) =>
+    String.fromCharCodes(name.trim().runes.take(_maxName)).trim();
 
 /// One finished lesson. [completedAt] is UTC.
 typedef LessonRecord = ({String lessonId, DateTime completedAt});
@@ -24,11 +32,14 @@ typedef _Data = ({
   bool goalSent,
   Map<String, bool> boxes,
   String? editorTheme,
+  String name,
+  bool nameSent,
+  int? reminder,
 });
 
-/// Finished lessons, the days they were done, the daily goal and the opened
-/// reward boxes on this device, and which of it the account does not have yet.
-/// The screens read from here, never from the network.
+/// Finished lessons, the days they were done, the opened reward boxes and the
+/// learner's settings on this device, and which of it the account does not have
+/// yet. The screens read from here, never from the network.
 class ProgressStore extends ChangeNotifier {
   ProgressStore._(this._prefs, this._now, [_Data? data])
     : _owner = data?.owner,
@@ -37,7 +48,10 @@ class ProgressStore extends ChangeNotifier {
       _goal = data?.goal ?? 1,
       _goalSent = data?.goalSent ?? true,
       _boxes = data?.boxes ?? {},
-      _editorTheme = data?.editorTheme;
+      _editorTheme = data?.editorTheme,
+      _name = data?.name ?? '',
+      _nameSent = data?.nameSent ?? true,
+      _reminder = data?.reminder;
 
   static Future<ProgressStore> load({
     DateTime Function() now = DateTime.now,
@@ -96,6 +110,9 @@ class ProgressStore extends ChangeNotifier {
           goalSent: true,
           boxes: {},
           editorTheme: null,
+          name: '',
+          nameSent: true,
+          reminder: null,
         );
       }
       if (json
@@ -115,6 +132,17 @@ class ProgressStore extends ChangeNotifier {
           editorTheme: switch (json['editorTheme']) {
             final String? theme => theme,
             _ => throw const FormatException('bad editor theme'),
+          },
+          // Missing in files from before there were names and reminders.
+          name: switch (json['name'] ?? '') {
+            final String name => name,
+            _ => throw const FormatException('bad name'),
+          },
+          nameSent: json['nameSent'] != false,
+          reminder: switch (json['reminder']) {
+            null => null,
+            final int minutes when minutes >= 0 && minutes < 24 * 60 => minutes,
+            _ => throw const FormatException('bad reminder'),
           },
         );
       }
@@ -156,6 +184,9 @@ class ProgressStore extends ChangeNotifier {
   /// Chapter ids of the opened boxes, and whether the account has them.
   final Map<String, bool> _boxes;
   String? _editorTheme;
+  String _name;
+  bool _nameSent;
+  int? _reminder;
   String? _owner;
 
   /// The account this progress belongs to; null for a guest.
@@ -332,6 +363,48 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  /// What to call the learner; empty when they gave no name.
+  String get name => _name;
+
+  /// The name the account does not have yet; null when it does.
+  String? get unsentName => _nameSent ? null : _name;
+
+  Future<void> setName(String name) async {
+    final clean = cleanName(name);
+    if (clean == _name) return;
+    _name = clean;
+    _nameSent = false;
+    await _changed();
+  }
+
+  Future<void> markNameSent(String name) async {
+    if (unsentName != name) return;
+    _nameSent = true;
+    await _changed();
+  }
+
+  /// Takes over the account's name, unless it was changed here since.
+  Future<void> mergeName(String name) async {
+    if (!_nameSent || name == _name) return;
+    _name = name;
+    await _changed();
+  }
+
+  /// When to remind, in minutes from midnight; null when it is off. Kept on
+  /// this device only.
+  int? get reminder => _reminder;
+
+  List<DateTime> get reminderTimes => switch (_reminder) {
+    null => const [],
+    final minutes => reminders.reminderTimes(_now(), minutes, goalMet: goalMet),
+  };
+
+  Future<void> setReminder(int? minutes) async {
+    if (minutes == _reminder) return;
+    _reminder = minutes;
+    await _changed();
+  }
+
   void _reset() {
     _lessons.clear();
     _activity.clear();
@@ -339,6 +412,9 @@ class ProgressStore extends ChangeNotifier {
     _goalSent = true;
     _boxes.clear();
     _editorTheme = null;
+    _name = '';
+    _nameSent = true;
+    _reminder = null;
   }
 
   Future<void> clear() async {
@@ -373,6 +449,9 @@ class ProgressStore extends ChangeNotifier {
       'goalSent': _goalSent,
       'boxes': _boxes,
       'editorTheme': _editorTheme,
+      'name': _name,
+      'nameSent': _nameSent,
+      'reminder': _reminder,
     }),
   );
 }

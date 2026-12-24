@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'logic/access.dart';
 import 'logic/content.dart';
+import 'logic/reminder.dart';
 import 'logic/rewards.dart';
 import 'logic/sync.dart';
 import 'screens/auth_screen.dart';
@@ -23,6 +24,7 @@ GoRouter createRouter({
   required Course course,
   required ProgressStore progress,
   required AccountSync account,
+  Reminders? reminders,
   // The web keeps its plain tabs until its own layout is designed.
   bool swipeTabs = !kIsWeb,
 }) {
@@ -49,8 +51,11 @@ GoRouter createRouter({
     ),
     GoRoute(
       path: '/settings',
-      builder: (context, state) =>
-          SettingsScreen(progress: progress, account: account),
+      builder: (context, state) => SettingsScreen(
+        progress: progress,
+        account: account,
+        reminders: reminders,
+      ),
     ),
   ];
 

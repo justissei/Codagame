@@ -438,7 +438,39 @@ void main() {
       expect(account.unsent, 0);
     });
 
-    for (final part in ['activity', 'goal']) {
+    test(
+      'the name follows the account, and the newest one here wins',
+      () async {
+        await start(server: FakeBackend()..names['A'] = 'Rani');
+        await signIn('A');
+        await account.sync();
+        expect(progress.name, 'Rani');
+        await progress.setName('Sari');
+        await pumpEventQueue();
+        expect(backend.names['A'], 'Sari');
+        expect(progress.unsentName, isNull);
+
+        backend.failWith = BackendError.offline;
+        await progress.setName('');
+        await pumpEventQueue();
+        expect(
+          await account.signOut(),
+          isTrue,
+          reason: 'only lessons hold back',
+        );
+        expect(progress.name, '');
+      },
+    );
+
+    test('a guest who gave a name keeps it after signing in', () async {
+      await start(server: FakeBackend()..names['A'] = 'Rani');
+      await progress.setName('Sari');
+      await signIn('A');
+      await account.sync();
+      expect((progress.name, backend.names['A']), ('Sari', 'Sari'));
+    });
+
+    for (final part in ['activity', 'goal', 'name']) {
       test('switching accounts while sending the $part keeps the new account '
           'clean', () async {
         await start();
@@ -448,9 +480,12 @@ void main() {
         if (part == 'activity') {
           backend.holdActivity = hold;
           await progress.markDone('a/01');
-        } else {
+        } else if (part == 'goal') {
           backend.holdGoal = hold;
           await progress.setGoal(4);
+        } else {
+          backend.holdName = hold;
+          await progress.setName('Rani');
         }
         await pumpEventQueue();
         backend.endSession();
@@ -461,13 +496,15 @@ void main() {
         );
         backend
           ..holdActivity = null
-          ..holdGoal = null;
+          ..holdGoal = null
+          ..holdName = null;
         hold.complete();
         await pumpEventQueue();
         expect(progress.owner, 'B');
         expect((progress.goal, progress.doneToday), (1, 0));
         expect(backend.activity['B'], isNull);
         expect(backend.goals['B'], isNull);
+        expect((progress.name, backend.names['B']), ('', null));
       });
     }
   });

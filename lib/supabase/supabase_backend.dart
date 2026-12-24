@@ -140,22 +140,27 @@ class SupabaseBackend implements Backend {
   });
 
   @override
-  Future<void> saveGoal(String userId, int goal) => _call(() async {
-    await _ensureProfile(userId);
-    await _client
-        .from('profiles')
-        .update({'daily_goal_lessons': goal})
-        .eq('id', userId);
-  });
+  Future<void> saveGoal(String userId, int goal) =>
+      _saveProfile(userId, {'daily_goal_lessons': goal});
 
   @override
-  Future<int?> fetchGoal(String userId) => _call(() async {
+  Future<void> saveName(String userId, String name) =>
+      _saveProfile(userId, {'display_name': name.isEmpty ? null : name});
+
+  Future<void> _saveProfile(String userId, Map<String, Object?> change) =>
+      _call(() async {
+        await _ensureProfile(userId);
+        await _client.from('profiles').update(change).eq('id', userId);
+      });
+
+  @override
+  Future<Profile?> fetchProfile(String userId) => _call(() async {
     final row = await _client
         .from('profiles')
-        .select('daily_goal_lessons')
+        .select('daily_goal_lessons, display_name')
         .eq('id', userId)
         .maybeSingle();
-    return row == null ? null : parseGoalRow(row);
+    return row == null ? null : parseProfileRow(row);
   });
 
   @override
@@ -225,9 +230,11 @@ Activity parseActivityRow(Map<String, Object?> row) => switch (row) {
 };
 
 @visibleForTesting
-int parseGoalRow(Map<String, Object?> row) => switch (row) {
-  {'daily_goal_lessons': final int goal} when isGoal(goal) => goal,
-  _ => throw const FormatException('bad daily goal'),
+Profile parseProfileRow(Map<String, Object?> row) => switch (row) {
+  {'daily_goal_lessons': final int goal, 'display_name': final String? name}
+      when isGoal(goal) =>
+    (goal: goal, name: name ?? ''),
+  _ => throw const FormatException('bad profiles row'),
 };
 
 @visibleForTesting

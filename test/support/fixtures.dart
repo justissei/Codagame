@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:kodelima/logic/content.dart';
+import 'package:kodelima/logic/reminder.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/router.dart';
 import 'package:kodelima/store/progress_store.dart';
@@ -108,6 +109,7 @@ Future<void> pumpApp(
   Course? course,
   ProgressStore? progress,
   AccountSync? account,
+  Reminders? reminders,
   Size size = const Size(390, 844),
   double textScale = 1,
   ThemeMode mode = ThemeMode.light,
@@ -136,6 +138,7 @@ Future<void> pumpApp(
           course: course ?? testCourse(),
           progress: store,
           account: account ?? AccountSync(store, xpOf: (_) => 10),
+          reminders: reminders,
           swipeTabs: swipeTabs,
         ),
       ),

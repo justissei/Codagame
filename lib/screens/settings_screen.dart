@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/reminder.dart';
 import '../logic/rewards.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
@@ -9,16 +11,21 @@ import '../widgets/editor_sample.dart';
 import '../widgets/panel.dart';
 import '../widgets/unsent_dialog.dart';
 
-/// Pengaturan: the account, the daily goal and the editor's colours.
+/// Pengaturan: the account, the name, the daily goal, the reminder and the
+/// editor's colours.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.progress,
     required this.account,
+    this.reminders,
   });
 
   final ProgressStore progress;
   final AccountSync account;
+
+  /// Null where the app can't send reminders; then there is no panel for them.
+  final Reminders? reminders;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -26,35 +33,52 @@ class SettingsScreen extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
+          // Not a ListView: that drops a half-typed name once it scrolls away.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  'Pengaturan',
-                  style: Theme.of(context).textTheme.headlineSmall,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Pengaturan',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
                 ),
-              ),
-              if (account.available) ...[
-                const SizedBox(height: 24),
+                if (account.available) ...[
+                  const SizedBox(height: 24),
+                  ListenableBuilder(
+                    listenable: account,
+                    builder: (context, _) => _AccountPanel(account),
+                  ),
+                  const SizedBox(height: 12),
+                ] else
+                  const SizedBox(height: 24),
                 ListenableBuilder(
-                  listenable: account,
-                  builder: (context, _) => _AccountPanel(account),
+                  listenable: progress,
+                  builder: (context, _) => _NamePanel(progress.name, progress),
                 ),
                 const SizedBox(height: 12),
-              ] else
-                const SizedBox(height: 24),
-              ListenableBuilder(
-                listenable: progress,
-                builder: (context, _) => _GoalPanel(progress),
-              ),
-              const SizedBox(height: 12),
-              ListenableBuilder(
-                listenable: progress,
-                builder: (context, _) => _ThemePanel(progress),
-              ),
-            ],
+                ListenableBuilder(
+                  listenable: progress,
+                  builder: (context, _) => _GoalPanel(progress),
+                ),
+                const SizedBox(height: 12),
+                if (reminders case final reminders?) ...[
+                  ListenableBuilder(
+                    listenable: progress,
+                    builder: (context, _) =>
+                        _ReminderPanel(progress, reminders),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                ListenableBuilder(
+                  listenable: progress,
+                  builder: (context, _) => _ThemePanel(progress),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -142,6 +166,194 @@ class _AccountPanelState extends State<_AccountPanel> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _NamePanel extends StatefulWidget {
+  const _NamePanel(this.name, this.progress);
+
+  final String name;
+  final ProgressStore progress;
+
+  @override
+  State<_NamePanel> createState() => _NamePanelState();
+}
+
+class _NamePanelState extends State<_NamePanel> {
+  late final _field = TextEditingController(text: widget.name);
+
+  @override
+  void didUpdateWidget(_NamePanel old) {
+    super.didUpdateWidget(old);
+    // A name from the account must not wipe what is being typed.
+    if (widget.name != old.name && _field.text == old.name) {
+      _field.text = widget.name;
+    }
+  }
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = cleanName(_field.text);
+    _field.text = name;
+    FocusScope.of(context).unfocus();
+    widget.progress.setName(name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Nama', style: text.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            'Dipakai untuk menyapamu di Beranda. Boleh dikosongkan.',
+            style: text.bodyMedium,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _field,
+            style: text.bodyMedium,
+            keyboardType: TextInputType.name,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [LengthLimitingTextInputFormatter(50)],
+            decoration: const InputDecoration(labelText: 'Nama panggilan'),
+            onSubmitted: (_) => _save(),
+          ),
+          const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: _field,
+            builder: (context, _) {
+              final saved = cleanName(_field.text) == widget.name;
+              return FilledButton(
+                onPressed: saved ? null : _save,
+                child: Text(
+                  saved && widget.name.isNotEmpty ? 'Tersimpan' : 'Simpan',
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReminderPanel extends StatefulWidget {
+  const _ReminderPanel(this.progress, this.reminders);
+
+  final ProgressStore progress;
+  final Reminders reminders;
+
+  @override
+  State<_ReminderPanel> createState() => _ReminderPanelState();
+}
+
+class _ReminderPanelState extends State<_ReminderPanel> {
+  bool _busy = false;
+  bool _refused = false;
+
+  Future<void> _turnOn() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _refused = false;
+    });
+    var allowed = false;
+    try {
+      allowed = await widget.reminders.allow();
+    } catch (e) {
+      debugPrint('Notifications are unavailable: $e');
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _refused = !allowed;
+    });
+    if (allowed) await _pickTime();
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _timeOf(widget.progress.reminder ?? 19 * 60),
+      initialEntryMode: TimePickerEntryMode.dialOnly,
+      helpText: 'Pilih jam',
+      cancelText: 'Batal',
+      confirmText: 'Simpan',
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked != null) {
+      await widget.progress.setReminder(picked.hour * 60 + picked.minute);
+    }
+  }
+
+  static TimeOfDay _timeOf(int minutes) =>
+      TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final reminder = widget.progress.reminder;
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Pengingat harian', style: text.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            'Satu notifikasi sehari di jam pilihanmu. Kalau target hari itu '
+            'sudah tercapai, pengingatnya dilewati.',
+            style: text.bodyMedium,
+          ),
+          const SizedBox(height: 4),
+          // The ripple needs a Material of its own inside the panel.
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              value: reminder != null,
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                reminder == null
+                    ? 'Ingatkan aku'
+                    : 'Sekitar jam ${clock(reminder)}',
+                style: text.bodyMedium,
+              ),
+              onChanged: (on) =>
+                  on ? _turnOn() : widget.progress.setReminder(null),
+            ),
+          ),
+          if (reminder != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _pickTime,
+                child: const Text('Ganti jam'),
+              ),
+            )
+          else if (_refused)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                'Notifikasi belum diizinkan. Buka pengaturan HP, pilih '
+                'Kodelima, nyalakan notifikasinya, lalu coba lagi di sini.',
+                style: text.bodySmall,
+              ),
+            ),
         ],
       ),
     );
