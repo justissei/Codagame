@@ -78,7 +78,7 @@ class _AccountPanelState extends State<_AccountPanel> {
     final (title, body, signIn) = switch (account) {
       AccountSync(signedIn: false) => (
         'Progresmu baru ada di perangkat ini',
-        'Masuk pakai email biar ikut ke HP dan komputer lain.',
+        'Masuk pakai email biar ikut ke HP lain.',
         'Masuk',
       ),
       AccountSync(sessionEnded: true) => (

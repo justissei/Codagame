@@ -6,6 +6,7 @@ import '../logic/content.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
+import '../widgets/ends.dart';
 import '../widgets/panel.dart';
 import '../widgets/tile_floor.dart';
 import 'home_logic.dart';
@@ -42,10 +43,8 @@ class HomeScreen extends StatelessWidget {
   Widget _content(BuildContext context, Set<String> done) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    final next = course.lessons.where((l) => !done.contains(l.id)).firstOrNull;
-    final current = next != null
-        ? course.chapterOf(next)
-        : course.chapters.lastWhere((c) => c.lessons.isNotEmpty);
+    final next = nextLesson(course, done);
+    final current = currentChapter(course, done);
     final currentDone = current.lessons.where((l) => done.contains(l.id));
     final xp = totalXp(course, done);
 
@@ -54,7 +53,7 @@ class HomeScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Kodelima', style: text.titleMedium)),
+            Expanded(child: Text('Kodelima', style: text.headlineSmall)),
             Text.rich(
               TextSpan(
                 children: [
@@ -83,7 +82,7 @@ class HomeScreen extends StatelessWidget {
                       header: true,
                       child: Text(
                         'Semua pelajaran yang ada sudah selesai',
-                        style: text.headlineSmall,
+                        style: text.titleMedium,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -95,7 +94,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(next.title, style: text.headlineSmall),
+                      child: Text(next.title, style: text.titleMedium),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -116,47 +115,41 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
         ),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                current.title,
-                style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
-              ),
-            ),
-            Text(
-              '${currentDone.length} dari ${current.lessons.length} selesai',
-              style: text.bodySmall,
-            ),
-          ],
-        ),
         const SizedBox(height: 12),
-        // Keeps the floor from outweighing the continue button on wide screens.
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: TileFloor(
-              label: current.title,
-              done: currentDone.length,
-              total: current.lessons.length,
-            ),
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Ends(
+                Text(current.title, style: text.titleMedium),
+                Text(
+                  '${currentDone.length} dari ${current.lessons.length} selesai',
+                  style: text.bodySmall,
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Keeps the floor from outweighing the continue button on wide
+              // screens.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: TileFloor(
+                  label: current.title,
+                  done: currentDone.length,
+                  total: current.lessons.length,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 20),
         for (final chapter in course.chapters)
           if (chapter != current) ...[
+            const SizedBox(height: 12),
             Panel(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Expanded(child: Text(chapter.title, style: text.bodyMedium)),
-                  Text(chapterStatus(chapter, done), style: text.bodySmall),
-                ],
+              child: Ends(
+                Text(chapter.title, style: text.titleMedium),
+                Text(chapterStatus(chapter, done), style: text.bodySmall),
               ),
             ),
-            const SizedBox(height: 8),
           ],
       ],
     );

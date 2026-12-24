@@ -8,5 +8,17 @@ String chapterStatus(Chapter c, Set<String> done) {
   return '$n dari ${c.lessons.length} selesai';
 }
 
+/// The first lesson not done yet, null when all are.
+Lesson? nextLesson(Course c, Set<String> done) =>
+    c.lessons.where((l) => !done.contains(l.id)).firstOrNull;
+
+/// The chapter being studied: the next lesson's, or the last with lessons.
+Chapter currentChapter(Course c, Set<String> done) {
+  final next = nextLesson(c, done);
+  return next != null
+      ? c.chapterOf(next)
+      : c.chapters.lastWhere((chapter) => chapter.lessons.isNotEmpty);
+}
+
 int totalXp(Course c, Set<String> done) =>
     c.lessons.where((l) => done.contains(l.id)).fold(0, (sum, l) => sum + l.xp);

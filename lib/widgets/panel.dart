@@ -4,14 +4,9 @@ import '../theme/palette.dart';
 
 /// A flat surface field on the ground: no border, no shadow.
 class Panel extends StatelessWidget {
-  const Panel({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(20),
-  });
+  const Panel({super.key, required this.child});
 
   final Widget child;
-  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +16,7 @@ class Panel extends StatelessWidget {
         color: p.surface,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Padding(padding: padding, child: child),
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
 }

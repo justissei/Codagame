@@ -17,6 +17,8 @@ List<TileState> _tiles(WidgetTester tester) => [
 void main() {
   testWidgets('lists every chapter, lesson and mini project', (tester) async {
     await pumpApp(tester, '/path', progress: await testStore({'a/01-one'}));
+    await tester.tap(find.text('Bab B'));
+    await tester.pumpAndSettle();
     expect(find.text('Bab A'), findsOneWidget);
     expect(find.text('1 dari 3 selesai'), findsOneWidget);
     expect(find.text('Pelajaran satu'), findsOneWidget);
@@ -122,6 +124,123 @@ void main() {
     );
   });
 
+  testWidgets('the repeat button is smaller than the lesson title', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/path', progress: await testStore({'a/01-one'}));
+    await tester.tap(find.text('Pelajaran satu'));
+    await tester.pumpAndSettle();
+    expect(
+      fontSizeOf(tester, find.text('Pelajari ulang')),
+      lessThan(fontSizeOf(tester, find.text('Pelajaran satu'))),
+    );
+    final button = find.byType(FilledButton);
+    expect(tester.getSize(button).height, 48, reason: 'touch area');
+    expect(
+      tester.getTopLeft(button).dx,
+      tester.getTopLeft(find.text('Pelajaran satu')).dx,
+    );
+    expect(
+      tester
+          .getSize(find.descendant(of: button, matching: find.byType(Material)))
+          .height,
+      36,
+    );
+  });
+
+  testWidgets('opening a lesson pushes the ones below down bit by bit', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/path', progress: await testStore({'a/01-one'}));
+    double below() => tester.getTopLeft(find.text('Pelajaran dua')).dy;
+    final closed = below();
+    await tester.tap(find.text('Pelajaran satu'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final halfway = below();
+    await tester.pumpAndSettle();
+    final open = below();
+    expect(halfway, inExclusiveRange(closed, open));
+
+    await tester.tap(find.text('Pelajaran satu'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(below(), inExclusiveRange(closed, open));
+    await tester.pumpAndSettle();
+    expect(below(), closed);
+  });
+
+  testWidgets('reduced motion opens a lesson at once', (tester) async {
+    await pumpApp(
+      tester,
+      '/path',
+      progress: await testStore({'a/01-one'}),
+      reduceMotion: true,
+    );
+    double below() => tester.getTopLeft(find.text('Pelajaran dua')).dy;
+    final closed = below();
+    await tester.tap(find.text('Pelajaran satu'));
+    await tester.pump();
+    await tester.pump();
+    final open = below();
+    expect(open, greaterThan(closed));
+    await tester.pumpAndSettle();
+    expect(below(), open);
+  });
+
+  testWidgets('only the current chapter starts open', (tester) async {
+    await pumpApp(
+      tester,
+      '/path',
+      course: testCourse(secondChapter: true),
+      progress: await testStore(_firstChapter),
+    );
+    expect(find.text('Bab dua, satu'), findsOneWidget);
+    expect(find.text('Pelajaran satu'), findsNothing);
+
+    await tester.tap(find.text('Bab A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pelajaran satu'), findsOneWidget);
+    expect(find.text('Bab dua, satu'), findsOneWidget, reason: 'stays open');
+
+    await tester.tap(find.text('Bab A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pelajaran satu'), findsNothing);
+  });
+
+  testWidgets('a chapter opened at the bottom scrolls into view', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/path', size: const Size(390, 480));
+    await tester.scrollUntilVisible(
+      find.text('Bab B'),
+      50,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bab B'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.text('Mini proyek: Proyek').last).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(NavigationBar)).dy),
+    );
+  });
+
+  testWidgets('a chapter taller than the screen keeps its title in view', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      '/path',
+      course: testCourse(secondChapter: true),
+      progress: await testStore(_firstChapter),
+      size: const Size(390, 320),
+    );
+    await tester.tap(find.text('Bab A'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Bab A')).dy, greaterThanOrEqualTo(0));
+  });
+
   testWidgets('a guest sees which lessons need an account', (tester) async {
     final progress = await testStore(_firstChapter);
     await pumpApp(
@@ -157,7 +276,18 @@ void main() {
       isSemantics(label: 'Pelajaran dua, 3 menit, berikutnya'),
     );
     expect(
-      tester.getSemantics(find.text('Mini proyek: Proyek').first),
+      tester.getSemantics(find.text('Bab A')),
+      isSemantics(
+        label: 'Bab A, 1 dari 3 selesai',
+        isButton: true,
+        isHeader: true,
+        hasExpandedState: true,
+        isExpanded: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Mini proyek: Proyek')),
       isSemantics(
         label: 'Mini proyek: Proyek, Segera hadir',
         isButton: false,

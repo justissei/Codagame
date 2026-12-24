@@ -41,7 +41,7 @@ void main() {
   test('buildTheme uses Lexend and no elevation', () {
     final t = buildTheme(Palette.light, Brightness.light);
     expect(t.textTheme.bodyMedium!.fontFamily, 'Lexend');
-    expect(t.textTheme.bodyMedium!.fontSize, 15);
+    expect(t.textTheme.bodyMedium!.fontSize, 16);
     expect(t.extension<Palette>(), Palette.light);
     expect(t.scaffoldBackgroundColor, Palette.light.ground);
     expect(t.navigationBarTheme.elevation, 0);

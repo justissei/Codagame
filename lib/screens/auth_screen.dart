@@ -213,7 +213,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         const SizedBox(height: 8),
                         Text(
                           sentTo == null
-                              ? 'Biar progresmu ikut ke HP dan komputer. '
+                              ? 'Biar progresmu ikut ke HP lain. '
                                     'Nggak perlu password, kodenya dikirim ke '
                                     'emailmu.'
                               : 'Kodenya dikirim ke $sentTo. Kalau belum '

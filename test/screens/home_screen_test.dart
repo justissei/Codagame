@@ -1,4 +1,5 @@
 import 'package:kodelima/theme/palette.dart';
+import 'package:kodelima/widgets/panel.dart';
 import 'package:kodelima/widgets/tile_floor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,5 +108,35 @@ void main() {
       tester.getSize(find.byType(FilledButton)).height,
       greaterThanOrEqualTo(48),
     );
+  });
+
+  testWidgets('titles and boxes have the same size in every tab', (
+    tester,
+  ) async {
+    double fontSize(String label) => fontSizeOf(tester, find.text(label).first);
+    double boxHeight(String title, Type box) => tester
+        .getSize(
+          find.ancestor(of: find.text(title), matching: find.byType(box)).first,
+        )
+        .height;
+
+    await pumpHome(tester);
+    expect(fontSize('Kodelima'), 24);
+    expect(fontSize('Pelajaran satu'), 18);
+    expect(fontSize('Bab A'), 18);
+    expect(fontSize('Bab B'), 18);
+    final box = boxHeight('Bab B', Panel);
+    expect(box, greaterThanOrEqualTo(56));
+
+    await tester.tap(find.text('Jalur'));
+    await tester.pumpAndSettle();
+    expect(fontSize('Peta jalur'), 24);
+    expect(fontSize('Bab B'), 18);
+    expect(fontSize('Pelajaran satu'), 16);
+    expect(boxHeight('Bab B', InkWell), box);
+
+    await tester.tap(find.text('Pengaturan'));
+    await tester.pumpAndSettle();
+    expect(fontSize('Pengaturan'), 24);
   });
 }

@@ -65,24 +65,25 @@ Yang dibetulkan dari cek emulator dan tiga kali review:
 
 **Belum:** cek di HP pemilik.
 
-## M4: Akun dan sinkron progres (berhenti di tengah pengecekan, 2026-12-23)
+## M4: Akun dan sinkron progres (selesai di branch `m4-supabase`)
 
-Kodenya selesai di branch `m4-supabase`, belum di-push dan belum digabung ke `main`. 341 tes lolos.
+Belum di-push dan belum digabung ke `main`; menunggu persetujuan pemilik. 368 tes lolos.
 
-**Sudah:**
+**Akun dan sinkron:**
 - Masuk dengan kode lewat email, halaman Pengaturan dengan panel akun, dan progres tamu yang ikut ke akun.
 - Progres yang belum terkirim menunggu di perangkat, lalu dikirim saat aplikasi dibuka lagi atau pelajaran berikutnya selesai.
-- Akun A tidak bisa membaca atau mengubah data akun B. Dites di database dan lewat API publik dengan dua akun tes.
-- Masuk dengan kode dicek di browser, memakai kode tes.
-- Review Opus selesai. Yang dibetulkan: masuk saat internet lambat, sinkron saat jam HP terlambat, dan sinkron pertama setelah ganti akun.
+- Akun A tidak bisa membaca atau mengubah data akun B. Dites di database dan lewat API publik dengan dua akun tes, yang sekarang sudah dihapus.
+- Dicoba pemilik di HP: masuk dengan kode dari email sungguhan, dan progres pindah antar perangkat.
 
-**Lanjut dari sini:**
-1. Di HP pemilik: masuk, selesaikan pelajaran, lalu lihat hasilnya di web. Ulangi dengan mode pesawat. Cek juga mode gelap dan teks besar.
-2. Hapus dua akun tes dari Supabase. Catatan teknisnya ada di `.superpowers/sdd/2026-12-23-m4-accounts-sync/progress.md` (hanya di laptop ini).
-3. Build web penuh, lalu laporan akhir.
-4. Bersama pemilik: coba kode dari email sungguhan di HP, lalu putuskan merge ke `main`.
+**Permintaan pemilik di jalan:**
+- Nama aplikasi ganti dari Codagame ke Kodelima.
+- Editor kode memakai keyboard biasa, bukan "safe keyboard" bawaan Infinix.
+- Tab Jalur berisi semua bab dan pelajaran. Tiap bab bisa dibuka tutup, dan pelajaran yang selesai punya tombol "Pelajari ulang".
+- Geser kiri kanan untuk pindah tab, dan baris kode yang mengecil saat ditahan.
+- Ukuran huruf dan kotak sama di Beranda, Jalur, dan Pengaturan.
+- Fokus ke aplikasi Android; web cuma landing page.
 
-**Batas yang diketahui:** kalau dua tab browser terbuka dengan akun yang sama dan satu tab keluar, tab lainnya bisa menulis balik progres lama ke komputer itu.
+**Belum dicek di HP:** bab yang dibuka tutup dan ukuran baru.
 
 ## Cara coba di HP
 
@@ -103,6 +104,8 @@ Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). 
 - Sebab akibat: apa yang terjadi di layar kalau kodenya diubah, salah, atau lupa ditulis.
 - Tetap satu konsep dan maksimal 5 menit. Kalau tidak muat, pecah jadi dua pelajaran.
 
+Judul bab yang panjang membuat statusnya turun ke baris kedua di HP selebar 360 (misalnya "JavaScript dasar" dengan "3 dari 10 selesai"). Cek lagi di Jalur kalau pelajaran JavaScript sudah ada.
+
 Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 - Check `:not(:empty)` menganggap spasi sebagai isi. Tentukan apakah perlu check khusus "ada tulisannya".
 - Sandbox selalu punya meta viewport sendiri, jadi `selectorExists` untuk tag itu selalu lolos, walau pengguna belum menulisnya.
@@ -114,7 +117,7 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
-- Colok HP untuk cek M3 dan M4. Terakhir kali sambungannya putus-putus dan log laptop mencatat error USB, jadi coba kabel atau port lain dulu.
-- Di akhir M4: coba login di HP dengan kode dari email sungguhan.
+- Colok HP untuk melihat bab yang dibuka tutup dan ukuran baru.
+- Izin menggabungkan `m4-supabase` ke `main` lalu push.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/router.dart';
@@ -127,3 +128,6 @@ Future<void> pumpApp(
   );
   await tester.pumpAndSettle();
 }
+
+double fontSizeOf(WidgetTester tester, Finder text) =>
+    tester.renderObject<RenderParagraph>(text).text.style!.fontSize!;

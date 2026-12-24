@@ -37,7 +37,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
     splashFactory: InkRipple.splashFactory,
     textTheme: TextTheme(
       bodySmall: style(13, FontWeight.w400, p.inkMuted),
-      bodyMedium: style(15, FontWeight.w400, p.ink),
+      bodyMedium: style(16, FontWeight.w400, p.ink),
       labelLarge: style(16, FontWeight.w500, p.ink),
       titleMedium: style(18, FontWeight.w600, p.ink),
       headlineSmall: style(24, FontWeight.w600, p.ink).copyWith(height: 1.25),
@@ -68,7 +68,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: p.surface,
-      labelStyle: style(15, FontWeight.w400, p.inkMuted),
+      labelStyle: style(16, FontWeight.w400, p.inkMuted),
       errorStyle: style(13, FontWeight.w400, p.error),
       errorMaxLines: 3,
       enabledBorder: border(p.inkMuted, 1),
@@ -107,7 +107,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
       elevation: 0,
       shape: radius6,
       titleTextStyle: style(18, FontWeight.w600, p.ink),
-      contentTextStyle: style(15, FontWeight.w400, p.ink),
+      contentTextStyle: style(16, FontWeight.w400, p.ink),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: p.ground,

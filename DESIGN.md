@@ -32,25 +32,26 @@ Theme follows the phone's setting. Every text pair is AA, enforced by `test/them
 
 ## Type
 
-Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the app). Chosen because it was designed for reading fluency, which suits beginners reading on phones for long stretches. Scale: 13 meta, 15 body, 16 button, 18 brand, 24 screen title. Code: Atkinson Hyperlegible Mono 400 (`codeFont`), bundled, OFL; made to tell `l 1 I 0 O` apart, which matters when a beginner copies code.
+Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the app). Chosen because it was designed for reading fluency, which suits beginners reading on phones for long stretches. Scale, the same in every tab: 24 screen title, 18 box title (a chapter, the next lesson, the account), 16 body and button, 13 note and small button. The bottom nav uses 12, code 14. Code: Atkinson Hyperlegible Mono 400 (`codeFont`), bundled, OFL; made to tell `l 1 I 0 O` apart, which matters when a beginner copies code.
 
 ## Space, shape, depth
 
 - 4 px module: 4, 8, 12, 16, 20, 24, 32. Screen side padding 20.
+- Boxes: padding 16, 12 apart. Rows inside a box: at least 56 high, padding 16/8.
 - Radius 6 for panels, buttons, nav indicator; 2 for tiles. Nothing pill-shaped.
 - No shadow, gradient, blur or elevation anywhere. Separation is ground vs surface.
 - Touch targets at least 48 dp. Content centred, max width 720.
 
 ## Motion
 
-Press ripple (`InkRipple`, not the Android sparkle), default route transitions and the slide between tabs in the phone app. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. A parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion.
+Press ripple (`InkRipple`, not the Android sparkle), default route transitions and the slide between tabs in the phone app. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. A parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion. `Unfold` (chapter boxes and finished lessons) opens and closes in 200 ms, pushing what follows down, at once under reduce-motion.
 
 ## Components
 
-- `Panel` (`lib/widgets/panel.dart`): surface field, radius 6, padding 20 (rows use 16/14).
+- `Panel` (`lib/widgets/panel.dart`): surface field, radius 6, padding 16.
 - Primary button: themed `FilledButton`, full width in panels.
 - `TileFloor` (`lib/widgets/tile_floor.dart`): 5 columns, gap 4, max 360 wide. States: empty (plain), next (terracotta 2 px outline), finished (sage with ochre quarter circles at two corners and a ground-coloured centre dot). Read by screen readers as one sentence. The motif is used for chapter progress only, never as decoration.
-- Jalur (`lib/screens/path_screen.dart`): per chapter a title with its status, the description, then one surface panel of rows (min 56). A row is a 32 px `TilePainter` tile and the title over a muted note ("Selesai · 4 menit", "Perlu masuk", "Segera hadir"). Tapping a finished lesson opens its actions under the row, one row at a time, now only "Pelajari ulang"; an unfinished lesson opens directly. The focal point is the one next tile. Keyboard focus is a 2 px action border.
+- Jalur (`lib/screens/path_screen.dart`): one box per chapter, a dropdown: title, status and chevron always show; the description and the lesson rows unfold under them. The chapter being studied starts open, the rest closed, and opening one leaves the others alone. A row is a 32 px `TilePainter` tile and the title over a muted note ("Selesai · 4 menit", "Perlu masuk", "Segera hadir"). Tapping a finished lesson opens its actions under the row, one row at a time, now only "Pelajari ulang" (a small button: text 13, 36 high, 48 to the touch); an unfinished lesson opens directly. The focal point is the one next tile. Keyboard focus is a 2 px action border.
 - Lesson player (`lib/screens/lesson_screen.dart`): close button and a 4 px sage step bar on top; one full-width button at the bottom ("Lanjut" or "Cek jawaban"). Choices are surface panels, min 48 tall, with a 2 px action border when picked.
 - `TapPiece` (`lib/exercises/tap_piece.dart`): every tappable answer piece (choice, parsons line, fill token, blank). Surface fill, radius 6, min 48, 2 px action border when picked; code pieces are monospace 14 and wrap at spaces. Parsons answer area and fill template sit on a tileEmpty field.
 - Parsons drag: hold a line 300 ms to lift it (light haptic). The lifted copy is the same piece at elevation 4, shrunk to 0.94 around the finger over 120 ms (at once under reduce-motion); its source stays at 40% opacity. A 2 px action bar in the gap marks where it lands. Dropping on the pool returns it.
