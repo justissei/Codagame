@@ -1,6 +1,5 @@
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/theme/palette.dart';
-import 'package:kodelima/widgets/panel.dart';
 import 'package:kodelima/widgets/tile_floor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,9 +19,14 @@ void main() {
     await pumpHome(tester);
     expect(find.text('Pelajaran satu'), findsOneWidget);
     expect(find.text('Bab A · Pelajaran 1 · 3 menit'), findsOneWidget);
-    expect(find.text('0 XP'), findsOneWidget);
     expect(find.text('0 dari 3 selesai'), findsOneWidget);
-    expect(find.text('Segera hadir'), findsOneWidget);
+    expect(find.text('Bab B'), findsNothing);
+    expect(
+      find.text('Selesaikan satu pelajaran untuk mengisi hari ini.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('XP'), findsNothing);
+    expect(find.textContaining('Streak'), findsNothing);
     expect(find.text('Target hari ini: 0 dari 1 pelajaran'), findsOneWidget);
   });
 
@@ -73,22 +77,96 @@ void main() {
     await store.setGoal(2);
     await store.markDone('a/02-two');
     await pumpApp(tester, '/', progress: store);
-    expect(find.text('1 hari · 20 XP'), findsOneWidget);
+    expect(find.text('Streak 1 hari'), findsOneWidget);
+    expect(find.text('20 XP'), findsOneWidget);
     expect(
-      find.bySemanticsLabel(RegExp('Streak 1 hari, 20 XP')),
+      find.bySemanticsLabel(
+        'Kamis tercapai, hari ini Jumat, target belum tercapai',
+      ),
       findsOneWidget,
     );
+    expect(find.textContaining('untuk mengisi hari ini'), findsNothing);
     expect(find.text('Target hari ini: 1 dari 2 pelajaran'), findsOneWidget);
 
     await store.markDone('a/01-one');
     await tester.pump();
-    expect(find.text('2 hari · 20 XP'), findsOneWidget);
+    expect(find.text('Streak 2 hari'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Kamis tercapai, hari ini Jumat, target tercapai'),
+      findsOneWidget,
+    );
     expect(find.text('Target hari ini tercapai'), findsOneWidget);
 
     now = DateTime(2026, 1, 3, 8);
     store.refreshDay();
     await tester.pump();
     expect(find.text('Target hari ini: 0 dari 2 pelajaran'), findsOneWidget);
+  });
+
+  testWidgets('an empty week asks for what is left of the goal', (
+    tester,
+  ) async {
+    final store = await testStore();
+    await store.setGoal(3);
+    await store.markDone('a/01-one');
+    await pumpApp(tester, '/', progress: store);
+    expect(
+      find.text('Selesaikan 2 pelajaran untuk mengisi hari ini.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a protected day has a shield and an explanation', (
+    tester,
+  ) async {
+    var now = DateTime(2026);
+    SharedPreferences.setMockInitialValues({});
+    final store = await ProgressStore.load(now: () => now);
+    for (var day = 1; day <= 7; day++) {
+      now = DateTime(2026, 1, day, 8);
+      await store.markDone('a/01-one');
+    }
+    await pumpApp(tester, '/', progress: store);
+    expect(find.text('10 XP · 1 pelindung streak'), findsOneWidget);
+    expect(find.byIcon(Icons.shield_outlined), findsNothing);
+
+    now = DateTime(2026, 1, 9, 8);
+    store.refreshDay();
+    await tester.pump();
+    expect(find.text('Streak 7 hari'), findsOneWidget);
+    expect(find.text('10 XP'), findsOneWidget);
+    expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
+    expect(
+      find.text('Hari bertanda perisai ditutup pelindung streak.'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('Kamis ditutup pelindung streak')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a double XP that can be started leads to Hadiah', (
+    tester,
+  ) async {
+    var now = DateTime(2026);
+    SharedPreferences.setMockInitialValues({});
+    final store = await ProgressStore.load(now: () => now);
+    for (var day = 1; day <= 7; day++) {
+      now = DateTime(2026, 1, day, 8);
+      await store.markDone('a/01-one');
+    }
+    await pumpApp(tester, '/', progress: store);
+    final row = find.text('XP dobel 30 menit, berlaku sampai besok');
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai XP dobel'), findsOneWidget);
+
+    await store.claim('xp-week');
+    await tester.tap(navTab('Beranda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Minggu ini'), findsOneWidget);
+    expect(find.textContaining('XP dobel'), findsNothing);
   });
 
   testWidgets('tile floor stays at most 360 wide on desktop', (tester) async {
@@ -155,16 +233,14 @@ void main() {
     expect(fontSize('Kodelima'), 24);
     expect(fontSize('Pelajaran satu'), 18);
     expect(fontSize('Bab A'), 18);
-    expect(fontSize('Bab B'), 18);
-    final box = boxHeight('Bab B', Panel);
-    expect(box, greaterThanOrEqualTo(56));
+    expect(fontSize('Minggu ini'), 18);
 
     await tester.tap(navTab('Jalur'));
     await tester.pumpAndSettle();
     expect(fontSize('Peta jalur'), 24);
     expect(fontSize('Bab B'), 18);
     expect(fontSize('Pelajaran satu'), 16);
-    expect(boxHeight('Bab B', InkWell), box);
+    expect(boxHeight('Bab B', InkWell), greaterThanOrEqualTo(56));
 
     await tester.tap(navTab('Pengaturan'));
     await tester.pumpAndSettle();

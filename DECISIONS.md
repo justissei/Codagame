@@ -137,3 +137,5 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Roadmap dan kelas yang belum ada isinya ditulis di `content/path.json`.** Baru Fullstack yang bisa dibuka, jadi pilihan roadmap belum disimpan.
 - **Teks menu bawah tidak ikut membesar, dan disembunyikan di layar yang lebih sempit dari 360,** karena dengan lima tab kata "Pengaturan" patah jadi dua baris. Ikon dan nama untuk pembaca layar tidak berubah.
 - **Pencarian di Kelas menampilkan kelas dengan kata cocok terbanyak kalau tidak ada yang memuat semua ketikan.** "belajar html" dan "js" jadi ketemu. Risikonya, pencarian seperti "bikin kue" ikut menampilkan kelas yang memuat kata "bikin".
+- **Beranda jadi dashboard "hari ini dan minggu ini"** (opsi A, dipilih pemilik 2026-12-24). Hari bolong tampil sama dengan hari yang belum datang, supaya tidak terasa ditegur. Minggu sebelumnya dan XP dobel yang sedang jalan tidak ditampilkan; yang kedua ada di Hadiah.
+- **Nama hari di "Minggu ini" tidak ikut membesar dengan ukuran huruf HP.** Tujuh nama berbagi lebar layar, dan di layar 320 "Kam" sudah memenuhi ubinnya.

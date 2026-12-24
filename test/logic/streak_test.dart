@@ -40,6 +40,38 @@ void main() {
     expect(streakOf([a(1, 'a/01', 1), a(1, 'a/02', 5)], d(1, 1)).days, 1);
   });
 
+  group('weekOf', () {
+    const r = DayMark.reached, s = DayMark.saved;
+
+    test('runs from Monday to Sunday, with reached days marked', () {
+      // 1 January 2026 is a Thursday.
+      expect(weekOf(run(d(1, 1), 2), d(1, 2)), [
+        null,
+        null,
+        null,
+        r,
+        r,
+        null,
+        null,
+      ]);
+      expect(weekOf(run(d(1, 1), 4), d(1, 5)), List.filled(7, null));
+      expect(weekOf(run(d(1, 1), 4), d(1, 4)), [null, null, null, r, r, r, r]);
+    });
+
+    test('marks a day a freeze covered, not one that was just missed', () {
+      // The 7th active day, Wednesday the 7th, brings the freeze.
+      expect(weekOf(run(d(1, 1), 7), d(1, 11)), [r, r, r, s, null, null, null]);
+    });
+
+    test('a day below its goal and a future day stay unmarked', () {
+      final days = <Activity>[
+        (day: d(1, 5), lessonId: 'a/01', goal: 2),
+        (day: d(1, 9), lessonId: 'a/01', goal: 1),
+      ];
+      expect(weekOf(days, d(1, 6)), List.filled(7, null));
+    });
+  });
+
   group('freezes', () {
     test('one per 7 active days, two at most', () {
       expect(streakOf(run(d(1, 1), 6), d(1, 6)).freezes, 0);

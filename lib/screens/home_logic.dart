@@ -1,5 +1,6 @@
 import '../logic/content.dart';
 import '../logic/rewards.dart';
+import '../logic/streak.dart';
 import '../store/progress_store.dart';
 
 String chapterStatus(Chapter c, Set<String> done) {
@@ -29,3 +30,24 @@ int totalXp(Course c, ProgressStore progress) => c.lessons
 String goalStatus(ProgressStore progress) => progress.goalMet
     ? 'Target hari ini tercapai'
     : 'Target hari ini: ${progress.doneToday} dari ${progress.goal} pelajaran';
+
+/// How long the sticker's double XP can still be started; null when it can't.
+String? readyBoost(StreakSticker s, ProgressStore progress) =>
+    switch (s.lastDay(progress)?.difference(dayOf(progress.now)).inDays) {
+      null => null,
+      0 => '${s.boostName}, berlaku sampai hari ini',
+      1 => '${s.boostName}, berlaku sampai besok',
+      final left => '${s.boostName}, berlaku $left hari lagi',
+    };
+
+/// The double XP that expires first; null while one runs, as no other can start.
+String? nextBoost(ProgressStore progress) {
+  if (StreakSticker.values.any((s) => s.runsUntil(progress) != null)) {
+    return null;
+  }
+  final ready = [
+    for (final s in StreakSticker.values)
+      if (s.lastDay(progress) case final last?) (s, last),
+  ]..sort((a, b) => a.$2.compareTo(b.$2));
+  return ready.isEmpty ? null : readyBoost(ready.first.$1, progress);
+}

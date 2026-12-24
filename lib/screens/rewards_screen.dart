@@ -151,15 +151,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
     if (s.runsUntil(progress)?.toLocal() case final end?) {
       return 'XP dobel jalan sampai ${clock(end.hour * 60 + end.minute)}';
     }
-    return switch (s
-        .lastDay(progress)
-        ?.difference(dayOf(progress.now))
-        .inDays) {
-      null => 'Sudah didapat',
-      0 => '${s.boostName}, berlaku sampai hari ini',
-      1 => '${s.boostName}, berlaku sampai besok',
-      final left => '${s.boostName}, berlaku $left hari lagi',
-    };
+    return readyBoost(s, progress) ?? 'Sudah didapat';
   }
 
   Widget _box(BuildContext context, Chapter chapter, Palette p) {

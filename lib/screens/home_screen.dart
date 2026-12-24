@@ -3,16 +3,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/access.dart';
 import '../logic/content.dart';
+import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
 import '../widgets/ends.dart';
 import '../widgets/panel.dart';
+import '../widgets/tap_row.dart';
 import '../widgets/tile_floor.dart';
+import '../widgets/week_tiles.dart';
 import 'home_logic.dart';
 
-/// Beranda: one thing to do (continue the next lesson), then the
-/// current chapter's tile floor and the other chapters.
+/// Beranda: one thing to do (continue the next lesson), then this week and
+/// the current chapter's tile floor.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -47,34 +50,22 @@ class HomeScreen extends StatelessWidget {
     final current = currentChapter(course, done);
     final currentDone = current.lessons.where((l) => done.contains(l.id));
     final xp = totalXp(course, progress);
-    final streak = progress.streak.days;
+    final (:days, :freezes) = progress.streak;
+    final week = progress.week;
+    final left = progress.goal - progress.doneToday;
+    final boost = nextBoost(progress);
     final goal = Text(goalStatus(progress), style: text.bodySmall);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: [
-        Ends(
-          Text(
+        Semantics(
+          header: true,
+          child: Text(
             progress.name.isEmpty ? 'Kodelima' : 'Halo, ${progress.name}',
             style: text.headlineSmall,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-          ),
-          Text.rich(
-            TextSpan(
-              children: [
-                if (streak > 0) ...[
-                  ..._stat(streak, 'hari', p),
-                  TextSpan(
-                    text: ' · ',
-                    style: TextStyle(color: p.inkMuted),
-                  ),
-                ],
-                ..._stat(xp, 'XP', p),
-              ],
-            ),
-            semanticsLabel: streak > 0 ? 'Streak $streak hari, $xp XP' : null,
-            style: text.bodyMedium,
           ),
         ),
         const SizedBox(height: 24),
@@ -128,6 +119,75 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
         ),
+        if (boost != null) ...[
+          const SizedBox(height: 12),
+          Material(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(6),
+            clipBehavior: Clip.antiAlias,
+            child: TapRow(
+              label: '$boost. Buka Hadiah',
+              onTap: () => context.go('/rewards'),
+              child: Row(
+                children: [
+                  Expanded(child: Text(boost, style: text.bodyMedium)),
+                  const SizedBox(width: 4),
+                  Icon(Icons.chevron_right, color: p.inkMuted),
+                ],
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Ends(
+                Semantics(
+                  header: true,
+                  child: Text('Minggu ini', style: text.titleMedium),
+                ),
+                days > 0
+                    ? Text('Streak $days hari', style: text.bodySmall)
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: WeekTiles(
+                  week: week,
+                  today: progress.now.toLocal().weekday - 1,
+                ),
+              ),
+              if (week.every((mark) => mark == null)) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Selesaikan ${left == 1 ? 'satu' : left} pelajaran untuk '
+                  'mengisi hari ini.',
+                  style: text.bodySmall,
+                ),
+              ],
+              if (week.contains(DayMark.saved)) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Hari bertanda perisai ditutup pelindung streak.',
+                  style: text.bodySmall,
+                ),
+              ],
+              if (xp > 0 || freezes > 0) ...[
+                const SizedBox(height: 12),
+                Text(
+                  [
+                    '$xp XP',
+                    if (freezes > 0) '$freezes pelindung streak',
+                  ].join(' · '),
+                  style: text.bodyMedium,
+                ),
+              ],
+            ],
+          ),
+        ),
         const SizedBox(height: 12),
         Panel(
           child: Column(
@@ -154,28 +214,7 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        for (final chapter in course.chapters)
-          if (chapter != current) ...[
-            const SizedBox(height: 12),
-            Panel(
-              child: Ends(
-                Text(chapter.title, style: text.titleMedium),
-                Text(chapterStatus(chapter, done), style: text.bodySmall),
-              ),
-            ),
-          ],
       ],
     );
   }
-
-  List<TextSpan> _stat(int number, String unit, Palette p) => [
-    TextSpan(
-      text: '$number ',
-      style: const TextStyle(fontWeight: FontWeight.w600),
-    ),
-    TextSpan(
-      text: unit,
-      style: TextStyle(color: p.inkMuted),
-    ),
-  ];
 }

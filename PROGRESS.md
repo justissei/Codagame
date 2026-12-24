@@ -161,7 +161,16 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Kelas, ketik "html", lalu ketuk kelasnya. Setelah itu buka Jalur dan ketuk kotak roadmap.
 
-**Berikutnya:** brainstorm Beranda sebagai dashboard.
+## Beranda sebagai dashboard (berjalan, branch `home-dashboard`)
+
+**Sudah:**
+- Isinya dari atas: pelajaran berikutnya, baris XP dobel kalau ada yang siap dipakai, "Minggu ini" dengan tujuh ubin hari, lalu kelas yang sedang jalan.
+- Streak, total XP, dan jumlah pelindung streak pindah ke "Minggu ini". Hari yang ditutup pelindung bertanda perisai.
+- Daftar kelas lain dihapus dari Beranda, karena sudah ada di Kelas dan Jalur.
+
+**Belum:** dicoba pemilik di HP.
+
+**Cara coba:** buka Beranda dan lihat "Minggu ini". Selesaikan satu pelajaran, lalu balik: ubin hari ini terisi.
 
 ## Cara coba di HP
 

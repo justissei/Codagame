@@ -4,6 +4,9 @@ typedef Activity = ({DateTime day, String lessonId, int goal});
 
 typedef Streak = ({int days, int freezes});
 
+/// A day on which the goal was met, or one a freeze covered.
+enum DayMark { reached, saved }
+
 const maxFreezes = 2;
 const activeDaysPerFreeze = 7;
 
@@ -37,7 +40,11 @@ Streak streakOf(
   DateTime today, [
   Iterable<DateTime> boxDays = const [],
 ]) {
-  final (:days, :freezes, reached: _) = _walk(activity, today, boxDays);
+  final (:days, :freezes, reached: _, marks: _) = _walk(
+    activity,
+    today,
+    boxDays,
+  );
   return (days: days, freezes: freezes);
 }
 
@@ -49,11 +56,21 @@ List<DateTime> streakRecordDays(
   Iterable<DateTime> boxDays = const [],
 ]) => _walk(activity, today, boxDays).reached;
 
-({int days, int freezes, List<DateTime> reached}) _walk(
+/// The marks of the week around [today], Monday first; null for a day without.
+List<DayMark?> weekOf(
   Iterable<Activity> activity,
-  DateTime today,
-  Iterable<DateTime> boxDays,
-) {
+  DateTime today, [
+  Iterable<DateTime> boxDays = const [],
+]) {
+  final marks = _walk(activity, today, boxDays).marks;
+  return [
+    for (var i = 1; i <= 7; i++)
+      marks[today.add(Duration(days: i - today.weekday))],
+  ];
+}
+
+({int days, int freezes, List<DateTime> reached, Map<DateTime, DayMark> marks})
+_walk(Iterable<Activity> activity, DateTime today, Iterable<DateTime> boxDays) {
   final perDay = <DateTime, ({int done, int goal})>{};
   for (final a in activity) {
     // A clock that was set ahead leaves days that have not come yet.
@@ -66,6 +83,7 @@ List<DateTime> streakRecordDays(
   }
 
   final reached = <DateTime>[];
+  final marks = <DateTime, DayMark>{};
   var days = 0, freezes = 0, towardsFreeze = 0, fromBoxes = 0;
   var day = perDay.keys.fold(today, (a, b) => a.isBefore(b) ? a : b);
   // A box's freeze waits while the storage is full.
@@ -81,6 +99,7 @@ List<DateTime> streakRecordDays(
     final d = perDay[day];
     if (d != null && d.done >= d.goal) {
       days++;
+      marks[day] = DayMark.reached;
       if (days > reached.length) reached.add(day);
       if (++towardsFreeze == activeDaysPerFreeze) {
         towardsFreeze = 0;
@@ -90,9 +109,14 @@ List<DateTime> streakRecordDays(
       // Today can still be finished, and there is no streak to save.
     } else {
       takeFromBoxes();
-      freezes > 0 ? freezes-- : days = 0;
+      if (freezes > 0) {
+        freezes--;
+        marks[day] = DayMark.saved;
+      } else {
+        days = 0;
+      }
     }
     takeFromBoxes();
   }
-  return (days: days, freezes: freezes, reached: reached);
+  return (days: days, freezes: freezes, reached: reached, marks: marks);
 }

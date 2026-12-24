@@ -274,6 +274,9 @@ class ProgressStore extends ChangeNotifier {
 
   Streak get streak => streakOf(_days, _today, _boxDays);
 
+  /// This week's days, Monday first.
+  List<DayMark?> get week => weekOf(_days, _today, _boxDays);
+
   /// The longest streak ever, which never goes down on this device.
   int get bestStreak =>
       max(_best, streakRecordDays(_days, _today, _boxDays).length);
