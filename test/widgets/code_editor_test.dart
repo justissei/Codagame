@@ -246,11 +246,57 @@ void main() {
     await pump(tester);
     final field = tester.widget<EditableText>(find.byType(EditableText));
     expect(field.autocorrect, isFalse);
-    expect(field.enableSuggestions, isFalse);
+    // Off would mark it as a password field on Android.
+    expect(field.enableSuggestions, isTrue);
     expect(field.smartDashesType, SmartDashesType.disabled);
     expect(field.smartQuotesType, SmartQuotesType.disabled);
     expect(field.textCapitalization, TextCapitalization.none);
+    expect(field.keyboardType, TextInputType.url);
+  });
+
+  testWidgets('other platforms keep the plain code field', (tester) async {
+    await pump(tester);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
     expect(field.keyboardType, TextInputType.multiline);
+    expect(field.enableSuggestions, isFalse);
+    expect(field.onEditingComplete, isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  testWidgets('Enter starts a new line and keeps the keyboard', (tester) async {
+    controller.text = 'ab';
+    await pump(tester);
+    await tester.showKeyboard(find.byType(EditableText));
+    controller.selection = const TextSelection.collapsed(offset: 1);
+    await tester.testTextInput.receiveAction(TextInputAction.unspecified);
+    await tester.pump();
+    expect(controller.text, 'a\nb');
+    expect(controller.selection, const TextSelection.collapsed(offset: 2));
+    expect(focus.hasFocus, isTrue);
+  });
+
+  testWidgets('two spaces stay two spaces', (tester) async {
+    await pump(tester);
+    Future<void> type(String text, int cursor) async {
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: cursor),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await tester.showKeyboard(find.byType(EditableText));
+    await type('a b', 2);
+    await type('a. b', 3);
+    expect(controller.text, 'a  b');
+    expect(controller.selection, const TextSelection.collapsed(offset: 3));
+
+    // A full stop typed by hand stays.
+    await type('a', 1);
+    await type('a.', 2);
+    await type('a. ', 3);
+    expect(controller.text, 'a. ');
   });
 
   testWidgets('is read as an editor, without the line numbers', (tester) async {
