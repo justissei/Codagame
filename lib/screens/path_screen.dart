@@ -10,7 +10,7 @@ import '../widgets/tile_floor.dart';
 import 'home_logic.dart';
 
 /// Jalur: every chapter with its lessons, open to jump ahead or repeat.
-class PathScreen extends StatelessWidget {
+class PathScreen extends StatefulWidget {
   const PathScreen({
     super.key,
     required this.course,
@@ -23,14 +23,22 @@ class PathScreen extends StatelessWidget {
   final AccountSync account;
 
   @override
+  State<PathScreen> createState() => _PathScreenState();
+}
+
+class _PathScreenState extends State<PathScreen> {
+  /// The finished lesson whose actions are showing.
+  String? _openId;
+
+  @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListenableBuilder(
-            listenable: Listenable.merge([progress, account]),
-            builder: (context, _) => _content(context, progress.done),
+            listenable: Listenable.merge([widget.progress, widget.account]),
+            builder: (context, _) => _content(context, widget.progress.done),
           ),
         ),
       ),
@@ -38,6 +46,7 @@ class PathScreen extends StatelessWidget {
   );
 
   Widget _content(BuildContext context, Set<String> done) {
+    final course = widget.course;
     final text = Theme.of(context).textTheme;
     final next = course.lessons.where((l) => !done.contains(l.id)).firstOrNull;
 
@@ -67,27 +76,50 @@ class PathScreen extends StatelessWidget {
             child: Column(
               children: [
                 for (final lesson in chapter.lessons)
-                  _Row(
-                    title: lesson.title,
-                    note: needsLogin(course, lesson.id, account)
-                        ? 'Perlu masuk'
-                        : '${lesson.minutes} menit',
-                    tile: done.contains(lesson.id)
-                        ? TileState.finished
-                        : lesson == next
-                        ? TileState.next
-                        : TileState.empty,
-                    onTap: () => context.push('/lesson/${lesson.id}'),
-                  ),
+                  _lesson(context, lesson, done, isNext: lesson == next),
                 _Row(
                   title: 'Mini proyek: ${chapter.miniProject}',
-                  note: 'Segera hadir',
+                  note: const ['Segera hadir'],
                   tile: TileState.empty,
                 ),
               ],
             ),
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _lesson(
+    BuildContext context,
+    Lesson lesson,
+    Set<String> done, {
+    required bool isNext,
+  }) {
+    final finished = done.contains(lesson.id);
+    void start() => context.push('/lesson/${lesson.id}');
+    return _Row(
+      title: lesson.title,
+      note: [
+        if (finished) 'Selesai',
+        if (needsLogin(widget.course, lesson.id, widget.account))
+          'Perlu masuk'
+        else
+          '${lesson.minutes} menit',
+      ],
+      tile: finished
+          ? TileState.finished
+          : isNext
+          ? TileState.next
+          : TileState.empty,
+      expanded: finished ? _openId == lesson.id : null,
+      onTap: finished
+          ? () => setState(
+              () => _openId = _openId == lesson.id ? null : lesson.id,
+            )
+          : start,
+      actions: [
+        FilledButton(onPressed: start, child: const Text('Pelajari ulang')),
       ],
     );
   }
@@ -119,14 +151,20 @@ class _Row extends StatefulWidget {
     required this.note,
     required this.tile,
     this.onTap,
+    this.expanded,
+    this.actions = const [],
   });
 
   final String title;
-  final String note;
+  final List<String> note;
   final TileState tile;
 
   /// Null for something that cannot be opened yet.
   final VoidCallback? onTap;
+
+  /// Whether [actions] show; null when a tap opens the lesson itself.
+  final bool? expanded;
+  final List<Widget> actions;
 
   @override
   State<_Row> createState() => _RowState();
@@ -136,19 +174,39 @@ class _RowState extends State<_Row> {
   bool _focused = false;
 
   @override
+  void didUpdateWidget(_Row old) {
+    super.didUpdateWidget(old);
+    if (widget.expanded == true && old.expanded != true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    }
+  }
+
+  /// The actions of a row at the bottom would open out of sight.
+  void _reveal() {
+    if (!mounted) return;
+    Scrollable.ensureVisible(
+      context,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    final open = widget.onTap != null;
-    final state = switch (widget.tile) {
-      TileState.finished => ', selesai',
-      TileState.next => ', berikutnya',
-      TileState.empty => '',
-    };
-    return Semantics(
+    final enabled = widget.onTap != null;
+    final row = Semantics(
       container: true,
-      label: '${widget.title}, ${widget.note}$state',
-      button: open,
+      label: [
+        widget.title,
+        ...widget.note,
+        if (widget.tile == TileState.next) 'berikutnya',
+      ].join(', '),
+      button: enabled,
+      expanded: widget.expanded,
       onTap: widget.onTap,
       excludeSemantics: true,
       child: InkWell(
@@ -171,20 +229,35 @@ class _RowState extends State<_Row> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _Ends(
-                  Text(
-                    widget.title,
-                    style: open
-                        ? text.bodyMedium
-                        : text.bodyMedium!.copyWith(color: p.inkMuted),
-                  ),
-                  Text(widget.note, style: text.bodySmall),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.title,
+                      style: enabled
+                          ? text.bodyMedium
+                          : text.bodyMedium!.copyWith(color: p.inkMuted),
+                    ),
+                    Text(widget.note.join(' · '), style: text.bodySmall),
+                  ],
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        if (widget.expanded ?? false)
+          Padding(
+            // Lines up with the title, past the tile.
+            padding: const EdgeInsets.fromLTRB(60, 4, 16, 12),
+            child: Wrap(spacing: 8, runSpacing: 8, children: widget.actions),
+          ),
+      ],
     );
   }
 }

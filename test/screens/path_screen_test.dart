@@ -21,7 +21,8 @@ void main() {
     expect(find.text('1 dari 3 selesai'), findsOneWidget);
     expect(find.text('Pelajaran satu'), findsOneWidget);
     expect(find.text('Pelajaran tiga'), findsOneWidget);
-    expect(find.text('3 menit'), findsNWidgets(3));
+    expect(find.text('Selesai · 3 menit'), findsOneWidget);
+    expect(find.text('3 menit'), findsNWidgets(2));
     expect(find.text('Bab B'), findsOneWidget);
     expect(find.text('Mini proyek: Proyek'), findsNWidgets(2));
     expect(_tiles(tester), [
@@ -61,6 +62,10 @@ void main() {
     for (final repeat in [false, true]) {
       await tester.tap(find.text('Pelajaran satu'));
       await tester.pumpAndSettle();
+      if (repeat) {
+        await tester.tap(find.text('Pelajari ulang'));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text('Lanjut'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Benar'));
@@ -79,6 +84,42 @@ void main() {
       await tester.tap(find.text('Jalur'));
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('one finished lesson at a time offers to repeat', (tester) async {
+    await pumpApp(
+      tester,
+      '/path',
+      progress: await testStore({'a/01-one', 'a/02-two'}),
+    );
+    final button = find.text('Pelajari ulang');
+    expect(button, findsNothing);
+    await tester.tap(find.text('Pelajaran satu'));
+    await tester.pumpAndSettle();
+    expect(button, findsOneWidget);
+    final first = tester.getTopLeft(button).dy;
+    await tester.tap(find.text('Pelajaran dua'));
+    await tester.pumpAndSettle();
+    expect(button, findsOneWidget);
+    expect(tester.getTopLeft(button).dy, greaterThan(first));
+    await tester.tap(find.text('Pelajaran dua'));
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+  });
+
+  testWidgets('the repeat button scrolls into view', (tester) async {
+    await pumpApp(
+      tester,
+      '/path',
+      progress: await testStore(_firstChapter),
+      size: const Size(390, 420),
+    );
+    await tester.tap(find.text('Pelajaran tiga'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.byType(FilledButton)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(NavigationBar)).dy),
+    );
   });
 
   testWidgets('a guest sees which lessons need an account', (tester) async {
@@ -104,8 +145,10 @@ void main() {
     expect(
       tester.getSemantics(find.text('Pelajaran satu')),
       isSemantics(
-        label: 'Pelajaran satu, 3 menit, selesai',
+        label: 'Pelajaran satu, Selesai, 3 menit',
         isButton: true,
+        hasExpandedState: true,
+        isExpanded: false,
         hasTapAction: true,
       ),
     );
