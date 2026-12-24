@@ -106,7 +106,7 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 - Nama panggilan, boleh kosong. Kalau diisi, Beranda menyapa "Halo, Rani". Nama ikut ke akun, jam pengingat tidak.
 
 **Belum:**
-- **Pengingat di HP Infinix.** Sistem HP-nya menahan alarm selama aplikasi tidak dibuka, jadi pengingatnya tidak datang. Penyebab dan hasil tes ada di `DECISIONS.md`. Pengecualian baterai Android sudah dites dan tidak menolong. Langkah berikutnya: coba pengaturan "autostart" milik Infinix.
+- **Pengingat di HP Infinix.** Sistem HP-nya menahan alarm selama aplikasi tidak dibuka, jadi pengingatnya tidak datang. Penyebab dan hasil tes ada di `DECISIONS.md`. Pengecualian baterai Android sudah dites dan tidak menolong. Ditunda atas permintaan pemilik (2026-12-24): dibereskan di akhir, sebelum rilis (M8), mulai dari pengaturan "autostart" milik Infinix.
 - Sudah dicek di HP (mode gelap): Beranda, Jalur, Pengaturan, target harian, nama, izin notifikasi, dan jadwal pengingat. Belum dicek di HP: buka kotak hadiah, keluar akun, pesan saat notifikasi diblokir, mode terang, dan huruf besar.
 - Minta izin pemilik untuk merge ke `main`. Review seluruh branch sudah selesai dan temuannya sudah dibetulkan.
 
