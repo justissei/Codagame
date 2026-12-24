@@ -137,7 +137,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
         ),
         const SizedBox(height: 12),
         _Group(
-          title: 'Kotak bab',
+          title: 'Kotak kelas',
           note:
               'Tiap kotak berisi satu tema editor, satu stiker, dan satu '
               'pelindung streak.',

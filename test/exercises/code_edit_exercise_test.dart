@@ -57,7 +57,7 @@ void main() {
     await pumpApp(
       tester,
       '/lesson/a/01',
-      course: Course(_course),
+      course: courseOf(_course),
       size: size,
       textScale: textScale,
       keyboard: keyboard,

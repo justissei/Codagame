@@ -64,7 +64,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
-  for (final url in ['/', '/path', '/rewards', '/settings']) {
+  for (final url in ['/', '/classes', '/path', '/rewards', '/settings']) {
     testWidgets('$url shows the bottom navigation', (tester) async {
       await pumpApp(tester, url);
       expect(find.byType(NavigationBar), findsOneWidget);

@@ -8,6 +8,7 @@ import 'logic/rewards.dart';
 import 'logic/sync.dart';
 import 'screens/auth_screen.dart';
 import 'screens/change_email_screen.dart';
+import 'screens/classes_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/lesson_done_screen.dart';
 import 'screens/lesson_screen.dart';
@@ -50,6 +51,11 @@ GoRouter createRouter({
       path: '/',
       builder: (context, state) =>
           HomeScreen(course: course, progress: progress, account: account),
+    ),
+    GoRoute(
+      path: '/classes',
+      builder: (context, state) =>
+          ClassesScreen(course: course, progress: progress, account: account),
     ),
     GoRoute(
       path: '/path',

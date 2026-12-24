@@ -98,7 +98,7 @@ class _EditorThemePanel extends StatelessWidget {
           const SizedBox(height: 4),
           if (won.isEmpty)
             Text(
-              'Tema baru ada di kotak hadiah tiap bab, yang terbuka setelah '
+              'Tema baru ada di kotak hadiah tiap kelas, yang terbuka setelah '
               'semua pelajarannya selesai.',
               style: text.bodyMedium,
             )

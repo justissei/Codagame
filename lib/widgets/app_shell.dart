@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _tabs = [
   (path: '/', label: 'Beranda', icon: Icons.home_outlined),
+  (path: '/classes', label: 'Kelas', icon: Icons.menu_book_outlined),
   (path: '/path', label: 'Jalur', icon: Icons.route_outlined),
   (path: '/rewards', label: 'Hadiah', icon: Icons.card_giftcard),
   (path: '/settings', label: 'Pengaturan', icon: Icons.settings_outlined),
@@ -21,14 +22,18 @@ class AppShell extends StatelessWidget {
     final index = _tabs.indexWhere((t) => t.path == location);
     return Scaffold(
       body: child,
-      bottomNavigationBar: NavigationBar(
-        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-        selectedIndex: index < 0 ? 0 : index,
-        onDestinationSelected: (i) => context.go(_tabs[i].path),
-        destinations: [
-          for (final t in _tabs)
-            NavigationDestination(icon: Icon(t.icon), label: t.label),
-        ],
+      // "Pengaturan" has a fifth of the width; larger, it breaks in two.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.1,
+        child: NavigationBar(
+          labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+          selectedIndex: index < 0 ? 0 : index,
+          onDestinationSelected: (i) => context.go(_tabs[i].path),
+          destinations: [
+            for (final t in _tabs)
+              NavigationDestination(icon: Icon(t.icon), label: t.label),
+          ],
+        ),
       ),
     );
   }

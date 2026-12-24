@@ -3,5 +3,42 @@
     "html-basics",
     "css-basics",
     "js-basics"
+  ],
+  "roadmaps": [
+    {
+      "title": "Fullstack",
+      "description": "Bikin web utuh. Mulainya dari HTML, CSS, dan JavaScript.",
+      "chapters": [
+        "html-basics",
+        "css-basics",
+        "js-basics"
+      ]
+    },
+    {
+      "title": "Basic Programming",
+      "description": "Dasar menulis program, sebelum memilih bidang.",
+      "chapters": []
+    },
+    {
+      "title": "Frontend",
+      "description": "Bikin bagian web yang dilihat dan diketuk orang.",
+      "chapters": []
+    },
+    {
+      "title": "Database Administrator",
+      "description": "Menyimpan, mencari, dan menjaga data.",
+      "chapters": []
+    },
+    {
+      "title": "UI/UX",
+      "description": "Merancang tampilan yang gampang dipakai.",
+      "chapters": []
+    }
+  ],
+  "soon": [
+    {
+      "title": "React",
+      "description": "Susun tampilan web dari komponen kecil yang bisa dipakai ulang."
+    }
   ]
 }

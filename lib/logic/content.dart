@@ -541,10 +541,32 @@ class Chapter {
   final List<Lesson> lessons;
 }
 
+/// Classes in the order to take them. A class can be in several.
+class Roadmap {
+  const Roadmap({
+    required this.title,
+    required this.description,
+    required this.chapters,
+  });
+
+  final String title;
+  final String description;
+
+  /// Empty while the roadmap is still to come.
+  final List<Chapter> chapters;
+}
+
+/// Every class ([chapters]) and the [roadmaps] made of them.
 class Course {
-  Course(this.chapters);
+  Course(this.chapters, {required this.roadmaps, this.soon = const []});
 
   final List<Chapter> chapters;
+
+  /// The first one always has classes.
+  final List<Roadmap> roadmaps;
+
+  /// Classes announced before anything of them is written.
+  final List<({String title, String description})> soon;
 
   late final List<Lesson> lessons = [for (final c in chapters) ...c.lessons];
 
@@ -591,5 +613,41 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
     }
     chapters.add(Chapter.fromJson(cm, id: id, lessons: lessons));
   }
-  return Course(chapters);
+  final byId = {for (final c in chapters) c.id: c};
+  if (byId.length != chapters.length) _fail('chapters', 'listed twice');
+  final roadmaps = <Roadmap>[];
+  for (final (i, r) in _list(path, 'roadmaps', 'path.json.').indexed) {
+    final at = 'path.json.roadmaps[$i].';
+    final m = _map(r, at);
+    final ids = _strings(m, 'chapters', at);
+    if (ids.toSet().length != ids.length) _fail('${at}chapters', 'repeats');
+    roadmaps.add(
+      Roadmap(
+        title: _str(m, 'title', at),
+        description: _str(m, 'description', at),
+        chapters: [
+          for (final id in ids)
+            byId[id] ?? _fail('${at}chapters', '"$id" is not a chapter'),
+        ],
+      ),
+    );
+  }
+  if (roadmaps.isEmpty || roadmaps.first.chapters.isEmpty) {
+    _fail('path.json.roadmaps', 'the first must have chapters');
+  }
+  return Course(
+    chapters,
+    roadmaps: roadmaps,
+    soon: [
+      for (final (i, c) in _list(path, 'soon', 'path.json.').indexed)
+        (
+          title: _str(_map(c, 'soon[$i]'), 'title', 'path.json.soon[$i].'),
+          description: _str(
+            _map(c, 'soon[$i]'),
+            'description',
+            'path.json.soon[$i].',
+          ),
+        ),
+    ],
+  );
 }

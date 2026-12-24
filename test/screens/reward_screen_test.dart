@@ -172,7 +172,7 @@ void main() {
     tester,
   ) async {
     await open(tester, '/settings/display');
-    expect(find.textContaining('kotak hadiah tiap bab'), findsOneWidget);
+    expect(find.textContaining('kotak hadiah tiap kelas'), findsOneWidget);
     expect(find.byType(RadioListTile<String>), findsNothing);
   });
 
@@ -220,7 +220,7 @@ void main() {
       tester,
       '/lesson/a/01',
       progress: progress,
-      course: Course(const [
+      course: courseOf(const [
         Chapter(
           id: 'a',
           title: 'Bab A',

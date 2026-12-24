@@ -124,7 +124,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Pengaturan dipecah jadi halaman per kategori** (opsi C, dipilih pemilik 2026-12-24): Akun, Belajar, Tampilan. Halaman depannya cuma ringkasan, dan semua pengaturan lama tetap ada.
 - **Tema aplikasi disimpan di HP, terpisah dari progres** (`lib/store/app_theme_store.dart`), jadi tetap berlaku setelah keluar akun. Layar pembuka dari Android masih mengikuti tema HP, karena muncul sebelum aplikasinya jalan.
 - **Hadiah jadi tab sendiri** (opsi A, dipilih pemilik 2026-12-24), berisi stiker streak dan semua kotak bab.
-- **Menu bawah cuma ikon, teksnya hanya di tab yang dibuka** (keputusan pemilik, 2026-12-24). Urutannya Beranda, Kelas, Jalur, Hadiah, Pengaturan; Kelas menyusul. Pembaca layar tetap menyebut nama semua tab.
+- **Menu bawah cuma ikon, teksnya hanya di tab yang dibuka** (keputusan pemilik, 2026-12-24). Urutannya Beranda, Kelas, Jalur, Hadiah, Pengaturan. Pembaca layar tetap menyebut nama semua tab.
 - **Stiker streak dihitung dari streak terpanjang di catatan belajar,** jadi tidak butuh tabel baru di server dan tidak hilang saat streak putus. Angka terpanjangnya juga diingat di HP, karena catatan lama yang telat masuk dari HP lain bisa mengubah hitungan pelindung dan memendekkan streak. HP lain menghitung sendiri, jadi dalam kasus langka itu stikernya bisa berbeda.
 - **Ganti email memakai dua kode, email lama lalu email baru** (disetujui pemilik 2026-12-24), lewat "Secure email change" bawaan Supabase. "Kirim ulang" membuat dua kode baru, jadi langkahnya mulai lagi dari email lama. Orang yang kehilangan email lamanya belum punya jalan keluar di aplikasi; nomor HP untuk itu ditandai "Segera hadir".
 - **Pelindung streak dari kotak bab dan XP dobel dari stiker streak** (disetujui pemilik 2026-12-24). Waktu kotak dibuka dan waktu XP dobel dinyalakan disimpan di tabel `rewards` yang sudah ada, dengan id `xp-week`, `xp-month`, dan `xp-hundred`. Tidak ada migrasi. Pelindung dan total XP dihitung dari catatan itu.
@@ -133,3 +133,6 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Kotak yang belum terkirim hilang saat keluar akun.** Kotaknya bisa dibuka lagi, tapi pelindungnya jadi berlaku mulai hari itu.
 - **Orang yang dapat stikernya sebelum fitur ini ada bisa mendapati XP dobelnya sudah lewat.** Dibiarkan, karena belum ada pengguna lain.
 - **Tombol kirim kode di Ganti email mati selama masa tunggu,** termasuk setelah Supabase menjawab "terlalu sering". Permintaan yang pasti ditolak tidak perlu dikirim.
+- **Kelas adalah satu topik utuh, roadmap adalah daftar kelas** (disetujui pemilik 2026-12-24). Tiga bab yang ada jadi kelas pertama. Di layar "bab" jadi "kelas"; di kode namanya tetap `Chapter`, dan id serta foldernya tidak diubah supaya progres lama aman.
+- **Roadmap dan kelas yang belum ada isinya ditulis di `content/path.json`.** Baru Fullstack yang bisa dibuka, jadi pilihan roadmap belum disimpan.
+- **Teks menu bawah membesar paling banyak 1,1 kali,** karena dengan lima tab kata "Pengaturan" patah jadi dua baris. Ikon dan nama untuk pembaca layar tidak berubah.

@@ -22,7 +22,7 @@ const _fill = FillBlankStep(
   solution: ['p'],
 );
 
-Course _course(List<LessonStep> steps) => Course([
+Course _course(List<LessonStep> steps) => courseOf([
   Chapter(
     id: 'a',
     title: 'Bab A',

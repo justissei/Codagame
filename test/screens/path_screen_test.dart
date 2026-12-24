@@ -159,7 +159,7 @@ void main() {
       tester,
       '/path',
       progress: await testStore(_firstChapter),
-      size: const Size(390, 420),
+      size: const Size(390, 492),
     );
     await tester.tap(find.text('Pelajaran tiga'));
     await tester.pumpAndSettle();
@@ -358,5 +358,26 @@ void main() {
       mode: ThemeMode.dark,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the roadmap box lists all roadmaps; only one can be taken', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, '/path');
+    expect(find.text('Frontend'), findsNothing);
+    await tester.tap(find.text('Roadmap: Fullstack'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^Frontend'))),
+      isSemantics(label: 'Frontend, Segera hadir, Tampilan', isButton: false),
+    );
+    await tester.tap(find.text('Frontend'));
+    await tester.pumpAndSettle();
+    expect(find.text('Roadmap: Fullstack'), findsOneWidget);
+    await tester.tap(find.text('Dipilih'));
+    await tester.pumpAndSettle();
+    expect(find.text('Frontend'), findsNothing, reason: 'closed again');
+    semantics.dispose();
   });
 }

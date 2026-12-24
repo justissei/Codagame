@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kodelima/screens/classes_screen.dart';
 import 'package:kodelima/screens/home_screen.dart';
 import 'package:kodelima/screens/path_screen.dart';
 import 'package:kodelima/screens/rewards_screen.dart';
@@ -29,18 +30,21 @@ void main() {
     await swipe(tester, _right);
     expect(_tab(tester), 0);
     await swipe(tester, _left);
-    expect(find.byType(PathScreen), findsOneWidget);
+    expect(find.byType(ClassesScreen), findsOneWidget);
     expect(_tab(tester), 1);
     await swipe(tester, _left);
-    expect(find.byType(RewardsScreen), findsOneWidget);
+    expect(find.byType(PathScreen), findsOneWidget);
     expect(_tab(tester), 2);
+    await swipe(tester, _left);
+    expect(find.byType(RewardsScreen), findsOneWidget);
+    expect(_tab(tester), 3);
     await swipe(tester, _left);
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(_tab(tester), 3);
+    expect(_tab(tester), 4);
     await swipe(tester, _left);
-    expect(_tab(tester), 3);
+    expect(_tab(tester), 4);
     await swipe(tester, _right);
-    expect(_tab(tester), 2);
+    expect(_tab(tester), 3);
   });
 
   testWidgets('the neighbour is visible while the finger drags', (
@@ -51,7 +55,7 @@ void main() {
     await g.moveBy(const Offset(-30, 0));
     await g.moveBy(const Offset(-100, 0));
     await tester.pump();
-    expect(find.text('Peta jalur'), findsOneWidget);
+    expect(find.byType(ClassesScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(_tab(tester), 0);
     await g.up();
@@ -65,10 +69,10 @@ void main() {
     await tester.pump();
     await tester.pump(); // The slide starts after the frame of the tap.
     await tester.pump(const Duration(milliseconds: 100));
-    expect(_tab(tester), 3);
+    expect(_tab(tester), 4);
     expect(find.byType(PathScreen), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(_tab(tester), 3);
+    expect(_tab(tester), 4);
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.byType(PathScreen), findsNothing);
   });
@@ -122,7 +126,7 @@ void main() {
         .opacity
         .value;
     expect(shown('Jalur'), 1);
-    for (final label in ['Beranda', 'Hadiah', 'Pengaturan']) {
+    for (final label in ['Beranda', 'Kelas', 'Hadiah', 'Pengaturan']) {
       expect(shown(label), 0);
       expect(find.bySemanticsLabel(RegExp('^$label')), findsWidgets);
     }
@@ -141,12 +145,13 @@ void main() {
   testWidgets('a lesson over a tab closes back to that tab', (tester) async {
     await pumpApp(tester, '/');
     await swipe(tester, _left);
+    await swipe(tester, _left);
     await tester.tap(find.text('Pelajaran dua'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsNothing);
     await tester.tap(find.byTooltip('Tutup'));
     await tester.pumpAndSettle();
-    expect(_tab(tester), 1);
+    expect(_tab(tester), 2);
     expect(find.byType(PathScreen), findsOneWidget);
   });
 
@@ -156,6 +161,6 @@ void main() {
     await tester.tap(_nav('Jalur'));
     await tester.pumpAndSettle();
     expect(find.byType(PathScreen), findsOneWidget);
-    expect(_tab(tester), 1);
+    expect(_tab(tester), 2);
   });
 }

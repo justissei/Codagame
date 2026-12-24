@@ -109,6 +109,17 @@ void main() {
   final files = <String, Object?>{
     'content/path.json': {
       'chapters': ['c', 'd'],
+      'roadmaps': [
+        {
+          'title': 'Satu',
+          'description': 'Desc',
+          'chapters': ['d', 'c'],
+        },
+        {'title': 'Dua', 'description': 'Desc', 'chapters': <String>[]},
+      ],
+      'soon': [
+        {'title': 'React', 'description': 'Desc'},
+      ],
     },
     'content/c/chapter.json': {
       'title': 'Bab C',
@@ -136,6 +147,64 @@ void main() {
     expect(course.lessonById('x/y'), isNull);
     expect(course.chapters[1].lessons, isEmpty);
   });
+
+  test('loadCourse reads roadmaps in their own order', () async {
+    final course = await loadCourse(reader(files));
+    expect(course.roadmaps.map((r) => r.title), ['Satu', 'Dua']);
+    expect(course.roadmaps.first.chapters.map((c) => c.id), ['d', 'c']);
+    expect(course.roadmaps.first.chapters.last, same(course.chapters.first));
+    expect(course.roadmaps.last.chapters, isEmpty);
+    expect(course.soon.single.title, 'React');
+  });
+
+  for (final (name, roadmaps) in <(String, Object?)>[
+    ('missing', null),
+    ('empty', <Object?>[]),
+    (
+      'first without classes',
+      [
+        {'title': 'A', 'description': 'D', 'chapters': <String>[]},
+      ],
+    ),
+    (
+      'an unknown class',
+      [
+        {
+          'title': 'A',
+          'description': 'D',
+          'chapters': ['zz'],
+        },
+      ],
+    ),
+    (
+      'a class twice',
+      [
+        {
+          'title': 'A',
+          'description': 'D',
+          'chapters': ['c', 'c'],
+        },
+      ],
+    ),
+    (
+      'no title',
+      [
+        {
+          'description': 'D',
+          'chapters': ['c'],
+        },
+      ],
+    ),
+  ]) {
+    test('roadmaps: $name throws', () {
+      final bad = Map.of(files);
+      bad['content/path.json'] = {
+        ...bad['content/path.json']! as Map<String, Object?>,
+        'roadmaps': roadmaps,
+      };
+      expect(loadCourse(reader(bad)), throwsFormatException);
+    });
+  }
 
   test('duplicate lesson id across path throws', () async {
     final dup = Map.of(files)

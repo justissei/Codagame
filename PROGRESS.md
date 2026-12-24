@@ -150,7 +150,18 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka kotak bab HTML, lalu lihat jumlah pelindung di Hadiah. Tombol "Mulai XP dobel" baru muncul setelah streak 7 hari.
 
-**Berikutnya:** rancangan Kelas dan roadmap, lalu Beranda.
+## Kelas dan roadmap (berjalan, branch `classes-roadmaps`)
+
+**Sudah:**
+- Tab Kelas di menu bawah, urutan kedua: cari kelas, buka isinya di tempat, lalu mulai pelajaran tanpa memilih roadmap.
+- Kotak "Roadmap: Fullstack" di atas Jalur. Basic Programming, Frontend, Database Administrator, dan UI/UX bertanda "Segera hadir", begitu juga kelas React.
+- Kata "bab" di layar jadi "kelas".
+
+**Belum:** dicoba di HP pemilik.
+
+**Cara coba:** buka Kelas, ketik "html", lalu ketuk kelasnya. Setelah itu buka Jalur dan ketuk kotak roadmap.
+
+**Berikutnya:** brainstorm Beranda sebagai dashboard.
 
 ## Cara coba di HP
 

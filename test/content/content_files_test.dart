@@ -14,6 +14,8 @@ void main() {
     for (final chapter in course.chapters) {
       expect(Reward.of(chapter.id), isNotNull, reason: chapter.id);
     }
+    // Beranda still follows every class; only the first roadmap can open.
+    expect(course.roadmaps.first.chapters, course.chapters);
     expect(course.lessons, hasLength(3));
     expect(course.lessons.first.id, 'html-basics/01-what-is-html');
   });

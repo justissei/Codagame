@@ -29,7 +29,17 @@ Lesson _lesson(String id, String title, {String? questionCode}) => Lesson(
   ],
 );
 
-Course testCourse({bool secondChapter = false}) => Course([
+/// [chapters] in one roadmap, with another still to come.
+Course courseOf(List<Chapter> chapters) => Course(
+  chapters,
+  roadmaps: [
+    Roadmap(title: 'Fullstack', description: 'Web utuh', chapters: chapters),
+    const Roadmap(title: 'Frontend', description: 'Tampilan', chapters: []),
+  ],
+  soon: const [(title: 'React', description: 'Komponen')],
+);
+
+Course testCourse({bool secondChapter = false}) => courseOf([
   Chapter(
     id: 'a',
     title: 'Bab A',
@@ -85,7 +95,7 @@ Course testCourse({bool secondChapter = false}) => Course([
 /// [testCourse] with a first chapter that has a reward box.
 Course rewardCourse() {
   final course = testCourse();
-  return Course([
+  return courseOf([
     Chapter(
       id: 'html-basics',
       title: 'HTML dasar',
