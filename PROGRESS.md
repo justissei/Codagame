@@ -148,7 +148,7 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Belum:** dicoba di HP pemilik.
 
-**Cara coba:** buka kotak bab HTML, lalu lihat jumlah pelindung di Hadiah. Tombol "Mulai XP dobel" baru muncul setelah streak 7 hari.
+**Cara coba:** buka kotak HTML dasar, lalu lihat jumlah pelindung di Hadiah. Tombol "Mulai XP dobel" baru muncul setelah streak 7 hari.
 
 ## Kelas dan roadmap (berjalan, branch `classes-roadmaps`)
 

@@ -28,26 +28,30 @@ class PathScreen extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
+            // Not a ListView: that drops the opened boxes once they are far off.
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Peta jalur',
-                    style: Theme.of(context).textTheme.headlineSmall,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Peta jalur',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                RoadmapPicker(roadmaps: course.roadmaps, selected: roadmap),
-                const SizedBox(height: 24),
-                ClassList(
-                  course: course,
-                  chapters: roadmap.chapters,
-                  progress: progress,
-                  account: account,
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  RoadmapPicker(roadmaps: course.roadmaps, selected: roadmap),
+                  const SizedBox(height: 24),
+                  ClassList(
+                    course: course,
+                    chapters: roadmap.chapters,
+                    progress: progress,
+                    account: account,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

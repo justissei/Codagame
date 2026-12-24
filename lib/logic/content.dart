@@ -618,7 +618,7 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
   final roadmaps = <Roadmap>[];
   for (final (i, r) in _list(path, 'roadmaps', 'path.json.').indexed) {
     final at = 'path.json.roadmaps[$i].';
-    final m = _map(r, at);
+    final m = _map(r, 'path.json.roadmaps[$i]');
     final ids = _strings(m, 'chapters', at);
     if (ids.toSet().length != ids.length) _fail('${at}chapters', 'repeats');
     roadmaps.add(
@@ -641,9 +641,13 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
     soon: [
       for (final (i, c) in _list(path, 'soon', 'path.json.').indexed)
         (
-          title: _str(_map(c, 'soon[$i]'), 'title', 'path.json.soon[$i].'),
+          title: _str(
+            _map(c, 'path.json.soon[$i]'),
+            'title',
+            'path.json.soon[$i].',
+          ),
           description: _str(
-            _map(c, 'soon[$i]'),
+            _map(c, 'path.json.soon[$i]'),
             'description',
             'path.json.soon[$i].',
           ),

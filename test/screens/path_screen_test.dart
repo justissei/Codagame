@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/auth_screen.dart';
 import 'package:kodelima/theme/palette.dart';
@@ -80,6 +83,31 @@ void main() {
       expect(colors(find.text('Selesai')), {'Selesai': p.success});
     });
   }
+
+  testWidgets('a closed class stays closed after looking at the roadmaps', (
+    tester,
+  ) async {
+    final course = await tester.runAsync(
+      () => loadCourse((p) => File(p).readAsString()),
+    );
+    await pumpApp(
+      tester,
+      '/path',
+      course: course,
+      size: const Size(360, 640),
+      textScale: 2,
+    );
+    await tester.tap(find.text('HTML dasar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apa itu HTML'), findsNothing);
+    final roadmap = find.textContaining('Roadmap: ');
+    await tester.tap(roadmap);
+    await tester.pumpAndSettle();
+    await tester.tap(roadmap);
+    await tester.pumpAndSettle();
+    expect(find.text('HTML dasar'), findsOneWidget);
+    expect(find.text('Apa itu HTML'), findsNothing);
+  });
 
   testWidgets('a lesson done out of order leaves the first gap as next', (
     tester,

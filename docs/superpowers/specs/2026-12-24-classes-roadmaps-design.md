@@ -14,7 +14,7 @@ Orang bisa mencari satu topik lalu belajar dari situ, atau mengikuti urutan yang
 ## Layar
 
 - **Menu bawah:** Beranda, Kelas, Jalur, Hadiah, Pengaturan.
-- **Kelas (`/classes`):** kolom "Cari kelas", lalu daftar kelas. Pencarian melihat judul, deskripsi, dan judul pelajaran. Ketuk kelas untuk melihat pelajarannya di tempat, memakai kotak yang sama dengan Jalur. Kalau tidak ada yang cocok, layar bilang begitu dan memberi tombol untuk menampilkan semua kelas.
+- **Kelas (`/classes`):** kolom "Cari kelas", lalu daftar kelas. Pencarian melihat judul, deskripsi, dan judul pelajaran. Kalau tidak ada yang memuat semua ketikan, kelas dengan kata cocok terbanyak yang muncul, jadi "belajar html" tetap ketemu. Ketuk kelas untuk melihat pelajarannya di tempat, memakai kotak yang sama dengan Jalur. Kalau tidak ada yang cocok, layar bilang begitu dan memberi tombol untuk menampilkan semua kelas.
 - **Jalur:** kotak "Roadmap: Fullstack" di atas. Kalau diketuk, daftar roadmap terbuka. Fullstack aktif, yang lain bertanda "Segera hadir" dan tidak bisa dipilih.
 
 ## Data

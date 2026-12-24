@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/screens/classes_screen.dart';
 import 'package:kodelima/screens/lesson_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +59,61 @@ void main() {
     await search(tester, 'react');
     expect(find.text('React'), findsOneWidget);
     expect(find.text('Bab A'), findsNothing);
+  });
+
+  testWidgets('loose words show the classes that match most of them', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/classes');
+    await search(tester, 'belajar react');
+    expect(find.text('React'), findsOneWidget);
+    expect(find.text('Bab A'), findsNothing);
+    await search(tester, 'tiga  pelajaran');
+    expect(find.text('Bab A'), findsOneWidget);
+    expect(find.text('Bab B'), findsNothing);
+    await search(tester, 'react tiga');
+    expect(find.text('React'), findsOneWidget);
+    expect(find.text('Bab A'), findsOneWidget);
+    expect(find.text('Bab B'), findsNothing);
+  });
+
+  testWidgets('everyday searches find the real classes', (tester) async {
+    final course = await tester.runAsync(
+      () => loadCourse((p) => File(p).readAsString()),
+    );
+    await pumpApp(tester, '/classes', course: course);
+    const all = ['HTML dasar', 'CSS dasar', 'JavaScript dasar', 'React'];
+    for (final (query, found) in [
+      ('js', {'JavaScript dasar'}),
+      ('java script', {'JavaScript dasar'}),
+      ('belajar html', {'HTML dasar'}),
+      ('dasar html', {'HTML dasar'}),
+      ('html css', {'HTML dasar', 'CSS dasar'}),
+      ('masak', <String>{}),
+    ]) {
+      await search(tester, query);
+      expect(
+        all.where((t) => find.text(t).evaluate().isNotEmpty).toSet(),
+        found,
+        reason: query,
+      );
+    }
+  });
+
+  testWidgets('the keyboard stays away after a lesson opened from a search', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/classes');
+    await search(tester, 'bab a');
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.text('Bab A'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pelajaran satu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tutup'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ClassesScreen), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 
   testWidgets('an opened class stays open through a search', (tester) async {
