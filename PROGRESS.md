@@ -65,9 +65,9 @@ Yang dibetulkan dari cek emulator dan tiga kali review:
 
 **Belum:** cek di HP pemilik.
 
-## M4: Akun dan sinkron progres (selesai di branch `m4-supabase`)
+## M4: Akun dan sinkron progres (selesai, sudah di `main`)
 
-Belum di-push dan belum digabung ke `main`; menunggu persetujuan pemilik. 368 tes lolos.
+368 tes lolos.
 
 **Akun dan sinkron:**
 - Masuk dengan kode lewat email, halaman Pengaturan dengan panel akun, dan progres tamu yang ikut ke akun.
@@ -117,6 +117,6 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
-- Izin menggabungkan `m4-supabase` ke `main` lalu push.
+Belum ada.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
