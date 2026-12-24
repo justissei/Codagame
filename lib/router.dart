@@ -1,5 +1,5 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'logic/access.dart';
 import 'logic/content.dart';
@@ -14,12 +14,15 @@ import 'screens/placeholder_screen.dart';
 import 'screens/settings_screen.dart';
 import 'store/progress_store.dart';
 import 'widgets/app_shell.dart';
+import 'widgets/swipe_tabs.dart';
 
 GoRouter createRouter({
   String initialLocation = '/',
   required Course course,
   required ProgressStore progress,
   required AccountSync account,
+  // The web keeps its plain tabs until its own layout is designed.
+  bool swipeTabs = !kIsWeb,
 }) {
   Lesson? lessonOf(GoRouterState s) => course.lessonById(
     '${s.pathParameters['chapterId']}/${s.pathParameters['lessonId']}',
@@ -30,36 +33,45 @@ GoRouter createRouter({
     builder: (context, state) => PlaceholderScreen(title: title(state)),
   );
 
+  // In the order of the bottom navigation.
+  final tabs = [
+    GoRoute(
+      path: '/',
+      builder: (context, state) =>
+          HomeScreen(course: course, progress: progress, account: account),
+    ),
+    GoRoute(
+      path: '/path',
+      builder: (context, state) =>
+          PathScreen(course: course, progress: progress, account: account),
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => SettingsScreen(account: account),
+    ),
+  ];
+
   return GoRouter(
     initialLocation: initialLocation,
     errorBuilder: (context, state) => const NotFoundScreen(),
     routes: [
-      ShellRoute(
-        builder: (context, state, child) =>
-            AppShell(location: state.uri.path, child: child),
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => HomeScreen(
-              course: course,
-              progress: progress,
-              account: account,
-            ),
-          ),
-          GoRoute(
-            path: '/path',
-            builder: (context, state) => PathScreen(
-              course: course,
-              progress: progress,
-              account: account,
-            ),
-          ),
-          GoRoute(
-            path: '/settings',
-            builder: (context, state) => SettingsScreen(account: account),
-          ),
-        ],
-      ),
+      if (swipeTabs)
+        StatefulShellRoute(
+          builder: (context, state, shell) =>
+              AppShell(location: state.uri.path, child: shell),
+          navigatorContainerBuilder: (context, shell, children) =>
+              SwipeTabs(shell: shell, children: children),
+          branches: [
+            for (final tab in tabs)
+              StatefulShellBranch(preload: true, routes: [tab]),
+          ],
+        )
+      else
+        ShellRoute(
+          builder: (context, state, child) =>
+              AppShell(location: state.uri.path, child: child),
+          routes: tabs,
+        ),
       GoRoute(
         path: '/lesson/:chapterId/:lessonId',
         redirect: (context, state) {

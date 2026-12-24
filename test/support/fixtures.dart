@@ -96,6 +96,8 @@ Future<void> pumpApp(
   double textScale = 1,
   ThemeMode mode = ThemeMode.light,
   double keyboard = 0,
+  bool reduceMotion = false,
+  bool swipeTabs = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -107,6 +109,7 @@ Future<void> pumpApp(
         size: size,
         textScaler: TextScaler.linear(textScale),
         viewInsets: EdgeInsets.only(bottom: keyboard),
+        disableAnimations: reduceMotion,
       ),
       child: MaterialApp.router(
         theme: buildTheme(Palette.light, Brightness.light),
@@ -117,6 +120,7 @@ Future<void> pumpApp(
           course: course ?? testCourse(),
           progress: store,
           account: account ?? AccountSync(store, xpOf: (_) => 10),
+          swipeTabs: swipeTabs,
         ),
       ),
     ),

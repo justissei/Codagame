@@ -43,17 +43,17 @@ Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the ap
 
 ## Motion
 
-Press ripple (`InkRipple`, not the Android sparkle) and default route transitions only. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. A parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion.
+Press ripple (`InkRipple`, not the Android sparkle), default route transitions and the slide between tabs in the phone app. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. A parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion.
 
 ## Components
 
 - `Panel` (`lib/widgets/panel.dart`): surface field, radius 6, padding 20 (rows use 16/14).
 - Primary button: themed `FilledButton`, full width in panels.
 - `TileFloor` (`lib/widgets/tile_floor.dart`): 5 columns, gap 4, max 360 wide. States: empty (plain), next (terracotta 2 px outline), finished (sage with ochre quarter circles at two corners and a ground-coloured centre dot). Read by screen readers as one sentence. The motif is used for chapter progress only, never as decoration.
-- Jalur (`lib/screens/path_screen.dart`): per chapter a title with its status, the description, then one surface panel of rows (min 56). A row is a 32 px `TilePainter` tile, the title, and minutes, "Perlu masuk" or "Segera hadir" at the end; the note drops below the title when large text needs the room. The focal point is the one next tile. Keyboard focus is a 2 px action border.
+- Jalur (`lib/screens/path_screen.dart`): per chapter a title with its status, the description, then one surface panel of rows (min 56). A row is a 32 px `TilePainter` tile and the title over a muted note ("Selesai · 4 menit", "Perlu masuk", "Segera hadir"). Tapping a finished lesson opens its actions under the row, one row at a time, now only "Pelajari ulang"; an unfinished lesson opens directly. The focal point is the one next tile. Keyboard focus is a 2 px action border.
 - Lesson player (`lib/screens/lesson_screen.dart`): close button and a 4 px sage step bar on top; one full-width button at the bottom ("Lanjut" or "Cek jawaban"). Choices are surface panels, min 48 tall, with a 2 px action border when picked.
 - `TapPiece` (`lib/exercises/tap_piece.dart`): every tappable answer piece (choice, parsons line, fill token, blank). Surface fill, radius 6, min 48, 2 px action border when picked; code pieces are monospace 14 and wrap at spaces. Parsons answer area and fill template sit on a tileEmpty field.
-- Parsons drag: hold a line 300 ms to lift it (light haptic). The lifted copy is the same piece at elevation 4 and the same width; its source stays at 40% opacity. A 2 px action bar in the gap marks where it lands. Dropping on the pool returns it.
+- Parsons drag: hold a line 300 ms to lift it (light haptic). The lifted copy is the same piece at elevation 4, shrunk to 0.94 around the finger over 120 ms (at once under reduce-motion); its source stays at 40% opacity. A 2 px action bar in the gap marks where it lands. Dropping on the pool returns it.
 - Code blocks that scroll sideways show a thin scrollbar and a 40 px fade to tileEmpty at the right edge while more code is hidden.
 - Hints: offered as a "Minta petunjuk" text button under the feedback after the first wrong answer; each revealed hint is a muted "Petunjuk N" label (bodySmall) over the hint (bodyMedium), 16 apart.
 - `MarkdownText` and `CodeBlock` (`lib/widgets/markdown_text.dart`): lesson prose with bold and inline code; code samples on a tileEmpty field, in `codeFont`.
@@ -65,7 +65,7 @@ Press ripple (`InkRipple`, not the Android sparkle) and default route transition
 - Text fields: surface fill, radius 6, visible label, 1 px inkMuted border, 2 px action border while focused. Errors sit under the field in error colour and turn the border the same colour.
 - Sign-in (`lib/screens/auth_screen.dart`): full screen with a close button; one field and one full-width button per step (address, then code). While a request runs the button is disabled and its label says so. "Kirim ulang" shows the seconds left before it can be used.
 - Account panel (`lib/screens/settings_screen.dart`): title, one status sentence, then the sign-in button or a "Keluar" text button. Sync status is plain text, with no icon or colour.
-- `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. Lesson, project, reward and auth screens are full screen.
+- `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. In the phone app the three sit side by side (`SwipeTabs`): they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward and auth screens are full screen.
 
 ## Rules
 

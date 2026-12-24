@@ -1,0 +1,120 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kodelima/screens/home_screen.dart';
+import 'package:kodelima/screens/path_screen.dart';
+import 'package:kodelima/screens/settings_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/fixtures.dart';
+
+int _tab(WidgetTester t) =>
+    t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+
+Finder _nav(String label) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+
+const _left = Offset(-300, 0);
+const _right = Offset(300, 0);
+
+void main() {
+  Future<void> swipe(WidgetTester t, Offset by) async {
+    await t.fling(find.byType(PageView), by, 1000);
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('swiping moves through the tabs and stops at the ends', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/');
+    await swipe(tester, _right);
+    expect(_tab(tester), 0);
+    await swipe(tester, _left);
+    expect(find.byType(PathScreen), findsOneWidget);
+    expect(_tab(tester), 1);
+    await swipe(tester, _left);
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(_tab(tester), 2);
+    await swipe(tester, _left);
+    expect(_tab(tester), 2);
+    await swipe(tester, _right);
+    expect(_tab(tester), 1);
+  });
+
+  testWidgets('the neighbour is visible while the finger drags', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/');
+    final g = await tester.startGesture(const Offset(350, 400));
+    await g.moveBy(const Offset(-30, 0));
+    await g.moveBy(const Offset(-100, 0));
+    await tester.pump();
+    expect(find.text('Peta jalur'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(_tab(tester), 0);
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(_tab(tester), 0, reason: 'a short drag goes back');
+  });
+
+  testWidgets('a nav tap slides past the middle tab', (tester) async {
+    await pumpApp(tester, '/');
+    await tester.tap(_nav('Pengaturan'));
+    await tester.pump();
+    await tester.pump(); // The slide starts after the frame of the tap.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_tab(tester), 2);
+    expect(find.byType(PathScreen), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(_tab(tester), 2);
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(PathScreen), findsNothing);
+  });
+
+  testWidgets('catching the slide midway keeps page and menu together', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/');
+    await tester.tap(_nav('Pengaturan'));
+    await tester.pump();
+    await tester.pump(); // The slide starts after the frame of the tap.
+    await tester.pump(const Duration(milliseconds: 100));
+    final g = await tester.startGesture(const Offset(200, 400));
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+    final page = tester
+        .widget<PageView>(find.byType(PageView))
+        .controller!
+        .page!;
+    expect(page, closeTo(_tab(tester), 0.001));
+  });
+
+  testWidgets('reduced motion jumps on a nav tap', (tester) async {
+    await pumpApp(tester, '/', reduceMotion: true);
+    await tester.tap(_nav('Pengaturan'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
+  });
+
+  testWidgets('a lesson over a tab closes back to that tab', (tester) async {
+    await pumpApp(tester, '/');
+    await swipe(tester, _left);
+    await tester.tap(find.text('Pelajaran dua'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
+    await tester.tap(find.byTooltip('Tutup'));
+    await tester.pumpAndSettle();
+    expect(_tab(tester), 1);
+    expect(find.byType(PathScreen), findsOneWidget);
+  });
+
+  testWidgets('the web layout has no swipe', (tester) async {
+    await pumpApp(tester, '/', swipeTabs: false);
+    expect(find.byType(PageView), findsNothing);
+    await tester.tap(_nav('Jalur'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PathScreen), findsOneWidget);
+    expect(_tab(tester), 1);
+  });
+}
