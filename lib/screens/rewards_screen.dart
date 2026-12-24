@@ -124,11 +124,15 @@ class _Group extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Semantics(
+                  container: true,
                   header: true,
                   child: Text(title, style: text.titleMedium),
                 ),
                 const SizedBox(height: 4),
-                Text(note, style: text.bodySmall),
+                Semantics(
+                  container: true,
+                  child: Text(note, style: text.bodySmall),
+                ),
               ],
             ),
           ),
@@ -136,7 +140,10 @@ class _Group extends StatelessWidget {
           if (footer case final footer?)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Text(footer, style: text.bodySmall),
+              child: Semantics(
+                container: true,
+                child: Text(footer, style: text.bodySmall),
+              ),
             )
           else
             const SizedBox(height: 8),

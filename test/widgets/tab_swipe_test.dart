@@ -92,6 +92,22 @@ void main() {
     expect(page, closeTo(_tab(tester), 0.001));
   });
 
+  testWidgets('a second tap midway never lights up a tab in between', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/');
+    await tester.tap(navTab('Pengaturan'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(navTab('Beranda'));
+    await tester.pump();
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_tab(tester), 0);
+    }
+  });
+
   testWidgets('only the open tab shows its name; all are read out', (
     tester,
   ) async {

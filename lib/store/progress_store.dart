@@ -36,6 +36,7 @@ typedef _Data = ({
   String name,
   bool nameSent,
   int? reminder,
+  int best,
 });
 
 /// Finished lessons, the days they were done, the opened reward boxes and the
@@ -52,7 +53,8 @@ class ProgressStore extends ChangeNotifier {
       _editorTheme = data?.editorTheme,
       _name = data?.name ?? '',
       _nameSent = data?.nameSent ?? true,
-      _reminder = data?.reminder;
+      _reminder = data?.reminder,
+      _best = data?.best ?? 0;
 
   static Future<ProgressStore> load({
     DateTime Function() now = DateTime.now,
@@ -114,6 +116,7 @@ class ProgressStore extends ChangeNotifier {
           name: '',
           nameSent: true,
           reminder: null,
+          best: 0,
         );
       }
       if (json
@@ -144,6 +147,10 @@ class ProgressStore extends ChangeNotifier {
             null => null,
             final int minutes when minutes >= 0 && minutes < 24 * 60 => minutes,
             _ => throw const FormatException('bad reminder'),
+          },
+          best: switch (json['best'] ?? 0) {
+            final int best when best >= 0 => best,
+            _ => throw const FormatException('bad best streak'),
           },
         );
       }
@@ -188,6 +195,9 @@ class ProgressStore extends ChangeNotifier {
   String _name;
   bool _nameSent;
   int? _reminder;
+
+  /// The longest streak before the last [mergeActivity].
+  int _best;
   String? _owner;
 
   /// The account this progress belongs to; null for a guest.
@@ -230,7 +240,8 @@ class ProgressStore extends ChangeNotifier {
 
   Streak get streak => streakOf(_days, _today);
 
-  int get bestStreak => bestStreakOf(_days, _today);
+  /// The longest streak ever, which never goes down on this device.
+  int get bestStreak => max(_best, bestStreakOf(_days, _today));
 
   /// Rebuilds what depends on the date; the app may stay open past midnight.
   void refreshDay() => notifyListeners();
@@ -310,6 +321,8 @@ class ProgressStore extends ChangeNotifier {
   /// Joins the account's days with the ones here. The lowest goal counts, and
   /// for today that includes a goal the account does not have yet.
   Future<void> mergeActivity(List<Activity> rows) async {
+    // An older day moves the freezes, which can shorten a streak already shown.
+    _best = bestStreak;
     final today = _today;
     var changed = false;
     for (final row in rows) {
@@ -425,6 +438,7 @@ class ProgressStore extends ChangeNotifier {
     _name = '';
     _nameSent = true;
     _reminder = null;
+    _best = 0;
   }
 
   Future<void> clear() async {
@@ -462,6 +476,7 @@ class ProgressStore extends ChangeNotifier {
       'name': _name,
       'nameSent': _nameSent,
       'reminder': _reminder,
+      'best': _best,
     }),
   );
 }

@@ -125,4 +125,4 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Tema aplikasi disimpan di HP, terpisah dari progres** (`lib/store/app_theme_store.dart`), jadi tetap berlaku setelah keluar akun. Layar pembuka dari Android masih mengikuti tema HP, karena muncul sebelum aplikasinya jalan.
 - **Hadiah jadi tab sendiri** (opsi A, dipilih pemilik 2026-12-24), berisi stiker streak dan semua kotak bab.
 - **Menu bawah cuma ikon, teksnya hanya di tab yang dibuka** (keputusan pemilik, 2026-12-24). Urutannya Beranda, Kelas, Jalur, Hadiah, Pengaturan; Kelas menyusul. Pembaca layar tetap menyebut nama semua tab.
-- **Stiker streak dihitung dari streak terpanjang di catatan belajar,** jadi tidak butuh tabel baru di server dan tidak hilang saat streak putus.
+- **Stiker streak dihitung dari streak terpanjang di catatan belajar,** jadi tidak butuh tabel baru di server dan tidak hilang saat streak putus. Angka terpanjangnya juga diingat di HP, karena catatan lama yang telat masuk dari HP lain bisa mengubah hitungan pelindung dan memendekkan streak. HP lain menghitung sendiri, jadi dalam kasus langka itu stikernya bisa berbeda.

@@ -176,12 +176,14 @@ class _SystemBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final bar = Theme.of(context).extension<Palette>()!.surface;
     final icons = dark ? Brightness.light : Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: icons,
         statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: bar,
         systemNavigationBarIconBrightness: icons,
       ),
       child: child,

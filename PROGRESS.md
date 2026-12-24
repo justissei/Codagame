@@ -128,9 +128,9 @@ Sudah dicek di HP: halaman depan, Belajar, Tampilan, ganti ke tema Terang, dan t
 
 ## Halaman Hadiah dan menu ikon (berjalan, branch `rewards-page`)
 
-**Sudah:** tab Hadiah berisi tiga stiker streak (7, 30, dan 100 hari), pelindung streak, dan kotak hadiah semua bab. Stiker tetap ada walau streaknya putus. Menu bawah sekarang cuma ikon, dan nama tab muncul di tab yang sedang dibuka. 504 tes lolos.
+**Sudah:** tab Hadiah berisi tiga stiker streak (7, 30, dan 100 hari), pelindung streak, dan kotak hadiah semua bab. Stiker tetap ada walau streaknya putus. Menu bawah sekarang cuma ikon, dan nama tab muncul di tab yang sedang dibuka. Sudah direview subagent, dan temuannya dibereskan.
 
-**Belum:** dicek di HP dan direview.
+**Belum:** dicek di HP.
 
 **Cara coba:** ketuk ikon kado di menu bawah, atau geser dari Jalur. Ketuk "HTML dasar" untuk membuka halaman kotaknya.
 

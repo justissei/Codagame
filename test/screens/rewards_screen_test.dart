@@ -28,6 +28,7 @@ void main() {
     ProgressStore progress, {
     Size size = const Size(390, 844),
     double textScale = 1,
+    ThemeMode mode = ThemeMode.light,
   }) => pumpApp(
     tester,
     '/rewards',
@@ -35,6 +36,7 @@ void main() {
     progress: progress,
     size: size,
     textScale: textScale,
+    mode: mode,
   );
 
   testWidgets('without a streak it says how to start one', (tester) async {
@@ -68,6 +70,38 @@ void main() {
     expect(find.textContaining('Belum ada streak.'), findsOneWidget);
     expect(find.text('Sudah didapat'), findsOneWidget);
     expect(find.text('30 hari lagi'), findsOneWidget);
+  });
+
+  testWidgets('100 days earn all three stickers, in dark mode too', (
+    tester,
+  ) async {
+    final from = DateTime(2026, 1, 1);
+    await open(
+      tester,
+      await _studied(from, 99, DateTime(2026, 4, 9, 13)),
+      mode: ThemeMode.dark,
+    );
+    expect(find.text('Sudah didapat'), findsNWidgets(2));
+    expect(find.text('1 hari lagi'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(
+      tester,
+      await _studied(from, 100, DateTime(2026, 4, 10, 13)),
+      mode: ThemeMode.dark,
+    );
+    expect(find.text('Sudah didapat'), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('screen readers hear the freezes after the stickers', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, await testStore());
+    expect(find.bySemanticsLabel('Streak'), findsOneWidget);
+    expect(find.bySemanticsLabel('Pelindung streak: 0 dari 2'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('a box follows its chapter and opens from here', (tester) async {

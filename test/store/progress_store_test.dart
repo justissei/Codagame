@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:kodelima/logic/streak.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +34,25 @@ void main() {
     expect(store.isDone('a/01'), isTrue);
     expect(store.unsent, [(lessonId: 'a/01', completedAt: _t1)]);
     expect(calls, 1);
+  });
+
+  test('an older day that syncs late never shortens the best streak', () async {
+    DateTime day(int i) => DateTime(2026, 1, 1 + i);
+    Activity on(int i) => (day: day(i), lessonId: 'a/01', goal: 1);
+    final now = day(39);
+    final store = await _load(now);
+    // Three gaps, covered by freezes. Day 3 is still on the other phone.
+    await store.mergeActivity([
+      for (var i = 0; i < 39; i++)
+        if (![3, 7, 9].contains(i)) on(i),
+    ]);
+    expect(store.bestStreak, 30);
+    await store.mergeActivity([on(3)]);
+    expect(store.bestStreak, 30);
+    expect((await _load(now)).bestStreak, 30);
+    await store.clear();
+    expect(store.bestStreak, 0);
+    expect((await _load(now)).bestStreak, 0);
   });
 
   test('a restart keeps finish time, sent state and owner', () async {
@@ -213,6 +233,7 @@ void main() {
       'activity': [
         {'day': '2026-01-01', 'lesson': 'a/01', 'goal': 1, 'sent': false},
       ],
+      'best': 0,
       'goal': 1,
       'goalSent': true,
       'boxes': <String, Object?>{},

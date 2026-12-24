@@ -16,8 +16,9 @@ class SwipeTabs extends StatefulWidget {
 class _SwipeTabsState extends State<SwipeTabs> {
   late final _pages = PageController(initialPage: widget.shell.currentIndex);
 
-  /// A nav tap is sliding the pages, so tabs passed on the way do not count.
-  bool _sliding = false;
+  /// Slides started by a nav tap and still running; tabs passed on the way do
+  /// not count. A second tap starts one before the first has ended.
+  int _slides = 0;
 
   @override
   void didUpdateWidget(SwipeTabs old) {
@@ -36,7 +37,7 @@ class _SwipeTabsState extends State<SwipeTabs> {
 
   Future<void> _slideTo(int index) async {
     if (!mounted) return;
-    _sliding = true;
+    _slides++;
     if (MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(index);
     } else {
@@ -46,7 +47,7 @@ class _SwipeTabsState extends State<SwipeTabs> {
         curve: Curves.easeOut,
       );
     }
-    _sliding = false;
+    _slides--;
   }
 
   void _select(int index) {
@@ -64,7 +65,7 @@ class _SwipeTabsState extends State<SwipeTabs> {
         child: PageView(
           controller: _pages,
           onPageChanged: (index) {
-            if (!_sliding) _select(index);
+            if (_slides == 0) _select(index);
           },
           children: widget.children,
         ),
