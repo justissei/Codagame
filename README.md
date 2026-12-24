@@ -1,8 +1,8 @@
 # Kodelima
 
-Aplikasi buat belajar bikin web dari nol: HTML, CSS, lalu JavaScript. Satu pelajaran 3 sampai 5 menit, bisa dipakai di HP maupun di komputer.
+Aplikasi buat belajar bikin web dari nol: HTML, CSS, lalu JavaScript. Satu pelajaran 3 sampai 5 menit, di HP Android.
 
-Dibangun pakai Flutter, jadi satu kode jalan di Android dan web.
+Dibangun pakai Flutter. Versi web aplikasinya dibekukan; web nanti cuma landing page tempat download aplikasi.
 
 ## Pasang alat (Linux, sekali saja)
 

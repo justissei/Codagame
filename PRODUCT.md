@@ -6,11 +6,11 @@
 
 android
 
-Flutter app, phone first. The same Flutter UI also ships to web; on large screens content is centered with a max width around 720 px.
+Flutter app for Android phones. The web build of the app is frozen (owner's decision, 2026-12-24); the web only gets a landing page that leads to the app. On large screens content is centered with a max width around 720 px.
 
 ## Users
 
-Total beginners who speak Indonesian. Many own only a phone (BPS 2024: 18.52% of households have a computer). Many bought an online course before and quit out of boredom; the owner was stuck on HTML for two years for the same reason. They study 3 to 5 minutes at a time, often on a phone, sometimes on a computer.
+Total beginners who speak Indonesian. Many own only a phone (BPS 2024: 18.52% of households have a computer). Many bought an online course before and quit out of boredom; the owner was stuck on HTML for two years for the same reason. They study 3 to 5 minutes at a time on a phone.
 
 ## Product Purpose
 
@@ -22,7 +22,7 @@ Short lessons (one concept, 3 to 5 minutes) with code answers checked by running
 
 ## Operating Context
 
-Used in short sessions, one-handed on a phone (touch targets at least 44 px), sometimes on a laptop browser. Lessons are bundled in the app so they work on a weak signal; progress syncs between phone and computer.
+Used in short sessions, one-handed on a phone (touch targets at least 44 px). Lessons are bundled in the app so they work on a weak signal; progress follows the account to another phone.
 
 ## Capabilities and Constraints
 

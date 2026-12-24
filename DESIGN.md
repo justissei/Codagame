@@ -9,7 +9,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 - **THESIS:** Progress is a floor you lay one tile at a time; the app refuses the bright gamified scoreboard most learning apps ship.
 - **OWN-WORLD:** Cool grey-green ground like a shaded tile floor, three tile pigments (sage, terracotta, ochre) and one deep green ink. Flat fields, small radius, no elevation. The tile motif appears only where it means progress.
 - **STORY:** The learner opens the app, sees the one lesson to continue, taps it; back home, a new tile is laid in the chapter floor. When the daily goal is met, the screen says it is enough for today.
-- **MODE:** Operate. Phone first; the same UI ships to web.
+- **MODE:** Operate. Android phone; the web build is frozen.
 
 ## Colour (`Palette` ThemeExtension)
 

@@ -109,7 +109,8 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Catatan untuk M8
 
-- Versi web masih mengunduh mesin gambar Flutter (CanvasKit) dan font Roboto dari server Google. Saat rilis, coba `flutter build web --no-web-resources-cdn` supaya semuanya datang dari situs sendiri.
+- Web cuma landing page dengan tombol download APK (keputusan pemilik, 2026-12-24). Buat dengan HTML dan CSS biasa; pemilik bisa ikut membuat sebagian buat latihan.
+- Google mulai mewajibkan verifikasi developer. APK yang di-download langsung belum kena sekarang, tapi [aturannya meluas ke seluruh dunia pada 2027](https://developer.android.com/developer-verification/guides/faq.md.txt). Akun terbatas gratis tanpa KTP untuk maksimal 50 perangkat; akun penuh US$25 dengan verifikasi identitas. Membuat akunnya langkah pemilik.
 
 ## Butuh dari pemilik
 

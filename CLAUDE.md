@@ -4,29 +4,31 @@ Brief ini untuk Claude Code. Taruh di root repo sebagai `CLAUDE.md`, lalu minta 
 
 ## 1. Tujuan
 
-Aplikasi yang mengajari orang dari nol sampai bisa membangun web sendiri, dimulai dari HTML, CSS, dan JavaScript dasar. Aplikasi ini harus seru, singkat per sesi, dan jalan di HP maupun komputer. MVP berhasil kalau:
+Aplikasi yang mengajari orang dari nol sampai bisa membangun web sendiri, dimulai dari HTML, CSS, dan JavaScript dasar. Aplikasi ini harus seru, singkat per sesi, dan jalan di HP Android. MVP berhasil kalau:
 
 - Pemilik proyek sendiri menyelesaikan bab HTML (dia pernah macet di HTML selama 2 tahun karena bosan).
 - 10 penguji memakainya selama 2 minggu, dan sebagian masih kembali setelah 7 hari.
+
+**Fokus aplikasi Android (keputusan pemilik, 2026-12-24).** Versi web aplikasi tidak dilanjutkan. Kode web yang sudah ada dibekukan: jangan dihapus, jangan ditambah fitur, dan tidak perlu dicek di browser. Web nanti cuma landing page yang mengarahkan orang ke aplikasi dan jadi tempat download APK selama belum ada di Play Store (M8). Panel admin belum dibuat, karena dashboard Supabase sudah cukup.
 
 ## 2. Pengguna
 
 - Pemula total berbahasa Indonesia, banyak yang hanya punya HP (menurut BPS 2024, cuma 18,52% rumah tangga punya komputer).
 - Orang yang pernah beli kelas online tapi berhenti karena bosan.
-- Belajar 3 sampai 5 menit sekali duduk, sering di HP, kadang di komputer.
+- Belajar 3 sampai 5 menit sekali duduk, di HP.
 
 ## 3. Cara pemilik proyek bekerja
 
 - Dia membangun dari laptop Linux (CachyOS, Claude Code CLI). Semua urusan kode diserahkan ke Claude; dia sendiri belajar HTML, CSS, dan JavaScript lewat aplikasi ini.
 - Tidak ada Mac. Jangan memakai langkah yang butuh Xcode atau Mac.
-- Uji Android di HP sendiri lewat `flutter run` dari laptop (kabel USB atau wireless debugging), dengan hot reload. Uji web di browser.
+- Uji Android di HP sendiri lewat `flutter run` dari laptop (kabel USB atau wireless debugging), dengan hot reload.
 - Jaga perintah tetap sederhana dan tulis di README cara menjalankan semuanya dari Linux.
 
 ## 4. Stack
 
-- **Aplikasi:** Flutter (channel stable terbaru) dan Dart, navigasi dengan go_router. Satu kode untuk web, Android, dan iOS.
+- **Aplikasi:** Flutter (channel stable terbaru) dan Dart, navigasi dengan go_router. Targetnya Android; iOS menyusul di luar MVP dengan kode yang sama.
 - **Backend:** Supabase (Auth, Postgres, Row Level Security) lewat `supabase_flutter`. Paket gratis.
-- **Hosting web:** Vercel, dari hasil `flutter build web`.
+- **Landing page:** HTML dan CSS biasa, terpisah dari kode Flutter, di Vercel.
 - **Build Android:** `flutter build apk` di laptop, hanya untuk build percobaan di MVP.
 - **Validasi data:** kelas model Dart dengan `fromJson` yang menolak data salah format (field hilang, tipe salah, nilai di luar batas), untuk konten dan data dari Supabase.
 - **Tes:** `flutter_test`. Logika murni (streak, pengecekan jawaban, skema) wajib dites.
@@ -43,7 +45,7 @@ Aturan ini menjawab keluhan pengguna terhadap aplikasi belajar lain.
 4. **Jawaban kode dicek dengan menjalankan kode**, bukan mencocokkan teks persis.
 5. **Petunjuk bertahap gratis** di tiap soal (1 sampai 3 petunjuk).
 6. **Tombol lapor salah** di tiap soal.
-7. **Pelajaran sama lengkap di HP dan komputer**, progres tersinkron.
+7. **Progres ikut ke akun**, jadi tidak hilang saat ganti HP.
 8. **Kebiasaan sehat, bukan candu:** ada titik selesai yang jelas saat target harian tercapai (layar "cukup untuk hari ini"), tanpa feed atau autoplay pelajaran tanpa ujung, tanpa notifikasi yang bikin merasa bersalah, tanpa hadiah acak yang bisa dibeli. Ukur sukses dari pelajaran selesai, bukan dari menit di aplikasi.
 
 ## 6. Fitur MVP
@@ -53,10 +55,10 @@ Aturan ini menjawab keluhan pengguna terhadap aplikasi belajar lain.
 - Pemutar pelajaran dengan 4 jenis latihan (lihat bagian 8).
 - Editor kode yang enak di HP: baris tombol simbol di atas keyboard (`< > / { } ( ) ; = " ' :`) dan preview langsung.
 - Login dengan email (kode OTP atau magic link Supabase). Pengguna bisa mencoba bab pertama tanpa login; progres disimpan lokal lalu digabung saat login.
-- Sinkron progres HP dan komputer.
+- Sinkron progres antar HP lewat akun.
 - XP per pelajaran, streak harian, streak freeze, target harian.
 - Kotak hadiah setelah menyelesaikan bab: isinya kosmetik (tema editor, stiker) dan tidak bisa dibeli.
-- Satu pengingat harian lokal di jam pilihan pengguna (Android dan iOS lewat flutter_local_notifications). Mati secara bawaan, pengguna menyalakan sendiri. Web tidak memakai notifikasi di MVP.
+- Satu pengingat harian lokal di jam pilihan pengguna (Android dan iOS lewat flutter_local_notifications). Mati secara bawaan, pengguna menyalakan sendiri.
 - Pelajaran dibundel di aplikasi, jadi bisa dipakai saat sinyal jelek. Progres yang belum terkirim diantre lalu dikirim saat online.
 
 ## 7. Konten pelajaran
@@ -119,8 +121,8 @@ Jangan pernah menilai kode dengan mencocokkan teks persis. Spasi, tanda kutip, d
 
 ## 9. Sandbox dan preview
 
-- **Web:** `<iframe sandbox="allow-scripts" srcdoc="...">` tanpa `allow-same-origin`. Kode pengguna dan harness pengecek disuntik ke `srcdoc`. Hasil dikirim ke aplikasi lewat `postMessage`.
-- **Web (Flutter):** iframe itu ditampilkan lewat `HtmlElementView` dan `package:web`.
+- **Web (dibekukan):** `<iframe sandbox="allow-scripts" srcdoc="...">` tanpa `allow-same-origin`. Kode pengguna dan harness pengecek disuntik ke `srcdoc`. Hasil dikirim ke aplikasi lewat `postMessage`.
+- **Web Flutter (dibekukan):** iframe itu ditampilkan lewat `HtmlElementView` dan `package:web`.
 - **Android dan iOS:** `webview_flutter` dengan HTML harness yang sama, hasil lewat `JavaScriptChannel`.
 - Content-Security-Policy di dalam sandbox: tanpa akses jaringan (`default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:`).
 - Batas waktu 2 detik. Kalau tidak ada balasan (misalnya loop tanpa akhir), muat ulang sandbox dan tampilkan pesan "Kodemu kelamaan jalan, mungkin ada loop yang nggak berhenti".
@@ -200,7 +202,7 @@ create table error_reports (
 | `/auth` | Masuk dengan email |
 | `/settings` | Nama, target harian, pengingat (nyala/mati, jam), keluar |
 
-Tata letak harus enak dipakai satu tangan di HP (target sentuh minimal 44 px) dan tetap rapi di layar komputer (konten di tengah, lebar maksimal sekitar 720 px).
+Tata letak harus enak dipakai satu tangan di HP (target sentuh minimal 44 px). Di layar lebar seperti tablet, konten di tengah dengan lebar maksimal sekitar 720 px.
 
 ## 12. Struktur proyek
 
@@ -218,7 +220,7 @@ lib/
   theme/                  # warna, jarak, target sentuh 44 px
 content/                  # pelajaran (bagian 7), didaftarkan sebagai aset di pubspec.yaml
 assets/                   # ikon, gambar, sandbox/harness.js
-android/ web/             # folder platform buatan Flutter (iOS ditambah nanti, di luar MVP)
+android/ web/             # folder platform buatan Flutter (web dibekukan; iOS ditambah nanti, di luar MVP)
 supabase/migrations/
 supabase/tests/           # tes RLS
 test/                     # cermin lib/: logic/, screens/, content/
@@ -240,15 +242,16 @@ Kerjakan berurutan. Tiap milestone selesai kalau semua cek lolos dan `flutter te
 | M1 | Model konten Dart, loader, 3 pelajaran contoh, pemutar pelajaran dengan langkah `explain` dan `multiple_choice` | Pelajaran contoh bisa diselesaikan dari awal sampai layar ringkasan di HP dan web; konten yang salah format bikin tes gagal |
 | M2 | Latihan `parsons` dan `fill_blank` (token ketuk), petunjuk bertahap | Bisa dikerjakan hanya dengan ketukan di HP; urutan alternatif yang benar ikut diterima |
 | M3 | Sandbox web dan native, harness bersama, `code_edit` dengan preview langsung, panel konsol, semua jenis `checks` | Kode benar dengan spasi atau tanda kutip berbeda tetap lolos; loop tanpa akhir berhenti setelah 2 detik dengan pesan ramah; tidak ada request jaringan dari sandbox |
-| M4 | Supabase: migrasi, RLS, login email, sinkron progres, progres tamu digabung saat login, antrean offline | Selesai pelajaran di HP lalu terlihat selesai di web; pengguna A tidak bisa membaca data pengguna B (dites) |
+| M4 | Supabase: migrasi, RLS, login email, sinkron progres, progres tamu digabung saat login, antrean offline | Selesai pelajaran di satu perangkat lalu terlihat selesai di perangkat lain; pengguna A tidak bisa membaca data pengguna B (dites) |
 | M5 | XP, streak, freeze, target harian, layar "cukup untuk hari ini", kotak hadiah bab, pengingat lokal opsional | Tes `streak.dart` lolos untuk zona waktu dan pergantian bulan; tidak ada notifikasi tanpa izin pengguna |
-| M6 | Tombol lapor salah, editor HP dengan baris simbol, rapikan tampilan HP dan komputer | Laporan masuk ke `error_reports`; editor nyaman dipakai di HP |
+| M6 | Tombol lapor salah, editor HP dengan baris simbol, rapikan tampilan HP | Laporan masuk ke `error_reports`; editor nyaman dipakai di HP |
 | M7 | Konten lengkap: 3 bab, sekitar 30 pelajaran, 3 mini proyek, semua orisinal dan lolos daftar cek | Semua pelajaran lolos validasi skema; tiap `code_edit` punya contoh jawaban benar yang lolos `checks` di tes |
-| M8 | Rilis percobaan: web di Vercel (dengan manifest PWA), APK percobaan dari `flutter build apk` | Web bisa dibuka di HP dan komputer lewat link Vercel; APK percobaan terpasang di HP pemilik proyek |
+| M8 | Rilis percobaan: APK dari `flutter build apk`, dan landing page (HTML dan CSS biasa) di Vercel dengan tombol download APK | Landing page bisa dibuka lewat link Vercel; APK yang di-download dari situ terpasang di HP pemilik proyek |
 
 ## 14. Di luar MVP (jangan dikerjakan dulu)
 
 - Rilis iOS dan App Store (butuh Apple Developer Program US$99 per tahun), rilis publik Play Store (butuh closed test 12 penguji selama 14 hari).
+- Versi web aplikasi (kodenya dibekukan) dan panel admin.
 - Pembayaran, langganan, dan jalur berbayar.
 - Tutor AI untuk menjelaskan error.
 - Autocomplete di editor.
