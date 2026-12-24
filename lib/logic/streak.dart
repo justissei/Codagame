@@ -32,6 +32,18 @@ bool isGoal(int goal) => goal >= 1 && goal <= 20;
 /// Works out the streak up to [today]. [activity] holds a lesson at most once
 /// per day.
 Streak streakOf(Iterable<Activity> activity, DateTime today) {
+  final (:days, :freezes, best: _) = _walk(activity, today);
+  return (days: days, freezes: freezes);
+}
+
+/// The longest streak ever reached up to [today].
+int bestStreakOf(Iterable<Activity> activity, DateTime today) =>
+    _walk(activity, today).best;
+
+({int days, int freezes, int best}) _walk(
+  Iterable<Activity> activity,
+  DateTime today,
+) {
   final perDay = <DateTime, ({int done, int goal})>{};
   for (final a in activity) {
     // A clock that was set ahead leaves days that have not come yet.
@@ -42,14 +54,15 @@ Streak streakOf(Iterable<Activity> activity, DateTime today) {
       goal: d == null || a.goal < d.goal ? a.goal : d.goal,
     );
   }
-  if (perDay.isEmpty) return (days: 0, freezes: 0);
+  if (perDay.isEmpty) return (days: 0, freezes: 0, best: 0);
 
-  var days = 0, freezes = 0, towardsFreeze = 0;
+  var days = 0, freezes = 0, towardsFreeze = 0, best = 0;
   var day = perDay.keys.reduce((a, b) => a.isBefore(b) ? a : b);
   for (; !day.isAfter(today); day = day.add(const Duration(days: 1))) {
     final d = perDay[day];
     if (d != null && d.done >= d.goal) {
       days++;
+      if (days > best) best = days;
       if (++towardsFreeze == activeDaysPerFreeze) {
         towardsFreeze = 0;
         if (freezes < maxFreezes) freezes++;
@@ -62,5 +75,5 @@ Streak streakOf(Iterable<Activity> activity, DateTime today) {
       days = 0;
     }
   }
-  return (days: days, freezes: freezes);
+  return (days: days, freezes: freezes, best: best);
 }

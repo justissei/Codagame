@@ -223,10 +223,14 @@ class ProgressStore extends ChangeNotifier {
 
   bool get goalMet => doneToday >= _goal;
 
-  Streak get streak => streakOf([
+  Iterable<Activity> get _days => [
     for (final MapEntry(key: (day, id), :value) in _activity.entries)
       (day: day, lessonId: id, goal: value.goal),
-  ], _today);
+  ];
+
+  Streak get streak => streakOf(_days, _today);
+
+  int get bestStreak => bestStreakOf(_days, _today);
 
   /// Rebuilds what depends on the date; the app may stay open past midnight.
   void refreshDay() => notifyListeners();

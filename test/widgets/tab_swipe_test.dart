@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/screens/home_screen.dart';
 import 'package:kodelima/screens/path_screen.dart';
+import 'package:kodelima/screens/rewards_screen.dart';
 import 'package:kodelima/screens/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,12 +32,15 @@ void main() {
     expect(find.byType(PathScreen), findsOneWidget);
     expect(_tab(tester), 1);
     await swipe(tester, _left);
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(RewardsScreen), findsOneWidget);
     expect(_tab(tester), 2);
     await swipe(tester, _left);
-    expect(_tab(tester), 2);
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(_tab(tester), 3);
+    await swipe(tester, _left);
+    expect(_tab(tester), 3);
     await swipe(tester, _right);
-    expect(_tab(tester), 1);
+    expect(_tab(tester), 2);
   });
 
   testWidgets('the neighbour is visible while the finger drags', (
@@ -55,16 +59,16 @@ void main() {
     expect(_tab(tester), 0, reason: 'a short drag goes back');
   });
 
-  testWidgets('a nav tap slides past the middle tab', (tester) async {
+  testWidgets('a nav tap slides past the tabs between', (tester) async {
     await pumpApp(tester, '/');
-    await tester.tap(_nav('Pengaturan'));
+    await tester.tap(navTab('Pengaturan'));
     await tester.pump();
     await tester.pump(); // The slide starts after the frame of the tap.
     await tester.pump(const Duration(milliseconds: 100));
-    expect(_tab(tester), 2);
+    expect(_tab(tester), 3);
     expect(find.byType(PathScreen), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(_tab(tester), 2);
+    expect(_tab(tester), 3);
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.byType(PathScreen), findsNothing);
   });
@@ -73,7 +77,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, '/');
-    await tester.tap(_nav('Pengaturan'));
+    await tester.tap(navTab('Pengaturan'));
     await tester.pump();
     await tester.pump(); // The slide starts after the frame of the tap.
     await tester.pump(const Duration(milliseconds: 100));
@@ -88,9 +92,30 @@ void main() {
     expect(page, closeTo(_tab(tester), 0.001));
   });
 
+  testWidgets('only the open tab shows its name; all are read out', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, '/path');
+    double shown(String label) => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(of: _nav(label), matching: find.byType(FadeTransition))
+              .first,
+        )
+        .opacity
+        .value;
+    expect(shown('Jalur'), 1);
+    for (final label in ['Beranda', 'Hadiah', 'Pengaturan']) {
+      expect(shown(label), 0);
+      expect(find.bySemanticsLabel(RegExp('^$label')), findsWidgets);
+    }
+    semantics.dispose();
+  });
+
   testWidgets('reduced motion jumps on a nav tap', (tester) async {
     await pumpApp(tester, '/', reduceMotion: true);
-    await tester.tap(_nav('Pengaturan'));
+    await tester.tap(navTab('Pengaturan'));
     await tester.pump();
     await tester.pump();
     expect(find.byType(SettingsScreen), findsOneWidget);

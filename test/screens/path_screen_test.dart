@@ -128,7 +128,7 @@ void main() {
       );
       await tester.tap(find.text('Balik ke beranda'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Jalur'));
+      await tester.tap(navTab('Jalur'));
       await tester.pumpAndSettle();
     }
   });

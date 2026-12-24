@@ -66,6 +66,60 @@ void paintSticker(Canvas canvas, Rect rect, Reward reward, Palette p) {
   canvas.restore();
 }
 
+/// Paints a streak sticker, in the same pigments as the chapter stickers.
+class StreakStickerPainter extends CustomPainter {
+  StreakStickerPainter(this.sticker, this.palette);
+
+  final StreakSticker sticker;
+  final Palette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = palette;
+    final s = size.shortestSide;
+    Paint fill(Color color) => Paint()..color = color;
+    canvas.clipRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(2)),
+    );
+    canvas.drawRect(
+      Offset.zero & size,
+      fill(sticker == StreakSticker.hundred ? p.tileOchre : p.tileSage),
+    );
+    switch (sticker) {
+      // Seven dots, one per day.
+      case StreakSticker.week:
+        final centre = Offset(s / 2, s / 2);
+        canvas.drawCircle(centre, s * 0.12, fill(p.terracotta));
+        for (var i = 0; i < 6; i++) {
+          final at = centre + Offset.fromDirection(i * math.pi / 3, s * 0.31);
+          canvas.drawCircle(at, s * 0.1, fill(p.tileOchre));
+        }
+      // A crescent moon.
+      case StreakSticker.month:
+        canvas.drawCircle(Offset(s * 0.48, s / 2), s * 0.34, fill(p.tileOchre));
+        canvas.drawCircle(
+          Offset(s * 0.64, s * 0.42),
+          s * 0.28,
+          fill(p.tileSage),
+        );
+      // Ten by ten squares.
+      case StreakSticker.hundred:
+        final d = s / 10;
+        for (var i = 0; i < 100; i++) {
+          if ((i ~/ 10 + i).isOdd) continue;
+          canvas.drawRect(
+            Rect.fromLTWH(i % 10 * d, i ~/ 10 * d, d, d),
+            fill(p.terracotta),
+          );
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(StreakStickerPainter old) =>
+      old.sticker != sticker || old.palette != palette;
+}
+
 /// A tile whose four flaps fold outward and show the sticker under them.
 class RewardBox extends StatelessWidget {
   const RewardBox({super.key, required this.reward, required this.opening});

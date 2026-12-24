@@ -159,14 +159,14 @@ void main() {
     final box = boxHeight('Bab B', Panel);
     expect(box, greaterThanOrEqualTo(56));
 
-    await tester.tap(find.text('Jalur'));
+    await tester.tap(navTab('Jalur'));
     await tester.pumpAndSettle();
     expect(fontSize('Peta jalur'), 24);
     expect(fontSize('Bab B'), 18);
     expect(fontSize('Pelajaran satu'), 16);
     expect(boxHeight('Bab B', InkWell), box);
 
-    await tester.tap(find.text('Pengaturan'));
+    await tester.tap(navTab('Pengaturan'));
     await tester.pumpAndSettle();
     expect(fontSize('Pengaturan'), 24);
   });

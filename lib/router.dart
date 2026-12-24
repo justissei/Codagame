@@ -14,6 +14,7 @@ import 'screens/not_found_screen.dart';
 import 'screens/path_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/reward_screen.dart';
+import 'screens/rewards_screen.dart';
 import 'screens/settings_account_screen.dart';
 import 'screens/settings_display_screen.dart';
 import 'screens/settings_learning_screen.dart';
@@ -53,6 +54,11 @@ GoRouter createRouter({
       path: '/path',
       builder: (context, state) =>
           PathScreen(course: course, progress: progress, account: account),
+    ),
+    GoRoute(
+      path: '/rewards',
+      builder: (context, state) =>
+          RewardsScreen(course: course, progress: progress),
     ),
     GoRoute(
       path: '/settings',

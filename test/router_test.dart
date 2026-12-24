@@ -64,7 +64,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
-  for (final url in ['/', '/path', '/settings']) {
+  for (final url in ['/', '/path', '/rewards', '/settings']) {
     testWidgets('$url shows the bottom navigation', (tester) async {
       await pumpApp(tester, url);
       expect(find.byType(NavigationBar), findsOneWidget);
@@ -80,16 +80,11 @@ void main() {
 
   testWidgets('nav switches between Jalur and Pengaturan', (tester) async {
     await pumpApp(tester, '/');
-    await tester.tap(find.text('Jalur'));
+    await tester.tap(navTab('Jalur'));
     await tester.pumpAndSettle();
     expect(find.text('Peta jalur'), findsOneWidget);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Pengaturan'),
-      ),
-    );
+    await tester.tap(navTab('Pengaturan'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
   });

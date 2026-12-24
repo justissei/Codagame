@@ -61,6 +61,19 @@ enum Reward {
       values.where((r) => r.chapterId == chapterId).firstOrNull;
 }
 
+/// Tile stickers for the longest streak ever reached. Worked out from the
+/// synced activity, so they stay when a streak breaks.
+enum StreakSticker {
+  week(7, 'Seminggu'),
+  month(30, 'Sebulan'),
+  hundred(100, 'Seratus hari');
+
+  const StreakSticker(this.days, this.stickerName);
+
+  final int days;
+  final String stickerName;
+}
+
 enum BoxState { locked, ready, opened }
 
 /// Null when the chapter has no box: no lessons yet, or no reward made for it.

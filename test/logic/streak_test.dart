@@ -73,6 +73,18 @@ void main() {
     });
   });
 
+  test('the longest streak outlives the current one', () {
+    expect(bestStreakOf([], d(1, 1)), 0);
+    expect(bestStreakOf(run(d(1, 1), 3), d(1, 3)), 3);
+    final broken = [...run(d(1, 1), 5), ...run(d(1, 10), 2)];
+    expect(bestStreakOf(broken, d(1, 11)), 5);
+    expect(bestStreakOf(broken, d(2, 20)), 5);
+    // A freeze keeps it going but adds no day.
+    final bridged = [...run(d(1, 1), 7), ...run(d(1, 9), 2)];
+    expect(bestStreakOf(bridged, d(1, 10)), 9);
+    expect(bestStreakOf(run(d(1, 1), 7), d(1, 4)), 4);
+  });
+
   group('dates', () {
     test('a day is the date on this device, also late at night', () {
       expect(dayOf(DateTime(2026, 1, 31, 23, 59)), d(1, 31));

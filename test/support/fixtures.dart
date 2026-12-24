@@ -152,3 +152,7 @@ Future<void> pumpApp(
 
 double fontSizeOf(WidgetTester tester, Finder text) =>
     tester.renderObject<RenderParagraph>(text).text.style!.fontSize!;
+
+/// A bottom menu button. Tapping its text misses: only the open tab shows it.
+Finder navTab(String label) =>
+    find.widgetWithText(NavigationDestination, label);

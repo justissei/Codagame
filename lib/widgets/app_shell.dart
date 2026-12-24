@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 const _tabs = [
   (path: '/', label: 'Beranda', icon: Icons.home_outlined),
   (path: '/path', label: 'Jalur', icon: Icons.route_outlined),
+  (path: '/rewards', label: 'Hadiah', icon: Icons.card_giftcard),
   (path: '/settings', label: 'Pengaturan', icon: Icons.settings_outlined),
 ];
 
-/// Bottom navigation around the three top-level screens.
+/// Bottom navigation around the top-level screens. Only the open tab
+/// shows its name; the others are icons that a screen reader still names.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -20,6 +22,7 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         selectedIndex: index < 0 ? 0 : index,
         onDestinationSelected: (i) => context.go(_tabs[i].path),
         destinations: [
