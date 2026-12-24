@@ -22,11 +22,12 @@ class AppShell extends StatelessWidget {
     final index = _tabs.indexWhere((t) => t.path == location);
     return Scaffold(
       body: child,
-      // "Pengaturan" has a fifth of the width; larger, it breaks in two.
-      bottomNavigationBar: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.1,
+      // "Pengaturan" just fits a fifth of 360; larger or narrower, it breaks.
+      bottomNavigationBar: MediaQuery.withNoTextScaling(
         child: NavigationBar(
-          labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+          labelBehavior: MediaQuery.sizeOf(context).width < 360
+              ? NavigationDestinationLabelBehavior.alwaysHide
+              : NavigationDestinationLabelBehavior.onlyShowSelected,
           selectedIndex: index < 0 ? 0 : index,
           onDestinationSelected: (i) => context.go(_tabs[i].path),
           destinations: [

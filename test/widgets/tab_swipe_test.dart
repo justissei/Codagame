@@ -133,6 +133,20 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a narrow phone gets icons that are still read out', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, '/settings', size: const Size(320, 568));
+    final nav = find.byType(NavigationBar);
+    expect(
+      tester.widget<NavigationBar>(nav).labelBehavior,
+      NavigationDestinationLabelBehavior.alwaysHide,
+    );
+    expect(find.bySemanticsLabel(RegExp('^Kelas')), findsWidgets);
+    semantics.dispose();
+  });
+
   testWidgets('reduced motion jumps on a nav tap', (tester) async {
     await pumpApp(tester, '/', reduceMotion: true);
     await tester.tap(navTab('Pengaturan'));
