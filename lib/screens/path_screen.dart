@@ -107,7 +107,12 @@ class _PathScreenState extends State<PathScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Ends(
                     Text(chapter.title, style: text.titleMedium),
-                    Text(status, style: text.bodySmall),
+                    Text(
+                      status,
+                      style: text.bodySmall!.merge(
+                        status == _finished ? _finishedStyle(p) : null,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -151,7 +156,7 @@ class _PathScreenState extends State<PathScreen> {
     return _LessonRow(
       title: lesson.title,
       note: [
-        if (finished) 'Selesai',
+        if (finished) _finished,
         if (needsLogin(widget.course, lesson.id, widget.account))
           'Perlu masuk'
         else
@@ -178,6 +183,12 @@ class _PathScreenState extends State<PathScreen> {
     );
   }
 }
+
+const _finished = 'Selesai';
+
+/// The green alone is close to the muted grey beside it, so it is bolder too.
+TextStyle _finishedStyle(Palette p) =>
+    TextStyle(color: p.success, fontWeight: FontWeight.w600);
 
 /// Quieter than the lesson title above it; still 48 to the touch.
 final _smallButton = FilledButton.styleFrom(
@@ -243,7 +254,20 @@ class _LessonRow extends StatelessWidget {
                         ? text.bodyMedium
                         : text.bodyMedium!.copyWith(color: p.inkMuted),
                   ),
-                  Text(note.join(' · '), style: text.bodySmall),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        for (final (i, part) in note.indexed) ...[
+                          if (i > 0) const TextSpan(text: ' · '),
+                          TextSpan(
+                            text: part,
+                            style: part == _finished ? _finishedStyle(p) : null,
+                          ),
+                        ],
+                      ],
+                    ),
+                    style: text.bodySmall,
+                  ),
                 ],
               ),
             ),

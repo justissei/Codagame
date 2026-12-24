@@ -25,7 +25,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 | terracotta | `#B5654A` | `#D98A6E` | next-tile outline |
 | action | `#9E553C` | `#D98A6E` | primary button fill |
 | onAction | `#FFFFFF` | `#1C2420` | primary button text |
-| success | `#3D6B4A` | `#9CC9A7` | right-answer feedback text and icon |
+| success | `#3D6B4A` | `#9CC9A7` | right-answer feedback text and icon; "Selesai" in Jalur |
 | error | `#A23E2C` | `#EE9A85` | wrong-answer feedback text and icon |
 
 Theme follows the phone's setting. Every text pair is AA, enforced by `test/theme/contrast_test.dart`. Widgets never use raw hex. Feedback is always text plus icon, never colour alone.
@@ -51,7 +51,7 @@ Press ripple (`InkRipple`, not the Android sparkle), default route transitions a
 - `Panel` (`lib/widgets/panel.dart`): surface field, radius 6, padding 16.
 - Primary button: themed `FilledButton`, full width in panels.
 - `TileFloor` (`lib/widgets/tile_floor.dart`): 5 columns, gap 4, max 360 wide. States: empty (plain), next (terracotta 2 px outline), finished (sage with ochre quarter circles at two corners and a ground-coloured centre dot). Read by screen readers as one sentence. The motif is used for chapter progress only, never as decoration.
-- Jalur (`lib/screens/path_screen.dart`): one box per chapter, a dropdown: title, status and chevron always show; the description and the lesson rows unfold under them. The chapter being studied starts open, the rest closed, and opening one leaves the others alone. A row is a 32 px `TilePainter` tile and the title over a muted note ("Selesai · 4 menit", "Perlu masuk", "Segera hadir"). Tapping a finished lesson opens its actions under the row, one row at a time, now only "Pelajari ulang" (a small button: text 13, 36 high, 48 to the touch); an unfinished lesson opens directly. The focal point is the one next tile. Keyboard focus is a 2 px action border.
+- Jalur (`lib/screens/path_screen.dart`): one box per chapter, a dropdown: title, status and chevron always show; the description and the lesson rows unfold under them. The chapter being studied starts open, the rest closed, and opening one leaves the others alone. A row is a 32 px `TilePainter` tile and the title over a muted note ("Selesai · 4 menit", "Perlu masuk", "Segera hadir"). "Selesai" is success green at weight 600, on lessons and on a finished chapter. Tapping a finished lesson opens its actions under the row, one row at a time, now only "Pelajari ulang" (a small button: text 13, 36 high, 48 to the touch); an unfinished lesson opens directly. The focal point is the one next tile. Keyboard focus is a 2 px action border.
 - Lesson player (`lib/screens/lesson_screen.dart`): close button and a 4 px sage step bar on top; one full-width button at the bottom ("Lanjut" or "Cek jawaban"). Choices are surface panels, min 48 tall, with a 2 px action border when picked.
 - `TapPiece` (`lib/exercises/tap_piece.dart`): every tappable answer piece (choice, parsons line, fill token, blank). Surface fill, radius 6, min 48, 2 px action border when picked; code pieces are monospace 14 and wrap at spaces. Parsons answer area and fill template sit on a tileEmpty field.
 - Parsons drag: hold a line 300 ms to lift it (light haptic). The lifted copy is the same piece at elevation 4, shrunk to 0.94 around the finger over 120 ms (at once under reduce-motion); its source stays at 40% opacity. A 2 px action bar in the gap marks where it lands. Dropping on the pool returns it.

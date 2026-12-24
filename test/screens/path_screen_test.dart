@@ -1,6 +1,8 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/auth_screen.dart';
+import 'package:kodelima/theme/palette.dart';
 import 'package:kodelima/widgets/tile_floor.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +37,49 @@ void main() {
       TileState.empty,
     ]);
   });
+
+  for (final (mode, p) in [
+    (ThemeMode.light, Palette.light),
+    (ThemeMode.dark, Palette.dark),
+  ]) {
+    testWidgets('only "Selesai" is green in ${mode.name} mode', (tester) async {
+      Map<String, Color?> colors(Finder text) {
+        final found = <String, Color?>{};
+        void visit(InlineSpan span, TextStyle? above) {
+          final style = above?.merge(span.style) ?? span.style;
+          if (span is! TextSpan) return;
+          if (span.text case final part?) found[part] = style?.color;
+          for (final child in span.children ?? const <InlineSpan>[]) {
+            visit(child, style);
+          }
+        }
+
+        visit(tester.renderObject<RenderParagraph>(text).text, null);
+        return found;
+      }
+
+      await pumpApp(
+        tester,
+        '/path',
+        progress: await testStore({'a/01-one'}),
+        mode: mode,
+      );
+      expect(colors(find.text('Selesai · 3 menit')), {
+        'Selesai': p.success,
+        ' · ': p.inkMuted,
+        '3 menit': p.inkMuted,
+      });
+      expect(colors(find.text('1 dari 3 selesai')).values, [p.inkMuted]);
+
+      await pumpApp(
+        tester,
+        '/path',
+        progress: await testStore(_firstChapter),
+        mode: mode,
+      );
+      expect(colors(find.text('Selesai')), {'Selesai': p.success});
+    });
+  }
 
   testWidgets('a lesson done out of order leaves the first gap as next', (
     tester,
