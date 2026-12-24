@@ -138,11 +138,19 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Sudah:** halaman "Ganti email" di Pengaturan > Akun. Kode dari email lama diminta dulu, lalu kode dari email baru. Kalau aplikasinya tertutup di tengah jalan, langkahnya dilanjutkan. Baris "Nomor HP" bertulisan "Segera hadir".
 
-**Belum:** percobaan sungguhan dengan dua email, setelah pemilik mengatur Supabase (lihat "Butuh dari pemilik"). Kode sudah direview Opus: dua temuan penting (salah lapor berhasil setelah kirim ulang yang putus, dan sesi kedaluwarsa yang tidak diperbarui) sudah diperbaiki dan dites.
+**Belum:** percobaan sungguhan dengan dua email, ditunda pemilik karena Supabase menolak setelah terlalu sering minta kode. Tombol kirimnya sekarang menunggu dulu. Pengaturan Supabase sudah benar: kode masuk ke email lama dan baru. Kode sudah direview Opus: dua temuan penting (salah lapor berhasil setelah kirim ulang yang putus, dan sesi kedaluwarsa yang tidak diperbarui) sudah diperbaiki dan dites.
 
 **Cara coba:** Pengaturan > Akun > Ganti email. Isi email kedua, lalu ketik kode dari kedua kotak masuk.
 
-**Berikutnya:** rancangan hadiah pelindung streak dan XP dobel, lalu Kelas dan roadmap, lalu Beranda.
+## Pelindung streak dan XP dobel (berjalan, branch `streak-rewards`)
+
+**Sudah:** tiap kotak bab memberi satu pelindung streak. Stiker 7, 30, dan 100 hari memberi XP dobel 30 menit, 1 jam, dan 2 jam, yang berlaku 1, 3, dan 7 hari. XP dobel dinyalakan sendiri di Hadiah, dan ringkasan pelajaran menulis "+20 XP, dobel".
+
+**Belum:** dicoba di HP pemilik.
+
+**Cara coba:** buka kotak bab HTML, lalu lihat jumlah pelindung di Hadiah. Tombol "Mulai XP dobel" baru muncul setelah streak 7 hari.
+
+**Berikutnya:** rancangan Kelas dan roadmap, lalu Beranda.
 
 ## Cara coba di HP
 
@@ -176,13 +184,6 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
-- Supabase, proyek `Kodelima`: pastikan "Secure email change" menyala (Authentication > Sign In / Providers > Email), dan ganti isi template "Change email address" (Authentication > Emails) supaya menampilkan kode:
-
-  ```html
-  <h2>Ganti email Kodelima</h2>
-  <p>Ada permintaan untuk mengganti email akun Kodelima-mu ke {{ .NewEmail }}.</p>
-  <p>Kodenya: <strong>{{ .Token }}</strong></p>
-  <p>Kalau bukan kamu yang minta, abaikan email ini dan jangan kasih kodenya ke siapa pun.</p>
-  ```
+- Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

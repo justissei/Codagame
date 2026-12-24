@@ -27,7 +27,7 @@ Menyelesaikan bab dan menjaga streak dapat hadiah yang berguna, selain stiker da
 
 ## Yang terlihat
 
-- **Hadiah, baris stiker:** yang belum didapat menampilkan isinya ("7 hari lagi, isinya XP dobel 30 menit"). Yang siap dipakai punya tombol "Mulai" dan tanggal berlakunya. Yang sedang jalan menampilkan sisa menit. Setelah dipakai atau lewat, barisnya kembali ke "Sudah didapat", tanpa pesan hangus.
+- **Hadiah, baris stiker:** yang belum didapat menampilkan isinya ("7 hari lagi, isinya XP dobel 30 menit"). Yang siap dipakai punya tombol "Mulai XP dobel" dan batas berlakunya. Yang sedang jalan menampilkan jam selesainya. Setelah dipakai atau lewat, barisnya kembali ke "Sudah didapat", tanpa pesan hangus.
 - **Ringkasan pelajaran:** "+20 XP, dobel" kalau sedang jalan. Saat stiker baru didapat, satu baris memberi tahu stikernya dan XP dobel yang menunggu di Hadiah. Tanpa baris ini orang bisa melewatkan masa berlaku sehari.
 - **Kotak bab:** isinya bertambah "1 pelindung streak".
 
@@ -39,7 +39,7 @@ Tidak ada notifikasi soal XP dobel, dan layar "Cukup untuk hari ini" tidak berub
 - **Kolom atau tabel baru:** datanya lebih eksplisit, tapi butuh migrasi dan angkanya bisa berbeda dengan catatan belajarnya.
 - **Simpan di HP saja:** paling sedikit kodenya, tapi hilang saat ganti HP.
 
-Kotak yang sudah dibuka sebelum fitur ini ada juga dapat pelindung. Tanggalnya diambil dari akun, atau hari pembaruan kalau belum pernah terkirim.
+Kotak yang sudah dibuka sebelum fitur ini ada juga dapat pelindung. Tanggalnya diambil dari akun, atau dari pelajaran terakhir yang selesai di bab itu kalau belum pernah terkirim.
 
 ## Batas yang diketahui
 
