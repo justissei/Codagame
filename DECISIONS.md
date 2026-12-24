@@ -88,3 +88,10 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Tes Row Level Security ada di `supabase/tests/rls.sql`,** dijalankan langsung di database lalu dibatalkan. Supabase lokal butuh Docker, yang terlalu berat untuk laptop ini.
 - **Kunci publik bernama `SUPABASE_PUBLISHABLE_KEY`.** Kunci `anon` yang lama akan dihentikan Supabase.
 - **Tanpa kunci di `.env`, aplikasi jalan sebagai tamu** tanpa tombol login, jadi proyek ini tetap bisa dicoba tanpa akun Supabase.
+- **Tamu cuma dapat bab pertama.** Bab berikutnya membuka layar masuk dulu (`lib/logic/access.dart`). Tanpa kunci di `.env` semua bab terbuka, karena tidak ada cara untuk masuk.
+- **Batas tunggu masuk 60 detik, data 15 detik.** Email kode kadang lama terkirim. Kalau sinkron yang kelamaan, tinggal dicoba lagi nanti.
+- **Alamat email disimpan sebelum kodenya diminta.** Android bisa menutup aplikasi saat pengguna membuka email. Karena sudah disimpan, layar kode muncul lagi waktu aplikasinya dibuka.
+- **Dua tab browser dengan akun yang sama belum saling tahu.** Kalau satu tab keluar, tab lainnya bisa menulis balik progres lama ke komputer itu. Dibiarkan dulu karena jarang terjadi dan datanya tetap milik akun yang sama.
+- **`http` masuk `dev_dependencies`.** Tes memakainya untuk server Supabase palsu, supaya jawaban lambat dan token habis bisa ditiru tanpa internet. Paket ini sudah ikut terpasang lewat `supabase_flutter`.
+- **Memori build Android dibatasi 3 GB** (`android/gradle.properties`). Bawaan Flutter 8 GB membuat laptop dengan RAM 11 GB kehabisan memori.
+- **Java 21 untuk APK rilis.** Dengan Java 17, alat lint Android berhenti dengan error. Lint tetap menyala.

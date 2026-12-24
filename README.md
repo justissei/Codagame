@@ -6,10 +6,10 @@ Dibangun pakai Flutter, jadi satu kode jalan di Android dan web.
 
 ## Pasang alat (Linux, sekali saja)
 
-1. Java 17 (butuh sudo):
+1. Java 21 (butuh sudo). Dengan Java 17, membuat APK rilis gagal:
 
    ```sh
-   sudo pacman -S --needed jdk17-openjdk
+   sudo pacman -S --needed jdk21-openjdk
    ```
 
 2. Flutter:
@@ -36,7 +36,13 @@ Dibangun pakai Flutter, jadi satu kode jalan di Android dan web.
 
    Pakai zsh? Isi yang sama dalam bentuk `export` di `~/.zshrc`.
 
-5. Setujui lisensi Android, lalu cek:
+5. Kalau ada lebih dari satu Java di laptop, suruh Flutter memakai Java 21:
+
+   ```sh
+   flutter config --jdk-dir /usr/lib/jvm/java-21-openjdk
+   ```
+
+6. Setujui lisensi Android, lalu cek:
 
    ```sh
    flutter doctor --android-licenses

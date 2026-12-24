@@ -61,6 +61,9 @@ Press ripple (`InkRipple`, not the Android sparkle) and default route transition
 - `code_edit`: tabs Kode and Hasil with a 2 px action underline; from 640 px both sides show and the tabs go away. The preview is 240 px tall and white in both themes, like a browser page. Each check is a row with a check or cross icon in success or error and ink text. The console is a tileEmpty field, at most 160 px tall, shown only when it has lines.
 - Dialogs: surface, radius 6, no elevation, two text buttons.
 - Text buttons: radius 6, min 48, action colour (ink in dark).
+- Text fields: surface fill, radius 6, visible label, 1 px inkMuted border, 2 px action border while focused. Errors sit under the field in error colour and turn the border the same colour.
+- Sign-in (`lib/screens/auth_screen.dart`): full screen with a close button; one field and one full-width button per step (address, then code). While a request runs the button is disabled and its label says so. "Kirim ulang" shows the seconds left before it can be used.
+- Account panel (`lib/screens/settings_screen.dart`): title, one status sentence, then the sign-in button or a "Keluar" text button. Sync status is plain text, with no icon or colour.
 - `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. Lesson, project, reward and auth screens are full screen.
 
 ## Rules

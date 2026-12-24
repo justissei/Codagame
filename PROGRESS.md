@@ -77,9 +77,9 @@ Kodenya selesai di branch `m4-supabase`, belum di-push dan belum digabung ke `ma
 - Review Opus selesai. Yang dibetulkan: masuk saat internet lambat, sinkron saat jam HP terlambat, dan sinkron pertama setelah ganti akun.
 
 **Lanjut dari sini:**
-1. Di emulator: masuk dengan akun tes, selesaikan pelajaran, lalu lihat hasilnya di web. Ulangi dengan mode pesawat. Cek juga mode gelap dan teks besar.
+1. Di HP pemilik: masuk, selesaikan pelajaran, lalu lihat hasilnya di web. Ulangi dengan mode pesawat. Cek juga mode gelap dan teks besar.
 2. Hapus dua akun tes dari Supabase. Catatan teknisnya ada di `.superpowers/sdd/2026-12-23-m4-accounts-sync/progress.md` (hanya di laptop ini).
-3. Lengkapi `DECISIONS.md` dan `DESIGN.md`, build web penuh, lalu laporan akhir.
+3. Build web penuh, lalu laporan akhir.
 4. Bersama pemilik: coba kode dari email sungguhan di HP, lalu putuskan merge ke `main`.
 
 **Batas yang diketahui:** kalau dua tab browser terbuka dengan akun yang sama dan satu tab keluar, tab lainnya bisa menulis balik progres lama ke komputer itu.
@@ -93,10 +93,6 @@ Kodenya selesai di branch `m4-supabase`, belum di-push dan belum digabung ke `ma
 5. Pelajaran 3, soal kedua dari akhir: susun baris kodenya. Satu baris adalah pengecoh dan tidak dipakai.
 6. Di soal yang sama, tahan sebuah baris sebentar sampai HP bergetar, lalu seret ke kotak jawaban. Garis berwarna menunjukkan tempat baris akan jatuh.
 7. Soal berikutnya: tulis kodenya, buka tab Hasil untuk melihat halamannya, lalu ketuk "Cek jawaban". Coba hapus satu tag penutup dan lihat apa yang berubah.
-
-## Catatan untuk M4
-
-- `lib/store/progress_store.dart` (tanda `// M4:`) masih menyimpan progres di HP saja. Saat login ada: gabungkan progres tamu ke tabel `lesson_progress` di Supabase, jadikan penyimpanan ini antrean offline, dan migrasikan key `completed_lessons_v1` kalau formatnya berubah.
 
 ## Catatan untuk M7
 
@@ -117,8 +113,7 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
-- Pasang Java 21 sebelum membuat APK rilis: `sudo pacman -S --needed jdk21-openjdk`. Dengan Java 17, alat lint Android berhenti dengan error. `flutter run` ke HP tidak terpengaruh.
-- Colok HP untuk cek M3. Terakhir kali sambungannya putus-putus dan log laptop mencatat error USB, jadi coba kabel atau port lain dulu.
+- Colok HP untuk cek M3 dan M4. Terakhir kali sambungannya putus-putus dan log laptop mencatat error USB, jadi coba kabel atau port lain dulu.
 - Di akhir M4: coba login di HP dengan kode dari email sungguhan.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Codagame`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
