@@ -181,6 +181,79 @@ void main() {
         },
       ]);
     });
+
+    test('days are sent as rows that take over the new goal', () async {
+      answer = (_) async => http.Response('', 201);
+      await backend.saveActivity('A', [
+        (day: DateTime.utc(2026, 1, 31), lessonId: 'a/01', goal: 2),
+      ]);
+      expect(requests.map((r) => r.url.path), [
+        '/rest/v1/profiles',
+        '/rest/v1/lesson_activity',
+      ]);
+      expect(
+        requests.last.headers['Prefer'],
+        contains('resolution=merge-duplicates'),
+      );
+      expect(jsonDecode(requests.last.body), [
+        {'user_id': 'A', 'day': '2026-01-31', 'lesson_id': 'a/01', 'goal': 2},
+      ]);
+    });
+
+    test('days are read page by page', () async {
+      answer = (request) async {
+        final offset = int.parse(request.url.queryParameters['offset']!);
+        return json([
+          for (var i = offset; i < 1001 && i < offset + 1000; i++)
+            {'day': '2026-01-01', 'lesson_id': 'a/$i', 'goal': 1},
+        ]);
+      };
+      final all = await backend.fetchActivity('A');
+      expect(all, hasLength(1001));
+      expect(all.last.lessonId, 'a/1000');
+      expect(requests, hasLength(2));
+      expect(
+        requests.first.url.queryParameters['order'],
+        'day.asc.nullslast,lesson_id.asc.nullslast',
+      );
+    });
+
+    test('the goal changes only that column of the own profile', () async {
+      answer = (_) async => http.Response('', 204);
+      await backend.saveGoal('A', 3);
+      expect(requests.map((r) => r.method), ['POST', 'PATCH']);
+      expect(requests.last.url.queryParameters['id'], 'eq.A');
+      expect(jsonDecode(requests.last.body), {'daily_goal_lessons': 3});
+    });
+
+    test('an account without a profile has no goal', () async {
+      answer = (_) async => json(<Object>[]);
+      expect(await backend.fetchGoal('A'), isNull);
+      answer = (_) async => json([
+        {'daily_goal_lessons': 4},
+      ]);
+      expect(await backend.fetchGoal('A'), 4);
+    });
+  });
+
+  test('bad day and goal rows are refused', () {
+    const good = {'day': '2026-01-01', 'lesson_id': 'a/01', 'goal': 1};
+    expect(parseActivityRow(good).day, DateTime.utc(2026));
+    for (final bad in <Map<String, Object?>>[
+      {...good, 'day': '2026-02-30'},
+      {...good, 'day': '2026-01-01T00:00:00'},
+      {...good, 'lesson_id': null},
+      {...good, 'goal': 0},
+      {...good, 'goal': '1'},
+    ]) {
+      expect(() => parseActivityRow(bad), throwsFormatException);
+    }
+    for (final bad in [null, 0, 21, '1']) {
+      expect(
+        () => parseGoalRow({'daily_goal_lessons': bad}),
+        throwsFormatException,
+      );
+    }
   });
 
   final badRows = <String, Map<String, Object?>>{

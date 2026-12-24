@@ -1,3 +1,4 @@
+import '../logic/streak.dart';
 import '../store/progress_store.dart';
 
 enum BackendError { offline, slow, wrongCode, badEmail, tooMany, other }
@@ -33,4 +34,13 @@ abstract interface class Backend {
     int Function(String lessonId) xpOf,
   );
   Future<List<LessonRecord>> fetchProgress(String userId);
+
+  /// Replaces the goal of rows the account already has.
+  Future<void> saveActivity(String userId, List<Activity> rows);
+  Future<List<Activity>> fetchActivity(String userId);
+
+  Future<void> saveGoal(String userId, int goal);
+
+  /// Null when nothing was saved for this account yet.
+  Future<int?> fetchGoal(String userId);
 }

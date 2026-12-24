@@ -34,10 +34,16 @@ class AccountSync extends ChangeNotifier {
   /// Whether the last sync failed.
   bool get failed => _failed;
 
-  int get unsent => _progress.unsent.length;
+  /// Lessons the account does not have yet, or not on every day.
+  int get unsent => {
+    for (final row in _progress.unsent) row.lessonId,
+    for (final row in _progress.unsentActivity) row.lessonId,
+  }.length;
+
+  bool get _hasUnsent => unsent > 0 || _progress.unsentGoal != null;
 
   void _progressChanged() {
-    if (unsent > 0) unawaited(sync());
+    if (_hasUnsent) unawaited(sync());
     notifyListeners();
   }
 
@@ -72,9 +78,27 @@ class AccountSync extends ChangeNotifier {
         if (_progress.owner != user) return true;
         await _progress.markSent([for (final row in rows) row.lessonId]);
       }
+      // Read before sending, so a lower goal from another device is kept.
+      final remoteActivity = await backend.fetchActivity(user);
+      if (_progress.owner != user) return true;
+      await _progress.mergeActivity(remoteActivity);
+      final activity = _progress.unsentActivity;
+      if (activity.isNotEmpty) {
+        await backend.saveActivity(user, activity);
+        if (_progress.owner != user) return true;
+        await _progress.markActivitySent(activity);
+      }
+      if (_progress.unsentGoal case final goal?) {
+        await backend.saveGoal(user, goal);
+        if (_progress.owner != user) return true;
+        await _progress.markGoalSent(goal);
+      }
       final remote = await backend.fetchProgress(user);
       if (_progress.owner != user) return true;
       await _progress.mergeRemote(remote);
+      final remoteGoal = await backend.fetchGoal(user);
+      if (_progress.owner != user) return true;
+      if (remoteGoal != null) await _progress.mergeGoal(remoteGoal);
       _setFailed(false);
       return true;
     } on BackendException catch (e) {
@@ -116,8 +140,9 @@ class AccountSync extends ChangeNotifier {
   /// Signs out and removes the account's progress from this device. False when
   /// some of it could not be sent first; nothing has changed then.
   Future<bool> signOut({bool discardUnsent = false}) async {
-    if (!discardUnsent && unsent > 0) {
+    if (!discardUnsent && _hasUnsent) {
       await sync();
+      // A goal that could not be sent is no reason to stay.
       if (unsent > 0) return false;
     }
     await _progress.clear();

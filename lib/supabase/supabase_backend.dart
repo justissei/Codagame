@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../logic/streak.dart';
 import '../store/progress_store.dart';
 import 'backend.dart';
 
@@ -84,9 +85,7 @@ class SupabaseBackend implements Backend {
     List<LessonRecord> rows,
     int Function(String lessonId) xpOf,
   ) => _call(() async {
-    await _client.from('profiles').upsert({
-      'id': userId,
-    }, ignoreDuplicates: true);
+    await _ensureProfile(userId);
     await _client.from('lesson_progress').upsert([
       for (final row in rows)
         {
@@ -106,6 +105,61 @@ class SupabaseBackend implements Backend {
         .eq('user_id', userId);
     return rows.map(parseProgressRow).toList();
   });
+
+  @override
+  Future<void> saveActivity(String userId, List<Activity> rows) =>
+      _call(() async {
+        await _ensureProfile(userId);
+        await _client.from('lesson_activity').upsert([
+          for (final row in rows)
+            {
+              'user_id': userId,
+              'day': formatDay(row.day),
+              'lesson_id': row.lessonId,
+              'goal': row.goal,
+            },
+        ]);
+      });
+
+  @override
+  Future<List<Activity>> fetchActivity(String userId) => _call(() async {
+    // The server answers with at most this many rows at a time.
+    const page = 1000;
+    final all = <Activity>[];
+    while (true) {
+      final rows = await _client
+          .from('lesson_activity')
+          .select('day, lesson_id, goal')
+          .eq('user_id', userId)
+          .order('day', ascending: true)
+          .order('lesson_id', ascending: true)
+          .range(all.length, all.length + page - 1);
+      all.addAll(rows.map(parseActivityRow));
+      if (rows.length < page) return all;
+    }
+  });
+
+  @override
+  Future<void> saveGoal(String userId, int goal) => _call(() async {
+    await _ensureProfile(userId);
+    await _client
+        .from('profiles')
+        .update({'daily_goal_lessons': goal})
+        .eq('id', userId);
+  });
+
+  @override
+  Future<int?> fetchGoal(String userId) => _call(() async {
+    final row = await _client
+        .from('profiles')
+        .select('daily_goal_lessons')
+        .eq('id', userId)
+        .maybeSingle();
+    return row == null ? null : parseGoalRow(row);
+  });
+
+  Future<void> _ensureProfile(String userId) =>
+      _client.from('profiles').upsert({'id': userId}, ignoreDuplicates: true);
 
   Future<T> _call<T>(
     Future<T> Function() request, {
@@ -138,6 +192,24 @@ LessonRecord parseProgressRow(Map<String, Object?> row) => switch (row) {
     completedAt: DateTime.parse(at).toUtc(),
   ),
   _ => throw const FormatException('bad lesson_progress row'),
+};
+
+@visibleForTesting
+Activity parseActivityRow(Map<String, Object?> row) => switch (row) {
+  {
+    'day': final String day,
+    'lesson_id': final String id,
+    'goal': final int goal,
+  }
+      when isGoal(goal) =>
+    (day: parseDay(day), lessonId: id, goal: goal),
+  _ => throw const FormatException('bad lesson_activity row'),
+};
+
+@visibleForTesting
+int parseGoalRow(Map<String, Object?> row) => switch (row) {
+  {'daily_goal_lessons': final int goal} when isGoal(goal) => goal,
+  _ => throw const FormatException('bad daily goal'),
 };
 
 @visibleForTesting

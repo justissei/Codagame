@@ -75,6 +75,7 @@ class KodelimaApp extends StatefulWidget {
 
 class _KodelimaAppState extends State<KodelimaApp> {
   GoRouter? _router;
+  ProgressStore? _progress;
   AccountSync? _account;
   late final AppLifecycleListener _lifecycle;
   bool _failed = false;
@@ -85,12 +86,18 @@ class _KodelimaAppState extends State<KodelimaApp> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: () => _account?.sync());
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _progress?.refreshDay();
+        _account?.sync();
+      },
+    );
     widget.load().then(
       (loaded) {
         final (course, progress, account) = loaded;
         if (mounted) {
           setState(() {
+            _progress = progress;
             _account = account;
             _router = createRouter(
               initialLocation: _start,

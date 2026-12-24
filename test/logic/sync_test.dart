@@ -309,4 +309,125 @@ void main() {
     expect(guestOnly.failed, isFalse);
     expect(progress.done, {'a/01'});
   });
+
+  group('days and goal', () {
+    final today = DateTime.utc(2026);
+
+    test('two devices end up with the same days', () async {
+      await start(
+        server: FakeBackend()
+          ..rows['A'] = {'a/03': (lessonId: 'a/03', completedAt: _t)}
+          ..activity['A'] = {
+            (DateTime.utc(2025, 12, 31), 'a/03'): 1,
+            (today, 'a/03'): 1,
+          },
+        done: ['a/01'],
+      );
+      await signIn('A');
+      await account.sync();
+      expect(backend.activity['A']!.keys, hasLength(3));
+      expect(progress.doneToday, 2);
+      expect(progress.streak.days, 2);
+      expect(account.unsent, 0);
+    });
+
+    test('a lower goal from another device is kept', () async {
+      await start(server: FakeBackend()..activity['A'] = {(today, 'a/01'): 1});
+      await progress.setGoal(3);
+      await progress.markDone('a/01');
+      await signIn('A');
+      await account.sync();
+      expect(backend.activity['A'], {(today, 'a/01'): 1});
+      expect(progress.streak.days, 1);
+    });
+
+    test('a repeat is sent, and holds back signing out offline', () async {
+      await start(
+        server: FakeBackend()
+          ..rows['A'] = {'a/01': (lessonId: 'a/01', completedAt: _t)},
+      );
+      await signIn('A');
+      await account.sync();
+      backend.failWith = BackendError.offline;
+      await progress.markDone('a/01');
+      await pumpEventQueue();
+      expect(account.unsent, 1);
+      expect(await account.signOut(), isFalse);
+
+      backend.failWith = null;
+      expect(await account.signOut(), isTrue);
+      expect(backend.activity['A']!.keys, [(today, 'a/01')]);
+    });
+
+    test('a changed goal is sent without being asked', () async {
+      await start(server: FakeBackend()..goals['A'] = 3);
+      await signIn('A');
+      await account.sync();
+      expect(progress.goal, 3);
+      await progress.setGoal(2);
+      await pumpEventQueue();
+      expect(backend.goals['A'], 2);
+      expect(progress.unsentGoal, isNull);
+    });
+
+    test('an unsent goal does not hold back signing out', () async {
+      await start();
+      await signIn('A');
+      await account.sync();
+      backend.failWith = BackendError.offline;
+      await progress.setGoal(2);
+      await pumpEventQueue();
+      expect(await account.signOut(), isTrue);
+      expect(progress.goal, 1);
+    });
+
+    test('a goal lowered while sending reaches the account', () async {
+      await start();
+      await progress.setGoal(3);
+      await progress.markDone('a/01');
+      final hold = backend.holdActivity = Completer();
+      await signIn('A');
+      await pumpEventQueue();
+      await progress.setGoal(1);
+      backend.holdActivity = null;
+      hold.complete();
+      await pumpEventQueue();
+      expect(backend.activity['A'], {(today, 'a/01'): 1});
+      expect(backend.goals['A'], 1);
+      expect(account.unsent, 0);
+    });
+
+    for (final part in ['activity', 'goal']) {
+      test('switching accounts while sending the $part keeps the new account '
+          'clean', () async {
+        await start();
+        await signIn('A');
+        await account.sync();
+        final hold = Completer<void>();
+        if (part == 'activity') {
+          backend.holdActivity = hold;
+          await progress.markDone('a/01');
+        } else {
+          backend.holdGoal = hold;
+          await progress.setGoal(4);
+        }
+        await pumpEventQueue();
+        backend.endSession();
+        await account.verifyCode(
+          'B@example.com',
+          '123456',
+          confirmDiscard: (_) async => true,
+        );
+        backend
+          ..holdActivity = null
+          ..holdGoal = null;
+        hold.complete();
+        await pumpEventQueue();
+        expect(progress.owner, 'B');
+        expect((progress.goal, progress.doneToday), (1, 0));
+        expect(backend.activity['B'], isNull);
+        expect(backend.goals['B'], isNull);
+      });
+    }
+  });
 }

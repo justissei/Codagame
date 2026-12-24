@@ -14,6 +14,21 @@ DateTime dayOf(DateTime at) {
   return DateTime.utc(local.year, local.month, local.day);
 }
 
+String formatDay(DateTime day) => day.toIso8601String().substring(0, 10);
+
+/// Reads "2026-01-31" as a [dayOf] value; refuses anything else.
+DateTime parseDay(String text) {
+  final day = DateTime.tryParse('${text}T00:00:00Z');
+  // The library turns 31 February into 3 March instead of refusing it.
+  if (day == null || formatDay(day) != text) {
+    throw FormatException('bad day "$text"');
+  }
+  return day;
+}
+
+/// The range the database accepts as well.
+bool isGoal(int goal) => goal >= 1 && goal <= 20;
+
 /// Works out the streak up to [today]. [activity] holds a lesson at most once
 /// per day.
 Streak streakOf(Iterable<Activity> activity, DateTime today) {

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logic/streak.dart';
+
 const _key = 'progress_v2';
 const _oldKey = 'completed_lessons_v1';
 
@@ -10,11 +12,28 @@ const _oldKey = 'completed_lessons_v1';
 typedef LessonRecord = ({String lessonId, DateTime completedAt});
 
 typedef _Saved = ({DateTime at, bool sent});
+typedef _Activity =
+    Map<(DateTime day, String lessonId), ({int goal, bool sent})>;
 
-/// Finished lessons on this device, and which of them the account does not
-/// have yet. The screens read from here, never from the network.
+/// Everything in the saved file.
+typedef _Data = ({
+  String? owner,
+  Map<String, _Saved> lessons,
+  _Activity activity,
+  int goal,
+  bool goalSent,
+});
+
+/// Finished lessons, the days they were done and the daily goal on this
+/// device, and which of it the account does not have yet. The screens read
+/// from here, never from the network.
 class ProgressStore extends ChangeNotifier {
-  ProgressStore._(this._prefs, this._now, this._owner, this._lessons);
+  ProgressStore._(this._prefs, this._now, [_Data? data])
+    : _owner = data?.owner,
+      _lessons = data?.lessons ?? {},
+      _activity = data?.activity ?? {},
+      _goal = data?.goal ?? 1,
+      _goalSent = data?.goalSent ?? true;
 
   static Future<ProgressStore> load({
     DateTime Function() now = DateTime.now,
@@ -24,50 +43,94 @@ class ProgressStore extends ChangeNotifier {
     if (raw == null) {
       final at = now().toUtc();
       final old = prefs.getStringList(_oldKey);
-      final store = ProgressStore._(prefs, now, null, {
-        for (final id in old ?? const <String>[]) id: (at: at, sent: false),
-      });
+      final store = ProgressStore._(prefs, now);
       if (old != null) {
+        // No activity: this format did not say when a lesson was finished.
+        store._lessons.addAll({
+          for (final id in old) id: (at: at, sent: false),
+        });
         await store._save();
         await prefs.remove(_oldKey);
       }
       return store;
     }
     try {
-      final (owner, lessons) = _parse(raw);
-      return ProgressStore._(prefs, now, owner, lessons);
+      return ProgressStore._(prefs, now, _parse(raw));
     } on FormatException catch (e) {
       debugPrint('Saved progress is unreadable: $e');
       await prefs.setString('${_key}_bad', raw);
-      return ProgressStore._(prefs, now, null, {});
+      return ProgressStore._(prefs, now);
     }
   }
 
-  static (String?, Map<String, _Saved>) _parse(String raw) {
-    if (jsonDecode(raw) case {
+  static _Data _parse(String raw) {
+    final json = jsonDecode(raw);
+    if (json case {
       'owner': final String? owner,
-      'lessons': final Map<String, Object?> lessons,
+      'lessons': final Map<String, Object?> rawLessons,
     }) {
-      return (
-        owner,
-        {
-          for (final MapEntry(:key, :value) in lessons.entries)
-            key: switch (value) {
-              {'at': final String at, 'sent': final bool sent} => (
-                at: DateTime.parse(at).toUtc(),
-                sent: sent,
-              ),
-              _ => throw FormatException('bad lesson "$key"'),
-            },
-        },
-      );
+      final lessons = {
+        for (final MapEntry(:key, :value) in rawLessons.entries)
+          key: switch (value) {
+            {'at': final String at, 'sent': final bool sent} => (
+              at: DateTime.parse(at).toUtc(),
+              sent: sent,
+            ),
+            _ => throw FormatException('bad lesson "$key"'),
+          },
+      };
+      // Saved before there were streaks: the finish times tell the days.
+      if (!json.containsKey('activity')) {
+        return (
+          owner: owner,
+          lessons: lessons,
+          activity: {
+            for (final MapEntry(:key, :value) in lessons.entries)
+              (dayOf(value.at), key): (goal: 1, sent: false),
+          },
+          goal: 1,
+          goalSent: true,
+        );
+      }
+      if (json
+          case {
+            'activity': final List<Object?> activity,
+            'goal': final int goal,
+            'goalSent': final bool goalSent,
+          }
+          when isGoal(goal)) {
+        return (
+          owner: owner,
+          lessons: lessons,
+          activity: Map.fromEntries(activity.map(_parseActivity)),
+          goal: goal,
+          goalSent: goalSent,
+        );
+      }
     }
     throw const FormatException('bad progress file');
   }
 
+  static MapEntry<(DateTime, String), ({int goal, bool sent})> _parseActivity(
+    Object? row,
+  ) => switch (row) {
+    {
+      'day': final String day,
+      'lesson': final String lesson,
+      'goal': final int goal,
+      'sent': final bool sent,
+    }
+        when isGoal(goal) =>
+      MapEntry((parseDay(day), lesson), (goal: goal, sent: sent)),
+    _ => throw FormatException('bad activity $row'),
+  };
+
   final SharedPreferences _prefs;
   final DateTime Function() _now;
   final Map<String, _Saved> _lessons;
+  final _Activity _activity;
+  int _goal;
+  bool _goalSent;
   String? _owner;
 
   /// The account this progress belongs to; null for a guest.
@@ -82,17 +145,68 @@ class ProgressStore extends ChangeNotifier {
       if (!value.sent) (lessonId: key, completedAt: value.at),
   ];
 
+  List<Activity> get unsentActivity => [
+    for (final MapEntry(key: (day, id), :value) in _activity.entries)
+      if (!value.sent) (day: day, lessonId: id, goal: value.goal),
+  ];
+
+  /// How many lessons a day the learner aims for.
+  int get goal => _goal;
+
+  /// The goal the account does not have yet; null when it does.
+  int? get unsentGoal => _goalSent ? null : _goal;
+
+  DateTime get _today => dayOf(_now());
+
+  /// Different lessons done today, repeats included.
+  int get doneToday {
+    final today = _today;
+    return _activity.keys.where((key) => key.$1 == today).length;
+  }
+
+  bool get goalMet => doneToday >= _goal;
+
+  Streak get streak => streakOf([
+    for (final MapEntry(key: (day, id), :value) in _activity.entries)
+      (day: day, lessonId: id, goal: value.goal),
+  ], _today);
+
+  /// Rebuilds what depends on the date; the app may stay open past midnight.
+  void refreshDay() => notifyListeners();
+
+  /// Records the lesson for today. Repeating one keeps its first finish time.
   Future<void> markDone(String lessonId) async {
-    if (isDone(lessonId)) return;
-    _lessons[lessonId] = (at: _now().toUtc(), sent: false);
+    final now = _now();
+    final today = (dayOf(now), lessonId);
+    if (isDone(lessonId) && _activity.containsKey(today)) return;
+    _lessons.putIfAbsent(lessonId, () => (at: now.toUtc(), sent: false));
+    _activity.putIfAbsent(today, () => (goal: _goal, sent: false));
     await _changed();
   }
 
-  /// Ties the progress to an account. A guest's lessons move along; another
-  /// account's lessons are dropped.
+  Future<void> setGoal(int goal) async {
+    if (goal == _goal) return;
+    _changeGoal(goal);
+    _goalSent = false;
+    await _changed();
+  }
+
+  /// A lower goal also counts for what was done today.
+  void _changeGoal(int goal) {
+    _goal = goal;
+    final today = _today;
+    _activity.updateAll(
+      (key, saved) => key.$1 == today && saved.goal > goal
+          ? (goal: goal, sent: false)
+          : saved,
+    );
+  }
+
+  /// Ties the progress to an account. A guest's progress moves along; another
+  /// account's progress is dropped.
   Future<void> adopt(String userId) async {
     if (_owner == userId) return;
-    if (_owner != null) _lessons.clear();
+    if (_owner != null) _reset();
     _owner = userId;
     await _changed();
   }
@@ -120,8 +234,56 @@ class ProgressStore extends ChangeNotifier {
     if (_lessons.length != before) await _changed();
   }
 
-  Future<void> clear() async {
+  Future<void> markActivitySent(Iterable<Activity> rows) async {
+    var changed = false;
+    for (final row in rows) {
+      final key = (row.day, row.lessonId);
+      // Lowering the goal meanwhile makes it unsent again.
+      if (_activity[key] != (goal: row.goal, sent: false)) continue;
+      _activity[key] = (goal: row.goal, sent: true);
+      changed = true;
+    }
+    if (changed) await _changed();
+  }
+
+  /// Joins the account's days with the ones here. The lowest goal counts.
+  Future<void> mergeActivity(List<Activity> rows) async {
+    var changed = false;
+    for (final row in rows) {
+      final key = (row.day, row.lessonId);
+      final here = _activity[key];
+      final merged = here != null && here.goal < row.goal
+          ? (goal: here.goal, sent: false)
+          : (goal: row.goal, sent: true);
+      if (merged == here) continue;
+      _activity[key] = merged;
+      changed = true;
+    }
+    if (changed) await _changed();
+  }
+
+  Future<void> markGoalSent(int goal) async {
+    if (unsentGoal != goal) return;
+    _goalSent = true;
+    await _changed();
+  }
+
+  /// Takes over the account's goal, unless it was changed here since.
+  Future<void> mergeGoal(int goal) async {
+    if (!_goalSent || goal == _goal) return;
+    _changeGoal(goal);
+    await _changed();
+  }
+
+  void _reset() {
     _lessons.clear();
+    _activity.clear();
+    _goal = 1;
+    _goalSent = true;
+  }
+
+  Future<void> clear() async {
+    _reset();
     _owner = null;
     await _changed();
   }
@@ -139,6 +301,17 @@ class ProgressStore extends ChangeNotifier {
         for (final MapEntry(:key, :value) in _lessons.entries)
           key: {'at': value.at.toIso8601String(), 'sent': value.sent},
       },
+      'activity': [
+        for (final MapEntry(key: (day, id), :value) in _activity.entries)
+          {
+            'day': formatDay(day),
+            'lesson': id,
+            'goal': value.goal,
+            'sent': value.sent,
+          },
+      ],
+      'goal': _goal,
+      'goalSent': _goalSent,
     }),
   );
 }

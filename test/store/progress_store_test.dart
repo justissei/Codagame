@@ -167,6 +167,15 @@ void main() {
         '{"owner":null,"lessons":{"a/01":{"at":"kemarin","sent":false}}}',
     'sent missing':
         '{"owner":null,"lessons":{"a/01":{"at":"2026-01-01T00:00:00Z"}}}',
+    'goal missing': '{"owner":null,"lessons":{},"activity":[]}',
+    'goal out of range':
+        '{"owner":null,"lessons":{},"activity":[],"goal":0,"goalSent":true}',
+    'activity on a day that does not exist':
+        '{"owner":null,"lessons":{},"goal":1,"goalSent":true,"activity":'
+        '[{"day":"2026-02-31","lesson":"a/01","goal":1,"sent":true}]}',
+    'activity with a bad goal':
+        '{"owner":null,"lessons":{},"goal":1,"goalSent":true,"activity":'
+        '[{"day":"2026-02-01","lesson":"a/01","goal":21,"sent":true}]}',
   };
   for (final MapEntry(key: name, value: raw) in broken.entries) {
     test('$name: starts empty and sets the file aside', () async {
@@ -189,6 +198,159 @@ void main() {
       'lessons': {
         'a/01': {'at': '2026-01-01T08:00:00.000Z', 'sent': false},
       },
+      'activity': [
+        {'day': '2026-01-01', 'lesson': 'a/01', 'goal': 1, 'sent': false},
+      ],
+      'goal': 1,
+      'goalSent': true,
+    });
+  });
+
+  group('daily goal and streak', () {
+    late DateTime now;
+    late ProgressStore store;
+    final day1 = DateTime.utc(2026), day2 = DateTime.utc(2026, 1, 2);
+
+    setUp(() async {
+      now = DateTime(2026, 1, 1, 8);
+      store = await ProgressStore.load(now: () => now);
+    });
+
+    test('a repeat counts for its day, and keeps XP and finish time', () async {
+      await store.markDone('a/01');
+      expect(store.goalMet, isTrue);
+      expect(store.streak.days, 1);
+
+      now = DateTime(2026, 1, 2, 8);
+      expect(store.doneToday, 0);
+      expect(store.goalMet, isFalse);
+      expect(store.streak.days, 1, reason: 'today can still be finished');
+      await store.markDone('a/01');
+      expect(store.doneToday, 1);
+      expect(store.streak.days, 2);
+      expect(store.unsent.single.completedAt, DateTime(2026, 1, 1, 8).toUtc());
+      expect(store.unsentActivity.map((a) => a.day), [day1, day2]);
+    });
+
+    test('the same lesson twice in a day counts once', () async {
+      await store.setGoal(2);
+      await store.markDone('a/01');
+      await store.markDone('a/01');
+      expect(store.doneToday, 1);
+      expect(store.goalMet, isFalse);
+    });
+
+    test('a lower goal also counts for today, not for past days', () async {
+      await store.setGoal(3);
+      await store.markDone('a/01');
+      now = DateTime(2026, 1, 2, 8);
+      await store.markDone('a/01');
+      await store.markActivitySent(store.unsentActivity);
+      await store.setGoal(1);
+      expect(store.goalMet, isTrue);
+      expect(store.streak.days, 1);
+      expect(store.unsentActivity, [(day: day2, lessonId: 'a/01', goal: 1)]);
+    });
+
+    test('a higher goal keeps a day that was already reached', () async {
+      await store.markDone('a/01');
+      await store.setGoal(3);
+      expect(store.goalMet, isFalse);
+      expect(store.streak.days, 1);
+    });
+
+    test('a restart keeps days and goal', () async {
+      await store.setGoal(2);
+      await store.markDone('a/01');
+      await store.markActivitySent(store.unsentActivity);
+      await store.markGoalSent(2);
+      final again = await ProgressStore.load(now: () => now);
+      expect(again.goal, 2);
+      expect(again.unsentGoal, isNull);
+      expect(again.doneToday, 1);
+      expect(again.unsentActivity, isEmpty);
+    });
+
+    test('progress from before streaks counts on its finish days', () async {
+      SharedPreferences.setMockInitialValues({
+        'progress_v2': jsonEncode({
+          'owner': 'A',
+          'lessons': {
+            for (final d in [1, 2])
+              'a/0$d': {
+                'at': DateTime(2026, 1, d, 8).toUtc().toIso8601String(),
+                'sent': true,
+              },
+          },
+        }),
+      });
+      now = DateTime(2026, 1, 2, 9);
+      store = await ProgressStore.load(now: () => now);
+      expect(store.streak.days, 2);
+      expect(store.unsentActivity, hasLength(2));
+      expect(store.unsent, isEmpty);
+    });
+
+    test('a guest takes days and goal along; another account starts '
+        'empty', () async {
+      await store.setGoal(2);
+      await store.markDone('a/01');
+      await store.adopt('A');
+      expect(store.unsentGoal, 2);
+      expect(store.unsentActivity, hasLength(1));
+      await store.adopt('B');
+      expect(store.goal, 1);
+      expect(store.unsentGoal, isNull);
+      expect(store.doneToday, 0);
+    });
+
+    test('clear resets days and goal', () async {
+      await store.setGoal(2);
+      await store.markDone('a/01');
+      await store.clear();
+      expect((store.goal, store.unsentGoal, store.doneToday), (1, null, 0));
+    });
+
+    test('merging joins days and keeps the lowest goal', () async {
+      await store.setGoal(2);
+      await store.markDone('a/01');
+      await store.markDone('a/02');
+      await store.markActivitySent(store.unsentActivity);
+      await store.mergeActivity([
+        (day: day1, lessonId: 'a/01', goal: 1),
+        (day: day1, lessonId: 'a/02', goal: 5),
+        (day: day1, lessonId: 'a/03', goal: 2),
+      ]);
+      expect(store.doneToday, 3);
+      // The account has a higher goal here, so it needs ours.
+      expect(store.unsentActivity, [(day: day1, lessonId: 'a/02', goal: 2)]);
+
+      var calls = 0;
+      store.addListener(() => calls++);
+      await store.mergeActivity([(day: day1, lessonId: 'a/01', goal: 1)]);
+      expect(calls, 0);
+    });
+
+    test('the goal of the account applies unless changed here', () async {
+      await store.setGoal(4);
+      await store.markDone('a/01');
+      await store.markGoalSent(3);
+      await store.mergeGoal(2);
+      expect(store.goal, 4, reason: 'not sent yet');
+      await store.markGoalSent(4);
+      await store.mergeGoal(1);
+      expect(store.goal, 1);
+      expect(store.unsentGoal, isNull);
+      expect(store.streak.days, 1, reason: 'today follows the lower goal');
+    });
+
+    test('a goal lowered while sending is sent again', () async {
+      await store.setGoal(3);
+      await store.markDone('a/01');
+      final sending = store.unsentActivity;
+      await store.setGoal(1);
+      await store.markActivitySent(sending);
+      expect(store.unsentActivity.single.goal, 1);
     });
   });
 }

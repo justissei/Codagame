@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kodelima/logic/streak.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
 
@@ -15,6 +16,8 @@ class FakeBackend implements Backend {
   String? get email => userId == null ? null : '$userId@example.com';
 
   final Map<String, Map<String, LessonRecord>> rows = {};
+  final Map<String, Map<(DateTime, String), int>> activity = {};
+  final Map<String, int> goals = {};
   final Map<String, int> xp = {};
   final List<String> codesSentTo = [];
   int saves = 0;
@@ -27,6 +30,8 @@ class FakeBackend implements Backend {
   Completer<void>? holdCode;
   Completer<void>? holdSave;
   Completer<void>? holdFetch;
+  Completer<void>? holdActivity;
+  Completer<void>? holdGoal;
 
   final _changes = StreamController<void>.broadcast();
 
@@ -84,5 +89,38 @@ class FakeBackend implements Backend {
     await holdFetch?.future;
     _network();
     return now;
+  }
+
+  @override
+  Future<void> saveActivity(String userId, List<Activity> rows) async {
+    await holdActivity?.future;
+    _network();
+    for (final row in rows) {
+      activity.putIfAbsent(userId, () => {})[(row.day, row.lessonId)] =
+          row.goal;
+    }
+  }
+
+  @override
+  Future<List<Activity>> fetchActivity(String userId) async {
+    _network();
+    return [
+      for (final MapEntry(key: (day, id), value: goal)
+          in (activity[userId] ?? {}).entries)
+        (day: day, lessonId: id, goal: goal),
+    ];
+  }
+
+  @override
+  Future<void> saveGoal(String userId, int goal) async {
+    await holdGoal?.future;
+    _network();
+    goals[userId] = goal;
+  }
+
+  @override
+  Future<int?> fetchGoal(String userId) async {
+    _network();
+    return goals[userId];
   }
 }
