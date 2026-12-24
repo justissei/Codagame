@@ -40,7 +40,10 @@ class AccountSync extends ChangeNotifier {
     for (final row in _progress.unsentActivity) row.lessonId,
   }.length;
 
-  bool get _hasUnsent => unsent > 0 || _progress.unsentGoal != null;
+  bool get _hasUnsent =>
+      unsent > 0 ||
+      _progress.unsentGoal != null ||
+      _progress.unsentBoxes.isNotEmpty;
 
   void _progressChanged() {
     if (_hasUnsent) unawaited(sync());
@@ -93,12 +96,21 @@ class AccountSync extends ChangeNotifier {
         if (_progress.owner != user) return true;
         await _progress.markGoalSent(goal);
       }
+      final boxes = _progress.unsentBoxes;
+      if (boxes.isNotEmpty) {
+        await backend.saveBoxes(user, boxes);
+        if (_progress.owner != user) return true;
+        await _progress.mergeBoxes(boxes);
+      }
       final remote = await backend.fetchProgress(user);
       if (_progress.owner != user) return true;
       await _progress.mergeRemote(remote);
       final remoteGoal = await backend.fetchGoal(user);
       if (_progress.owner != user) return true;
       if (remoteGoal != null) await _progress.mergeGoal(remoteGoal);
+      final remoteBoxes = await backend.fetchBoxes(user);
+      if (_progress.owner != user) return true;
+      await _progress.mergeBoxes(remoteBoxes);
       _setFailed(false);
       return true;
     } on BackendException catch (e) {
@@ -142,7 +154,8 @@ class AccountSync extends ChangeNotifier {
   Future<bool> signOut({bool discardUnsent = false}) async {
     if (!discardUnsent && _hasUnsent) {
       await sync();
-      // A goal that could not be sent is no reason to stay.
+      // Only lessons are a reason to stay: a goal is quickly set again, a box
+      // opened again.
       if (unsent > 0) return false;
     }
     await _progress.clear();

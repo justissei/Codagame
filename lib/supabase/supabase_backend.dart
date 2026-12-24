@@ -158,6 +158,24 @@ class SupabaseBackend implements Backend {
     return row == null ? null : parseGoalRow(row);
   });
 
+  @override
+  Future<void> saveBoxes(String userId, List<String> chapterIds) =>
+      _call(() async {
+        await _ensureProfile(userId);
+        await _client.from('rewards').upsert([
+          for (final id in chapterIds) {'user_id': userId, 'reward_id': id},
+        ], ignoreDuplicates: true);
+      });
+
+  @override
+  Future<List<String>> fetchBoxes(String userId) => _call(() async {
+    final rows = await _client
+        .from('rewards')
+        .select('reward_id')
+        .eq('user_id', userId);
+    return rows.map(parseBoxRow).toList();
+  });
+
   Future<void> _ensureProfile(String userId) =>
       _client.from('profiles').upsert({'id': userId}, ignoreDuplicates: true);
 
@@ -210,6 +228,12 @@ Activity parseActivityRow(Map<String, Object?> row) => switch (row) {
 int parseGoalRow(Map<String, Object?> row) => switch (row) {
   {'daily_goal_lessons': final int goal} when isGoal(goal) => goal,
   _ => throw const FormatException('bad daily goal'),
+};
+
+@visibleForTesting
+String parseBoxRow(Map<String, Object?> row) => switch (row) {
+  {'reward_id': final String id} => id,
+  _ => throw const FormatException('bad rewards row'),
 };
 
 @visibleForTesting

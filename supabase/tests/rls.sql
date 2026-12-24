@@ -40,6 +40,8 @@ select public.expect_rows($$insert into public.profiles (id) values ('00000000-0
 select public.expect_rows($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000b', 'a/01', now(), 10)$$, 1);
 select public.expect_rows($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000b', '2026-01-01', 'a/01', 1)$$, 1);
 
+select public.expect_rows($$insert into public.rewards (user_id, reward_id) values ('00000000-0000-4000-8000-00000000000b', 'html-basics')$$, 1);
+
 -- From here on, A.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
 
@@ -79,7 +81,17 @@ select public.expect_error($$update public.lesson_activity set user_id = '000000
 select public.expect_error($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000b', '2026-01-02', 'a/01', 1)$$, '42501');
 select public.expect_error($$delete from public.lesson_activity$$, '42501');
 
+-- Rewards: A adds their own, sees no others, and an opened box stays open.
+select public.expect_rows($$insert into public.rewards (user_id, reward_id) values ('00000000-0000-4000-8000-00000000000a', 'html-basics')$$, 1);
+select public.expect_rows($$insert into public.rewards (user_id, reward_id) values ('00000000-0000-4000-8000-00000000000a', 'html-basics') on conflict (user_id, reward_id) do nothing$$, 0);
+select public.expect_rows($$select 1 from public.rewards$$, 1);
+select public.expect_error($$insert into public.rewards (user_id, reward_id) values ('00000000-0000-4000-8000-00000000000b', 'css-basics')$$, '42501');
+select public.expect_error($$update public.rewards set reward_id = 'css-basics'$$, '42501');
+select public.expect_error($$delete from public.rewards$$, '42501');
+
 -- Values outside the limits are refused.
+select public.expect_error($$insert into public.rewards (user_id, reward_id) values ('00000000-0000-4000-8000-00000000000a', 'Bukan Bab')$$, '23514');
+select public.expect_error($$insert into public.rewards (user_id, reward_id) values ('00000000-0000-4000-8000-00000000000a', repeat('a', 51))$$, '23514');
 select public.expect_error($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000a', '2026-01-02', 'a/01', 0)$$, '23514');
 select public.expect_error($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000a', '2026-01-02', 'x', 1)$$, '23514');
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'x', now(), 10)$$, '23514');
@@ -95,6 +107,7 @@ select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select public.expect_error($$select 1 from public.profiles$$, '42501');
 select public.expect_error($$select 1 from public.lesson_progress$$, '42501');
 select public.expect_error($$select 1 from public.lesson_activity$$, '42501');
+select public.expect_error($$select 1 from public.rewards$$, '42501');
 select public.expect_error($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000a')$$, '42501');
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), 10)$$, '42501');
 

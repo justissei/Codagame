@@ -80,6 +80,21 @@ Course testCourse({bool secondChapter = false}) => Course([
   ),
 ]);
 
+/// [testCourse] with a first chapter that has a reward box.
+Course rewardCourse() {
+  final course = testCourse();
+  return Course([
+    Chapter(
+      id: 'html-basics',
+      title: 'HTML dasar',
+      description: 'Desc',
+      miniProject: 'Proyek',
+      lessons: course.chapters.first.lessons,
+    ),
+    course.chapters.last,
+  ]);
+}
+
 Future<ProgressStore> testStore([Set<String> done = const {}]) async {
   SharedPreferences.setMockInitialValues({
     'completed_lessons_v1': done.toList(),

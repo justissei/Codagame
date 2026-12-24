@@ -18,6 +18,7 @@ class FakeBackend implements Backend {
   final Map<String, Map<String, LessonRecord>> rows = {};
   final Map<String, Map<(DateTime, String), int>> activity = {};
   final Map<String, int> goals = {};
+  final Map<String, Set<String>> boxes = {};
   final Map<String, int> xp = {};
   final List<String> codesSentTo = [];
   int saves = 0;
@@ -32,6 +33,7 @@ class FakeBackend implements Backend {
   Completer<void>? holdFetch;
   Completer<void>? holdActivity;
   Completer<void>? holdGoal;
+  Completer<void>? holdBoxes;
 
   final _changes = StreamController<void>.broadcast();
 
@@ -122,5 +124,18 @@ class FakeBackend implements Backend {
   Future<int?> fetchGoal(String userId) async {
     _network();
     return goals[userId];
+  }
+
+  @override
+  Future<void> saveBoxes(String userId, List<String> chapterIds) async {
+    await holdBoxes?.future;
+    _network();
+    boxes.putIfAbsent(userId, () => {}).addAll(chapterIds);
+  }
+
+  @override
+  Future<List<String>> fetchBoxes(String userId) async {
+    _network();
+    return [...?boxes[userId]];
   }
 }

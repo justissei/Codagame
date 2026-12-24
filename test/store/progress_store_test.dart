@@ -170,6 +170,12 @@ void main() {
     'goal missing': '{"owner":null,"lessons":{},"activity":[]}',
     'goal out of range':
         '{"owner":null,"lessons":{},"activity":[],"goal":0,"goalSent":true}',
+    'boxes of the wrong type':
+        '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
+        '"boxes":{"a":1}}',
+    'editor theme of the wrong type':
+        '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
+        '"editorTheme":1}',
     'activity on a day that does not exist':
         '{"owner":null,"lessons":{},"goal":1,"goalSent":true,"activity":'
         '[{"day":"2026-02-31","lesson":"a/01","goal":1,"sent":true}]}',
@@ -203,7 +209,57 @@ void main() {
       ],
       'goal': 1,
       'goalSent': true,
+      'boxes': <String, Object?>{},
+      'editorTheme': null,
     });
+  });
+
+  group('reward boxes', () {
+    test('opened boxes and the editor theme survive a restart', () async {
+      final store = await _load();
+      await store.openBox('html-basics');
+      await store.setEditorTheme('html-basics');
+      final again = await _restart();
+      expect(again.openedBoxes, {'html-basics'});
+      expect(again.unsentBoxes, ['html-basics']);
+      expect(again.editorTheme, 'html-basics');
+    });
+
+    test('merging marks what the account has as sent', () async {
+      final store = await _load();
+      await store.openBox('html-basics');
+      await store.mergeBoxes(['html-basics', 'css-basics']);
+      expect(store.openedBoxes, {'html-basics', 'css-basics'});
+      expect(store.unsentBoxes, isEmpty);
+      var calls = 0;
+      store.addListener(() => calls++);
+      await store.mergeBoxes(['css-basics']);
+      await store.openBox('css-basics');
+      expect(calls, 0);
+      expect(store.unsentBoxes, isEmpty);
+    });
+
+    test('a guest takes them along; another account starts without', () async {
+      final store = await _load();
+      await store.openBox('html-basics');
+      await store.setEditorTheme('html-basics');
+      await store.adopt('A');
+      expect(store.unsentBoxes, ['html-basics']);
+      expect(store.editorTheme, 'html-basics');
+      await store.adopt('B');
+      expect(store.openedBoxes, isEmpty);
+      expect(store.editorTheme, isNull);
+    });
+  });
+
+  test('a file from before reward boxes keeps its progress', () async {
+    SharedPreferences.setMockInitialValues({
+      'progress_v2':
+          '{"owner":"A","lessons":{},"activity":[],"goal":3,"goalSent":true}',
+    });
+    final store = await _load();
+    expect((store.owner, store.goal), ('A', 3));
+    expect(store.openedBoxes, isEmpty);
   });
 
   group('daily goal and streak', () {

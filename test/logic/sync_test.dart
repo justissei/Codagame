@@ -310,6 +310,47 @@ void main() {
     expect(progress.done, {'a/01'});
   });
 
+  group('reward boxes', () {
+    test('two devices end up with the same boxes', () async {
+      await start(server: FakeBackend()..boxes['A'] = {'css-basics'});
+      await progress.openBox('html-basics');
+      await signIn('A');
+      await account.sync();
+      expect(backend.boxes['A'], {'css-basics', 'html-basics'});
+      expect(progress.openedBoxes, {'css-basics', 'html-basics'});
+      expect(progress.unsentBoxes, isEmpty);
+    });
+
+    test('an unsent box does not hold back signing out', () async {
+      await start();
+      await signIn('A');
+      await account.sync();
+      backend.failWith = BackendError.offline;
+      await progress.openBox('html-basics');
+      await pumpEventQueue();
+      expect(await account.signOut(), isTrue);
+      expect(progress.openedBoxes, isEmpty);
+    });
+
+    test('switching accounts while sending a box keeps the new account '
+        'clean', () async {
+      await start();
+      await signIn('A');
+      await account.sync();
+      final hold = backend.holdBoxes = Completer();
+      await progress.openBox('html-basics');
+      await pumpEventQueue();
+      backend.endSession();
+      await signIn('B');
+      backend.holdBoxes = null;
+      hold.complete();
+      await pumpEventQueue();
+      expect(progress.owner, 'B');
+      expect(progress.openedBoxes, isEmpty);
+      expect(backend.boxes['B'], isNull);
+    });
+  });
+
   group('days and goal', () {
     final today = DateTime.utc(2026);
 

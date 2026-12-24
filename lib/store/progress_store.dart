@@ -22,18 +22,22 @@ typedef _Data = ({
   _Activity activity,
   int goal,
   bool goalSent,
+  Map<String, bool> boxes,
+  String? editorTheme,
 });
 
-/// Finished lessons, the days they were done and the daily goal on this
-/// device, and which of it the account does not have yet. The screens read
-/// from here, never from the network.
+/// Finished lessons, the days they were done, the daily goal and the opened
+/// reward boxes on this device, and which of it the account does not have yet.
+/// The screens read from here, never from the network.
 class ProgressStore extends ChangeNotifier {
   ProgressStore._(this._prefs, this._now, [_Data? data])
     : _owner = data?.owner,
       _lessons = data?.lessons ?? {},
       _activity = data?.activity ?? {},
       _goal = data?.goal ?? 1,
-      _goalSent = data?.goalSent ?? true;
+      _goalSent = data?.goalSent ?? true,
+      _boxes = data?.boxes ?? {},
+      _editorTheme = data?.editorTheme;
 
   static Future<ProgressStore> load({
     DateTime Function() now = DateTime.now,
@@ -90,6 +94,8 @@ class ProgressStore extends ChangeNotifier {
           },
           goal: 1,
           goalSent: true,
+          boxes: {},
+          editorTheme: null,
         );
       }
       if (json
@@ -105,6 +111,11 @@ class ProgressStore extends ChangeNotifier {
           activity: Map.fromEntries(activity.map(_parseActivity)),
           goal: goal,
           goalSent: goalSent,
+          boxes: _parseBoxes(json['boxes']),
+          editorTheme: switch (json['editorTheme']) {
+            final String? theme => theme,
+            _ => throw const FormatException('bad editor theme'),
+          },
         );
       }
     }
@@ -125,12 +136,26 @@ class ProgressStore extends ChangeNotifier {
     _ => throw FormatException('bad activity $row'),
   };
 
+  /// Missing in files from before there were reward boxes.
+  static Map<String, bool> _parseBoxes(Object? json) => switch (json) {
+    null => {},
+    final Map<String, Object?> boxes => {
+      for (final MapEntry(:key, :value) in boxes.entries)
+        key: value is bool ? value : throw FormatException('bad box "$key"'),
+    },
+    _ => throw const FormatException('bad boxes'),
+  };
+
   final SharedPreferences _prefs;
   final DateTime Function() _now;
   final Map<String, _Saved> _lessons;
   final _Activity _activity;
   int _goal;
   bool _goalSent;
+
+  /// Chapter ids of the opened boxes, and whether the account has them.
+  final Map<String, bool> _boxes;
+  String? _editorTheme;
   String? _owner;
 
   /// The account this progress belongs to; null for a guest.
@@ -275,11 +300,45 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  /// Chapters whose reward box was opened.
+  Set<String> get openedBoxes => Set.unmodifiable(_boxes.keys);
+
+  List<String> get unsentBoxes => [
+    for (final MapEntry(:key, :value) in _boxes.entries)
+      if (!value) key,
+  ];
+
+  Future<void> openBox(String chapterId) async {
+    if (_boxes.containsKey(chapterId)) return;
+    _boxes[chapterId] = false;
+    await _changed();
+  }
+
+  /// Takes over what the account has, which includes what was just sent.
+  Future<void> mergeBoxes(Iterable<String> chapterIds) async {
+    final news = chapterIds.where((id) => _boxes[id] != true).toList();
+    if (news.isEmpty) return;
+    _boxes.addAll({for (final id in news) id: true});
+    await _changed();
+  }
+
+  /// The chapter whose editor theme is in use; null for the standard one.
+  /// Kept on this device only.
+  String? get editorTheme => _editorTheme;
+
+  Future<void> setEditorTheme(String? chapterId) async {
+    if (chapterId == _editorTheme) return;
+    _editorTheme = chapterId;
+    await _changed();
+  }
+
   void _reset() {
     _lessons.clear();
     _activity.clear();
     _goal = 1;
     _goalSent = true;
+    _boxes.clear();
+    _editorTheme = null;
   }
 
   Future<void> clear() async {
@@ -312,6 +371,8 @@ class ProgressStore extends ChangeNotifier {
       ],
       'goal': _goal,
       'goalSent': _goalSent,
+      'boxes': _boxes,
+      'editorTheme': _editorTheme,
     }),
   );
 }

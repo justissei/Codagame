@@ -226,6 +226,30 @@ void main() {
       expect(jsonDecode(requests.last.body), {'daily_goal_lessons': 3});
     });
 
+    test('boxes are added without replacing older ones', () async {
+      answer = (_) async => http.Response('', 201);
+      await backend.saveBoxes('A', ['html-basics']);
+      expect(requests.map((r) => r.url.path), [
+        '/rest/v1/profiles',
+        '/rest/v1/rewards',
+      ]);
+      expect(
+        requests.last.headers['Prefer'],
+        contains('resolution=ignore-duplicates'),
+      );
+      expect(jsonDecode(requests.last.body), [
+        {'user_id': 'A', 'reward_id': 'html-basics'},
+      ]);
+    });
+
+    test('boxes are read back, and bad rows refused', () async {
+      answer = (_) async => json([
+        {'reward_id': 'html-basics'},
+      ]);
+      expect(await backend.fetchBoxes('A'), ['html-basics']);
+      expect(() => parseBoxRow({'reward_id': 1}), throwsFormatException);
+    });
+
     test('an account without a profile has no goal', () async {
       answer = (_) async => json(<Object>[]);
       expect(await backend.fetchGoal('A'), isNull);
