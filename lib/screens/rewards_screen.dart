@@ -123,7 +123,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                 title: s.stickerName,
                 note: best >= s.days
                     ? _boostNote(s)
-                    : '${s.days - days} hari lagi, isinya ${s.boostName}',
+                    : '${s.days - days} hari lagi, ${s.boostName}',
                 sticker: best >= s.days ? StreakStickerPainter(s, p) : null,
                 action: s.lastDay(progress) == null
                     ? null

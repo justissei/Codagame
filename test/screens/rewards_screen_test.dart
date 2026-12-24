@@ -42,9 +42,9 @@ void main() {
   testWidgets('without a streak it says how to start one', (tester) async {
     await open(tester, await testStore());
     expect(find.textContaining('Belum ada streak.'), findsOneWidget);
-    expect(find.text('7 hari lagi, isinya XP dobel 30 menit'), findsOneWidget);
-    expect(find.text('30 hari lagi, isinya XP dobel 1 jam'), findsOneWidget);
-    expect(find.text('100 hari lagi, isinya XP dobel 2 jam'), findsOneWidget);
+    expect(find.text('7 hari lagi, XP dobel 30 menit'), findsOneWidget);
+    expect(find.text('30 hari lagi, XP dobel 1 jam'), findsOneWidget);
+    expect(find.text('100 hari lagi, XP dobel 2 jam'), findsOneWidget);
     expect(find.text('Pelindung streak: 0 dari 2'), findsOneWidget);
   });
 
@@ -72,7 +72,7 @@ void main() {
     );
     expect(find.textContaining('Belum ada streak.'), findsOneWidget);
     expect(find.text('Sudah didapat'), findsOneWidget);
-    expect(find.text('30 hari lagi, isinya XP dobel 1 jam'), findsOneWidget);
+    expect(find.text('30 hari lagi, XP dobel 1 jam'), findsOneWidget);
   });
 
   testWidgets('100 days earn all three stickers, in dark mode too', (

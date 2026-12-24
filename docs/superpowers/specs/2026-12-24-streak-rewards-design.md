@@ -27,7 +27,7 @@ Menyelesaikan bab dan menjaga streak dapat hadiah yang berguna, selain stiker da
 
 ## Yang terlihat
 
-- **Hadiah, baris stiker:** yang belum didapat menampilkan isinya ("7 hari lagi, isinya XP dobel 30 menit"). Yang siap dipakai punya tombol "Mulai XP dobel" dan batas berlakunya. Yang sedang jalan menampilkan jam selesainya. Setelah dipakai atau lewat, barisnya kembali ke "Sudah didapat", tanpa pesan hangus.
+- **Hadiah, baris stiker:** yang belum didapat menampilkan isinya ("7 hari lagi, XP dobel 30 menit"). Yang siap dipakai punya tombol "Mulai XP dobel" dan batas berlakunya. Yang sedang jalan menampilkan jam selesainya. Setelah dipakai atau lewat, barisnya kembali ke "Sudah didapat", tanpa pesan hangus.
 - **Ringkasan pelajaran:** "+20 XP, dobel" kalau sedang jalan. Saat stiker baru didapat, satu baris memberi tahu stikernya dan XP dobel yang menunggu di Hadiah. Tanpa baris ini orang bisa melewatkan masa berlaku sehari.
 - **Kotak bab:** isinya bertambah "1 pelindung streak".
 
