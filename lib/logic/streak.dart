@@ -1,0 +1,51 @@
+/// One lesson finished on one day, repeats included. [day] is a [dayOf] value;
+/// [goal] is the daily goal at that time.
+typedef Activity = ({DateTime day, String lessonId, int goal});
+
+typedef Streak = ({int days, int freezes});
+
+const maxFreezes = 2;
+const activeDaysPerFreeze = 7;
+
+/// The calendar date on this device, as midnight UTC so that a day is always
+/// 24 hours long.
+DateTime dayOf(DateTime at) {
+  final local = at.toLocal();
+  return DateTime.utc(local.year, local.month, local.day);
+}
+
+/// Works out the streak up to [today]. [activity] holds a lesson at most once
+/// per day.
+Streak streakOf(Iterable<Activity> activity, DateTime today) {
+  final perDay = <DateTime, ({int done, int goal})>{};
+  for (final a in activity) {
+    // A clock that was set ahead leaves days that have not come yet.
+    if (a.day.isAfter(today)) continue;
+    final d = perDay[a.day];
+    perDay[a.day] = (
+      done: (d?.done ?? 0) + 1,
+      goal: d == null || a.goal < d.goal ? a.goal : d.goal,
+    );
+  }
+  if (perDay.isEmpty) return (days: 0, freezes: 0);
+
+  var days = 0, freezes = 0, towardsFreeze = 0;
+  var day = perDay.keys.reduce((a, b) => a.isBefore(b) ? a : b);
+  for (; !day.isAfter(today); day = day.add(const Duration(days: 1))) {
+    final d = perDay[day];
+    if (d != null && d.done >= d.goal) {
+      days++;
+      if (++towardsFreeze == activeDaysPerFreeze) {
+        towardsFreeze = 0;
+        if (freezes < maxFreezes) freezes++;
+      }
+    } else if (day == today || days == 0) {
+      // Today can still be finished, and there is no streak to save.
+    } else if (freezes > 0) {
+      freezes--;
+    } else {
+      days = 0;
+    }
+  }
+  return (days: days, freezes: freezes);
+}

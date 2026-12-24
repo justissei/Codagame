@@ -38,6 +38,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
 select public.expect_rows($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000b')$$, 1);
 select public.expect_rows($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000b', 'a/01', now(), 10)$$, 1);
+select public.expect_rows($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000b', '2026-01-01', 'a/01', 1)$$, 1);
 
 -- From here on, A.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
@@ -67,7 +68,20 @@ select public.expect_error($$update public.lesson_progress set xp = 1000$$, '425
 select public.expect_error($$delete from public.lesson_progress$$, '42501');
 select public.expect_error($$delete from public.profiles$$, '42501');
 
+-- Activity: A adds and changes their own, and never reaches B's.
+select public.expect_rows($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000a', '2026-01-01', 'a/01', 3)$$, 1);
+select public.expect_rows($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000a', '2026-01-01', 'a/01', 1)
+  on conflict (user_id, day, lesson_id) do update set goal = excluded.goal$$, 1);
+select public.expect_rows($$select 1 from public.lesson_activity where goal = 1$$, 1);
+select public.expect_rows($$select 1 from public.lesson_activity where user_id = '00000000-0000-4000-8000-00000000000b'$$, 0);
+select public.expect_rows($$update public.lesson_activity set goal = 2 where user_id = '00000000-0000-4000-8000-00000000000b'$$, 0);
+select public.expect_error($$update public.lesson_activity set user_id = '00000000-0000-4000-8000-00000000000b'$$, '42501');
+select public.expect_error($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000b', '2026-01-02', 'a/01', 1)$$, '42501');
+select public.expect_error($$delete from public.lesson_activity$$, '42501');
+
 -- Values outside the limits are refused.
+select public.expect_error($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000a', '2026-01-02', 'a/01', 0)$$, '23514');
+select public.expect_error($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000a', '2026-01-02', 'x', 1)$$, '23514');
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'x', now(), 10)$$, '23514');
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/' || repeat('b', 99), now(), 10)$$, '23514');
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), 1001)$$, '23514');
@@ -80,6 +94,7 @@ set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select public.expect_error($$select 1 from public.profiles$$, '42501');
 select public.expect_error($$select 1 from public.lesson_progress$$, '42501');
+select public.expect_error($$select 1 from public.lesson_activity$$, '42501');
 select public.expect_error($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000a')$$, '42501');
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), 10)$$, '42501');
 

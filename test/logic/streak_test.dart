@@ -1,0 +1,94 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kodelima/logic/streak.dart';
+
+DateTime d(int month, int day, [int year = 2026]) =>
+    DateTime.utc(year, month, day);
+
+/// One lesson on each of [count] days from [from].
+List<Activity> run(DateTime from, int count) => [
+  for (var i = 0; i < count; i++)
+    (day: from.add(Duration(days: i)), lessonId: 'a/01', goal: 1),
+];
+
+void main() {
+  test('nothing done is no streak', () {
+    expect(streakOf([], d(1, 1)), (days: 0, freezes: 0));
+  });
+
+  test('counts up to today, or to yesterday while today is open', () {
+    expect(streakOf(run(d(1, 1), 3), d(1, 3)).days, 3);
+    expect(streakOf(run(d(1, 1), 3), d(1, 4)).days, 3);
+    expect(streakOf(run(d(1, 1), 3), d(1, 5)).days, 0);
+  });
+
+  test('starts again after a gap', () {
+    expect(streakOf([...run(d(1, 1), 3), ...run(d(1, 6), 2)], d(1, 7)).days, 2);
+  });
+
+  test('runs over the end of a month, a leap day and a year', () {
+    expect(streakOf(run(d(1, 30), 4), d(2, 2)).days, 4);
+    expect(streakOf(run(d(2, 27, 2028), 4), d(3, 1, 2028)).days, 4);
+    expect(streakOf(run(d(12, 30), 4), d(1, 2, 2027)).days, 4);
+  });
+
+  test('a day counts only when its own goal was reached', () {
+    Activity a(int day, String id, int goal) =>
+        (day: d(1, day), lessonId: id, goal: goal);
+    expect(streakOf([a(1, 'a/01', 2)], d(1, 1)).days, 0);
+    expect(streakOf([a(1, 'a/01', 2), a(1, 'a/02', 2)], d(1, 1)).days, 1);
+    // The goal went up during the day: the day stays reached.
+    expect(streakOf([a(1, 'a/01', 1), a(1, 'a/02', 5)], d(1, 1)).days, 1);
+  });
+
+  group('freezes', () {
+    test('one per 7 active days, two at most', () {
+      expect(streakOf(run(d(1, 1), 6), d(1, 6)).freezes, 0);
+      expect(streakOf(run(d(1, 1), 7), d(1, 7)).freezes, 1);
+      expect(streakOf(run(d(1, 1), 30), d(1, 30)).freezes, 2);
+    });
+
+    test('the 7 days need not be in a row', () {
+      final days = [...run(d(1, 1), 4), ...run(d(1, 10), 3)];
+      expect(streakOf(days, d(1, 12)), (days: 3, freezes: 1));
+    });
+
+    test('covers one missed day without adding to the streak', () {
+      final days = [...run(d(1, 1), 7), ...run(d(1, 9), 1)];
+      expect(streakOf(days, d(1, 9)), (days: 8, freezes: 0));
+      expect(streakOf(run(d(1, 1), 7), d(1, 9)), (days: 7, freezes: 0));
+    });
+
+    test('two freezes cover two days, the third breaks it', () {
+      expect(streakOf(run(d(1, 1), 14), d(1, 17)), (days: 14, freezes: 0));
+      expect(streakOf(run(d(1, 1), 14), d(1, 18)).days, 0);
+    });
+
+    test('is not spent on an open today or without a streak', () {
+      expect(streakOf(run(d(1, 1), 7), d(1, 8)).freezes, 1);
+      final late = [...run(d(1, 1), 6), ...run(d(1, 10), 1)];
+      // The 7th active day is the 10th; the 11th, once missed, uses the freeze.
+      expect(streakOf(late, d(1, 11)), (days: 1, freezes: 1));
+      expect(streakOf(late, d(1, 12)), (days: 1, freezes: 0));
+      expect(streakOf(late, d(1, 20)), (days: 0, freezes: 0));
+    });
+  });
+
+  group('dates', () {
+    test('a day is the date on this device, also late at night', () {
+      expect(dayOf(DateTime(2026, 1, 31, 23, 59)), d(1, 31));
+      expect(dayOf(DateTime(2026, 1, 31, 23, 59).toUtc()), d(1, 31));
+      expect(dayOf(DateTime(2026, 2, 1, 0, 1).toUtc()), d(2, 1));
+    });
+
+    test('flying west: a day that has not come here yet waits', () {
+      final days = run(d(1, 1), 3);
+      expect(streakOf(days, d(1, 2)).days, 2);
+      expect(streakOf(days, d(1, 3)).days, 3);
+    });
+
+    test('flying east over a date is a missed day like any other', () {
+      final days = [...run(d(1, 1), 7), ...run(d(1, 9), 1)];
+      expect(streakOf(days, d(1, 9)).days, 8);
+    });
+  });
+}
