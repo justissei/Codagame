@@ -106,14 +106,15 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 - Nama panggilan, boleh kosong. Kalau diisi, Beranda menyapa "Halo, Rani". Nama ikut ke akun, jam pengingat tidak.
 
 **Belum:**
-- Cek bagian 1, 2, dan 3 di HP, termasuk notifikasinya. Baru dilihat lewat gambar hasil tes (mode gelap, terang, dan huruf besar).
+- **Pengingat di HP Infinix.** Sistem HP-nya menahan alarm selama aplikasi tidak dibuka, jadi pengingatnya tidak datang. Penyebab dan hasil tes ada di `DECISIONS.md`. Langkah berikutnya: coba izinkan Kodelima berjalan di latar belakang lewat pengaturan baterai HP, lalu tes ulang.
+- Sudah dicek di HP (mode gelap): Beranda, Jalur, Pengaturan, target harian, nama, izin notifikasi, dan jadwal pengingat. Belum dicek di HP: buka kotak hadiah, keluar akun, pesan saat notifikasi diblokir, mode terang, dan huruf besar.
 - Minta izin pemilik untuk merge ke `main`. Review seluruh branch sudah selesai dan temuannya sudah dibetulkan.
 
 **Cara coba bagian 1:** ulang satu pelajaran dari Jalur sampai selesai. Muncul "Cukup untuk hari ini!", lalu Beranda menampilkan streak. Ganti target ke 2 di Pengaturan; Beranda jadi "1 dari 2 pelajaran". Dengan 3 pelajaran yang ada sekarang, target 4 dan 5 belum bisa tercapai sampai M7.
 
 **Cara coba bagian 2:** selesaikan ketiga pelajaran HTML, lalu ketuk "Buka kotak hadiah" di ringkasan (atau "Kotak hadiah" di Jalur). Ketuk "Pakai tema ini", lalu ulang pelajaran yang punya editor kode untuk melihat warnanya.
 
-**Cara coba bagian 3:** isi nama di Pengaturan, lalu lihat Beranda. Nyalakan pengingat, izinkan notifikasinya, dan pilih jam beberapa menit dari sekarang. Target hari itu harus belum tercapai, kalau sudah pengingatnya baru muncul besok. Tutup aplikasinya dan tunggu; notifikasinya bisa telat beberapa menit.
+**Cara coba bagian 3:** isi nama di Pengaturan, lalu lihat Beranda. Nyalakan pengingat, izinkan notifikasinya, dan pilih jam beberapa menit dari sekarang. Target hari itu harus belum tercapai, kalau sudah pengingatnya baru muncul besok. Tutup aplikasinya dan tunggu; notifikasinya bisa telat sampai sekitar satu jam. Di HP Infinix notifikasinya belum bisa muncul selama aplikasi ditutup (lihat "Belum").
 
 ## Cara coba di HP
 

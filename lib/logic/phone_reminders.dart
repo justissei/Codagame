@@ -44,7 +44,8 @@ class PhoneReminders implements Reminders {
             timeoutAfter: const Duration(hours: 12).inMilliseconds,
           ),
         ),
-        // Exact alarms need one more permission; some minutes late is fine.
+        // Exact alarms need one more permission. These may be up to an
+        // hour late, which is fine.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }

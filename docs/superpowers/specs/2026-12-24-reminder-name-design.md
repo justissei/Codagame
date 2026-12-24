@@ -19,7 +19,7 @@ Pengingat membantu orang yang memang mau belajar tapi lupa. Tidak boleh membuat 
 - Judul "Kodelima", isi "Waktunya belajar sebentar?". Tidak menyebut streak atau hari yang bolong.
 - Kalau target hari itu sudah tercapai, pengingat hari itu dibatalkan.
 - Kalau aplikasi tidak dibuka 14 hari, pengingat berhenti sendiri (pilihan Claude).
-- Waktunya bisa meleset beberapa menit. Izin alarm tepat waktu tidak diminta (pilihan Claude).
+- Waktunya bisa telat sampai sekitar satu jam. Izin alarm tepat waktu tidak diminta (pilihan Claude).
 - Pengaturan ini milik HP, tidak ikut akun, dan terhapus saat keluar (pilihan Claude). Kolom `profiles.reminder_time` tidak dipakai.
 
 ## Nama
