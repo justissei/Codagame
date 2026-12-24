@@ -157,7 +157,7 @@ Sudah dilihat di HP dalam mode gelap.
 - Kotak "Roadmap: Fullstack" di atas Jalur. Basic Programming, Frontend, Database Administrator, dan UI/UX bertanda "Segera hadir", begitu juga kelas React.
 - Kata "bab" di layar jadi "kelas".
 
-**Belum:** dicoba di HP pemilik.
+**Dicoba pemilik di HP** (2026-12-24): sudah cocok.
 
 **Cara coba:** buka Kelas, ketik "html", lalu ketuk kelasnya. Setelah itu buka Jalur dan ketuk kotak roadmap.
 
