@@ -326,6 +326,27 @@ void main() {
       expect(store.streakReachedOn(3), DateTime.utc(2026, 1, 3));
     });
 
+    test('the freeze of a box covers the same day in the week and the '
+        'streak', () async {
+      var now = DateTime(2026, 1, 5, 12);
+      final store = await ProgressStore.load(now: () => now);
+      await store.claim('html-basics');
+      for (final day in [5, 6, 8]) {
+        now = DateTime(2026, 1, day, 12);
+        await store.markDone('a/01');
+      }
+      expect(store.streak.days, 3);
+      expect(store.week, [
+        DayMark.reached,
+        DayMark.reached,
+        DayMark.saved,
+        DayMark.reached,
+        null,
+        null,
+        null,
+      ]);
+    });
+
     test('a guest takes them along; another account starts without', () async {
       final store = await _load();
       await store.claim('html-basics');

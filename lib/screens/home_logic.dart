@@ -40,14 +40,9 @@ String? readyBoost(StreakSticker s, ProgressStore progress) =>
       final left => '${s.boostName}, berlaku $left hari lagi',
     };
 
-/// The double XP that expires first; null while one runs, as no other can start.
-String? nextBoost(ProgressStore progress) {
-  if (StreakSticker.values.any((s) => s.runsUntil(progress) != null)) {
-    return null;
-  }
-  final ready = [
-    for (final s in StreakSticker.values)
-      if (s.lastDay(progress) case final last?) (s, last),
-  ]..sort((a, b) => a.$2.compareTo(b.$2));
-  return ready.isEmpty ? null : readyBoost(ready.first.$1, progress);
-}
+/// The double XP that can be started. Never more than one: the streaks that
+/// earn them are weeks apart, and each can only be started for a few days.
+String? nextBoost(ProgressStore progress) => StreakSticker.values
+    .map((s) => readyBoost(s, progress))
+    .nonNulls
+    .firstOrNull;

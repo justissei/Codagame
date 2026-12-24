@@ -52,7 +52,6 @@ class HomeScreen extends StatelessWidget {
     final xp = totalXp(course, progress);
     final (:days, :freezes) = progress.streak;
     final week = progress.week;
-    final left = progress.goal - progress.doneToday;
     final boost = nextBoost(progress);
     final goal = Text(goalStatus(progress), style: text.bodySmall);
 
@@ -163,8 +162,7 @@ class HomeScreen extends StatelessWidget {
               if (week.every((mark) => mark == null)) ...[
                 const SizedBox(height: 12),
                 Text(
-                  'Selesaikan ${left == 1 ? 'satu' : left} pelajaran untuk '
-                  'mengisi hari ini.',
+                  'Penuhi target hari ini supaya kotaknya terisi.',
                   style: text.bodySmall,
                 ),
               ],

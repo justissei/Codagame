@@ -20,15 +20,14 @@ class WeekTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    final reached = week[today] == DayMark.reached;
     return Semantics(
       container: true,
       label: [
         for (var i = 0; i < today; i++)
           if (week[i] case final mark?)
-            '${_days[i]} ${mark == DayMark.saved ? 'ditutup pelindung streak' : 'tercapai'}',
+            '${_days[i]} ${mark == DayMark.saved ? 'ditutup pelindung streak' : 'terisi'}',
         'hari ini ${_days[today]}',
-        reached ? 'target tercapai' : 'target belum tercapai',
+        week[today] == DayMark.reached ? 'sudah terisi' : 'belum terisi',
       ].join(', '),
       excludeSemantics: true,
       child: Row(

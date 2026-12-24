@@ -22,7 +22,7 @@ void main() {
     expect(find.text('0 dari 3 selesai'), findsOneWidget);
     expect(find.text('Bab B'), findsNothing);
     expect(
-      find.text('Selesaikan satu pelajaran untuk mengisi hari ini.'),
+      find.text('Penuhi target hari ini supaya kotaknya terisi.'),
       findsOneWidget,
     );
     expect(find.textContaining('XP'), findsNothing);
@@ -80,19 +80,17 @@ void main() {
     expect(find.text('Streak 1 hari'), findsOneWidget);
     expect(find.text('20 XP'), findsOneWidget);
     expect(
-      find.bySemanticsLabel(
-        'Kamis tercapai, hari ini Jumat, target belum tercapai',
-      ),
+      find.bySemanticsLabel('Kamis terisi, hari ini Jumat, belum terisi'),
       findsOneWidget,
     );
-    expect(find.textContaining('untuk mengisi hari ini'), findsNothing);
+    expect(find.textContaining('supaya kotaknya terisi'), findsNothing);
     expect(find.text('Target hari ini: 1 dari 2 pelajaran'), findsOneWidget);
 
     await store.markDone('a/01-one');
     await tester.pump();
     expect(find.text('Streak 2 hari'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('Kamis tercapai, hari ini Jumat, target tercapai'),
+      find.bySemanticsLabel('Kamis terisi, hari ini Jumat, sudah terisi'),
       findsOneWidget,
     );
     expect(find.text('Target hari ini tercapai'), findsOneWidget);
@@ -103,15 +101,18 @@ void main() {
     expect(find.text('Target hari ini: 0 dari 2 pelajaran'), findsOneWidget);
   });
 
-  testWidgets('an empty week asks for what is left of the goal', (
+  testWidgets('an empty week asks for the goal without a number', (
     tester,
   ) async {
     final store = await testStore();
     await store.setGoal(3);
     await store.markDone('a/01-one');
+    await store.markDone('a/02-two');
+    // Today still counts by the goal of 3, so "3 left" would be wrong.
+    await store.setGoal(5);
     await pumpApp(tester, '/', progress: store);
     expect(
-      find.text('Selesaikan 2 pelajaran untuk mengisi hari ini.'),
+      find.text('Penuhi target hari ini supaya kotaknya terisi.'),
       findsOneWidget,
     );
   });
@@ -144,6 +145,19 @@ void main() {
       find.bySemanticsLabel(RegExp('Kamis ditutup pelindung streak')),
       findsOneWidget,
     );
+    // Read one by one, the days before the sentence about them.
+    final read = [
+      for (final node in tester.semantics.simulatedAccessibilityTraversal())
+        node.label,
+    ];
+    final week = read.sublist(read.indexOf('Minggu ini'));
+    expect(week.take(5), [
+      'Minggu ini',
+      'Streak 7 hari',
+      startsWith('Senin terisi'),
+      'Hari bertanda perisai ditutup pelindung streak.',
+      '10 XP',
+    ]);
   });
 
   testWidgets('a double XP that can be started leads to Hadiah', (

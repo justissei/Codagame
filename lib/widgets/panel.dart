@@ -16,7 +16,12 @@ class Panel extends StatelessWidget {
         color: p.surface,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Padding(padding: const EdgeInsets.all(16), child: child),
+      // Otherwise a screen reader joins loose texts and reads them before the
+      // controls and tiles between them.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Padding(padding: const EdgeInsets.all(16), child: child),
+      ),
     );
   }
 }
