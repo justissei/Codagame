@@ -106,7 +106,7 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 - Nama panggilan, boleh kosong. Kalau diisi, Beranda menyapa "Halo, Rani". Nama ikut ke akun, jam pengingat tidak.
 
 **Belum:**
-- **Pengingat di HP Infinix.** Sistem HP-nya menahan alarm selama aplikasi tidak dibuka, jadi pengingatnya tidak datang. Penyebab dan hasil tes ada di `DECISIONS.md`. Langkah berikutnya: coba izinkan Kodelima berjalan di latar belakang lewat pengaturan baterai HP, lalu tes ulang.
+- **Pengingat di HP Infinix.** Sistem HP-nya menahan alarm selama aplikasi tidak dibuka, jadi pengingatnya tidak datang. Penyebab dan hasil tes ada di `DECISIONS.md`. Pengecualian baterai Android sudah dites dan tidak menolong. Langkah berikutnya: coba pengaturan "autostart" milik Infinix.
 - Sudah dicek di HP (mode gelap): Beranda, Jalur, Pengaturan, target harian, nama, izin notifikasi, dan jadwal pengingat. Belum dicek di HP: buka kotak hadiah, keluar akun, pesan saat notifikasi diblokir, mode terang, dan huruf besar.
 - Minta izin pemilik untuk merge ke `main`. Review seluruh branch sudah selesai dan temuannya sudah dibetulkan.
 
@@ -120,7 +120,9 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 
 **Sudah:** Pengaturan berisi tiga baris (Akun, Belajar, Tampilan) yang masing-masing membuka halamannya. Di Tampilan ada tema aplikasi: Ikut HP, Terang, atau Gelap. 495 tes lolos.
 
-**Belum:** cek di HP. Setelah ini, bahas halaman Hadiah, lalu Beranda dan pilihan roadmap, satu per satu.
+Sudah dicek di HP: halaman depan, Belajar, Tampilan, ganti ke tema Terang, dan tombol kembali.
+
+**Belum:** halaman Akun dan huruf besar belum dicek di HP, dan branch ini belum direview. Desain halaman Hadiah (`docs/superpowers/specs/2026-12-24-rewards-page-design.md`) menunggu persetujuan pemilik. Setelah itu Beranda dan pilihan roadmap.
 
 **Cara coba:** buka Pengaturan, ketuk Tampilan, lalu pilih Terang. Warnanya langsung berubah dan tetap sama setelah aplikasi ditutup dan dibuka lagi.
 
