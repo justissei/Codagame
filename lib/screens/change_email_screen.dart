@@ -72,7 +72,8 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
   }
 
   Future<void> _send() async {
-    if (_sessionLost()) return;
+    // The keyboard can send too, even while the button is off.
+    if (wait > 0 || _sessionLost()) return;
     final to = readEmail(_email);
     if (to == null) return;
     if (to == _from) {
@@ -87,6 +88,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
       try {
         await widget.account.changeEmail(to);
       } on BackendException catch (e) {
+        if (e.error == BackendError.tooMany && mounted) startWait(resendWait);
         if (e.error == BackendError.slow) {
           // The emails may well be on their way.
           if (mounted) _codesSent();
@@ -197,10 +199,14 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
           ),
         const SizedBox(height: 4),
         FilledButton(
-          onPressed: busy ? null : (asking ? _send : _confirm),
+          onPressed: busy || (asking && wait > 0)
+              ? null
+              : (asking ? _send : _confirm),
           child: Text(switch ((busy, _step)) {
             (true, _Step.address) => 'Mengirim...',
             (true, _) => 'Sebentar...',
+            (false, _Step.address) when wait > 0 =>
+              'Kirim kode ($wait detik lagi)',
             (false, _Step.address) => 'Kirim kode',
             (false, _Step.oldCode) => 'Lanjut',
             (false, _Step.newCode) => 'Ganti email',

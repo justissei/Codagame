@@ -120,6 +120,33 @@ void main() {
     expect(find.textContaining('detik lagi'), findsOneWidget);
   });
 
+  testWidgets('another address waits as long as a resend does', (tester) async {
+    await start(tester);
+    await tester.tap(find.text('Pakai alamat lain'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'lain@example.com');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(backend.changesSentTo, ['baru@example.com']);
+    final button = find.widgetWithText(FilledButton, 'Kirim kode');
+    expect(button, findsNothing);
+    expect(find.textContaining('detik lagi'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 61));
+    await tester.tap(button);
+    await tester.pump();
+    expect(backend.changesSentTo, ['baru@example.com', 'lain@example.com']);
+    await tester.pump(const Duration(milliseconds: 400));
+  });
+
+  testWidgets('a refusal for asking too often starts the wait', (tester) async {
+    await signIn();
+    backend.failWith = BackendError.tooMany;
+    await open(tester, url: '/settings/email');
+    await submit(tester, 'baru@example.com', 'Kirim kode');
+    expect(find.textContaining('Terlalu sering'), findsOneWidget);
+    expect(find.textContaining('detik lagi'), findsOneWidget);
+  });
+
   testWidgets('continues where it was after the app was closed', (
     tester,
   ) async {
