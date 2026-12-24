@@ -1,5 +1,5 @@
-import 'package:codagame/screens/placeholder_screen.dart';
-import 'package:codagame/screens/settings_screen.dart';
+import 'package:kodelima/screens/placeholder_screen.dart';
+import 'package:kodelima/screens/settings_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

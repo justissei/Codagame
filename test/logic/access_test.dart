@@ -1,6 +1,6 @@
-import 'package:codagame/logic/access.dart';
-import 'package:codagame/logic/sync.dart';
-import 'package:codagame/supabase/backend.dart';
+import 'package:kodelima/logic/access.dart';
+import 'package:kodelima/logic/sync.dart';
+import 'package:kodelima/supabase/backend.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';

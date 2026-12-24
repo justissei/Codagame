@@ -1,4 +1,4 @@
-import 'package:codagame/logic/content.dart';
+import 'package:kodelima/logic/content.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> parsons() => {

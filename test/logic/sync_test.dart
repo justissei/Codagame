@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:codagame/logic/sync.dart';
-import 'package:codagame/store/progress_store.dart';
-import 'package:codagame/supabase/backend.dart';
+import 'package:kodelima/logic/sync.dart';
+import 'package:kodelima/store/progress_store.dart';
+import 'package:kodelima/supabase/backend.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

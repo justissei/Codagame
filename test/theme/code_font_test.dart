@@ -1,4 +1,4 @@
-import 'package:codagame/theme/app_theme.dart';
+import 'package:kodelima/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

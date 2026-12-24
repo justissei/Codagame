@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:codagame/logic/shuffle.dart';
+import 'package:kodelima/logic/shuffle.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

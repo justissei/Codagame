@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codagame/sandbox/sandbox_document.dart';
+import 'package:kodelima/sandbox/sandbox_document.dart';
 
 /// Runs sandbox jobs in a real headless browser, set up like the web app: a
 /// sandboxed iframe in a page that may not load other frames.
@@ -14,7 +14,7 @@ class Chromium {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final c = Chromium._(server, harness);
     server.listen(c._serve);
-    c._profile = Directory.systemTemp.createTempSync('codagame_chromium');
+    c._profile = Directory.systemTemp.createTempSync('kodelima_chromium');
     c._process = await Process.start(_executable(), [
       '--headless=new',
       '--no-first-run',

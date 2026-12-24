@@ -1,6 +1,6 @@
-import 'package:codagame/logic/content.dart';
-import 'package:codagame/widgets/code_editor.dart';
-import 'package:codagame/widgets/symbol_row.dart';
+import 'package:kodelima/logic/content.dart';
+import 'package:kodelima/widgets/code_editor.dart';
+import 'package:kodelima/widgets/symbol_row.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

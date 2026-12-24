@@ -1,6 +1,6 @@
 # DESIGN.md: Lantai tegel
 
-Source of truth for Codagame's look. Spec and reasoning: `docs/superpowers/specs/2026-12-21-ui-style-design.md` (approved 2026-12-22). Code: `lib/theme/`.
+Source of truth for Kodelima's look. Spec and reasoning: `docs/superpowers/specs/2026-12-21-ui-style-design.md` (approved 2026-12-22). Code: `lib/theme/`.
 
 Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 

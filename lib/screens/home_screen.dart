@@ -54,7 +54,7 @@ class HomeScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Codagame', style: text.titleMedium)),
+            Expanded(child: Text('Kodelima', style: text.titleMedium)),
             Text.rich(
               TextSpan(
                 children: [

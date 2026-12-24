@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:codagame/main.dart';
-import 'package:codagame/supabase/backend.dart';
+import 'package:kodelima/main.dart';
+import 'package:kodelima/supabase/backend.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_backend.dart';
@@ -21,7 +21,7 @@ Future<Loaded> _loaded({Future<Backend?> Function()? connect}) async {
 void main() {
   testWidgets('shows loading then home', (tester) async {
     final done = Completer<Loaded>();
-    await tester.pumpWidget(CodagameApp(load: () => done.future));
+    await tester.pumpWidget(KodelimaApp(load: () => done.future));
     expect(find.bySemanticsLabel('Memuat pelajaran'), findsOneWidget);
 
     done.complete(await _loaded());
@@ -31,7 +31,7 @@ void main() {
 
   testWidgets('shows error when content fails', (tester) async {
     await tester.pumpWidget(
-      CodagameApp(load: () async => throw const FormatException('bad')),
+      KodelimaApp(load: () async => throw const FormatException('bad')),
     );
     await tester.pumpAndSettle();
     expect(find.text('Pelajaran gagal dimuat'), findsOneWidget);
@@ -44,7 +44,7 @@ void main() {
       tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
     );
     final done = Completer<Loaded>();
-    await tester.pumpWidget(CodagameApp(load: () => done.future));
+    await tester.pumpWidget(KodelimaApp(load: () => done.future));
     done.complete(await _loaded());
     await tester.pumpAndSettle();
     expect(find.text('Pelajaran dua'), findsOneWidget);
@@ -53,7 +53,7 @@ void main() {
 
   testWidgets('starts when the account server throws', (tester) async {
     await tester.pumpWidget(
-      CodagameApp(
+      KodelimaApp(
         load: () => _loaded(connect: () async => throw StateError('down')),
       ),
     );
@@ -65,7 +65,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      CodagameApp(
+      KodelimaApp(
         load: () => _loaded(connect: () => Completer<Backend?>().future),
       ),
     );
@@ -83,7 +83,7 @@ void main() {
     final backend = FakeBackend(userId: 'A')..holdFetch = hold;
     final course = testCourse();
     await tester.pumpWidget(
-      CodagameApp(
+      KodelimaApp(
         load: () async => (
           course,
           progress,

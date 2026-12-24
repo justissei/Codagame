@@ -1,6 +1,6 @@
-import 'package:codagame/theme/app_theme.dart';
-import 'package:codagame/theme/palette.dart';
-import 'package:codagame/widgets/tile_floor.dart';
+import 'package:kodelima/theme/app_theme.dart';
+import 'package:kodelima/theme/palette.dart';
+import 'package:kodelima/widgets/tile_floor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

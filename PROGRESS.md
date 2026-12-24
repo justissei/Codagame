@@ -116,4 +116,4 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 - Colok HP untuk cek M3 dan M4. Terakhir kali sambungannya putus-putus dan log laptop mencatat error USB, jadi coba kabel atau port lain dulu.
 - Di akhir M4: coba login di HP dengan kode dari email sungguhan.
 
-Proyek Supabase untuk M4 sudah dibuat pemilik (`Codagame`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
+Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

@@ -1,5 +1,5 @@
-import 'package:codagame/logic/content.dart';
-import 'package:codagame/sandbox/sandbox_document.dart';
+import 'package:kodelima/logic/content.dart';
+import 'package:kodelima/sandbox/sandbox_document.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

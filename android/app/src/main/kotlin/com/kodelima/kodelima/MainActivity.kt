@@ -1,4 +1,4 @@
-package com.codagame.codagame
+package com.kodelima.kodelima
 
 import io.flutter.embedding.android.FlutterActivity
 

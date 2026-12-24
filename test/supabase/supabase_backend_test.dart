@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:codagame/supabase/backend.dart';
-import 'package:codagame/supabase/supabase_backend.dart';
+import 'package:kodelima/supabase/backend.dart';
+import 'package:kodelima/supabase/supabase_backend.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

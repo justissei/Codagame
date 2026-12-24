@@ -1,4 +1,4 @@
-import 'package:codagame/logic/parsons_order.dart';
+import 'package:kodelima/logic/parsons_order.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

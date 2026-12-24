@@ -27,7 +27,7 @@ void main() {
       ),
     );
   });
-  runApp(const CodagameApp());
+  runApp(const KodelimaApp());
 }
 
 typedef Loaded = (Course, ProgressStore, AccountSync);
@@ -64,16 +64,16 @@ Future<AccountSync> openAccount(
   return account;
 }
 
-class CodagameApp extends StatefulWidget {
-  const CodagameApp({super.key, this.load = _loadFromAssets});
+class KodelimaApp extends StatefulWidget {
+  const KodelimaApp({super.key, this.load = _loadFromAssets});
 
   final Future<Loaded> Function() load;
 
   @override
-  State<CodagameApp> createState() => _CodagameAppState();
+  State<KodelimaApp> createState() => _KodelimaAppState();
 }
 
-class _CodagameAppState extends State<CodagameApp> {
+class _KodelimaAppState extends State<KodelimaApp> {
   GoRouter? _router;
   AccountSync? _account;
   late final AppLifecycleListener _lifecycle;
@@ -121,7 +121,7 @@ class _CodagameAppState extends State<CodagameApp> {
     final router = _router;
     if (router != null) {
       return MaterialApp.router(
-        title: 'Codagame',
+        title: 'Kodelima',
         theme: theme,
         darkTheme: darkTheme,
         themeMode: ThemeMode.system,
@@ -129,7 +129,7 @@ class _CodagameAppState extends State<CodagameApp> {
       );
     }
     return MaterialApp(
-      title: 'Codagame',
+      title: 'Kodelima',
       theme: theme,
       darkTheme: darkTheme,
       themeMode: ThemeMode.system,

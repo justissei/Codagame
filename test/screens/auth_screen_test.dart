@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:codagame/logic/sync.dart';
-import 'package:codagame/screens/auth_screen.dart';
-import 'package:codagame/store/progress_store.dart';
-import 'package:codagame/supabase/backend.dart';
+import 'package:kodelima/logic/sync.dart';
+import 'package:kodelima/screens/auth_screen.dart';
+import 'package:kodelima/store/progress_store.dart';
+import 'package:kodelima/supabase/backend.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

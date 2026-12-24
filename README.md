@@ -1,4 +1,4 @@
-# Codagame
+# Kodelima
 
 Aplikasi buat belajar bikin web dari nol: HTML, CSS, lalu JavaScript. Satu pelajaran 3 sampai 5 menit, bisa dipakai di HP maupun di komputer.
 

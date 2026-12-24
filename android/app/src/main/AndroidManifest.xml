@@ -2,7 +2,7 @@
     <!-- Signing in and syncing. The debug and profile manifests have it too. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="codagame"
+        android:label="Kodelima"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -1,9 +1,9 @@
-import 'package:codagame/logic/content.dart';
-import 'package:codagame/logic/sync.dart';
-import 'package:codagame/router.dart';
-import 'package:codagame/store/progress_store.dart';
-import 'package:codagame/theme/app_theme.dart';
-import 'package:codagame/theme/palette.dart';
+import 'package:kodelima/logic/content.dart';
+import 'package:kodelima/logic/sync.dart';
+import 'package:kodelima/router.dart';
+import 'package:kodelima/store/progress_store.dart';
+import 'package:kodelima/theme/app_theme.dart';
+import 'package:kodelima/theme/palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

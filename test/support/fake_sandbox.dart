@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:codagame/sandbox/platform_sandbox.dart';
-import 'package:codagame/sandbox/sandbox_session.dart';
+import 'package:kodelima/sandbox/platform_sandbox.dart';
+import 'package:kodelima/sandbox/sandbox_session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

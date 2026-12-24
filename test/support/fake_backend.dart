@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:codagame/store/progress_store.dart';
-import 'package:codagame/supabase/backend.dart';
+import 'package:kodelima/store/progress_store.dart';
+import 'package:kodelima/supabase/backend.dart';
 
 /// An account server in memory. The code is always 123456 and the user id is
 /// the part of the email before the @.

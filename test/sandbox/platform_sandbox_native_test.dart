@@ -1,7 +1,7 @@
 @TestOn('vm')
 library;
 
-import 'package:codagame/sandbox/platform_sandbox.dart';
+import 'package:kodelima/sandbox/platform_sandbox.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';

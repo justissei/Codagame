@@ -1,5 +1,5 @@
-import 'package:codagame/theme/palette.dart';
-import 'package:codagame/widgets/tile_floor.dart';
+import 'package:kodelima/theme/palette.dart';
+import 'package:kodelima/widgets/tile_floor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('home builds in dark theme', (tester) async {
     await pumpHome(tester, mode: ThemeMode.dark);
-    final context = tester.element(find.text('Codagame'));
+    final context = tester.element(find.text('Kodelima'));
     expect(Theme.of(context).extension<Palette>(), Palette.dark);
     expect(tester.takeException(), isNull);
   });

@@ -1,4 +1,4 @@
-import 'package:codagame/screens/home_logic.dart';
+import 'package:kodelima/screens/home_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fixtures.dart';

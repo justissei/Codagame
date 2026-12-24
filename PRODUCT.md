@@ -36,7 +36,7 @@ Used in short sessions, one-handed on a phone (touch targets at least 44 px), so
 
 ## Brand Commitments
 
-- Name: Codagame, written as text. No logo yet: do not invent one.
+- Name: Kodelima, written as text. No logo yet: do not invent one.
 - Voice: casual, clear Indonesian for everything the user sees. Code and identifiers in English.
 
 ## Evidence on Hand
