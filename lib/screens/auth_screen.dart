@@ -6,10 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/sync.dart';
 import '../store/pending_sign_in.dart';
 import '../supabase/backend.dart';
+import '../widgets/email_code_form.dart';
 import '../widgets/unsent_dialog.dart';
-
-const _resendWait = Duration(seconds: 60);
-final _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 /// Signing in with a code by email: first the address, then the code.
 class AuthScreen extends StatefulWidget {
@@ -24,17 +22,13 @@ class AuthScreen extends StatefulWidget {
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends State<AuthScreen> {
+class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
   final _email = TextEditingController();
   final _code = TextEditingController();
   final _codeFocus = FocusNode();
 
   /// The address waiting for its code; null while asking for the address.
   String? _sentTo;
-  String? _error;
-  bool _busy = false;
-  int _wait = 0; // Seconds until another code may be asked for.
-  Timer? _timer;
 
   @override
   void initState() {
@@ -44,14 +38,13 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _restore() async {
     final pending = await loadPendingSignIn();
-    if (pending == null || !mounted || _busy || _sentTo != null) return;
+    if (pending == null || !mounted || busy || _sentTo != null) return;
     _email.text = pending.email;
-    _askForCode(pending.email, _resendWait - pending.age);
+    _askForCode(pending.email, resendWait - pending.age);
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _email.dispose();
     _code.dispose();
     _codeFocus.dispose();
@@ -59,59 +52,20 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _askForCode(String email, Duration wait) {
-    _timer?.cancel();
     setState(() {
       _sentTo = email;
-      _error = null;
-      _wait = wait.isNegative ? 0 : wait.inSeconds;
+      error = null;
     });
-    if (_wait > 0) {
-      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-        setState(() => _wait--);
-        if (_wait <= 0) timer.cancel();
-      });
-    }
+    startWait(wait);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _codeFocus.requestFocus(),
     );
   }
 
-  /// Runs one request at a time and shows what went wrong under the field.
-  Future<void> _request(Future<void> Function() request) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    String? error;
-    try {
-      await request();
-    } on BackendException catch (e) {
-      debugPrint('Sign in: $e');
-      error = switch (e.error) {
-        BackendError.offline => 'Nggak ada internet. Coba lagi nanti',
-        BackendError.slow =>
-          'Internetnya lambat. Kalau kodenya sudah ada, coba lagi',
-        BackendError.wrongCode => 'Kodenya salah atau sudah kedaluwarsa',
-        BackendError.badEmail => 'Emailnya nggak bisa dipakai. Cek lagi ya',
-        BackendError.tooMany => 'Terlalu sering minta kode. Tunggu sebentar ya',
-        BackendError.other => 'Ada yang salah. Coba lagi',
-      };
-    }
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _error = error;
-    });
-  }
-
   Future<void> _send() async {
-    final email = _email.text.trim().toLowerCase();
-    if (!_emailShape.hasMatch(email)) {
-      setState(() => _error = 'Emailnya belum lengkap');
-      return;
-    }
-    await _request(() async {
+    final email = readEmail(_email);
+    if (email == null) return;
+    await request(() async {
       final first = _sentTo == null;
       // Saved up front: Android may close the app before the answer comes.
       await savePendingSignIn(email);
@@ -120,23 +74,20 @@ class _AuthScreenState extends State<AuthScreen> {
       } on BackendException catch (e) {
         if (e.error == BackendError.slow) {
           // The email may well be on its way.
-          if (mounted) _askForCode(email, _resendWait);
+          if (mounted) _askForCode(email, resendWait);
         } else if (first) {
           await clearPendingSignIn();
         }
         rethrow;
       }
-      if (mounted) _askForCode(email, _resendWait);
+      if (mounted) _askForCode(email, resendWait);
     });
   }
 
   Future<void> _verify() async {
-    final code = _code.text.replaceAll(RegExp(r'\D'), '');
-    if (code.length < 6 || code.length > 10) {
-      setState(() => _error = 'Kodenya belum lengkap');
-      return;
-    }
-    await _request(() async {
+    final code = readCode(_code);
+    if (code == null) return;
+    await request(() async {
       final signedIn = await widget.account.verifyCode(
         _sentTo!,
         code,
@@ -153,11 +104,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _changeEmail() {
     unawaited(clearPendingSignIn());
-    _timer?.cancel();
     _code.clear();
     setState(() {
       _sentTo = null;
-      _error = null;
+      error = null;
     });
   }
 
@@ -233,7 +183,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             onSubmitted: (_) => _send(),
                             decoration: InputDecoration(
                               labelText: 'Email',
-                              errorText: _error,
+                              errorText: error,
                             ),
                           )
                         else
@@ -247,15 +197,15 @@ class _AuthScreenState extends State<AuthScreen> {
                             onSubmitted: (_) => _verify(),
                             decoration: InputDecoration(
                               labelText: 'Kode dari email',
-                              errorText: _error,
+                              errorText: error,
                             ),
                           ),
                         const SizedBox(height: 16),
                         FilledButton(
-                          onPressed: _busy
+                          onPressed: busy
                               ? null
                               : (sentTo == null ? _send : _verify),
-                          child: Text(switch ((_busy, sentTo)) {
+                          child: Text(switch ((busy, sentTo)) {
                             (true, null) => 'Mengirim...',
                             (false, null) => 'Kirim kode',
                             (true, _) => 'Sebentar...',
@@ -265,15 +215,15 @@ class _AuthScreenState extends State<AuthScreen> {
                         if (sentTo != null) ...[
                           const SizedBox(height: 8),
                           TextButton(
-                            onPressed: _busy || _wait > 0 ? null : _send,
+                            onPressed: busy || wait > 0 ? null : _send,
                             child: Text(
-                              _wait > 0
-                                  ? 'Kirim ulang ($_wait detik lagi)'
+                              wait > 0
+                                  ? 'Kirim ulang ($wait detik lagi)'
                                   : 'Kirim ulang',
                             ),
                           ),
                           TextButton(
-                            onPressed: _busy ? null : _changeEmail,
+                            onPressed: busy ? null : _changeEmail,
                             child: const Text('Ganti email'),
                           ),
                         ],

@@ -70,6 +70,30 @@ class SupabaseBackend implements Backend {
   }
 
   @override
+  Future<void> changeEmail(String newEmail) => _call(
+    () => _client.auth.updateUser(UserAttributes(email: newEmail)),
+    limit: _signInLimit,
+  );
+
+  @override
+  Future<void> confirmEmailChange(String address, String code) async {
+    final before = email;
+    try {
+      await _call(
+        () => _client.auth.verifyOTP(
+          email: address,
+          token: code,
+          type: OtpType.emailChange,
+        ),
+        limit: _signInLimit,
+      );
+    } on BackendException {
+      // As in [verifyCode]: an earlier try may have changed it already.
+      if (before == address || email != address) rethrow;
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     try {
       await _call(_client.auth.signOut);
@@ -248,6 +272,7 @@ BackendException toBackendException(Object cause) =>
     BackendException(switch (cause) {
       AuthException(code: 'otp_expired') => BackendError.wrongCode,
       AuthException(code: 'email_address_invalid') => BackendError.badEmail,
+      AuthException(code: 'email_exists') => BackendError.emailTaken,
       AuthException(statusCode: '429') => BackendError.tooMany,
       AuthRetryableFetchException(statusCode: null) => BackendError.offline,
       AuthException() ||

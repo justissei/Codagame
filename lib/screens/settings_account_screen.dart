@@ -26,6 +26,7 @@ class AccountSettingsScreen extends StatelessWidget {
       title: 'Akun',
       children: [
         if (account.available) _AccountPanel(account),
+        if (account.signedIn) const _PhonePanel(),
         _NamePanel(progress.name, progress),
         if (account.signedIn) _SignOutButton(account),
       ],
@@ -79,7 +80,32 @@ class _AccountPanel extends StatelessWidget {
               onPressed: () => context.push('/auth'),
               child: Text(signIn),
             ),
+          ] else ...[
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => context.push('/settings/email'),
+              child: const Text('Ganti email'),
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PhonePanel extends StatelessWidget {
+  const _PhonePanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Nomor HP', style: text.titleMedium),
+          const SizedBox(height: 4),
+          Text('Segera hadir', style: text.bodyMedium),
         ],
       ),
     );

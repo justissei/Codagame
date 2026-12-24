@@ -7,6 +7,7 @@ import 'logic/reminder.dart';
 import 'logic/rewards.dart';
 import 'logic/sync.dart';
 import 'screens/auth_screen.dart';
+import 'screens/change_email_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/lesson_done_screen.dart';
 import 'screens/lesson_screen.dart';
@@ -96,6 +97,13 @@ GoRouter createRouter({
         path: '/settings/account',
         builder: (context, state) =>
             AccountSettingsScreen(progress: progress, account: account),
+      ),
+      GoRoute(
+        path: '/settings/email',
+        redirect: (context, state) => account.signedIn && !account.sessionEnded
+            ? null
+            : '/settings/account',
+        builder: (context, state) => ChangeEmailScreen(account: account),
       ),
       GoRoute(
         path: '/settings/learning',

@@ -13,6 +13,8 @@ void main() {
     const AuthApiException('x', statusCode: '403', code: 'otp_expired'):
         BackendError.wrongCode,
     const AuthApiException('x', statusCode: '429'): BackendError.tooMany,
+    const AuthApiException('x', statusCode: '422', code: 'email_exists'):
+        BackendError.emailTaken,
     const AuthApiException(
       'x',
       statusCode: '400',
@@ -56,7 +58,7 @@ void main() {
       headers: {'content-type': 'application/json'},
     );
 
-    http.Response session() {
+    http.Response session([String email = 'a@email.com']) {
       String part(Object value) =>
           base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
       final exp = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600;
@@ -69,7 +71,7 @@ void main() {
         'user': {
           'id': 'A',
           'aud': 'authenticated',
-          'email': 'a@email.com',
+          'email': email,
           'app_metadata': <String, Object>{},
           'user_metadata': <String, Object>{},
           'created_at': '2026-01-01T00:00:00Z',
@@ -133,6 +135,58 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('an email change takes a code from each address', () async {
+      await backend.verifyCode('a@email.com', '123456');
+      requests.clear();
+      answer = (_) async => json({
+        'id': 'A',
+        'aud': 'authenticated',
+        'email': 'a@email.com',
+        'new_email': 'b@email.com',
+        'app_metadata': <String, Object>{},
+        'user_metadata': <String, Object>{},
+        'created_at': '2026-01-01T00:00:00Z',
+      });
+      await backend.changeEmail('b@email.com');
+      expect(requests.single.method, 'PUT');
+      expect(requests.single.url.path, '/auth/v1/user');
+      expect(
+        jsonDecode(requests.single.body),
+        containsPair('email', 'b@email.com'),
+      );
+
+      // The server answers the first code without a session.
+      answer = (_) async =>
+          json({'msg': 'proceed to the other', 'code': '200'});
+      await backend.confirmEmailChange('a@email.com', '111111');
+      expect(backend.userId, 'A');
+      expect(backend.email, 'a@email.com');
+      expect(
+        jsonDecode(requests.last.body),
+        allOf(
+          containsPair('email', 'a@email.com'),
+          containsPair('token', '111111'),
+          containsPair('type', 'email_change'),
+        ),
+      );
+
+      answer = (_) async => session('b@email.com');
+      await backend.confirmEmailChange('b@email.com', '222222');
+      expect(backend.email, 'b@email.com');
+    });
+
+    test('a wrong code for the old address is never taken as right', () async {
+      await backend.verifyCode('a@email.com', '123456');
+      answer = (_) async =>
+          json({'error_code': 'otp_expired', 'msg': 'expired'}, 403);
+      for (final address in ['a@email.com', 'b@email.com']) {
+        await expectLater(
+          backend.confirmEmailChange(address, '123456'),
+          throwsA(isA<BackendException>()),
+        );
+      }
     });
 
     test('a token the server calls expired is renewed once', () async {

@@ -12,8 +12,11 @@ class FakeBackend implements Backend {
   @override
   String? userId;
 
+  String? _email;
+
   @override
-  String? get email => userId == null ? null : '$userId@example.com';
+  String? get email => userId == null ? null : _email ?? '$userId@example.com';
+  set email(String? value) => _email = value;
 
   final Map<String, Map<String, LessonRecord>> rows = {};
   final Map<String, Map<(DateTime, String), int>> activity = {};
@@ -22,6 +25,8 @@ class FakeBackend implements Backend {
   final Map<String, Set<String>> boxes = {};
   final Map<String, int> xp = {};
   final List<String> codesSentTo = [];
+  final List<String> changesSentTo = [];
+  bool _oldConfirmed = false;
   int saves = 0;
   int fetches = 0;
 
@@ -43,7 +48,7 @@ class FakeBackend implements Backend {
   Stream<void> get authChanges => _changes.stream;
 
   void endSession() {
-    userId = null;
+    userId = _email = null;
     _changes.add(null);
   }
 
@@ -64,6 +69,27 @@ class FakeBackend implements Backend {
     if (code != '123456') throw const BackendException(BackendError.wrongCode);
     userId = email.split('@').first;
     _changes.add(null);
+  }
+
+  @override
+  Future<void> changeEmail(String newEmail) async {
+    _network();
+    changesSentTo.add(newEmail);
+    _oldConfirmed = false;
+  }
+
+  @override
+  Future<void> confirmEmailChange(String address, String code) async {
+    _network();
+    if (code != '123456') throw const BackendException(BackendError.wrongCode);
+    if (address == email) {
+      _oldConfirmed = true;
+    } else if (_oldConfirmed && address == changesSentTo.last) {
+      email = address;
+      _changes.add(null);
+    } else {
+      throw const BackendException(BackendError.wrongCode);
+    }
   }
 
   @override

@@ -1,7 +1,15 @@
 import '../logic/streak.dart';
 import '../store/progress_store.dart';
 
-enum BackendError { offline, slow, wrongCode, badEmail, tooMany, other }
+enum BackendError {
+  offline,
+  slow,
+  wrongCode,
+  badEmail,
+  emailTaken,
+  tooMany,
+  other,
+}
 
 class BackendException implements Exception {
   const BackendException(this.error, [this.cause]);
@@ -26,6 +34,11 @@ abstract interface class Backend {
 
   Future<void> sendCode(String email);
   Future<void> verifyCode(String email, String code);
+
+  /// Sends one code to the account's address and another to [newEmail]. Both
+  /// must be confirmed before the address changes, the old one first.
+  Future<void> changeEmail(String newEmail);
+  Future<void> confirmEmailChange(String address, String code);
 
   /// Ends the session on this device only. Works offline.
   Future<void> signOut();
