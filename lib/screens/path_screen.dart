@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/access.dart';
 import '../logic/content.dart';
+import '../logic/rewards.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
 import '../widgets/ends.dart';
+import '../widgets/reward_box.dart';
 import '../widgets/tile_floor.dart';
 import '../widgets/unfold.dart';
 import 'home_logic.dart';
@@ -88,6 +90,7 @@ class _PathScreenState extends State<PathScreen> {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
     final status = chapterStatus(chapter, done);
+    final box = boxStateOf(chapter, widget.progress);
     return Material(
       color: p.surface,
       borderRadius: BorderRadius.circular(6),
@@ -101,6 +104,13 @@ class _PathScreenState extends State<PathScreen> {
           onTap: () => setState(() => _chapterOpen[chapter.id] = !open),
           child: Row(
             children: [
+              if (box == BoxState.opened) ...[
+                CustomPaint(
+                  size: const Size.square(32),
+                  painter: StickerPainter(Reward.of(chapter.id)!, p),
+                ),
+                const SizedBox(width: 12),
+              ],
               Expanded(
                 child: Padding(
                   // With the row's own 8 this is the 16 of a Panel.
@@ -139,6 +149,24 @@ class _PathScreenState extends State<PathScreen> {
               note: const ['Segera hadir'],
               tile: TileState.empty,
             ),
+            if (box != null)
+              _LessonRow(
+                title: 'Kotak hadiah',
+                note: [
+                  switch (box) {
+                    BoxState.locked =>
+                      'Terbuka setelah semua pelajaran selesai',
+                    BoxState.ready => 'Siap dibuka',
+                    BoxState.opened => 'Sudah dibuka',
+                  },
+                ],
+                tile: switch (box) {
+                  BoxState.locked => TileState.empty,
+                  BoxState.ready => TileState.next,
+                  BoxState.opened => TileState.finished,
+                },
+                onTap: () => context.push('/reward/${chapter.id}'),
+              ),
           ],
         ),
       ),

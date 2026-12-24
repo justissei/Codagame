@@ -110,3 +110,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Bolong dua hari memakai dua pelindung** kalau dua-duanya tersimpan.
 - **Data akun dibaca dulu, baru dikirim.** Kalau dua HP punya target berbeda untuk pelajaran dan hari yang sama, yang lebih kecil tidak tertimpa.
 - **Target yang belum terkirim tidak menahan tombol "Keluar".** Yang ditahan cuma pelajaran, karena target bisa dipilih lagi.
+- **Isi kotak hadiah tetap per bab, tidak diacak** (disetujui pemilik 2026-12-24). Tiap kotak berisi satu tema editor dan satu stiker ubin, didaftar di `lib/logic/rewards.dart`. Server menyimpan satu baris per kotak yang sudah dibuka, dengan id bab sebagai id hadiahnya.
+- **Untuk sekarang kotak terbuka setelah semua pelajaran di bab itu selesai.** Di M7 mini proyeknya ikut jadi syarat. Kotak yang sudah dibuka tidak terkunci lagi walau babnya ditambah pelajaran.
+- **Tema yang sedang dipakai disimpan di HP saja.** Hadiahnya ikut akun, jadi di HP baru temanya tinggal dipilih lagi.
+- **Server tidak memeriksa apakah babnya benar-benar selesai.** Orang yang mengakali aplikasinya cuma mendapat warna editor untuk dirinya sendiri.

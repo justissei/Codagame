@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../logic/rewards.dart';
 import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
+import '../theme/editor_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/code_editor.dart';
 import '../widgets/markdown_text.dart';
@@ -21,6 +23,7 @@ class CodeEditExercise extends StatefulWidget {
     required this.checking,
     required this.report,
     required this.locked,
+    this.theme,
   });
 
   final CodeEditStep step;
@@ -30,6 +33,9 @@ class CodeEditExercise extends StatefulWidget {
   final bool checking;
   final SandboxReport? report;
   final bool locked;
+
+  /// The reward whose colours the editor wears; null for the standard ones.
+  final Reward? theme;
 
   @override
   State<CodeEditExercise> createState() => _CodeEditExerciseState();
@@ -86,10 +92,13 @@ class _CodeEditExerciseState extends State<CodeEditExercise>
     final code = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CodeEditor(
-          controller: widget.controller,
-          focusNode: widget.focusNode,
-          readOnly: widget.locked,
+        Theme(
+          data: editorTheme(Theme.of(context), widget.theme),
+          child: CodeEditor(
+            controller: widget.controller,
+            focusNode: widget.focusNode,
+            readOnly: widget.locked,
+          ),
         ),
         const SizedBox(height: 8),
         Align(

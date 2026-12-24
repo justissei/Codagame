@@ -82,6 +82,24 @@ void main() {
     expect(find.text('Pelajaran tiga'), findsOneWidget);
   });
 
+  testWidgets('going home stays the main button after the last lesson', (
+    tester,
+  ) async {
+    final store = await testStore({'a/01-one', 'a/02-two'});
+    await pumpApp(tester, '/lesson/a/03-three/done', progress: store);
+    expect(
+      find.widgetWithText(TextButton, 'Balik ke beranda'),
+      findsOneWidget,
+      reason: 'nothing done today',
+    );
+    await store.markDone('a/03-three');
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(FilledButton, 'Balik ke beranda'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a repeated lesson meets the goal without XP', (tester) async {
     final store = await testStore({'a/01-one'});
     await pumpApp(tester, '/lesson/a/01-one', progress: store);

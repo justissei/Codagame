@@ -6,10 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/fixtures.dart';
 
 void main() {
-  const placeholders = {
-    '/project/html-basics': 'Mini proyek html-basics',
-    '/reward/html-basics': 'Kotak hadiah',
-  };
+  const placeholders = {'/project/html-basics': 'Mini proyek html-basics'};
 
   for (final MapEntry(key: url, value: title) in placeholders.entries) {
     testWidgets('$url shows "$title" as a header', (tester) async {
@@ -46,7 +43,14 @@ void main() {
     expect(find.text('Pelajaran satu'), findsOneWidget);
   });
 
-  for (final url in ['/lesson/a/nope', '/lesson/a/nope/done', '/abc']) {
+  for (final url in [
+    '/lesson/a/nope',
+    '/lesson/a/nope/done',
+    '/reward/nope',
+    // A chapter without a reward has no box.
+    '/reward/a',
+    '/abc',
+  ]) {
     testWidgets('$url shows not-found', (tester) async {
       await pumpApp(tester, url);
       expect(find.text('Halaman nggak ketemu'), findsOneWidget);

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'logic/access.dart';
 import 'logic/content.dart';
+import 'logic/rewards.dart';
 import 'logic/sync.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
@@ -11,6 +12,7 @@ import 'screens/lesson_screen.dart';
 import 'screens/not_found_screen.dart';
 import 'screens/path_screen.dart';
 import 'screens/placeholder_screen.dart';
+import 'screens/reward_screen.dart';
 import 'screens/settings_screen.dart';
 import 'store/progress_store.dart';
 import 'widgets/app_shell.dart';
@@ -103,6 +105,7 @@ GoRouter createRouter({
                   ? const NotFoundScreen()
                   : LessonDoneScreen(
                       lesson: lesson,
+                      chapter: course.chapterOf(lesson),
                       next: course.nextAfter(lesson.id),
                       repeat: state.uri.queryParameters['repeat'] == '1',
                       progress: progress,
@@ -116,7 +119,21 @@ GoRouter createRouter({
         '/project/:chapterId',
         (s) => 'Mini proyek ${s.pathParameters['chapterId']}',
       ),
-      page('/reward/:chapterId', (_) => 'Kotak hadiah'),
+      GoRoute(
+        path: '/reward/:chapterId',
+        builder: (context, state) {
+          final chapter = course.chapters
+              .where((c) => c.id == state.pathParameters['chapterId'])
+              .firstOrNull;
+          return chapter == null || boxStateOf(chapter, progress) == null
+              ? const NotFoundScreen()
+              : RewardScreen(
+                  chapter: chapter,
+                  reward: Reward.of(chapter.id)!,
+                  progress: progress,
+                );
+        },
+      ),
       GoRoute(
         path: '/auth',
         redirect: (context, state) =>

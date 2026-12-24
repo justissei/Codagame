@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../logic/rewards.dart';
 import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
 import '../store/progress_store.dart';
@@ -302,6 +303,7 @@ class _LessonScreenState extends State<LessonScreen> {
             checking: _checking,
             report: _report,
             locked: locked,
+            theme: Reward.of(widget.progress.editorTheme),
           ),
         },
       ),

@@ -1,0 +1,34 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../logic/rewards.dart';
+import '../theme/editor_theme.dart';
+import '../theme/palette.dart';
+import 'markdown_text.dart';
+
+/// A scrap of code in an editor theme's colours. Says nothing to a screen
+/// reader; the theme's name stands beside it.
+class EditorSample extends StatelessWidget {
+  const EditorSample(this.code, {super.key, required this.reward});
+
+  final String code;
+
+  /// Null for the standard editor.
+  final Reward? reward;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = editorTheme(Theme.of(context), reward).extension<Palette>()!;
+    return ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: p.surface,
+          // The standard editor has the colour of the panel around it.
+          border: Border.all(color: p.inkMuted),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(code, style: codeStyle(p).copyWith(height: 1.5)),
+      ),
+    );
+  }
+}

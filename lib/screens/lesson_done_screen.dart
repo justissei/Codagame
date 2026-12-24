@@ -2,16 +2,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../logic/rewards.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import 'home_logic.dart';
 
 /// Summary after a lesson: XP earned, then the next lesson or home. Once the
-/// daily goal is met it says so, and going home becomes the main button.
+/// daily goal is met it says so, and going home becomes the main button. A
+/// reward box that can be opened comes before both.
 class LessonDoneScreen extends StatelessWidget {
   const LessonDoneScreen({
     super.key,
     required this.lesson,
+    required this.chapter,
     this.next,
     this.repeat = false,
     required this.progress,
@@ -19,6 +22,7 @@ class LessonDoneScreen extends StatelessWidget {
   });
 
   final Lesson lesson;
+  final Chapter chapter;
   final Lesson? next;
 
   /// Finished before, so this time earned no XP.
@@ -35,8 +39,21 @@ class LessonDoneScreen extends StatelessWidget {
   Widget _summary(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final goalMet = progress.goalMet;
-    void goHome() => context.go('/');
-    void goNext() => context.pushReplacement('/lesson/${next!.id}');
+    final home = ('Balik ke beranda', () => context.go('/'));
+    (String, VoidCallback) onward(String label) =>
+        (label, () => context.pushReplacement('/lesson/${next!.id}'));
+    // The first is the main button.
+    final actions = [
+      if (boxStateOf(chapter, progress) == BoxState.ready)
+        ('Buka kotak hadiah', () => context.push('/reward/${chapter.id}')),
+      if (goalMet) ...[
+        home,
+        if (next != null) onward('Satu lagi'),
+      ] else ...[
+        if (next != null) onward('Pelajaran berikutnya'),
+        home,
+      ],
+    ];
 
     return Scaffold(
       body: SafeArea(
@@ -101,30 +118,12 @@ class LessonDoneScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                        if (goalMet) ...[
-                          FilledButton(
-                            onPressed: goHome,
-                            child: const Text('Balik ke beranda'),
-                          ),
-                          if (next != null) ...[
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: goNext,
-                              child: const Text('Satu lagi'),
-                            ),
-                          ],
-                        ] else ...[
-                          if (next != null) ...[
-                            FilledButton(
-                              onPressed: goNext,
-                              child: const Text('Pelajaran berikutnya'),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                          TextButton(
-                            onPressed: goHome,
-                            child: const Text('Balik ke beranda'),
-                          ),
+                        for (final (i, (label, act)) in actions.indexed) ...[
+                          if (i > 0) const SizedBox(height: 8),
+                          if (i == 0 && (goalMet || actions.length > 1))
+                            FilledButton(onPressed: act, child: Text(label))
+                          else
+                            TextButton(onPressed: act, child: Text(label)),
                         ],
                       ],
                     ),

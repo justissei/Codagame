@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:kodelima/logic/rewards.dart';
 import 'package:kodelima/theme/app_theme.dart';
 import 'package:kodelima/theme/palette.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,14 @@ void main() {
         expect(contrast(c, p.surface), greaterThanOrEqualTo(4.5));
         expect(contrast(c, p.ground), greaterThanOrEqualTo(4.5));
       }
+    });
+  }
+
+  for (final r in Reward.values) {
+    test('editor theme ${r.themeName} meets WCAG AA', () {
+      expect(contrast(r.ink, r.surface), greaterThanOrEqualTo(4.5));
+      expect(contrast(r.inkMuted, r.surface), greaterThanOrEqualTo(4.5));
+      expect(contrast(r.accent, r.surface), greaterThanOrEqualTo(3.0));
     });
   }
 

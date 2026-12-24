@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:kodelima/logic/content.dart';
+import 'package:kodelima/logic/rewards.dart';
 import 'package:kodelima/sandbox/sandbox_document.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,6 +11,9 @@ void main() {
   test('all content loads and validates', () async {
     final course = await loadCourse((p) => File(p).readAsString());
     expect(course.chapters, hasLength(3));
+    for (final chapter in course.chapters) {
+      expect(Reward.of(chapter.id), isNotNull, reason: chapter.id);
+    }
     expect(course.lessons, hasLength(3));
     expect(course.lessons.first.id, 'html-basics/01-what-is-html');
   });

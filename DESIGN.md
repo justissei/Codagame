@@ -44,13 +44,13 @@ Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the ap
 
 ## Motion
 
-Press ripple (`InkRipple`, not the Android sparkle), default route transitions and the slide between tabs in the phone app. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. A parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion. `Unfold` (chapter boxes and finished lessons) opens and closes in 200 ms, pushing what follows down, at once under reduce-motion.
+Press ripple (`InkRipple`, not the Android sparkle), default route transitions and the slide between tabs in the phone app. One moment is allowed later: a newly finished tile settles in (about 250 ms) when a real finish event exists, off under reduce-motion. A parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion. `Unfold` (chapter boxes and finished lessons) opens and closes in 200 ms, pushing what follows down, at once under reduce-motion. A reward box folds its four flaps outward in 500 ms (`easeInOut`), once, when the learner opens it; open at once under reduce-motion.
 
 ## Components
 
 - `Panel` (`lib/widgets/panel.dart`): surface field, radius 6, padding 16.
 - Primary button: themed `FilledButton`, full width in panels.
-- `TileFloor` (`lib/widgets/tile_floor.dart`): 5 columns, gap 4, max 360 wide. States: empty (plain), next (terracotta 2 px outline), finished (sage with ochre quarter circles at two corners and a ground-coloured centre dot). Read by screen readers as one sentence. The motif is used for chapter progress only, never as decoration.
+- `TileFloor` (`lib/widgets/tile_floor.dart`): 5 columns, gap 4, max 360 wide. States: empty (plain), next (terracotta 2 px outline), finished (sage with ochre quarter circles at two corners and a ground-coloured centre dot). Read by screen readers as one sentence. The motif is used for chapter progress only, never as decoration; the one exception is a sticker from a reward box.
 - Jalur (`lib/screens/path_screen.dart`): one box per chapter, a dropdown: title, status and chevron always show; the description and the lesson rows unfold under them. The chapter being studied starts open, the rest closed, and opening one leaves the others alone. A row is a 32 px `TilePainter` tile and the title over a muted note ("Selesai · 4 menit", "Perlu masuk", "Segera hadir"). "Selesai" is success green at weight 600, on lessons and on a finished chapter. Tapping a finished lesson opens its actions under the row, one row at a time, now only "Pelajari ulang" (a small button: text 13, 36 high, 48 to the touch); an unfinished lesson opens directly. The focal point is the one next tile. Keyboard focus is a 2 px action border.
 - Lesson player (`lib/screens/lesson_screen.dart`): close button and a 4 px sage step bar on top; one full-width button at the bottom ("Lanjut" or "Cek jawaban"). Choices are surface panels, min 48 tall, with a 2 px action border when picked.
 - `TapPiece` (`lib/exercises/tap_piece.dart`): every tappable answer piece (choice, parsons line, fill token, blank). Surface fill, radius 6, min 48, 2 px action border when picked; code pieces are monospace 14 and wrap at spaces. Parsons answer area and fill template sit on a tileEmpty field.
@@ -69,11 +69,15 @@ Press ripple (`InkRipple`, not the Android sparkle), default route transitions a
 - Beranda header: name on the left, "5 hari · 30 XP" on the right (numbers semibold ink, units muted); it drops below the name at large text. A streak of 0 is left out. The first box has one muted goal line, "Target hari ini: 0 dari 1 pelajaran" or "Target hari ini tercapai".
 - Lesson summary (`lib/screens/lesson_done_screen.dart`): before the goal is met, "Pelajaran selesai!" with the goal line and "Pelajaran berikutnya" as the filled button. Once met, "Cukup untuk hari ini!" with the streak; "Balik ke beranda" becomes the filled button and "Satu lagi" the text button. A broken streak gets no message.
 - Goal panel (Pengaturan): title, question, a `SegmentedButton` 1 to 5 (radius 6, 1 px inkMuted border, picked part action/onAction, 40 high, 48 to the touch) and a muted note about streak freezes, called "pelindung streak" in the app.
+- Reward screen (`lib/screens/reward_screen.dart`): close button, the box centred at the top, then left-aligned title, body and actions. `RewardBox` is a 100 px tile in a 200 px square with four triangular flaps (sage and ochre) over the sticker. A locked box looks the same closed; the text says what is missing. Closed box: "Buka kotak" is the filled button. Open box: "Pakai tema ini", until the theme is in use.
+- Stickers (`StickerPainter`): one tile pattern per chapter in the three pigments (tag brackets, layered colours, an on/off tile). 32 px, left of the chapter title in Jalur, only after its box is opened. The "Kotak hadiah" row is the last row of a chapter.
+- Editor themes (`Reward` in `lib/logic/rewards.dart`): four colours each, the same in light and dark mode. They colour the code editor only, never lesson samples or the rest of the screen. Contrast is tested with the palettes.
+- Theme panel (Pengaturan): radio rows, "Bawaan" first, each with an `EditorSample` swatch. Before the first box it is one sentence that says where themes come from.
 - `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. In the phone app the three sit side by side (`SwipeTabs`): they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward and auth screens are full screen.
 
 ## Rules
 
-- Three tile pigments plus ink on a screen, nothing else.
+- Three tile pigments plus ink on a screen, nothing else, except inside an editor theme and its swatch.
 - One focal point per screen; on Beranda it is the next lesson.
 - No eyebrow label above a heading.
 - The daily goal has a fixed capacity; when full the app says "cukup untuk hari ini".

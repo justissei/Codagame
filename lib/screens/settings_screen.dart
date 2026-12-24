@@ -1,13 +1,15 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/rewards.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
+import '../widgets/editor_sample.dart';
 import '../widgets/panel.dart';
 import '../widgets/unsent_dialog.dart';
 
-/// Pengaturan: the account and the daily goal.
+/// Pengaturan: the account, the daily goal and the editor's colours.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
@@ -46,6 +48,11 @@ class SettingsScreen extends StatelessWidget {
               ListenableBuilder(
                 listenable: progress,
                 builder: (context, _) => _GoalPanel(progress),
+              ),
+              const SizedBox(height: 12),
+              ListenableBuilder(
+                listenable: progress,
+                builder: (context, _) => _ThemePanel(progress),
               ),
             ],
           ),
@@ -176,6 +183,66 @@ class _GoalPanel extends StatelessWidget {
             'bolong sehari, satu terpakai otomatis.',
             style: text.bodySmall,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThemePanel extends StatelessWidget {
+  const _ThemePanel(this.progress);
+
+  final ProgressStore progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final won = Reward.values.where(
+      (r) => progress.openedBoxes.contains(r.chapterId),
+    );
+    // A radio's value can't be null, so the standard theme is ''.
+    Widget option(String id, String name, Reward? reward) =>
+        RadioListTile<String>(
+          value: id,
+          contentPadding: EdgeInsets.zero,
+          horizontalTitleGap: 8,
+          title: Text(name, style: text.bodyMedium),
+          // Large text needs the room for the name.
+          secondary: MediaQuery.withNoTextScaling(
+            child: EditorSample('<h1>', reward: reward),
+          ),
+        );
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Tema editor', style: text.titleMedium),
+          const SizedBox(height: 4),
+          if (won.isEmpty)
+            Text(
+              'Tema baru ada di kotak hadiah tiap bab. Kotaknya terbuka '
+              'setelah semua pelajaran di bab itu selesai.',
+              style: text.bodyMedium,
+            )
+          else ...[
+            Text('Warna untuk editor kode', style: text.bodyMedium),
+            const SizedBox(height: 4),
+            RadioGroup<String>(
+              groupValue: progress.editorTheme ?? '',
+              onChanged: (id) =>
+                  progress.setEditorTheme(id!.isEmpty ? null : id),
+              // The ripple needs a Material of its own inside the panel.
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  children: [
+                    option('', 'Bawaan', null),
+                    for (final r in won) option(r.chapterId, r.themeName, r),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

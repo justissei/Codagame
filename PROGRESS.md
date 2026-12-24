@@ -95,11 +95,19 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 - Streak dan target ikut ke akun. Progres lama diisi dari tanggal selesainya.
 - Tulisan "Selesai" di Jalur sekarang hijau.
 
+**Bagian 2, sudah:**
+- Tiap bab punya kotak hadiah, terbuka setelah semua pelajarannya selesai. Isinya satu tema editor dan satu stiker ubin.
+- Kotaknya bisa dibuka dari ringkasan pelajaran atau dari Jalur. Stikernya terpasang di judul bab.
+- Tema editor dipilih di Pengaturan. Yang berubah cuma warna editor kode, bukan seluruh aplikasi.
+- Hadiah ikut ke akun. Tabel `rewards` sudah dipasang di Supabase dan aturan aksesnya sudah dites di sana.
+
 **Belum:**
-- Cek bagian 1 di HP. Baru dilihat lewat gambar hasil tes (mode gelap, terang, dan huruf besar).
-- Bagian 2: kotak hadiah bab. Bagian 3: pengingat harian dan nama. Dua-duanya butuh persetujuan rancangan dulu.
+- Cek bagian 1 dan 2 di HP. Baru dilihat lewat gambar hasil tes (mode gelap, terang, dan huruf besar).
+- Bagian 3: pengingat harian dan nama. Rancangannya sudah disetujui.
 
 **Cara coba bagian 1:** ulang satu pelajaran dari Jalur sampai selesai. Muncul "Cukup untuk hari ini!", lalu Beranda menampilkan streak. Ganti target ke 2 di Pengaturan; Beranda jadi "1 dari 2 pelajaran". Dengan 3 pelajaran yang ada sekarang, target 4 dan 5 belum bisa tercapai sampai M7.
+
+**Cara coba bagian 2:** selesaikan ketiga pelajaran HTML, lalu ketuk "Buka kotak hadiah" di ringkasan (atau "Kotak hadiah" di Jalur). Ketuk "Pakai tema ini", lalu ulang pelajaran yang punya editor kode untuk melihat warnanya.
 
 ## Cara coba di HP
 
