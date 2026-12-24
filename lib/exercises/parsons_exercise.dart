@@ -103,18 +103,37 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
           _grab = childDragAnchorStrategy(d, context, position),
       onDragStarted: HapticFeedback.selectionClick,
       onDragEnd: (_) => _hover(null),
-      feedback: ConstrainedBox(
-        key: const ValueKey('parsons-drag-feedback'),
-        constraints: BoxConstraints(maxWidth: c.maxWidth),
-        child: Material(
-          elevation: 4,
-          borderRadius: BorderRadius.circular(6),
-          child: piece,
+      feedback: _lifted(
+        ConstrainedBox(
+          key: const ValueKey('parsons-drag-feedback'),
+          constraints: BoxConstraints(maxWidth: c.maxWidth),
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(6),
+            child: piece,
+          ),
         ),
       ),
       childWhenDragging: Opacity(opacity: 0.4, child: piece),
       child: piece,
     ),
+  );
+
+  /// The line under the finger shrinks a little, so it reads as picked up.
+  Widget _lifted(Widget copy) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 1, end: 0.94),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 120),
+    curve: Curves.easeOut,
+    builder: (_, v, child) => Transform.scale(
+      key: const ValueKey('parsons-lift'),
+      scale: v,
+      alignment: Alignment.topLeft,
+      origin: _grab,
+      child: child,
+    ),
+    child: copy,
   );
 
   /// The line that just landed springs from 0.92 to full size.

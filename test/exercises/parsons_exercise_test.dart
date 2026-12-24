@@ -315,6 +315,27 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    for (final reduce in [false, true]) {
+      testWidgets('the lifted line shrinks, reduced motion: $reduce', (
+        tester,
+      ) async {
+        await pump(tester, reduceMotion: reduce);
+        final piece = find.text('Halo');
+        final g = await tester.startGesture(tester.getCenter(piece));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump();
+        double lifted() => tester
+            .widget<Transform>(find.byKey(const ValueKey('parsons-lift')))
+            .transform
+            .storage[0]; // x scale
+        expect(lifted(), closeTo(reduce ? 0.94 : 1, 0.001));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(lifted(), closeTo(0.94, 0.001));
+        await g.up();
+        await tester.pumpAndSettle();
+      });
+    }
+
     double scale(WidgetTester t) => t
         .widget<Transform>(find.byKey(const ValueKey('parsons-bounce')))
         .transform
