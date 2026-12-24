@@ -1,6 +1,6 @@
 # Pengaturan per kategori, dan tema aplikasi
 
-Status: menunggu persetujuan pemilik (2026-12-24).
+Status: disetujui pemilik (2026-12-24).
 
 ## Tujuan
 
