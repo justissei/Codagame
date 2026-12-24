@@ -107,7 +107,7 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 
 **Belum:**
 - Cek bagian 1, 2, dan 3 di HP, termasuk notifikasinya. Baru dilihat lewat gambar hasil tes (mode gelap, terang, dan huruf besar).
-- Review seluruh branch, lalu minta izin pemilik untuk merge ke `main`.
+- Minta izin pemilik untuk merge ke `main`. Review seluruh branch sudah selesai dan temuannya sudah dibetulkan.
 
 **Cara coba bagian 1:** ulang satu pelajaran dari Jalur sampai selesai. Muncul "Cukup untuk hari ini!", lalu Beranda menampilkan streak. Ganti target ke 2 di Pengaturan; Beranda jadi "1 dari 2 pelajaran". Dengan 3 pelajaran yang ada sekarang, target 4 dan 5 belum bisa tercapai sampai M7.
 

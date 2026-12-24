@@ -117,6 +117,6 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Library baru: `flutter_local_notifications`** untuk pengingat (sudah disebut di `CLAUDE.md` bagian 6), dan `timezone` karena jadwalnya wajib memakai tipe waktu dari sana. Gara-gara ini aplikasi dibuat dengan Android SDK 37 dan "desugaring" (fungsi waktu Java yang baru dibuat jalan di Android lama).
 - **Pengingat dijadwalkan satu per satu untuk 14 hari,** bukan satu yang berulang, supaya hari yang targetnya sudah tercapai bisa dilewati. Kalau aplikasi tidak dibuka 14 hari, pengingatnya berhenti sendiri.
 - **Jam pengingat bisa meleset beberapa menit.** Jam yang tepat butuh izin alarm tambahan, dan itu tidak sepadan.
-- **Pengingat yang tidak dibuka hilang sendiri setelah 12 jam,** supaya tidak menumpuk. Kalau HP mati beberapa hari, pengingat yang terlewat bisa muncul sekaligus saat HP dinyalakan. Dibiarkan.
+- **Pengingat yang tidak dibuka hilang sendiri setelah 12 jam,** supaya tidak menumpuk. Di Android 7 waktu habis ini tidak didukung, jadi di sana baru bersih saat aplikasi dibuka. Kalau HP mati beberapa hari, pengingat yang terlewat bisa muncul sekaligus saat HP dinyalakan. Dibiarkan.
 - **Pengaturan pengingat milik HP, tidak ikut akun,** dan terhapus saat keluar. Kolom `profiles.reminder_time` jadi tidak dipakai.
 - **Nama mengikuti aturan target harian:** yang baru diganti di HP menang, dan nama yang belum terkirim tidak menahan tombol "Keluar".

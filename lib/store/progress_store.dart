@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -302,15 +303,20 @@ class ProgressStore extends ChangeNotifier {
     if (changed) await _changed();
   }
 
-  /// Joins the account's days with the ones here. The lowest goal counts.
+  /// Joins the account's days with the ones here. The lowest goal counts, and
+  /// for today that includes a goal the account does not have yet.
   Future<void> mergeActivity(List<Activity> rows) async {
+    final today = _today;
     var changed = false;
     for (final row in rows) {
       final key = (row.day, row.lessonId);
       final here = _activity[key];
-      final merged = here != null && here.goal < row.goal
-          ? (goal: here.goal, sent: false)
-          : (goal: row.goal, sent: true);
+      final lowest = [
+        row.goal,
+        ?here?.goal,
+        if (!_goalSent && row.day == today) _goal,
+      ].reduce(min);
+      final merged = (goal: lowest, sent: lowest == row.goal);
       if (merged == here) continue;
       _activity[key] = merged;
       changed = true;

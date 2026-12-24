@@ -27,6 +27,9 @@ abstract interface class Reminders {
   /// Asks for permission when the phone wants that. False when refused.
   Future<bool> allow();
 
+  /// Whether notifications get through now. Never asks.
+  Future<bool> isAllowed();
+
   /// Replaces everything planned before, and clears a reminder on screen.
   Future<void> schedule(List<DateTime> times);
 }

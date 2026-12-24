@@ -15,6 +15,9 @@ class FakeReminders implements Reminders {
   }
 
   @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
   Future<void> schedule(List<DateTime> times) async {
     calls++;
     if (broken) throw StateError('no alarms');

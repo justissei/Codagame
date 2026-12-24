@@ -382,6 +382,62 @@ void main() {
       expect(progress.streak.days, 1);
     });
 
+    test(
+      'a goal lowered here also counts for today on another device',
+      () async {
+        await start(server: FakeBackend()..goals['A'] = 3);
+        await signIn('A');
+        await account.sync();
+        backend.failWith = BackendError.offline;
+        await progress.setGoal(1);
+        await pumpEventQueue();
+        backend
+          ..failWith = null
+          ..activity['A'] = {
+            (today, 'a/01'): 3,
+            (DateTime.utc(2025, 12, 30), 'a/01'): 3,
+          };
+        await account.sync();
+        expect(progress.goalMet, isTrue);
+        expect(progress.streak.days, 1);
+        expect(backend.activity['A'], {
+          (today, 'a/01'): 1,
+          (DateTime.utc(2025, 12, 30), 'a/01'): 3,
+        });
+      },
+    );
+
+    test('the goal of a fresh device does not lower the account', () async {
+      await start(
+        server: FakeBackend()
+          ..goals['A'] = 3
+          ..activity['A'] = {(today, 'a/01'): 3},
+      );
+      await signIn('A');
+      await account.sync();
+      expect(backend.activity['A'], {(today, 'a/01'): 3});
+      expect(progress.streak.days, 0);
+    });
+
+    test('signing out between goal and name leaves no name behind', () async {
+      await start(
+        server: FakeBackend()
+          ..goals['A'] = 3
+          ..names['A'] = 'Rani',
+      );
+      var left = false;
+      progress.addListener(() {
+        if (progress.goal == 3 && !left) {
+          left = true;
+          unawaited(account.signOut(discardUnsent: true));
+        }
+      });
+      await signIn('A');
+      await pumpEventQueue();
+      expect(left, isTrue);
+      expect((progress.owner, progress.name), (null, ''));
+    });
+
     test('a repeat is sent, and holds back signing out offline', () async {
       await start(
         server: FakeBackend()

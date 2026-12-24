@@ -255,6 +255,25 @@ void main() {
     expect(progress.reminder, isNull);
   });
 
+  testWidgets('says so when notifications were turned off later', (
+    tester,
+  ) async {
+    await open(tester);
+    await progress.setReminder(19 * 60);
+    phone.allowed = false;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('belum diizinkan'), findsOneWidget);
+    expect(phone.asked, 0, reason: 'only the switch asks');
+
+    phone.allowed = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('belum diizinkan'), findsNothing);
+  });
+
   testWidgets('no reminder panel where the app cannot send any', (
     tester,
   ) async {

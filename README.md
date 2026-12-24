@@ -21,7 +21,7 @@ Dibangun pakai Flutter. Versi web aplikasinya dibekukan; web nanti cuma landing 
 3. Android SDK tanpa Android Studio. Unduh "command line tools only" untuk Linux dari developer.android.com/studio, lalu ekstrak ke `~/Android/Sdk/cmdline-tools/latest`. Setelah itu:
 
    ```sh
-   sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+   sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37.0" "build-tools;36.0.0"
    ```
 
    Kalau `flutter doctor` minta versi lain, pasang versi yang dia sebut.

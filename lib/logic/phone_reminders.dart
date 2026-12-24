@@ -7,6 +7,9 @@ import 'reminder.dart';
 class PhoneReminders implements Reminders {
   final _plugin = FlutterLocalNotificationsPlugin();
 
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation();
+
   late final Future<void> _ready = _plugin.initialize(
     settings: const InitializationSettings(
       android: AndroidInitializationSettings('ic_notification'),
@@ -16,13 +19,12 @@ class PhoneReminders implements Reminders {
   @override
   Future<bool> allow() async {
     await _ready;
-    return await _plugin
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >()
-            ?.requestNotificationsPermission() ??
-        false;
+    return await _android?.requestNotificationsPermission() ?? false;
   }
+
+  @override
+  Future<bool> isAllowed() async =>
+      await _android?.areNotificationsEnabled() ?? false;
 
   @override
   Future<void> schedule(List<DateTime> times) async {

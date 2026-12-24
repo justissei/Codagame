@@ -263,6 +263,31 @@ class _ReminderPanel extends StatefulWidget {
 class _ReminderPanelState extends State<_ReminderPanel> {
   bool _busy = false;
   bool _refused = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Notifications can be turned off, or back on, in the phone's settings.
+  Future<void> _check() async {
+    if (widget.progress.reminder == null && !_refused) return;
+    try {
+      final allowed = await widget.reminders.isAllowed();
+      if (mounted) setState(() => _refused = !allowed);
+    } catch (e) {
+      debugPrint('Notifications are unavailable: $e');
+    }
+  }
 
   Future<void> _turnOn() async {
     if (_busy) return;
@@ -344,13 +369,13 @@ class _ReminderPanelState extends State<_ReminderPanel> {
                 onPressed: _pickTime,
                 child: const Text('Ganti jam'),
               ),
-            )
-          else if (_refused)
+            ),
+          if (_refused)
             Semantics(
               liveRegion: true,
               child: Text(
                 'Notifikasi belum diizinkan. Buka pengaturan HP, pilih '
-                'Kodelima, nyalakan notifikasinya, lalu coba lagi di sini.',
+                'Kodelima, nyalakan notifikasinya, lalu balik ke sini.',
                 style: text.bodySmall,
               ),
             ),

@@ -78,7 +78,8 @@ class AccountSync extends ChangeNotifier {
       final rows = _progress.unsent;
       if (rows.isNotEmpty) {
         await backend.saveProgress(user, rows, _xpOf);
-        // Signing out or switching accounts meanwhile makes the answer stale.
+        // Signing out or switching accounts during any wait makes the rest
+        // stale.
         if (_progress.owner != user) return true;
         await _progress.markSent([for (final row in rows) row.lessonId]);
       }
@@ -86,21 +87,25 @@ class AccountSync extends ChangeNotifier {
       final remoteActivity = await backend.fetchActivity(user);
       if (_progress.owner != user) return true;
       await _progress.mergeActivity(remoteActivity);
+      if (_progress.owner != user) return true;
       final activity = _progress.unsentActivity;
       if (activity.isNotEmpty) {
         await backend.saveActivity(user, activity);
         if (_progress.owner != user) return true;
         await _progress.markActivitySent(activity);
+        if (_progress.owner != user) return true;
       }
       if (_progress.unsentGoal case final goal?) {
         await backend.saveGoal(user, goal);
         if (_progress.owner != user) return true;
         await _progress.markGoalSent(goal);
+        if (_progress.owner != user) return true;
       }
       if (_progress.unsentName case final name?) {
         await backend.saveName(user, name);
         if (_progress.owner != user) return true;
         await _progress.markNameSent(name);
+        if (_progress.owner != user) return true;
       }
       final boxes = _progress.unsentBoxes;
       if (boxes.isNotEmpty) {
@@ -115,6 +120,7 @@ class AccountSync extends ChangeNotifier {
       if (_progress.owner != user) return true;
       if (profile != null) {
         await _progress.mergeGoal(profile.goal);
+        if (_progress.owner != user) return true;
         await _progress.mergeName(profile.name);
       }
       final remoteBoxes = await backend.fetchBoxes(user);
