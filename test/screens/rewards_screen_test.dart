@@ -172,6 +172,20 @@ void main() {
       expect(tester.widget<FilledButton>(startButton).onPressed, isNull);
     });
 
+    testWidgets('two started on two phones leave no timer behind', (
+      tester,
+    ) async {
+      await openWeek(tester, days: 30, at: DateTime(2026, 1, 30, 14));
+      await progress.mergeRewards([
+        (id: 'xp-week', at: now.toUtc()),
+        (id: 'xp-month', at: now.toUtc()),
+      ]);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(hours: 1));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('says so when no lesson is left to double', (tester) async {
       await openWeek(tester);
       for (final id in _ids) {

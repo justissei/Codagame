@@ -64,6 +64,35 @@ void main() {
       expect(week.runsUntil(progress), isNull);
     });
 
+    test('a lesson finished on two phones is worth the same on both', () async {
+      SharedPreferences.setMockInitialValues({});
+      now = DateTime(2026, 1, 25, 10);
+      progress = await ProgressStore.load(now: () => now);
+      await progress.markDone(ids.first);
+      // The other phone finished it during its double XP and synced first.
+      await progress.mergeRewards([
+        (id: week.boostId, at: DateTime(2026, 1, 25, 12).toUtc()),
+      ]);
+      await progress.mergeRemote([
+        (
+          lessonId: ids.first,
+          completedAt: DateTime(2026, 1, 25, 12, 10).toUtc(),
+        ),
+      ]);
+      expect(isDoubled(ids.first, progress), isTrue);
+    });
+
+    test(
+      'is not running before its start on a phone whose clock is behind',
+      () async {
+        await study(1);
+        await progress.mergeRewards([
+          (id: week.boostId, at: now.add(const Duration(hours: 1)).toUtc()),
+        ]);
+        expect(week.runsUntil(progress), isNull);
+      },
+    );
+
     test('a longer streak waits longer', () async {
       await study(30); // Up to 23 February.
       expect(StreakSticker.month.lastDay(progress), DateTime.utc(2026, 2, 26));

@@ -97,7 +97,10 @@ class _RewardsScreenState extends State<RewardsScreen> {
     _boostEnd?.cancel();
     for (final s in StreakSticker.values) {
       if (s.runsUntil(progress) case final end?) {
-        _boostEnd = Timer(end.difference(progress.now), () => setState(() {}));
+        _boostEnd = Timer(
+          end.difference(progress.now),
+          () => mounted ? setState(() {}) : null,
+        );
       }
     }
 

@@ -130,7 +130,7 @@ void main() {
   });
 
   group('mergeRemote', () {
-    test('adds what is missing and keeps what is here', () async {
+    test('adds what is missing and takes over the finish times', () async {
       final store = await _load();
       await store.markDone('a/01');
       var calls = 0;
@@ -140,7 +140,10 @@ void main() {
         (lessonId: 'a/02', completedAt: _t2),
       ]);
       expect(store.done, {'a/01', 'a/02'});
-      expect(store.unsent, [(lessonId: 'a/01', completedAt: _t1)]);
+      expect(store.finishedAt('a/01'), _t2);
+      expect(store.unsent, isEmpty);
+      expect(calls, 1);
+      await store.mergeRemote([(lessonId: 'a/01', completedAt: _t2)]);
       expect(calls, 1);
     });
 

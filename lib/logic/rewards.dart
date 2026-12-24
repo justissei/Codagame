@@ -97,8 +97,11 @@ enum StreakSticker {
 
   /// When its double XP stops; null when it is not running.
   DateTime? runsUntil(ProgressStore progress) {
-    final end = progress.rewardAt(boostId)?.add(boost);
-    return end != null && progress.now.isBefore(end) ? end : null;
+    final start = progress.rewardAt(boostId);
+    // Another phone's clock may be ahead of this one.
+    if (start == null || progress.now.isBefore(start)) return null;
+    final end = start.add(boost);
+    return progress.now.isBefore(end) ? end : null;
   }
 }
 

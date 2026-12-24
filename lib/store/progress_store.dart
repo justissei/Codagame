@@ -334,16 +334,17 @@ class ProgressStore extends ChangeNotifier {
     if (changed) await _changed();
   }
 
-  /// Adds lessons the account has and this device does not.
+  /// Takes over the account's lessons. Its finish times win, because they
+  /// decide which lessons earned double XP on every device.
   Future<void> mergeRemote(List<LessonRecord> rows) async {
-    final before = _lessons.length;
+    var changed = false;
     for (final row in rows) {
-      _lessons.putIfAbsent(
-        row.lessonId,
-        () => (at: row.completedAt, sent: true),
-      );
+      final merged = (at: row.completedAt, sent: true);
+      if (_lessons[row.lessonId] == merged) continue;
+      _lessons[row.lessonId] = merged;
+      changed = true;
     }
-    if (_lessons.length != before) await _changed();
+    if (changed) await _changed();
   }
 
   Future<void> markActivitySent(Iterable<Activity> rows) async {

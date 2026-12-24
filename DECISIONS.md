@@ -128,6 +128,8 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Stiker streak dihitung dari streak terpanjang di catatan belajar,** jadi tidak butuh tabel baru di server dan tidak hilang saat streak putus. Angka terpanjangnya juga diingat di HP, karena catatan lama yang telat masuk dari HP lain bisa mengubah hitungan pelindung dan memendekkan streak. HP lain menghitung sendiri, jadi dalam kasus langka itu stikernya bisa berbeda.
 - **Ganti email memakai dua kode, email lama lalu email baru** (disetujui pemilik 2026-12-24), lewat "Secure email change" bawaan Supabase. "Kirim ulang" membuat dua kode baru, jadi langkahnya mulai lagi dari email lama. Orang yang kehilangan email lamanya belum punya jalan keluar di aplikasi; nomor HP untuk itu ditandai "Segera hadir".
 - **Pelindung streak dari kotak bab dan XP dobel dari stiker streak** (disetujui pemilik 2026-12-24). Waktu kotak dibuka dan waktu XP dobel dinyalakan disimpan di tabel `rewards` yang sudah ada, dengan id `xp-week`, `xp-month`, dan `xp-hundred`. Tidak ada migrasi. Pelindung dan total XP dihitung dari catatan itu.
-- **Kalau dua HP menyalakan XP dobel yang sama,** waktu di akun yang dipakai.
+- **Kalau dua HP menyalakan XP dobel yang sama atau menyelesaikan pelajaran yang sama,** waktu di akun yang dipakai, supaya total XP-nya sama.
+- **Catatan belajar yang telat masuk dari HP lain bisa memajukan hari stikernya didapat,** jadi XP dobel yang belum dinyalakan bisa langsung lewat. Jarang terjadi, dan mencegahnya butuh menyimpan harinya.
+- **Kotak yang belum terkirim hilang saat keluar akun.** Kotaknya bisa dibuka lagi, tapi pelindungnya jadi berlaku mulai hari itu.
 - **Orang yang dapat stikernya sebelum fitur ini ada bisa mendapati XP dobelnya sudah lewat.** Dibiarkan, karena belum ada pengguna lain.
 - **Tombol kirim kode di Ganti email mati selama masa tunggu,** termasuk setelah Supabase menjawab "terlalu sering". Permintaan yang pasti ditolak tidak perlu dikirim.
