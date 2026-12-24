@@ -1,4 +1,5 @@
 import '../logic/content.dart';
+import '../store/progress_store.dart';
 
 String chapterStatus(Chapter c, Set<String> done) {
   if (c.lessons.isEmpty) return 'Segera hadir';
@@ -22,3 +23,7 @@ Chapter currentChapter(Course c, Set<String> done) {
 
 int totalXp(Course c, Set<String> done) =>
     c.lessons.where((l) => done.contains(l.id)).fold(0, (sum, l) => sum + l.xp);
+
+String goalStatus(ProgressStore progress) => progress.goalMet
+    ? 'Target hari ini tercapai'
+    : 'Target hari ini: ${progress.doneToday} dari ${progress.goal} pelajaran';

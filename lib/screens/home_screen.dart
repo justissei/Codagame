@@ -47,30 +47,30 @@ class HomeScreen extends StatelessWidget {
     final current = currentChapter(course, done);
     final currentDone = current.lessons.where((l) => done.contains(l.id));
     final xp = totalXp(course, done);
+    final streak = progress.streak.days;
+    final goal = Text(goalStatus(progress), style: text.bodySmall);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: [
-        Row(
-          children: [
-            Expanded(child: Text('Kodelima', style: text.headlineSmall)),
-            Text.rich(
-              TextSpan(
-                children: [
+        Ends(
+          Text('Kodelima', style: text.headlineSmall),
+          Text.rich(
+            TextSpan(
+              children: [
+                if (streak > 0) ...[
+                  ..._stat(streak, 'hari', p),
                   TextSpan(
-                    text: '$xp ',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  TextSpan(
-                    text: 'XP',
+                    text: ' · ',
                     style: TextStyle(color: p.inkMuted),
                   ),
                 ],
-              ),
-              semanticsLabel: '$xp XP',
-              style: text.bodyMedium,
+                ..._stat(xp, 'XP', p),
+              ],
             ),
-          ],
+            semanticsLabel: streak > 0 ? 'Streak $streak hari, $xp XP' : null,
+            style: text.bodyMedium,
+          ),
         ),
         const SizedBox(height: 24),
         Panel(
@@ -86,7 +86,13 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text('Pelajaran baru segera hadir.', style: text.bodySmall),
+                    Text(
+                      'Pelajaran baru segera hadir. Mengulang pelajaran juga '
+                      'dihitung untuk target harianmu.',
+                      style: text.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    goal,
                   ],
                 )
               : Column(
@@ -103,6 +109,8 @@ class HomeScreen extends StatelessWidget {
                       '${next.minutes} menit',
                       style: text.bodySmall,
                     ),
+                    const SizedBox(height: 4),
+                    goal,
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () => context.push('/lesson/${next.id}'),
@@ -154,4 +162,15 @@ class HomeScreen extends StatelessWidget {
       ],
     );
   }
+
+  List<TextSpan> _stat(int number, String unit, Palette p) => [
+    TextSpan(
+      text: '$number ',
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    ),
+    TextSpan(
+      text: unit,
+      style: TextStyle(color: p.inkMuted),
+    ),
+  ];
 }

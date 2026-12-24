@@ -1,8 +1,10 @@
+import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/theme/palette.dart';
 import 'package:kodelima/widgets/panel.dart';
 import 'package:kodelima/widgets/tile_floor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fixtures.dart';
 
@@ -21,7 +23,7 @@ void main() {
     expect(find.text('0 XP'), findsOneWidget);
     expect(find.text('0 dari 3 selesai'), findsOneWidget);
     expect(find.text('Segera hadir'), findsOneWidget);
-    expect(find.textContaining('hari'), findsNothing, reason: 'no streak yet');
+    expect(find.text('Target hari ini: 0 dari 1 pelajaran'), findsOneWidget);
   });
 
   testWidgets('after one lesson the floor advances', (tester) async {
@@ -40,6 +42,8 @@ void main() {
     expect(find.text('Semua pelajaran yang ada sudah selesai'), findsOneWidget);
     expect(find.text('Lanjutkan pelajaran'), findsNothing);
     expect(find.text('3 dari 3 selesai'), findsOneWidget);
+    expect(find.textContaining('Mengulang pelajaran juga'), findsOneWidget);
+    expect(find.text('Target hari ini: 0 dari 1 pelajaran'), findsOneWidget);
   });
 
   testWidgets('finishing a lesson updates Beranda', (tester) async {
@@ -58,6 +62,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pelajaran dua'), findsOneWidget);
     expect(find.text('1 dari 3 selesai'), findsOneWidget);
+  });
+
+  testWidgets('shows the streak and the goal of today', (tester) async {
+    var now = DateTime(2026, 1, 1, 8);
+    SharedPreferences.setMockInitialValues({});
+    final store = await ProgressStore.load(now: () => now);
+    await store.markDone('a/01-one');
+    now = DateTime(2026, 1, 2, 8);
+    await store.setGoal(2);
+    await store.markDone('a/02-two');
+    await pumpApp(tester, '/', progress: store);
+    expect(find.text('1 hari · 20 XP'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Streak 1 hari, 20 XP')),
+      findsOneWidget,
+    );
+    expect(find.text('Target hari ini: 1 dari 2 pelajaran'), findsOneWidget);
+
+    await store.markDone('a/01-one');
+    await tester.pump();
+    expect(find.text('2 hari · 20 XP'), findsOneWidget);
+    expect(find.text('Target hari ini tercapai'), findsOneWidget);
+
+    now = DateTime(2026, 1, 3, 8);
+    store.refreshDay();
+    await tester.pump();
+    expect(find.text('Target hari ini: 0 dari 2 pelajaran'), findsOneWidget);
   });
 
   testWidgets('tile floor stays at most 360 wide on desktop', (tester) async {

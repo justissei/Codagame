@@ -65,6 +65,18 @@ ThemeData buildTheme(Palette p, Brightness b) {
         textStyle: style(16, FontWeight.w500, p.action),
       ),
     ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        foregroundColor: p.ink,
+        selectedBackgroundColor: p.action,
+        selectedForegroundColor: p.onAction,
+        side: BorderSide(color: p.inkMuted),
+        minimumSize: const Size(44, 48),
+        padding: EdgeInsets.zero,
+        shape: radius6,
+        textStyle: style(16, FontWeight.w500, p.ink),
+      ),
+    ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: p.surface,

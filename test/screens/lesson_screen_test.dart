@@ -54,16 +54,43 @@ void main() {
     expect(find.text('Benar!'), findsOneWidget);
 
     await tapText(tester, 'Lanjut');
-    expect(find.text('Pelajaran selesai!'), findsOneWidget);
+    expect(find.text('Cukup untuk hari ini!'), findsOneWidget);
     expect(find.text('+10 XP'), findsOneWidget);
+    expect(find.text('Streak 1 hari'), findsOneWidget);
+    expect(
+      find.widgetWithText(FilledButton, 'Balik ke beranda'),
+      findsOneWidget,
+    );
     expect(store.isDone('a/01-one'), isTrue);
   });
 
-  testWidgets('next lesson button opens lesson 2', (tester) async {
-    await pumpApp(tester, '/lesson/a/01-one');
+  testWidgets('the summary leads on until the daily goal is met', (
+    tester,
+  ) async {
+    final store = await testStore();
+    await store.setGoal(2);
+    await pumpApp(tester, '/lesson/a/01-one', progress: store);
     await finishLesson(tester);
+    expect(find.text('Pelajaran selesai!'), findsOneWidget);
+    expect(find.text('Target hari ini: 1 dari 2 pelajaran'), findsOneWidget);
+    expect(find.textContaining('Streak'), findsNothing);
     await tapText(tester, 'Pelajaran berikutnya');
     expect(find.text('Pelajaran dua'), findsOneWidget);
+    await finishLesson(tester);
+    expect(find.text('Cukup untuk hari ini!'), findsOneWidget);
+    await tapText(tester, 'Satu lagi');
+    expect(find.text('Pelajaran tiga'), findsOneWidget);
+  });
+
+  testWidgets('a repeated lesson meets the goal without XP', (tester) async {
+    final store = await testStore({'a/01-one'});
+    await pumpApp(tester, '/lesson/a/01-one', progress: store);
+    await finishLesson(tester);
+    expect(find.text('Cukup untuk hari ini!'), findsOneWidget);
+    expect(find.text('+10 XP'), findsNothing);
+    expect(find.textContaining('XP-mu tetap'), findsOneWidget);
+    await tapText(tester, 'Balik ke beranda');
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
   testWidgets('close without history goes home', (tester) async {
@@ -230,7 +257,7 @@ void main() {
     await tapText(tester, 'Cek jawaban');
     expect(find.text('Benar!'), findsOneWidget);
     await tapText(tester, 'Lanjut');
-    expect(find.text('Pelajaran selesai!'), findsOneWidget);
-    expect(find.text('Pelajaran berikutnya'), findsNothing);
+    expect(find.text('Cukup untuk hari ini!'), findsOneWidget);
+    expect(find.text('Satu lagi'), findsNothing, reason: 'the last lesson');
   });
 }

@@ -132,6 +132,32 @@ void main() {
     expect(find.text('Keluar'), findsNothing);
   });
 
+  testWidgets('the daily goal can be changed and reaches the account', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.textContaining('Pelindung streak: 0 dari 2'), findsOneWidget);
+    final three = find.bySemanticsLabel('3 pelajaran');
+    expect(tester.getSize(find.byType(SegmentedButton<int>)).height, 48);
+    await tester.tap(three);
+    await tester.pumpAndSettle();
+    expect(progress.goal, 3);
+    expect(backend.goals['nama'], 3);
+    expect(
+      tester
+          .widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>))
+          .selected,
+      {3},
+    );
+  });
+
+  testWidgets('a guest without a server can set the goal too', (tester) async {
+    await open(tester, signedIn: false, available: false);
+    await tester.tap(find.text('5'));
+    await tester.pumpAndSettle();
+    expect(progress.goal, 5);
+  });
+
   testWidgets('fits a small screen with large text', (tester) async {
     await open(tester, size: const Size(320, 480), textScale: 1.5);
     await finishOffline(tester);

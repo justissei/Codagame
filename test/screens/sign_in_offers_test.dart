@@ -118,5 +118,9 @@ void main() {
       textScale: 1.5,
     );
     expect(tester.takeException(), isNull);
+    await progress.markDone('a/01-one');
+    await tester.pumpAndSettle();
+    expect(find.text('Cukup untuk hari ini!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

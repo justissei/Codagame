@@ -47,7 +47,8 @@ GoRouter createRouter({
     ),
     GoRoute(
       path: '/settings',
-      builder: (context, state) => SettingsScreen(account: account),
+      builder: (context, state) =>
+          SettingsScreen(progress: progress, account: account),
     ),
   ];
 
@@ -104,6 +105,7 @@ GoRouter createRouter({
                       lesson: lesson,
                       next: course.nextAfter(lesson.id),
                       repeat: state.uri.queryParameters['repeat'] == '1',
+                      progress: progress,
                       account: account,
                     );
             },
