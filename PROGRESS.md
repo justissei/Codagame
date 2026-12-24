@@ -83,7 +83,7 @@ Belum di-push dan belum digabung ke `main`; menunggu persetujuan pemilik. 368 te
 - Ukuran huruf dan kotak sama di Beranda, Jalur, dan Pengaturan.
 - Fokus ke aplikasi Android; web cuma landing page.
 
-**Belum dicek di HP:** bab yang dibuka tutup dan ukuran baru.
+Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang, dan huruf 1,3 kali lebih besar.
 
 ## Cara coba di HP
 
@@ -117,7 +117,6 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
-- Colok HP untuk melihat bab yang dibuka tutup dan ukuran baru.
 - Izin menggabungkan `m4-supabase` ke `main` lalu push.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
