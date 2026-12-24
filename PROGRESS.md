@@ -167,8 +167,10 @@ Sudah dilihat di HP dalam mode gelap.
 - Isinya dari atas: pelajaran berikutnya, baris XP dobel kalau ada yang siap dipakai, "Minggu ini" dengan tujuh ubin hari, lalu kelas yang sedang jalan.
 - Streak, total XP, dan jumlah pelindung streak pindah ke "Minggu ini". Hari yang ditutup pelindung bertanda perisai.
 - Daftar kelas lain dihapus dari Beranda, karena sudah ada di Kelas dan Jalur.
+- Dicek di HP kedua (OPPO CPH2577, Android 15), mode terang: semua tab, pencarian di Kelas, dan pelajaran 1 sampai selesai dengan satu jawaban salah. Sesudahnya ubin hari ini terisi dan Hadiah menghitung streak 1 hari. Pengingat juga muncul di HP ini walau aplikasinya ditutup (rinciannya di `DECISIONS.md`).
+- Di layar OPPO yang lebih tinggi, judul Kelas dan Jalur menggantung di tengah dan bergeser waktu isinya berubah. Sekarang selalu mulai dari atas.
 
-**Belum:** dicoba pemilik di HP.
+**Belum:** dicoba pemilik di HP. Di OPPO, pelajaran 2 dan 3 (token, susun baris, editor kode) dan mode gelap belum dicek.
 
 **Cara coba:** buka Beranda dan lihat "Minggu ini". Selesaikan satu pelajaran, lalu balik: ubin hari ini terisi.
 
