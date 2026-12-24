@@ -1,6 +1,6 @@
 # Halaman Hadiah
 
-Status: menunggu persetujuan pemilik (2026-12-24).
+Status: isi halamannya ditunjukkan ke pemilik dan tidak ada koreksi; menu bawah diputuskan pemilik (2026-12-24).
 
 ## Tujuan
 
@@ -49,6 +49,12 @@ Angka di atas cuma contoh. CSS dan JavaScript berubah jadi "0 dari 10 selesai" b
 | Belum selesai | "3 dari 10 selesai" | Buka halaman kotaknya, yang menyebut isinya |
 | Bab belum punya pelajaran | "Segera hadir" | Tidak bisa diketuk |
 
+## Menu bawah (keputusan pemilik)
+
+- Urutannya Beranda, Kelas, Jalur, Hadiah, Pengaturan. Kelas menyusul setelah desainnya disetujui, jadi sekarang ada empat tab.
+- Yang tampil cuma ikon. Teksnya hanya muncul di tab yang sedang dibuka. Pembaca layar tetap menyebut nama semua tab.
+- Ikon Hadiah berupa kotak kado (pilihan Claude).
+
 ## Aturan
 
 - Hadiah selalu jelas isinya dari awal, tidak diacak, dan tidak dijual.
@@ -57,7 +63,6 @@ Angka di atas cuma contoh. CSS dan JavaScript berubah jadi "0 dari 10 selesai" b
 
 ## Pilihan Claude
 
-- Urutan tab: Beranda, Jalur, Hadiah, Pengaturan. Ikonnya kotak kado. Pengaturan tetap paling kanan seperti sekarang.
 - Nama stikernya "Seminggu", "Sebulan", dan "Seratus hari". Polanya digambar dengan warna ubin yang sudah dipakai aplikasi.
 - Stiker streak dihitung dari streak terpanjang di catatan belajar yang sudah ikut akun. Jadi tidak ada tabel baru di server, dan stikernya muncul lagi di HP baru.
 - Yang dihitung hanya hari aktif. Hari yang ditutup pelindung menjaga streak tetap jalan, tapi tidak menambah angkanya. Ini sama dengan hitungan streak sekarang.

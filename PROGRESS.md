@@ -122,9 +122,19 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 
 Sudah dicek di HP: halaman depan, Belajar, Tampilan, ganti ke tema Terang, dan tombol kembali.
 
-**Belum:** halaman Akun dan huruf besar belum dicek di HP, dan branch ini belum direview. Desain halaman Hadiah (`docs/superpowers/specs/2026-12-24-rewards-page-design.md`) menunggu persetujuan pemilik. Setelah itu Beranda dan pilihan roadmap.
+**Belum:** halaman Akun dan huruf besar belum dicek di HP, dan branch ini belum direview.
 
 **Cara coba:** buka Pengaturan, ketuk Tampilan, lalu pilih Terang. Warnanya langsung berubah dan tetap sama setelah aplikasi ditutup dan dibuka lagi.
+
+## Halaman Hadiah dan menu ikon (berjalan, branch `rewards-page`)
+
+**Sudah:** tab Hadiah berisi tiga stiker streak (7, 30, dan 100 hari), pelindung streak, dan kotak hadiah semua bab. Stiker tetap ada walau streaknya putus. Menu bawah sekarang cuma ikon, dan nama tab muncul di tab yang sedang dibuka. 504 tes lolos.
+
+**Belum:** dicek di HP dan direview.
+
+**Cara coba:** ketuk ikon kado di menu bawah, atau geser dari Jalur. Ketuk "HTML dasar" untuk membuka halaman kotaknya.
+
+**Berikutnya:** ganti email di halaman Akun, lalu desain Kelas dan roadmap, lalu Beranda.
 
 ## Cara coba di HP
 
@@ -158,6 +168,6 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
-Belum ada.
+- Keputusan untuk ganti email: kode dikirim ke mana, dan bagaimana kalau email lamanya hilang.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

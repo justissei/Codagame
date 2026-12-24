@@ -72,12 +72,14 @@ Press ripple (`InkRipple`, not the Android sparkle), default route transitions a
 - Goal panel (Belajar): title, question, a `SegmentedButton` 1 to 5 (radius 6, 1 px inkMuted border, picked part action/onAction, 40 high, 48 to the touch) and a muted note about streak freezes, called "pelindung streak" in the app.
 - Reward screen (`lib/screens/reward_screen.dart`): close button, the box centred at the top, then left-aligned title, body and actions. `RewardBox` is a 100 px tile in a 200 px square with four triangular flaps (sage and ochre) over the sticker. A locked box looks the same closed; the text says what is missing. Closed box: "Buka kotak" is the filled button. Open box: "Pakai tema ini", until the theme is in use.
 - Stickers (`StickerPainter`): one tile pattern per chapter in the three pigments (tag brackets, layered colours, an on/off tile). 32 px, left of the chapter title in Jalur, only after its box is opened. The "Kotak hadiah" row is the last row of a chapter.
+- Streak stickers (`StreakStickerPainter`): seven dots, a crescent, a ten by ten check, for streaks of 7, 30 and 100 days. Same three pigments as the chapter stickers.
+- Hadiah (`lib/screens/rewards_screen.dart`): two surface groups, Streak and Kotak bab, 12 apart. Rows carry a 40 px tile: the sticker once earned, an empty outlined tile before that. A chevron only on rows that open something.
 - Editor themes (`Reward` in `lib/logic/rewards.dart`): four colours each, the same in light and dark mode. They colour the code editor only, never lesson samples or the rest of the screen. Contrast is tested with the palettes.
 - Name panel (Akun): one text field and a filled button; the button is disabled and reads "Tersimpan" while nothing changed.
 - Reminder panel (Belajar): one switch row, off by default, that reads "Sekitar jam 19.00" when on, with a "Ganti jam" text button. A refused permission gets a muted sentence, not an error colour. Switch and time picker use action for the picked part and tileEmpty for the rest, flat, radius 6.
 - App theme panel (Tampilan): radio rows Ikut HP, Terang, Gelap; it changes at once.
 - Editor theme panel (Tampilan): radio rows, "Bawaan" first, each with an `EditorSample` swatch. Before the first box it is one sentence that says where themes come from.
-- `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. In the phone app the three sit side by side (`SwipeTabs`): they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward, auth and settings category screens are full screen.
+- `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Hadiah, Pengaturan. Icons only; the open tab also shows its name, and screen readers hear every name. In the phone app the tabs sit side by side (`SwipeTabs`): they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward, auth and settings category screens are full screen.
 
 ## Rules
 

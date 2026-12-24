@@ -123,3 +123,6 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Nama mengikuti aturan target harian:** yang baru diganti di HP menang, dan nama yang belum terkirim tidak menahan tombol "Keluar".
 - **Pengaturan dipecah jadi halaman per kategori** (opsi C, dipilih pemilik 2026-12-24): Akun, Belajar, Tampilan. Halaman depannya cuma ringkasan, dan semua pengaturan lama tetap ada.
 - **Tema aplikasi disimpan di HP, terpisah dari progres** (`lib/store/app_theme_store.dart`), jadi tetap berlaku setelah keluar akun. Layar pembuka dari Android masih mengikuti tema HP, karena muncul sebelum aplikasinya jalan.
+- **Hadiah jadi tab sendiri** (opsi A, dipilih pemilik 2026-12-24), berisi stiker streak dan semua kotak bab.
+- **Menu bawah cuma ikon, teksnya hanya di tab yang dibuka** (keputusan pemilik, 2026-12-24). Urutannya Beranda, Kelas, Jalur, Hadiah, Pengaturan; Kelas menyusul. Pembaca layar tetap menyebut nama semua tab.
+- **Stiker streak dihitung dari streak terpanjang di catatan belajar,** jadi tidak butuh tabel baru di server dan tidak hilang saat streak putus.
