@@ -10,11 +10,15 @@ class LessonDoneScreen extends StatelessWidget {
     super.key,
     required this.lesson,
     this.next,
+    this.repeat = false,
     required this.account,
   });
 
   final Lesson lesson;
   final Lesson? next;
+
+  /// Finished before, so this time earned no XP.
+  final bool repeat;
   final AccountSync account;
 
   @override
@@ -46,7 +50,14 @@ class LessonDoneScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(lesson.title, style: text.bodyMedium),
                         const SizedBox(height: 4),
-                        Text('+${lesson.xp} XP', style: text.titleMedium),
+                        if (repeat)
+                          Text(
+                            'Pelajaran ini sudah pernah selesai, '
+                            'jadi XP-mu tetap.',
+                            style: text.bodySmall,
+                          )
+                        else
+                          Text('+${lesson.xp} XP', style: text.titleMedium),
                         const Spacer(),
                         ListenableBuilder(
                           listenable: account,

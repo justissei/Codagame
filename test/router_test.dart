@@ -7,7 +7,6 @@ import 'support/fixtures.dart';
 
 void main() {
   const placeholders = {
-    '/path': 'Peta jalur',
     '/project/html-basics': 'Mini proyek html-basics',
     '/reward/html-basics': 'Kotak hadiah',
   };

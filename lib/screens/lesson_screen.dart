@@ -150,8 +150,12 @@ class _LessonScreenState extends State<LessonScreen> {
     }
     if (_finishing) return;
     _finishing = true;
+    final repeat = widget.progress.isDone(widget.lesson.id);
     await widget.progress.markDone(widget.lesson.id);
-    if (mounted) context.pushReplacement('/lesson/${widget.lesson.id}/done');
+    if (!mounted) return;
+    context.pushReplacement(
+      '/lesson/${widget.lesson.id}/done${repeat ? '?repeat=1' : ''}',
+    );
   }
 
   @override

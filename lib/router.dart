@@ -9,6 +9,7 @@ import 'screens/home_screen.dart';
 import 'screens/lesson_done_screen.dart';
 import 'screens/lesson_screen.dart';
 import 'screens/not_found_screen.dart';
+import 'screens/path_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/settings_screen.dart';
 import 'store/progress_store.dart';
@@ -45,7 +46,14 @@ GoRouter createRouter({
               account: account,
             ),
           ),
-          page('/path', (_) => 'Peta jalur'),
+          GoRoute(
+            path: '/path',
+            builder: (context, state) => PathScreen(
+              course: course,
+              progress: progress,
+              account: account,
+            ),
+          ),
           GoRoute(
             path: '/settings',
             builder: (context, state) => SettingsScreen(account: account),
@@ -83,6 +91,7 @@ GoRouter createRouter({
                   : LessonDoneScreen(
                       lesson: lesson,
                       next: course.nextAfter(lesson.id),
+                      repeat: state.uri.queryParameters['repeat'] == '1',
                       account: account,
                     );
             },
