@@ -1,5 +1,7 @@
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/auth_screen.dart';
+import 'package:kodelima/screens/settings_screen.dart';
+import 'package:kodelima/store/app_theme_store.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,9 +16,11 @@ void main() {
   late ProgressStore progress;
   late AccountSync account;
   late FakeReminders phone;
+  late AppTheme theme;
 
   Future<void> open(
-    WidgetTester tester, {
+    WidgetTester tester,
+    String url, {
     bool signedIn = true,
     bool available = true,
     bool reminders = true,
@@ -25,6 +29,7 @@ void main() {
   }) async {
     progress = await testStore();
     phone = FakeReminders();
+    theme = AppTheme();
     backend = FakeBackend(userId: signedIn ? 'nama' : null);
     if (signedIn) await progress.adopt('nama');
     account = AccountSync(
@@ -34,10 +39,11 @@ void main() {
     );
     await pumpApp(
       tester,
-      '/settings',
+      url,
       progress: progress,
       account: account,
       reminders: reminders ? phone : null,
+      appTheme: theme,
       size: size,
       textScale: textScale,
     );
@@ -49,8 +55,118 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  group('the front page', () {
+    testWidgets('sums up a guest', (tester) async {
+      await open(tester, '/settings', signedIn: false);
+      expect(find.text('Belum masuk'), findsOneWidget);
+      expect(find.text('Target 1 pelajaran, pengingat mati'), findsOneWidget);
+      expect(find.text('Ikut HP, editor Bawaan'), findsOneWidget);
+    });
+
+    testWidgets('follows every change', (tester) async {
+      await open(tester, '/settings');
+      expect(find.text('nama@example.com'), findsOneWidget);
+      await progress.setGoal(3);
+      await progress.setReminder(19 * 60);
+      await progress.openBox('html-basics');
+      await progress.setEditorTheme('html-basics');
+      await theme.choose(ThemeMode.dark);
+      await tester.pumpAndSettle();
+      expect(find.text('Target 3 pelajaran, pengingat 19.00'), findsOneWidget);
+      expect(find.text('Gelap, editor Kebun malam'), findsOneWidget);
+    });
+
+    testWidgets('says what the account needs', (tester) async {
+      await open(tester, '/settings');
+      backend.failWith = BackendError.offline;
+      await account.sync();
+      await tester.pump();
+      expect(find.text('Belum tersambung'), findsOneWidget);
+      await finishOffline(tester);
+      expect(find.text('1 pelajaran belum terkirim'), findsOneWidget);
+      backend.endSession();
+      await tester.pumpAndSettle();
+      expect(find.text('Sesimu habis'), findsOneWidget);
+    });
+
+    testWidgets('promises no account or reminder the app cannot give', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        '/settings',
+        signedIn: false,
+        available: false,
+        reminders: false,
+      );
+      expect(find.text('Nama panggilan'), findsOneWidget);
+      expect(find.text('Target 1 pelajaran'), findsOneWidget);
+    });
+
+    for (final (row, inside) in [
+      ('Akun', 'Nama panggilan'),
+      ('Belajar', 'Target harian'),
+      ('Tampilan', 'Tema aplikasi'),
+    ]) {
+      testWidgets('$row opens, and both ways back return', (tester) async {
+        await open(tester, '/settings');
+        for (final back in [
+          () => tester.tap(find.byTooltip('Kembali')),
+          () => tester.binding.handlePopRoute(),
+        ]) {
+          await tester.tap(find.text(row));
+          await tester.pumpAndSettle();
+          expect(find.text(inside), findsOneWidget);
+          expect(find.byType(NavigationBar), findsNothing);
+          await back();
+          await tester.pumpAndSettle();
+          expect(find.byType(SettingsScreen), findsOneWidget);
+          expect(find.text(inside), findsNothing);
+        }
+      });
+    }
+
+    testWidgets('a category opened by address still leads back', (
+      tester,
+    ) async {
+      await open(tester, '/settings/display');
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+  });
+
+  testWidgets('the app theme can be chosen, and outlives the account', (
+    tester,
+  ) async {
+    await open(tester, '/settings/display');
+    await tester.tap(find.text('Gelap'));
+    await tester.pumpAndSettle();
+    expect(theme.value, ThemeMode.dark);
+    await account.signOut();
+    expect((await AppTheme.load()).value, ThemeMode.dark);
+    await tester.tap(find.text('Ikut HP'));
+    await tester.pumpAndSettle();
+    expect(theme.value, ThemeMode.system);
+  });
+
+  for (final url in [
+    '/settings',
+    '/settings/account',
+    '/settings/learning',
+    '/settings/display',
+  ]) {
+    testWidgets('$url fits a small screen with large text', (tester) async {
+      await open(tester, url, size: const Size(320, 480), textScale: 1.5);
+      await progress.setReminder(19 * 60);
+      await progress.openBox('html-basics');
+      await finishOffline(tester);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('a guest can go and sign in', (tester) async {
-    await open(tester, signedIn: false);
+    await open(tester, '/settings/account', signedIn: false);
     expect(find.text('Keluar'), findsNothing);
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
@@ -58,14 +174,14 @@ void main() {
   });
 
   testWidgets('shows the account and that all is saved', (tester) async {
-    await open(tester);
+    await open(tester, '/settings/account');
     expect(find.text('nama@example.com'), findsOneWidget);
     expect(find.text('Semua progres tersimpan'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Masuk'), findsNothing);
   });
 
   testWidgets('shows how much is waiting, until it is sent', (tester) async {
-    await open(tester);
+    await open(tester, '/settings/account');
     await finishOffline(tester);
     expect(find.textContaining('1 pelajaran belum terkirim'), findsOneWidget);
 
@@ -76,7 +192,7 @@ void main() {
   });
 
   testWidgets('says so when the account could not be read', (tester) async {
-    await open(tester);
+    await open(tester, '/settings/account');
     backend.failWith = BackendError.offline;
     await account.sync();
     await tester.pump();
@@ -85,7 +201,7 @@ void main() {
   });
 
   testWidgets('an ended session asks to sign in again', (tester) async {
-    await open(tester);
+    await open(tester, '/settings/account');
     backend.endSession();
     await tester.pumpAndSettle();
     expect(find.text('Sesimu habis'), findsOneWidget);
@@ -95,7 +211,7 @@ void main() {
   });
 
   testWidgets('Keluar signs out at once when all is sent', (tester) async {
-    await open(tester);
+    await open(tester, '/settings/account');
     await progress.markDone('a/01-one');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
@@ -110,7 +226,7 @@ void main() {
   testWidgets('Keluar offline warns; Batal keeps, Tetap keluar removes', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, '/settings/account');
     await finishOffline(tester);
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
@@ -128,11 +244,11 @@ void main() {
     expect(progress.done, isEmpty);
   });
 
-  testWidgets('without an account server there is no account panel', (
+  testWidgets('without an account server only the name is left', (
     tester,
   ) async {
-    await open(tester, signedIn: false, available: false);
-    expect(find.text('Pengaturan'), findsWidgets);
+    await open(tester, '/settings/account', signedIn: false, available: false);
+    expect(find.text('Nama'), findsOneWidget);
     expect(find.text('Masuk'), findsNothing);
     expect(find.text('Keluar'), findsNothing);
   });
@@ -140,7 +256,7 @@ void main() {
   testWidgets('the daily goal can be changed and reaches the account', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, '/settings/learning');
     expect(find.textContaining('Pelindung streak: 0 dari 2'), findsOneWidget);
     final three = find.bySemanticsLabel('3 pelajaran');
     expect(tester.getSize(find.byType(SegmentedButton<int>)).height, 48);
@@ -157,7 +273,7 @@ void main() {
   });
 
   testWidgets('a guest without a server can set the goal too', (tester) async {
-    await open(tester, signedIn: false, available: false);
+    await open(tester, '/settings/learning', signedIn: false, available: false);
     await tester.tap(find.text('5'));
     await tester.pumpAndSettle();
     expect(progress.goal, 5);
@@ -166,7 +282,7 @@ void main() {
   testWidgets('a name is saved, greets in Beranda and can be removed', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, '/settings/account');
     FilledButton save() => tester.widget(find.byType(FilledButton));
     expect(save().onPressed, isNull);
     await tester.enterText(find.byType(TextField), '  Rani ');
@@ -177,10 +293,14 @@ void main() {
     expect(find.text('Tersimpan'), findsOneWidget);
     expect(save().onPressed, isNull);
 
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Beranda'));
     await tester.pumpAndSettle();
     expect(find.text('Halo, Rani'), findsOneWidget);
     await tester.tap(find.text('Pengaturan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Akun'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), '');
@@ -192,7 +312,7 @@ void main() {
   testWidgets('a synced name shows, but not over what is being typed', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, '/settings/account');
     String typed() =>
         tester.widget<TextField>(find.byType(TextField)).controller!.text;
     await progress.mergeName('Rani');
@@ -215,7 +335,7 @@ void main() {
   testWidgets('the reminder asks permission only when turned on', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, '/settings/learning');
     expect(phone.asked, 0);
     expect(tester.widget<Switch>(toggle).value, isFalse);
     await turnOn(tester);
@@ -247,7 +367,7 @@ void main() {
   testWidgets('a refused permission leaves it off and says what to do', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, '/settings/learning');
     phone.allowed = false;
     await turnOn(tester);
     expect(find.text('Pilih jam'), findsNothing);
@@ -258,7 +378,7 @@ void main() {
   testWidgets('says so when notifications were turned off later', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, '/settings/learning');
     await progress.setReminder(19 * 60);
     phone.allowed = false;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
@@ -277,21 +397,31 @@ void main() {
   testWidgets('no reminder panel where the app cannot send any', (
     tester,
   ) async {
-    await open(tester, reminders: false);
+    await open(tester, '/settings/learning', reminders: false);
     expect(find.text('Pengingat harian'), findsNothing);
   });
 
   testWidgets('the time picker fits a small screen with large text', (
     tester,
   ) async {
-    await open(tester, size: const Size(320, 568), textScale: 1.6);
+    await open(
+      tester,
+      '/settings/learning',
+      size: const Size(320, 568),
+      textScale: 1.6,
+    );
     await turnOn(tester);
     expect(find.text('Pilih jam'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('fits a small screen with large text', (tester) async {
-    await open(tester, size: const Size(320, 480), textScale: 1.5);
+    await open(
+      tester,
+      '/settings/account',
+      size: const Size(320, 480),
+      textScale: 1.5,
+    );
     await finishOffline(tester);
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.text('Keluar'));

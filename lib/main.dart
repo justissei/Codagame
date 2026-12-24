@@ -10,13 +10,15 @@ import 'logic/phone_reminders.dart';
 import 'logic/reminder.dart';
 import 'logic/sync.dart';
 import 'router.dart';
+import 'store/app_theme_store.dart';
 import 'store/progress_store.dart';
 import 'supabase/backend.dart';
 import 'supabase/supabase_backend.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   // The bundled fonts are OFL licensed; ship their licence texts.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
@@ -29,7 +31,8 @@ void main() {
       ),
     );
   });
-  runApp(const KodelimaApp());
+  // Before the first frame, so a dark app never flashes light.
+  runApp(KodelimaApp(theme: await AppTheme.load()));
 }
 
 /// The reminders are null where the app can't send any.
@@ -69,8 +72,13 @@ Future<AccountSync> openAccount(
 }
 
 class KodelimaApp extends StatefulWidget {
-  const KodelimaApp({super.key, this.load = _loadFromAssets});
+  const KodelimaApp({
+    super.key,
+    required this.theme,
+    this.load = _loadFromAssets,
+  });
 
+  final AppTheme theme;
   final Future<Loaded> Function() load;
 
   @override
@@ -109,6 +117,7 @@ class _KodelimaAppState extends State<KodelimaApp> {
               progress: progress,
               account: account,
               reminders: reminders,
+              appTheme: widget.theme,
             );
           });
         }
@@ -127,7 +136,12 @@ class _KodelimaAppState extends State<KodelimaApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: widget.theme,
+    builder: (context, mode, _) => _app(mode),
+  );
+
+  Widget _app(ThemeMode mode) {
     final theme = buildTheme(Palette.light, Brightness.light);
     final darkTheme = buildTheme(Palette.dark, Brightness.dark);
     final router = _router;
@@ -136,17 +150,41 @@ class _KodelimaAppState extends State<KodelimaApp> {
         title: 'Kodelima',
         theme: theme,
         darkTheme: darkTheme,
-        themeMode: ThemeMode.system,
+        themeMode: mode,
         routerConfig: router,
+        builder: (_, child) => _SystemBars(child: child!),
       );
     }
     return MaterialApp(
       title: 'Kodelima',
       theme: theme,
       darkTheme: darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: mode,
       // No navigator here, so the start address is left for the router.
-      builder: (_, _) => _failed ? const _LoadError() : const _Loading(),
+      builder: (_, _) =>
+          _SystemBars(child: _failed ? const _LoadError() : const _Loading()),
+    );
+  }
+}
+
+/// The clock and battery stay readable when the app's theme isn't the phone's.
+class _SystemBars extends StatelessWidget {
+  const _SystemBars({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final icons = dark ? Brightness.light : Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: icons,
+        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+        systemNavigationBarIconBrightness: icons,
+      ),
+      child: child,
     );
   }
 }

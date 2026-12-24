@@ -14,7 +14,11 @@ import 'screens/not_found_screen.dart';
 import 'screens/path_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/reward_screen.dart';
+import 'screens/settings_account_screen.dart';
+import 'screens/settings_display_screen.dart';
+import 'screens/settings_learning_screen.dart';
 import 'screens/settings_screen.dart';
+import 'store/app_theme_store.dart';
 import 'store/progress_store.dart';
 import 'widgets/app_shell.dart';
 import 'widgets/swipe_tabs.dart';
@@ -24,6 +28,7 @@ GoRouter createRouter({
   required Course course,
   required ProgressStore progress,
   required AccountSync account,
+  required AppTheme appTheme,
   Reminders? reminders,
   // The web keeps its plain tabs until its own layout is designed.
   bool swipeTabs = !kIsWeb,
@@ -54,7 +59,8 @@ GoRouter createRouter({
       builder: (context, state) => SettingsScreen(
         progress: progress,
         account: account,
-        reminders: reminders,
+        appTheme: appTheme,
+        canRemind: reminders != null,
       ),
     ),
   ];
@@ -80,6 +86,21 @@ GoRouter createRouter({
               AppShell(location: state.uri.path, child: child),
           routes: tabs,
         ),
+      GoRoute(
+        path: '/settings/account',
+        builder: (context, state) =>
+            AccountSettingsScreen(progress: progress, account: account),
+      ),
+      GoRoute(
+        path: '/settings/learning',
+        builder: (context, state) =>
+            LearningSettingsScreen(progress: progress, reminders: reminders),
+      ),
+      GoRoute(
+        path: '/settings/display',
+        builder: (context, state) =>
+            DisplaySettingsScreen(progress: progress, appTheme: appTheme),
+      ),
       GoRoute(
         path: '/lesson/:chapterId/:lessonId',
         redirect: (context, state) {

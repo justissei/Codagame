@@ -3,6 +3,7 @@ import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/reminder.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/router.dart';
+import 'package:kodelima/store/app_theme_store.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/theme/app_theme.dart';
 import 'package:kodelima/theme/palette.dart';
@@ -110,6 +111,7 @@ Future<void> pumpApp(
   ProgressStore? progress,
   AccountSync? account,
   Reminders? reminders,
+  AppTheme? appTheme,
   Size size = const Size(390, 844),
   double textScale = 1,
   ThemeMode mode = ThemeMode.light,
@@ -139,6 +141,7 @@ Future<void> pumpApp(
           progress: store,
           account: account ?? AccountSync(store, xpOf: (_) => 10),
           reminders: reminders,
+          appTheme: appTheme ?? AppTheme(),
           swipeTabs: swipeTabs,
         ),
       ),

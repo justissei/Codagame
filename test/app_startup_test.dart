@@ -1,9 +1,11 @@
 import 'dart:async';
-import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:kodelima/main.dart';
+import 'package:kodelima/store/app_theme_store.dart';
 import 'package:kodelima/supabase/backend.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_backend.dart';
 import 'support/fixtures.dart';
@@ -22,7 +24,9 @@ Future<Loaded> _loaded({Future<Backend?> Function()? connect}) async {
 void main() {
   testWidgets('shows loading then home', (tester) async {
     final done = Completer<Loaded>();
-    await tester.pumpWidget(KodelimaApp(load: () => done.future));
+    await tester.pumpWidget(
+      KodelimaApp(theme: AppTheme(), load: () => done.future),
+    );
     expect(find.bySemanticsLabel('Memuat pelajaran'), findsOneWidget);
 
     done.complete(await _loaded());
@@ -32,7 +36,10 @@ void main() {
 
   testWidgets('shows error when content fails', (tester) async {
     await tester.pumpWidget(
-      KodelimaApp(load: () async => throw const FormatException('bad')),
+      KodelimaApp(
+        theme: AppTheme(),
+        load: () async => throw const FormatException('bad'),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Pelajaran gagal dimuat'), findsOneWidget);
@@ -45,7 +52,9 @@ void main() {
       tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
     );
     final done = Completer<Loaded>();
-    await tester.pumpWidget(KodelimaApp(load: () => done.future));
+    await tester.pumpWidget(
+      KodelimaApp(theme: AppTheme(), load: () => done.future),
+    );
     done.complete(await _loaded());
     await tester.pumpAndSettle();
     expect(find.text('Pelajaran dua'), findsOneWidget);
@@ -55,6 +64,7 @@ void main() {
   testWidgets('starts when the account server throws', (tester) async {
     await tester.pumpWidget(
       KodelimaApp(
+        theme: AppTheme(),
         load: () => _loaded(connect: () async => throw StateError('down')),
       ),
     );
@@ -67,6 +77,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       KodelimaApp(
+        theme: AppTheme(),
         load: () => _loaded(connect: () => Completer<Backend?>().future),
       ),
     );
@@ -85,6 +96,7 @@ void main() {
     final course = testCourse();
     await tester.pumpWidget(
       KodelimaApp(
+        theme: AppTheme(),
         load: () async => (
           course,
           progress,
@@ -111,5 +123,31 @@ void main() {
     }
     await tester.pump();
     expect(backend.fetches, 2);
+  });
+
+  testWidgets('the chosen theme is there from the first frame, and changes '
+      'at once with its status bar icons', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final theme = AppTheme(ThemeMode.dark);
+    final done = Completer<Loaded>();
+    await tester.pumpWidget(KodelimaApp(theme: theme, load: () => done.future));
+    Brightness shown() =>
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
+    Brightness? icons() => SystemChrome.latestStyle?.statusBarIconBrightness;
+    expect((shown(), icons()), (Brightness.dark, Brightness.light));
+
+    done.complete(await _loaded());
+    await tester.pumpAndSettle();
+    expect((shown(), icons()), (Brightness.dark, Brightness.light));
+
+    await theme.choose(ThemeMode.light);
+    await tester.pumpAndSettle();
+    expect((shown(), icons()), (Brightness.light, Brightness.dark));
+
+    await theme.choose(ThemeMode.system);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect((shown(), icons()), (Brightness.dark, Brightness.light));
   });
 }

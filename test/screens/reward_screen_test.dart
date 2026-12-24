@@ -4,7 +4,7 @@ import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/rewards.dart';
 import 'package:kodelima/screens/path_screen.dart';
 import 'package:kodelima/screens/reward_screen.dart';
-import 'package:kodelima/screens/settings_screen.dart';
+import 'package:kodelima/screens/settings_display_screen.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/theme/palette.dart';
 import 'package:kodelima/widgets/code_editor.dart';
@@ -169,13 +169,13 @@ void main() {
   testWidgets('Pengaturan explains themes before the first box', (
     tester,
   ) async {
-    await open(tester, '/settings');
+    await open(tester, '/settings/display');
     expect(find.textContaining('kotak hadiah tiap bab'), findsOneWidget);
     expect(find.byType(RadioListTile<String>), findsNothing);
   });
 
   testWidgets('Pengaturan switches the theme and back', (tester) async {
-    await open(tester, '/settings', opened: true);
+    await open(tester, '/settings/display', opened: true);
     await tester.ensureVisible(find.text('Kebun malam'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kebun malam'));
@@ -191,7 +191,7 @@ void main() {
   ) async {
     await open(
       tester,
-      '/settings',
+      '/settings/display',
       opened: true,
       size: const Size(320, 480),
       textScale: 1.5,
@@ -201,7 +201,7 @@ void main() {
       100,
       scrollable: find
           .descendant(
-            of: find.byType(SettingsScreen),
+            of: find.byType(DisplaySettingsScreen),
             matching: find.byType(Scrollable),
           )
           .first,
