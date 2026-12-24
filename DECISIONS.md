@@ -101,3 +101,12 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Editor kode di Android mengaku sebagai kolom alamat web.** Kolom biasa membuat Gboard mengoreksi kode (`wrold` jadi `world`). Mematikan saran kata membuat HP Infinix menganggapnya kolom password dan membuka "safe keyboard". Kolom alamat web tidak kena dua masalah itu. Tombol Enter dan spasi ganda diurus sendiri di `lib/widgets/code_editor.dart`. Keyboard buatan sendiri tidak perlu, karena simbol sudah ada di baris tombolnya. Baru dicoba dengan Gboard.
 - **Fokus aplikasi Android, web cuma landing page** (keputusan pemilik, 2026-12-24). Sebelumnya tiap fitur harus dibuat dan dites dua kali. Akibatnya pengguna iPhone dan laptop belum bisa memakai Kodelima sampai ada versi iOS. Kode web dibekukan, tidak dihapus.
 - **Buka tutup bab memakai widget sendiri** (`lib/widgets/unfold.dart`), bukan `ExpansionTile`. Bab dan pelajaran jadi bergerak sama, dan garis fokus serta bacaan pembaca layar tidak berubah. Status buka tutup tidak disimpan setelah aplikasi ditutup.
+
+## M5
+
+- **Satu tabel `lesson_activity` menggantikan `activity_days` dan `streak_freezes`** dari `CLAUDE.md` bagian 10 (opsi A, dipilih pemilik 2026-12-24). Isinya "pelajaran X dikerjakan tanggal Y, targetnya Z". Streak dan pelindungnya dihitung dari situ, jadi catatan dua HP yang sama-sama offline tinggal digabung.
+- **Mengulang pelajaran dihitung untuk streak dan target,** tanpa menambah XP. Pelajaran yang sama di hari yang sama dihitung sekali.
+- **Tanggal ikut jam HP.** Orang yang memajukan jam HP bisa mengakali streaknya sendiri. Dibiarkan, karena tidak ada yang dirugikan.
+- **Bolong dua hari memakai dua pelindung** kalau dua-duanya tersimpan.
+- **Data akun dibaca dulu, baru dikirim.** Kalau dua HP punya target berbeda untuk pelajaran dan hari yang sama, yang lebih kecil tidak tertimpa.
+- **Target yang belum terkirim tidak menahan tombol "Keluar".** Yang ditahan cuma pelajaran, karena target bisa dipilih lagi.

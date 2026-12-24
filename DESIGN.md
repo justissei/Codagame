@@ -66,6 +66,9 @@ Press ripple (`InkRipple`, not the Android sparkle), default route transitions a
 - Text fields: surface fill, radius 6, visible label, 1 px inkMuted border, 2 px action border while focused. Errors sit under the field in error colour and turn the border the same colour.
 - Sign-in (`lib/screens/auth_screen.dart`): full screen with a close button; one field and one full-width button per step (address, then code). While a request runs the button is disabled and its label says so. "Kirim ulang" shows the seconds left before it can be used.
 - Account panel (`lib/screens/settings_screen.dart`): title, one status sentence, then the sign-in button or a "Keluar" text button. Sync status is plain text, with no icon or colour.
+- Beranda header: name on the left, "5 hari · 30 XP" on the right (numbers semibold ink, units muted); it drops below the name at large text. A streak of 0 is left out. The first box has one muted goal line, "Target hari ini: 0 dari 1 pelajaran" or "Target hari ini tercapai".
+- Lesson summary (`lib/screens/lesson_done_screen.dart`): before the goal is met, "Pelajaran selesai!" with the goal line and "Pelajaran berikutnya" as the filled button. Once met, "Cukup untuk hari ini!" with the streak; "Balik ke beranda" becomes the filled button and "Satu lagi" the text button. A broken streak gets no message.
+- Goal panel (Pengaturan): title, question, a `SegmentedButton` 1 to 5 (radius 6, 1 px inkMuted border, picked part action/onAction, 40 high, 48 to the touch) and a muted note about streak freezes, called "pelindung streak" in the app.
 - `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. In the phone app the three sit side by side (`SwipeTabs`): they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward and auth screens are full screen.
 
 ## Rules
@@ -73,5 +76,5 @@ Press ripple (`InkRipple`, not the Android sparkle), default route transitions a
 - Three tile pigments plus ink on a screen, nothing else.
 - One focal point per screen; on Beranda it is the next lesson.
 - No eyebrow label above a heading.
-- The daily goal has a fixed capacity; when full the app says "cukup untuk hari ini" (M5).
+- The daily goal has a fixed capacity; when full the app says "cukup untuk hari ini".
 - No logo or mascot until the owner provides one; the name is set as text.

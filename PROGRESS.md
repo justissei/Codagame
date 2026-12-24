@@ -85,10 +85,26 @@ Yang dibetulkan dari cek emulator dan tiga kali review:
 
 Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang, dan huruf 1,3 kali lebih besar.
 
+## M5: Streak, target harian, hadiah, pengingat (berjalan, branch `m5-streak`)
+
+**Bagian 1, sudah:**
+- Streak harian di kanan atas Beranda, dan target harian 1 sampai 5 pelajaran di Pengaturan.
+- Begitu target tercapai, ringkasan pelajaran berubah jadi "Cukup untuk hari ini!". Tombol utamanya "Balik ke beranda"; yang masih mau lanjut bisa pilih "Satu lagi".
+- Pelindung streak: dapat satu tiap 7 hari aktif, paling banyak menyimpan 2, terpakai sendiri kalau bolong.
+- Mengulang pelajaran ikut dihitung untuk streak dan target.
+- Streak dan target ikut ke akun. Progres lama diisi dari tanggal selesainya.
+- Tulisan "Selesai" di Jalur sekarang hijau.
+
+**Belum:**
+- Cek bagian 1 di HP. Baru dilihat lewat gambar hasil tes (mode gelap, terang, dan huruf besar).
+- Bagian 2: kotak hadiah bab. Bagian 3: pengingat harian dan nama. Dua-duanya butuh persetujuan rancangan dulu.
+
+**Cara coba bagian 1:** ulang satu pelajaran dari Jalur sampai selesai. Muncul "Cukup untuk hari ini!", lalu Beranda menampilkan streak. Ganti target ke 2 di Pengaturan; Beranda jadi "1 dari 2 pelajaran". Dengan 3 pelajaran yang ada sekarang, target 4 dan 5 belum bisa tercapai sampai M7.
+
 ## Cara coba di HP
 
 1. Colok HP (USB debugging nyala), lalu `flutter run --dart-define-from-file=.env` di folder proyek.
-2. Di Beranda, ketuk "Lanjutkan pelajaran", kerjakan sampai "Pelajaran selesai!", lalu "Balik ke beranda". Ubin pertama terpasang dan XP jadi 10.
+2. Di Beranda, ketuk "Lanjutkan pelajaran", kerjakan sampai "Cukup untuk hari ini!", lalu "Balik ke beranda". Ubin pertama terpasang dan XP jadi 10.
 3. Tutup aplikasinya lalu buka lagi: progresnya masih ada.
 4. Pelajaran 2, soal terakhir: isi kotak kosong dengan mengetuk potongan. Coba salah dulu, lalu ketuk "Minta petunjuk".
 5. Pelajaran 3, soal kedua dari akhir: susun baris kodenya. Satu baris adalah pengecoh dan tidak dipakai.
