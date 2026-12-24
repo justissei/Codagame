@@ -26,7 +26,17 @@ class FakeBackend implements Backend {
   final Map<String, int> xp = {};
   final List<String> codesSentTo = [];
   final List<String> changesSentTo = [];
-  bool _oldConfirmed = false;
+  final Set<String> _confirmed = {};
+
+  /// The next email change request is handled, but its answer gets lost.
+  bool loseAnswer = false;
+
+  void _answer() {
+    if (!loseAnswer) return;
+    loseAnswer = false;
+    throw const BackendException(BackendError.offline);
+  }
+
   int saves = 0;
   int fetches = 0;
 
@@ -75,21 +85,24 @@ class FakeBackend implements Backend {
   Future<void> changeEmail(String newEmail) async {
     _network();
     changesSentTo.add(newEmail);
-    _oldConfirmed = false;
+    _confirmed.clear();
+    _answer();
   }
 
   @override
   Future<void> confirmEmailChange(String address, String code) async {
     _network();
     if (code != '123456') throw const BackendException(BackendError.wrongCode);
-    if (address == email) {
-      _oldConfirmed = true;
-    } else if (_oldConfirmed && address == changesSentTo.last) {
-      email = address;
-      _changes.add(null);
-    } else {
+    // Like the server: each code works once, in either order.
+    if ((address != email && address != changesSentTo.last) ||
+        !_confirmed.add(address)) {
       throw const BackendException(BackendError.wrongCode);
     }
+    if (_confirmed.length == 2) {
+      email = changesSentTo.last;
+      _changes.add(null);
+    }
+    _answer();
   }
 
   @override

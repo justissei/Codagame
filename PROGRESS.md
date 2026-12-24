@@ -138,7 +138,7 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Sudah:** halaman "Ganti email" di Pengaturan > Akun. Kode dari email lama diminta dulu, lalu kode dari email baru. Kalau aplikasinya tertutup di tengah jalan, langkahnya dilanjutkan. Baris "Nomor HP" bertulisan "Segera hadir".
 
-**Belum:** percobaan sungguhan dengan dua email, setelah pemilik mengatur Supabase (lihat "Butuh dari pemilik"). Belum direview.
+**Belum:** percobaan sungguhan dengan dua email, setelah pemilik mengatur Supabase (lihat "Butuh dari pemilik"). Kode sudah direview Opus: dua temuan penting (salah lapor berhasil setelah kirim ulang yang putus, dan sesi kedaluwarsa yang tidak diperbarui) sudah diperbaiki dan dites.
 
 **Cara coba:** Pengaturan > Akun > Ganti email. Isi email kedua, lalu ketik kode dari kedua kotak masuk.
 

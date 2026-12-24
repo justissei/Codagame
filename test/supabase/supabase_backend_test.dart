@@ -211,6 +211,29 @@ void main() {
       expect(requests, hasLength(3));
     });
 
+    test('an email change renews an expired token once', () async {
+      await backend.verifyCode('a@email.com', '123456');
+      requests.clear();
+      var refused = false;
+      answer = (request) async {
+        if (request.url.path.endsWith('/token')) return session();
+        if (refused) {
+          return json({
+            'id': 'A',
+            'aud': 'authenticated',
+            'email': 'a@email.com',
+            'app_metadata': <String, Object>{},
+            'user_metadata': <String, Object>{},
+            'created_at': '2026-01-01T00:00:00Z',
+          });
+        }
+        refused = true;
+        return json({'error_code': 'bad_jwt', 'msg': 'expired'}, 403);
+      };
+      await backend.changeEmail('b@email.com');
+      expect(requests, hasLength(3));
+    });
+
     test('progress is sent as rows that never replace older ones', () async {
       answer = (_) async => http.Response('', 201);
       await backend.saveProgress('A', [

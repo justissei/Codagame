@@ -64,7 +64,15 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
     );
   }
 
+  /// Without a live session no code can work; Akun offers to sign in again.
+  bool _sessionLost() {
+    final lost = !widget.account.signedIn || widget.account.sessionEnded;
+    if (lost) context.go('/settings/account');
+    return lost;
+  }
+
   Future<void> _send() async {
+    if (_sessionLost()) return;
     final to = readEmail(_email);
     if (to == null) return;
     if (to == _from) {
@@ -101,17 +109,21 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
   }
 
   Future<void> _confirm() async {
+    // An answer that came after the time limit already finished the change.
+    if (widget.account.email == _to) return _finish();
+    if (_sessionLost()) return;
     final code = readCode(_code);
     if (code == null) return;
     await request(() async {
-      if (_step == _Step.oldCode) {
-        await widget.account.confirmEmailChange(_from, code);
-        await savePendingOldConfirmed();
-        if (mounted) _askForCode(_Step.newCode);
-      } else {
-        await widget.account.confirmEmailChange(_to, code);
-        await _finish();
-      }
+      final old = _step == _Step.oldCode;
+      await widget.account.confirmEmailChange(old ? _from : _to, code);
+      // Only the account knows whether that was the last code: a resend whose
+      // answer got lost makes the server ask for both again.
+      if (widget.account.email == _to) return _finish();
+      old
+          ? await savePendingOldConfirmed()
+          : await savePendingEmailChange(_from, _to);
+      if (mounted) _askForCode(old ? _Step.newCode : _Step.oldCode);
     });
   }
 
@@ -137,17 +149,21 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
     return SettingsPage(
       title: 'Ganti email',
       children: [
-        Text(switch (_step) {
-          _Step.address =>
-            'Emailmu sekarang $_from. Kami kirim kode ke email lama dan ke '
-                'email baru. Progresmu tetap ikut.',
-          _Step.oldCode =>
-            'Langkah 1 dari 2. Buka email lamamu, $_from, lalu ketik kodenya '
-                'di sini. Kalau belum kelihatan, cek folder spam.',
-          _Step.newCode =>
-            'Langkah 2 dari 2. Sekarang buka email barumu, $_to, dan ketik '
-                'kode yang ada di sana.',
-        }, style: text.bodyMedium),
+        Semantics(
+          liveRegion: true,
+          child: Text(switch (_step) {
+            _Step.address =>
+              'Emailmu sekarang $_from. Kami kirim kode ke email lama dan ke '
+                  'email baru. Progresmu tetap ikut.',
+            _Step.oldCode =>
+              'Langkah 1 dari 2. Buka email lamamu, $_from, lalu ketik kodenya '
+                  'di sini. Kalau belum kelihatan, cek folder spam.',
+            _Step.newCode =>
+              'Langkah 2 dari 2. Sekarang buka email barumu, $_to, dan ketik '
+                  'kode yang ada di sana. Kalau belum kelihatan, cek folder '
+                  'spam.',
+          }, style: text.bodyMedium),
+        ),
         const SizedBox(height: 4),
         if (asking)
           TextField(

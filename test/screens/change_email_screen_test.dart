@@ -165,6 +165,53 @@ void main() {
     expect(find.text('baru@example.com'), findsOneWidget);
   });
 
+  testWidgets('a resend whose answer got lost never ends in a false success', (
+    tester,
+  ) async {
+    await start(tester);
+    await submit(tester, '123456', 'Lanjut');
+    await tester.pump(const Duration(seconds: 61));
+    backend.loseAnswer = true;
+    await tester.tap(find.text('Kirim ulang dua kode'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Kode dari email baru'), findsOneWidget);
+
+    // The server started over, so this is only the first of two codes.
+    await submit(tester, '123456', 'Ganti email');
+    expect(account.email, 'lama@example.com');
+    expect(find.text('Kode dari email lama'), findsOneWidget);
+    await submit(tester, '123456', 'Lanjut');
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountSettingsScreen), findsOneWidget);
+    expect(account.email, 'baru@example.com');
+  });
+
+  testWidgets('a last code whose answer came late is not refused', (
+    tester,
+  ) async {
+    await start(tester);
+    await submit(tester, '123456', 'Lanjut');
+    backend.loseAnswer = true;
+    await submit(tester, '123456', 'Ganti email');
+    expect(find.textContaining('Nggak ada internet'), findsOneWidget);
+    await submit(tester, '123456', 'Ganti email');
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountSettingsScreen), findsOneWidget);
+  });
+
+  testWidgets('a session that ends meanwhile leads back to Akun', (
+    tester,
+  ) async {
+    await signIn();
+    await open(tester, url: '/settings/email');
+    backend.endSession();
+    await submit(tester, 'baru@example.com', 'Kirim kode');
+    await tester.pumpAndSettle();
+    expect(find.text('Sesimu habis'), findsOneWidget);
+    expect(backend.changesSentTo, isEmpty);
+  });
+
   testWidgets('needs a live session', (tester) async {
     await signIn();
     await open(tester);

@@ -224,8 +224,13 @@ class SupabaseBackend implements Backend {
   Future<T> _renewing<T>(Future<T> Function() request) async {
     try {
       return await request();
-    } on PostgrestException catch (e) {
-      if (e.code != 'PGRST303') rethrow;
+    } on Exception catch (e) {
+      final expired = switch (e) {
+        PostgrestException(:final code) => code == 'PGRST303',
+        AuthException(:final code) => code == 'bad_jwt',
+        _ => false,
+      };
+      if (!expired) rethrow;
       await _client.auth.refreshSession();
       return request();
     }
