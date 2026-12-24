@@ -1,0 +1,11 @@
+# Tools, generated files and finished step-by-step plans: not part of the app.
+.claude/
+.vscode/
+.superpowers/
+build/
+android/
+web/icons/
+web/favicon.png
+assets/fonts/
+docs/superpowers/plans/
+pubspec.lock
