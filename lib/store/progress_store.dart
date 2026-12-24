@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../logic/reminder.dart' as reminders;
+import '../logic/rewards.dart';
 import '../logic/streak.dart';
 
 const _key = 'progress_v2';
@@ -20,6 +21,9 @@ String cleanName(String name) =>
 /// One finished lesson. [completedAt] is UTC.
 typedef LessonRecord = ({String lessonId, DateTime completedAt});
 
+/// A reward taken: a box opened or a double XP started. [at] is UTC.
+typedef EarnedReward = ({String id, DateTime at});
+
 typedef _Saved = ({DateTime at, bool sent});
 typedef _Activity =
     Map<(DateTime day, String lessonId), ({int goal, bool sent})>;
@@ -31,7 +35,7 @@ typedef _Data = ({
   _Activity activity,
   int goal,
   bool goalSent,
-  Map<String, bool> boxes,
+  Map<String, _Saved> rewards,
   String? editorTheme,
   String name,
   bool nameSent,
@@ -39,7 +43,7 @@ typedef _Data = ({
   int best,
 });
 
-/// Finished lessons, the days they were done, the opened reward boxes and the
+/// Finished lessons, the days they were done, the rewards taken and the
 /// learner's settings on this device, and which of it the account does not have
 /// yet. The screens read from here, never from the network.
 class ProgressStore extends ChangeNotifier {
@@ -49,7 +53,7 @@ class ProgressStore extends ChangeNotifier {
       _activity = data?.activity ?? {},
       _goal = data?.goal ?? 1,
       _goalSent = data?.goalSent ?? true,
-      _boxes = data?.boxes ?? {},
+      _rewards = data?.rewards ?? {},
       _editorTheme = data?.editorTheme,
       _name = data?.name ?? '',
       _nameSent = data?.nameSent ?? true,
@@ -111,7 +115,7 @@ class ProgressStore extends ChangeNotifier {
           },
           goal: 1,
           goalSent: true,
-          boxes: {},
+          rewards: {},
           editorTheme: null,
           name: '',
           nameSent: true,
@@ -132,7 +136,7 @@ class ProgressStore extends ChangeNotifier {
           activity: Map.fromEntries(activity.map(_parseActivity)),
           goal: goal,
           goalSent: goalSent,
-          boxes: _parseBoxes(json['boxes']),
+          rewards: _parseRewards(json['boxes'], lessons),
           editorTheme: switch (json['editorTheme']) {
             final String? theme => theme,
             _ => throw const FormatException('bad editor theme'),
@@ -173,13 +177,34 @@ class ProgressStore extends ChangeNotifier {
   };
 
   /// Missing in files from before there were reward boxes.
-  static Map<String, bool> _parseBoxes(Object? json) => switch (json) {
+  static Map<String, _Saved> _parseRewards(
+    Object? json,
+    Map<String, _Saved> lessons,
+  ) => switch (json) {
     null => {},
-    final Map<String, Object?> boxes => {
-      for (final MapEntry(:key, :value) in boxes.entries)
-        key: value is bool ? value : throw FormatException('bad box "$key"'),
+    final Map<String, Object?> rewards => {
+      for (final MapEntry(:key, :value) in rewards.entries)
+        key: switch (value) {
+          {'at': final String at, 'sent': final bool sent} => (
+            at: DateTime.parse(at).toUtc(),
+            sent: sent,
+          ),
+          // Saved before boxes had a time: the chapter's last lesson tells it,
+          // until the account does.
+          final bool sent => (
+            at: lessons.entries
+                .where((l) => l.key.startsWith('$key/'))
+                .map((l) => l.value.at)
+                .fold(
+                  DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+                  (a, b) => b.isAfter(a) ? b : a,
+                ),
+            sent: sent,
+          ),
+          _ => throw FormatException('bad reward "$key"'),
+        },
     },
-    _ => throw const FormatException('bad boxes'),
+    _ => throw const FormatException('bad rewards'),
   };
 
   final SharedPreferences _prefs;
@@ -189,14 +214,14 @@ class ProgressStore extends ChangeNotifier {
   int _goal;
   bool _goalSent;
 
-  /// Chapter ids of the opened boxes, and whether the account has them.
-  final Map<String, bool> _boxes;
+  /// Opened boxes by chapter id, and started double XP by its own id.
+  final Map<String, _Saved> _rewards;
   String? _editorTheme;
   String _name;
   bool _nameSent;
   int? _reminder;
 
-  /// The longest streak before the last [mergeActivity].
+  /// The longest streak before the account's days or rewards last came in.
   int _best;
   String? _owner;
 
@@ -206,6 +231,9 @@ class ProgressStore extends ChangeNotifier {
   Set<String> get done => Set.unmodifiable(_lessons.keys);
 
   bool isDone(String lessonId) => _lessons.containsKey(lessonId);
+
+  /// When the lesson was first finished, in UTC.
+  DateTime? finishedAt(String lessonId) => _lessons[lessonId]?.at;
 
   List<LessonRecord> get unsent => [
     for (final MapEntry(:key, :value) in _lessons.entries)
@@ -223,6 +251,8 @@ class ProgressStore extends ChangeNotifier {
   /// The goal the account does not have yet; null when it does.
   int? get unsentGoal => _goalSent ? null : _goal;
 
+  DateTime get now => _now();
+
   DateTime get _today => dayOf(_now());
 
   /// Different lessons done today, repeats included.
@@ -238,10 +268,20 @@ class ProgressStore extends ChangeNotifier {
       (day: day, lessonId: id, goal: value.goal),
   ];
 
-  Streak get streak => streakOf(_days, _today);
+  Iterable<DateTime> get _boxDays => [
+    for (final id in openedBoxes) dayOf(_rewards[id]!.at),
+  ];
+
+  Streak get streak => streakOf(_days, _today, _boxDays);
 
   /// The longest streak ever, which never goes down on this device.
-  int get bestStreak => max(_best, bestStreakOf(_days, _today));
+  int get bestStreak =>
+      max(_best, streakRecordDays(_days, _today, _boxDays).length);
+
+  /// The day the longest streak first became [days]; null when the days known
+  /// here don't add up to it.
+  DateTime? streakReachedOn(int days) =>
+      streakRecordDays(_days, _today, _boxDays).elementAtOrNull(days - 1);
 
   /// Rebuilds what depends on the date; the app may stay open past midnight.
   void refreshDay() => notifyListeners();
@@ -355,24 +395,38 @@ class ProgressStore extends ChangeNotifier {
   }
 
   /// Chapters whose reward box was opened.
-  Set<String> get openedBoxes => Set.unmodifiable(_boxes.keys);
+  Set<String> get openedBoxes => {
+    for (final id in _rewards.keys)
+      if (Reward.of(id) != null) id,
+  };
 
-  List<String> get unsentBoxes => [
-    for (final MapEntry(:key, :value) in _boxes.entries)
-      if (!value) key,
+  /// When the reward was taken, in UTC; null when it was not.
+  DateTime? rewardAt(String id) => _rewards[id]?.at;
+
+  List<EarnedReward> get unsentRewards => [
+    for (final MapEntry(:key, :value) in _rewards.entries)
+      if (!value.sent) (id: key, at: value.at),
   ];
 
-  Future<void> openBox(String chapterId) async {
-    if (_boxes.containsKey(chapterId)) return;
-    _boxes[chapterId] = false;
+  /// Opens a box or starts a double XP, once.
+  Future<void> claim(String rewardId) async {
+    if (_rewards.containsKey(rewardId)) return;
+    _rewards[rewardId] = (at: _now().toUtc(), sent: false);
     await _changed();
   }
 
-  /// Takes over what the account has, which includes what was just sent.
-  Future<void> mergeBoxes(Iterable<String> chapterIds) async {
-    final news = chapterIds.where((id) => _boxes[id] != true).toList();
+  /// Takes over what the account has, which includes what was just sent. Its
+  /// time wins, so that every device counts the same.
+  Future<void> mergeRewards(Iterable<EarnedReward> rows) async {
+    final news = {
+      for (final row in rows)
+        if (_rewards[row.id] != (at: row.at, sent: true))
+          row.id: (at: row.at, sent: true),
+    };
     if (news.isEmpty) return;
-    _boxes.addAll({for (final id in news) id: true});
+    // Another opening day moves the freezes, like in [mergeActivity].
+    _best = bestStreak;
+    _rewards.addAll(news);
     await _changed();
   }
 
@@ -433,7 +487,7 @@ class ProgressStore extends ChangeNotifier {
     _activity.clear();
     _goal = 1;
     _goalSent = true;
-    _boxes.clear();
+    _rewards.clear();
     _editorTheme = null;
     _name = '';
     _nameSent = true;
@@ -471,7 +525,10 @@ class ProgressStore extends ChangeNotifier {
       ],
       'goal': _goal,
       'goalSent': _goalSent,
-      'boxes': _boxes,
+      'boxes': {
+        for (final MapEntry(:key, :value) in _rewards.entries)
+          key: {'at': value.at.toIso8601String(), 'sent': value.sent},
+      },
       'editorTheme': _editorTheme,
       'name': _name,
       'nameSent': _nameSent,

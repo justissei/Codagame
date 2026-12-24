@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../logic/reminder.dart';
 import '../logic/rewards.dart';
 import '../logic/streak.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
 import '../widgets/reward_box.dart';
+import 'home_logic.dart';
 
-/// Hadiah: the streak stickers and every chapter's reward box.
-class RewardsScreen extends StatelessWidget {
+/// Hadiah: the streak stickers with their double XP, and every chapter's
+/// reward box.
+class RewardsScreen extends StatefulWidget {
   const RewardsScreen({
     super.key,
     required this.course,
@@ -18,6 +23,56 @@ class RewardsScreen extends StatelessWidget {
 
   final Course course;
   final ProgressStore progress;
+
+  @override
+  State<RewardsScreen> createState() => _RewardsScreenState();
+}
+
+class _RewardsScreenState extends State<RewardsScreen> {
+  Course get course => widget.course;
+  ProgressStore get progress => widget.progress;
+  Timer? _boostEnd;
+
+  @override
+  void dispose() {
+    _boostEnd?.cancel();
+    super.dispose();
+  }
+
+  bool get _running =>
+      StreakSticker.values.any((s) => s.runsUntil(progress) != null);
+
+  Future<void> _start(StreakSticker s) async {
+    final nothingNew = nextLesson(course, progress.done) == null;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text('Mulai ${s.boostName}?'),
+        content: Text(
+          'Waktunya langsung jalan dan tidak bisa dijeda. Pelajaran baru yang '
+          'selesai sebelum waktunya habis dapat XP dua kali lipat.'
+          '${nothingNew ? ' Semua pelajaran sudah kamu selesaikan, jadi '
+                    'sekarang belum ada yang bisa didobelkan.' : ''}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Nanti saja'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Mulai'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || !(sure ?? false)) return;
+    // It may have expired, or been started on another phone, meanwhile.
+    s.lastDay(progress) != null && !_running
+        ? await progress.claim(s.boostId)
+        : setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -39,6 +94,12 @@ class RewardsScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final (:days, :freezes) = progress.streak;
     final best = progress.bestStreak;
+    _boostEnd?.cancel();
+    for (final s in StreakSticker.values) {
+      if (s.runsUntil(progress) case final end?) {
+        _boostEnd = Timer(end.difference(progress.now), () => setState(() {}));
+      }
+    }
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
@@ -58,9 +119,15 @@ class RewardsScreen extends StatelessWidget {
               _Row(
                 title: s.stickerName,
                 note: best >= s.days
-                    ? 'Sudah didapat'
-                    : '${s.days - days} hari lagi',
+                    ? _boostNote(s)
+                    : '${s.days - days} hari lagi, isinya ${s.boostName}',
                 sticker: best >= s.days ? StreakStickerPainter(s, p) : null,
+                action: s.lastDay(progress) == null
+                    ? null
+                    : FilledButton(
+                        onPressed: _running ? null : () => _start(s),
+                        child: const Text('Mulai XP dobel'),
+                      ),
               ),
           ],
           footer: 'Pelindung streak: $freezes dari $maxFreezes',
@@ -68,11 +135,28 @@ class RewardsScreen extends StatelessWidget {
         const SizedBox(height: 12),
         _Group(
           title: 'Kotak bab',
-          note: 'Tiap kotak berisi satu tema editor dan satu stiker.',
+          note:
+              'Tiap kotak berisi satu tema editor, satu stiker, dan satu '
+              'pelindung streak.',
           rows: [for (final c in course.chapters) _box(context, c, p)],
         ),
       ],
     );
+  }
+
+  String _boostNote(StreakSticker s) {
+    if (s.runsUntil(progress)?.toLocal() case final end?) {
+      return 'XP dobel jalan sampai ${clock(end.hour * 60 + end.minute)}';
+    }
+    return switch (s
+        .lastDay(progress)
+        ?.difference(dayOf(progress.now))
+        .inDays) {
+      null => 'Sudah didapat',
+      0 => '${s.boostName}, berlaku sampai hari ini',
+      1 => '${s.boostName}, berlaku sampai besok',
+      final left => '${s.boostName}, berlaku $left hari lagi',
+    };
   }
 
   Widget _box(BuildContext context, Chapter chapter, Palette p) {
@@ -158,6 +242,7 @@ class _Row extends StatelessWidget {
     required this.title,
     required this.note,
     required this.sticker,
+    this.action,
     this.highlight = false,
     this.onTap,
   });
@@ -167,6 +252,9 @@ class _Row extends StatelessWidget {
 
   /// Null shows an empty tile.
   final CustomPainter? sticker;
+
+  /// Goes under the note, where large text leaves it room.
+  final Widget? action;
   final bool highlight;
   final VoidCallback? onTap;
 
@@ -191,7 +279,17 @@ class _Row extends StatelessWidget {
               ),
             ),
       title: Text(title, style: text.bodyMedium),
-      subtitle: Text(note, style: text.bodySmall),
+      subtitle: action == null
+          ? Text(note, style: text.bodySmall)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(note, style: text.bodySmall),
+                const SizedBox(height: 8),
+                action!,
+                const SizedBox(height: 4),
+              ],
+            ),
       trailing: onTap == null
           ? null
           : Icon(Icons.chevron_right, color: p.inkMuted),

@@ -188,21 +188,26 @@ class SupabaseBackend implements Backend {
   });
 
   @override
-  Future<void> saveBoxes(String userId, List<String> chapterIds) =>
+  Future<void> saveRewards(String userId, List<EarnedReward> rows) =>
       _call(() async {
         await _ensureProfile(userId);
         await _client.from('rewards').upsert([
-          for (final id in chapterIds) {'user_id': userId, 'reward_id': id},
+          for (final row in rows)
+            {
+              'user_id': userId,
+              'reward_id': row.id,
+              'earned_at': row.at.toIso8601String(),
+            },
         ], ignoreDuplicates: true);
       });
 
   @override
-  Future<List<String>> fetchBoxes(String userId) => _call(() async {
+  Future<List<EarnedReward>> fetchRewards(String userId) => _call(() async {
     final rows = await _client
         .from('rewards')
-        .select('reward_id')
+        .select('reward_id, earned_at')
         .eq('user_id', userId);
-    return rows.map(parseBoxRow).toList();
+    return rows.map(parseRewardRow).toList();
   });
 
   Future<void> _ensureProfile(String userId) =>
@@ -267,8 +272,11 @@ Profile parseProfileRow(Map<String, Object?> row) => switch (row) {
 };
 
 @visibleForTesting
-String parseBoxRow(Map<String, Object?> row) => switch (row) {
-  {'reward_id': final String id} => id,
+EarnedReward parseRewardRow(Map<String, Object?> row) => switch (row) {
+  {'reward_id': final String id, 'earned_at': final String at} => (
+    id: id,
+    at: DateTime.parse(at).toUtc(),
+  ),
   _ => throw const FormatException('bad rewards row'),
 };
 

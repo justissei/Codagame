@@ -68,7 +68,7 @@ void main() {
       expect(find.text('nama@example.com'), findsOneWidget);
       await progress.setGoal(3);
       await progress.setReminder(19 * 60);
-      await progress.openBox('html-basics');
+      await progress.claim('html-basics');
       await progress.setEditorTheme('html-basics');
       await theme.choose(ThemeMode.dark);
       await tester.pumpAndSettle();
@@ -159,7 +159,7 @@ void main() {
     testWidgets('$url fits a small screen with large text', (tester) async {
       await open(tester, url, size: const Size(320, 480), textScale: 1.5);
       await progress.setReminder(19 * 60);
-      await progress.openBox('html-basics');
+      await progress.claim('html-basics');
       await finishOffline(tester);
       expect(tester.takeException(), isNull);
     });

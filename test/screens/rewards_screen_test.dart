@@ -42,9 +42,9 @@ void main() {
   testWidgets('without a streak it says how to start one', (tester) async {
     await open(tester, await testStore());
     expect(find.textContaining('Belum ada streak.'), findsOneWidget);
-    expect(find.text('7 hari lagi'), findsOneWidget);
-    expect(find.text('30 hari lagi'), findsOneWidget);
-    expect(find.text('100 hari lagi'), findsOneWidget);
+    expect(find.text('7 hari lagi, isinya XP dobel 30 menit'), findsOneWidget);
+    expect(find.text('30 hari lagi, isinya XP dobel 1 jam'), findsOneWidget);
+    expect(find.text('100 hari lagi, isinya XP dobel 2 jam'), findsOneWidget);
     expect(find.text('Pelindung streak: 0 dari 2'), findsOneWidget);
   });
 
@@ -52,13 +52,16 @@ void main() {
     final from = DateTime(2026, 1, 1);
     await open(tester, await _studied(from, 6, DateTime(2026, 1, 6, 13)));
     expect(find.text('6 hari berturut-turut'), findsOneWidget);
-    expect(find.text('1 hari lagi'), findsOneWidget);
+    expect(find.textContaining('1 hari lagi'), findsOneWidget);
     expect(find.text('Sudah didapat'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await open(tester, await _studied(from, 7, DateTime(2026, 1, 7, 13)));
-    expect(find.text('Sudah didapat'), findsOneWidget);
-    expect(find.text('23 hari lagi'), findsOneWidget);
+    expect(
+      find.text('XP dobel 30 menit, berlaku sampai besok'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('23 hari lagi'), findsOneWidget);
     expect(find.text('Pelindung streak: 1 dari 2'), findsOneWidget);
   });
 
@@ -69,7 +72,7 @@ void main() {
     );
     expect(find.textContaining('Belum ada streak.'), findsOneWidget);
     expect(find.text('Sudah didapat'), findsOneWidget);
-    expect(find.text('30 hari lagi'), findsOneWidget);
+    expect(find.text('30 hari lagi, isinya XP dobel 1 jam'), findsOneWidget);
   });
 
   testWidgets('100 days earn all three stickers, in dark mode too', (
@@ -82,7 +85,7 @@ void main() {
       mode: ThemeMode.dark,
     );
     expect(find.text('Sudah didapat'), findsNWidgets(2));
-    expect(find.text('1 hari lagi'), findsOneWidget);
+    expect(find.textContaining('1 hari lagi'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await open(
@@ -90,8 +93,105 @@ void main() {
       await _studied(from, 100, DateTime(2026, 4, 10, 13)),
       mode: ThemeMode.dark,
     );
-    expect(find.text('Sudah didapat'), findsNWidgets(3));
+    expect(find.text('Sudah didapat'), findsNWidgets(2));
+    expect(find.text('XP dobel 2 jam, berlaku 7 hari lagi'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('double XP', () {
+    late ProgressStore progress;
+    var now = DateTime(2026);
+    final startButton = find.widgetWithText(FilledButton, 'Mulai XP dobel');
+
+    /// The sticker for a week was earned on 7 January.
+    Future<void> openWeek(
+      WidgetTester tester, {
+      int days = 7,
+      DateTime? at,
+      Size size = const Size(390, 844),
+      double textScale = 1,
+    }) async {
+      SharedPreferences.setMockInitialValues({});
+      progress = await ProgressStore.load(now: () => now);
+      for (var i = 1; i <= days; i++) {
+        now = DateTime(2026, 1, i, 12);
+        await progress.markDone(_ids.first);
+      }
+      now = at ?? DateTime(2026, 1, 8, 14);
+      await open(tester, progress, size: size, textScale: textScale);
+    }
+
+    testWidgets('starts only after confirming, and shows when it ends', (
+      tester,
+    ) async {
+      await openWeek(tester);
+      expect(
+        find.text('XP dobel 30 menit, berlaku sampai hari ini'),
+        findsOneWidget,
+      );
+      await tester.tap(startButton);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('tidak bisa dijeda'), findsOneWidget);
+      expect(find.textContaining('sudah kamu selesaikan'), findsNothing);
+      await tester.tap(find.text('Nanti saja'));
+      await tester.pumpAndSettle();
+      expect(progress.rewardAt('xp-week'), isNull);
+
+      await tester.tap(startButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mulai'));
+      await tester.pumpAndSettle();
+      expect(progress.rewardAt('xp-week'), now.toUtc());
+      expect(find.text('XP dobel jalan sampai 14.30'), findsOneWidget);
+      expect(startButton, findsNothing);
+
+      // The row changes by itself when the time is up.
+      now = DateTime(2026, 1, 8, 14, 30);
+      await tester.pump(const Duration(minutes: 30));
+      expect(find.text('Sudah didapat'), findsOneWidget);
+    });
+
+    testWidgets('is not started when it expired behind the question', (
+      tester,
+    ) async {
+      await openWeek(tester, at: DateTime(2026, 1, 8, 23, 59));
+      await tester.tap(startButton);
+      await tester.pumpAndSettle();
+      now = DateTime(2026, 1, 9);
+      await tester.tap(find.text('Mulai'));
+      await tester.pumpAndSettle();
+      expect(progress.rewardAt('xp-week'), isNull);
+      expect(find.text('Sudah didapat'), findsOneWidget);
+    });
+
+    testWidgets('one at a time', (tester) async {
+      await openWeek(tester, days: 30, at: DateTime(2026, 1, 30, 14));
+      await progress.mergeRewards([(id: 'xp-week', at: now.toUtc())]);
+      await tester.pumpAndSettle();
+      expect(find.text('XP dobel jalan sampai 14.30'), findsOneWidget);
+      expect(tester.widget<FilledButton>(startButton).onPressed, isNull);
+    });
+
+    testWidgets('says so when no lesson is left to double', (tester) async {
+      await openWeek(tester);
+      for (final id in _ids) {
+        await progress.markDone(id);
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(startButton);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('sudah kamu selesaikan'), findsOneWidget);
+    });
+
+    testWidgets('fits a small screen with large text', (tester) async {
+      await openWeek(tester, size: const Size(320, 640), textScale: 1.5);
+      await tester.ensureVisible(startButton);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(startButton).height, greaterThanOrEqualTo(44));
+      await tester.tap(startButton);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('screen readers hear the freezes after the stickers', (
@@ -120,7 +220,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('Siap dibuka'), findsOneWidget);
-    await progress.openBox('html-basics');
+    await progress.claim('html-basics');
     await tester.pumpAndSettle();
     expect(find.text('Sudah dibuka'), findsOneWidget);
   });

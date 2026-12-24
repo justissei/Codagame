@@ -247,34 +247,88 @@ void main() {
   group('reward boxes', () {
     test('opened boxes and the editor theme survive a restart', () async {
       final store = await _load();
-      await store.openBox('html-basics');
+      await store.claim('html-basics');
       await store.setEditorTheme('html-basics');
       final again = await _restart();
       expect(again.openedBoxes, {'html-basics'});
-      expect(again.unsentBoxes, ['html-basics']);
+      expect(again.unsentRewards, [(id: 'html-basics', at: _t1)]);
       expect(again.editorTheme, 'html-basics');
     });
 
     test('merging marks what the account has as sent', () async {
       final store = await _load();
-      await store.openBox('html-basics');
-      await store.mergeBoxes(['html-basics', 'css-basics']);
+      await store.claim('html-basics');
+      await store.mergeRewards([
+        (id: 'html-basics', at: _t2),
+        (id: 'css-basics', at: _t2),
+      ]);
+      expect(store.rewardAt('html-basics'), _t2, reason: 'the account wins');
       expect(store.openedBoxes, {'html-basics', 'css-basics'});
-      expect(store.unsentBoxes, isEmpty);
+      expect(store.unsentRewards, isEmpty);
       var calls = 0;
       store.addListener(() => calls++);
-      await store.mergeBoxes(['css-basics']);
-      await store.openBox('css-basics');
+      await store.mergeRewards([(id: 'css-basics', at: _t2)]);
+      await store.claim('css-basics');
       expect(calls, 0);
-      expect(store.unsentBoxes, isEmpty);
+      expect(store.unsentRewards, isEmpty);
+    });
+
+    test('the saved reward has its time', () async {
+      await (await _load()).claim('html-basics');
+      final prefs = await SharedPreferences.getInstance();
+      final saved = jsonDecode(prefs.getString('progress_v2')!) as Map;
+      expect(saved['boxes'], {
+        'html-basics': {'at': '2026-01-01T08:00:00.000Z', 'sent': false},
+      });
+    });
+
+    test('a box from before times gets that of the last lesson', () async {
+      SharedPreferences.setMockInitialValues({
+        'progress_v2':
+            '{"owner":null,"lessons":{'
+            '"html-basics/01":{"at":"2026-01-02T08:00:00Z","sent":true},'
+            '"html-basics/02":{"at":"2026-01-01T08:00:00Z","sent":true},'
+            '"css-basics/01":{"at":"2026-01-05T08:00:00Z","sent":true}},'
+            '"activity":[],"goal":1,"goalSent":true,'
+            '"boxes":{"html-basics":false,"js-basics":true}}',
+      });
+      final store = await _load();
+      expect(store.unsentRewards, [(id: 'html-basics', at: _t2)]);
+      expect(store.openedBoxes, {'html-basics', 'js-basics'});
+    });
+
+    test('a double XP is no box and brings no freeze; a box does', () async {
+      final store = await _load();
+      await store.claim('xp-week');
+      expect(store.openedBoxes, isEmpty);
+      expect(store.streak.freezes, 0);
+      await store.claim('html-basics');
+      expect(store.streak.freezes, 1);
+    });
+
+    test('a box that syncs with a later day never shortens the best '
+        'streak', () async {
+      var now = DateTime(2026, 1, 1, 12);
+      final store = await ProgressStore.load(now: () => now);
+      await store.claim('html-basics');
+      for (final day in [1, 2, 3, 5]) {
+        now = DateTime(2026, 1, day, 12);
+        await store.markDone('a/01');
+      }
+      expect(store.bestStreak, 4);
+      await store.mergeRewards([(id: 'html-basics', at: now.toUtc())]);
+      expect(store.streak.days, 1);
+      expect(store.bestStreak, 4);
+      expect(store.streakReachedOn(4), isNull);
+      expect(store.streakReachedOn(3), DateTime.utc(2026, 1, 3));
     });
 
     test('a guest takes them along; another account starts without', () async {
       final store = await _load();
-      await store.openBox('html-basics');
+      await store.claim('html-basics');
       await store.setEditorTheme('html-basics');
       await store.adopt('A');
-      expect(store.unsentBoxes, ['html-basics']);
+      expect(store.unsentRewards, [(id: 'html-basics', at: _t1)]);
       expect(store.editorTheme, 'html-basics');
       await store.adopt('B');
       expect(store.openedBoxes, isEmpty);

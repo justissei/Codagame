@@ -30,19 +30,29 @@ DateTime parseDay(String text) {
 bool isGoal(int goal) => goal >= 1 && goal <= 20;
 
 /// Works out the streak up to [today]. [activity] holds a lesson at most once
-/// per day.
-Streak streakOf(Iterable<Activity> activity, DateTime today) {
-  final (:days, :freezes, best: _) = _walk(activity, today);
+/// per day; each of [boxDays], the days a reward box was opened, adds a freeze
+/// from that day on.
+Streak streakOf(
+  Iterable<Activity> activity,
+  DateTime today, [
+  Iterable<DateTime> boxDays = const [],
+]) {
+  final (:days, :freezes, reached: _) = _walk(activity, today, boxDays);
   return (days: days, freezes: freezes);
 }
 
-/// The longest streak ever reached up to [today].
-int bestStreakOf(Iterable<Activity> activity, DateTime today) =>
-    _walk(activity, today).best;
+/// The day on which the longest streak so far first became 1, 2, 3 and so on,
+/// up to [today]. As long as the longest streak ever.
+List<DateTime> streakRecordDays(
+  Iterable<Activity> activity,
+  DateTime today, [
+  Iterable<DateTime> boxDays = const [],
+]) => _walk(activity, today, boxDays).reached;
 
-({int days, int freezes, int best}) _walk(
+({int days, int freezes, List<DateTime> reached}) _walk(
   Iterable<Activity> activity,
   DateTime today,
+  Iterable<DateTime> boxDays,
 ) {
   final perDay = <DateTime, ({int done, int goal})>{};
   for (final a in activity) {
@@ -54,26 +64,35 @@ int bestStreakOf(Iterable<Activity> activity, DateTime today) =>
       goal: d == null || a.goal < d.goal ? a.goal : d.goal,
     );
   }
-  if (perDay.isEmpty) return (days: 0, freezes: 0, best: 0);
 
-  var days = 0, freezes = 0, towardsFreeze = 0, best = 0;
-  var day = perDay.keys.reduce((a, b) => a.isBefore(b) ? a : b);
+  final reached = <DateTime>[];
+  var days = 0, freezes = 0, towardsFreeze = 0, fromBoxes = 0;
+  var day = perDay.keys.fold(today, (a, b) => a.isBefore(b) ? a : b);
+  // A box's freeze waits while the storage is full.
+  void takeFromBoxes() {
+    final opened = boxDays.where((d) => !d.isAfter(day)).length;
+    while (freezes < maxFreezes && fromBoxes < opened) {
+      freezes++;
+      fromBoxes++;
+    }
+  }
+
   for (; !day.isAfter(today); day = day.add(const Duration(days: 1))) {
     final d = perDay[day];
     if (d != null && d.done >= d.goal) {
       days++;
-      if (days > best) best = days;
+      if (days > reached.length) reached.add(day);
       if (++towardsFreeze == activeDaysPerFreeze) {
         towardsFreeze = 0;
         if (freezes < maxFreezes) freezes++;
       }
     } else if (day == today || days == 0) {
       // Today can still be finished, and there is no streak to save.
-    } else if (freezes > 0) {
-      freezes--;
     } else {
-      days = 0;
+      takeFromBoxes();
+      freezes > 0 ? freezes-- : days = 0;
     }
+    takeFromBoxes();
   }
-  return (days: days, freezes: freezes, best: best);
+  return (days: days, freezes: freezes, reached: reached);
 }

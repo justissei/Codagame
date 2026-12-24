@@ -62,7 +62,7 @@ abstract interface class Backend {
   /// Null when nothing was saved for this account yet.
   Future<Profile?> fetchProfile(String userId);
 
-  /// Opened reward boxes, by chapter id.
-  Future<void> saveBoxes(String userId, List<String> chapterIds);
-  Future<List<String>> fetchBoxes(String userId);
+  /// Keeps the time of a reward the account already has.
+  Future<void> saveRewards(String userId, List<EarnedReward> rows);
+  Future<List<EarnedReward>> fetchRewards(String userId);
 }

@@ -311,14 +311,24 @@ void main() {
   });
 
   group('reward boxes', () {
-    test('two devices end up with the same boxes', () async {
-      await start(server: FakeBackend()..boxes['A'] = {'css-basics'});
-      await progress.openBox('html-basics');
+    test('two devices end up with the same rewards and times', () async {
+      final earlier = DateTime.utc(2025, 12, 31);
+      await start(
+        server: FakeBackend()
+          ..rewards['A'] = {'css-basics': earlier, 'xp-week': earlier},
+      );
+      await progress.claim('xp-week');
+      await progress.claim('html-basics');
       await signIn('A');
       await account.sync();
-      expect(backend.boxes['A'], {'css-basics', 'html-basics'});
+      expect(backend.rewards['A'], {
+        'css-basics': earlier,
+        'xp-week': earlier,
+        'html-basics': _t,
+      });
+      expect(progress.rewardAt('xp-week'), earlier);
       expect(progress.openedBoxes, {'css-basics', 'html-basics'});
-      expect(progress.unsentBoxes, isEmpty);
+      expect(progress.unsentRewards, isEmpty);
     });
 
     test('an unsent box does not hold back signing out', () async {
@@ -326,7 +336,7 @@ void main() {
       await signIn('A');
       await account.sync();
       backend.failWith = BackendError.offline;
-      await progress.openBox('html-basics');
+      await progress.claim('html-basics');
       await pumpEventQueue();
       expect(await account.signOut(), isTrue);
       expect(progress.openedBoxes, isEmpty);
@@ -337,17 +347,17 @@ void main() {
       await start();
       await signIn('A');
       await account.sync();
-      final hold = backend.holdBoxes = Completer();
-      await progress.openBox('html-basics');
+      final hold = backend.holdRewards = Completer();
+      await progress.claim('html-basics');
       await pumpEventQueue();
       backend.endSession();
       await signIn('B');
-      backend.holdBoxes = null;
+      backend.holdRewards = null;
       hold.complete();
       await pumpEventQueue();
       expect(progress.owner, 'B');
       expect(progress.openedBoxes, isEmpty);
-      expect(backend.boxes['B'], isNull);
+      expect(backend.rewards['B'], isNull);
     });
   });
 

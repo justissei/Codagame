@@ -1,7 +1,9 @@
 import 'package:kodelima/screens/lesson_done_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kodelima/store/progress_store.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fixtures.dart';
 
@@ -109,6 +111,29 @@ void main() {
     expect(find.textContaining('XP-mu tetap'), findsOneWidget);
     await tapText(tester, 'Balik ke beranda');
     expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('the day a sticker is earned tells of its double XP, and '
+      'a lesson in that time earns twice', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    var now = DateTime(2026, 1, 1, 12);
+    final store = await ProgressStore.load(now: () => now);
+    for (var i = 1; i <= 6; i++) {
+      now = DateTime(2026, 1, i, 12);
+      await store.markDone('a/01-one');
+    }
+    final news = find.textContaining('Stiker "Seminggu" didapat.');
+    now = DateTime(2026, 1, 7, 12);
+    await pumpApp(tester, '/lesson/a/01-one', progress: store);
+    await finishLesson(tester);
+    expect(news, findsOneWidget);
+
+    await store.claim('xp-week');
+    await tester.pumpAndSettle();
+    expect(news, findsNothing);
+    await tapText(tester, 'Satu lagi');
+    await finishLesson(tester);
+    expect(find.text('+20 XP, dobel'), findsOneWidget);
   });
 
   testWidgets('close without history goes home', (tester) async {

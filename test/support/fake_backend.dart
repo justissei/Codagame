@@ -22,7 +22,7 @@ class FakeBackend implements Backend {
   final Map<String, Map<(DateTime, String), int>> activity = {};
   final Map<String, int> goals = {};
   final Map<String, String> names = {};
-  final Map<String, Set<String>> boxes = {};
+  final Map<String, Map<String, DateTime>> rewards = {};
   final Map<String, int> xp = {};
   final List<String> codesSentTo = [];
   final List<String> changesSentTo = [];
@@ -50,7 +50,7 @@ class FakeBackend implements Backend {
   Completer<void>? holdActivity;
   Completer<void>? holdGoal;
   Completer<void>? holdName;
-  Completer<void>? holdBoxes;
+  Completer<void>? holdRewards;
 
   final _changes = StreamController<void>.broadcast();
 
@@ -178,15 +178,20 @@ class FakeBackend implements Backend {
   }
 
   @override
-  Future<void> saveBoxes(String userId, List<String> chapterIds) async {
-    await holdBoxes?.future;
+  Future<void> saveRewards(String userId, List<EarnedReward> rows) async {
+    await holdRewards?.future;
     _network();
-    boxes.putIfAbsent(userId, () => {}).addAll(chapterIds);
+    for (final row in rows) {
+      rewards.putIfAbsent(userId, () => {}).putIfAbsent(row.id, () => row.at);
+    }
   }
 
   @override
-  Future<List<String>> fetchBoxes(String userId) async {
+  Future<List<EarnedReward>> fetchRewards(String userId) async {
     _network();
-    return [...?boxes[userId]];
+    return [
+      for (final MapEntry(:key, :value) in (rewards[userId] ?? {}).entries)
+        (id: key, at: value),
+    ];
   }
 }

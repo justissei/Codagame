@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'logic/content.dart';
+import 'logic/rewards.dart';
 import 'logic/phone_reminders.dart';
 import 'logic/reminder.dart';
 import 'logic/sync.dart';
@@ -65,7 +66,10 @@ Future<AccountSync> openAccount(
   final account = AccountSync(
     progress,
     backend: backend,
-    xpOf: (id) => course.lessonById(id)?.xp ?? 0,
+    xpOf: (id) => switch (course.lessonById(id)) {
+      null => 0,
+      final lesson => xpFor(lesson, progress),
+    },
   );
   unawaited(account.sync());
   return account;

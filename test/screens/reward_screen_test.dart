@@ -31,7 +31,7 @@ void main() {
     Course? course,
   }) async {
     progress = await testStore(done);
-    if (opened) await progress.openBox(_box);
+    if (opened) await progress.claim(_box);
     await pumpApp(
       tester,
       url,
@@ -71,6 +71,8 @@ void main() {
     expect(progress.openedBoxes, {_box});
     expect(find.text('Tema editor "Kebun malam"'), findsOneWidget);
     expect(find.textContaining('Kurung siku'), findsOneWidget);
+    expect(find.textContaining('satu pelindung streak'), findsOneWidget);
+    expect(progress.streak.freezes, 1);
 
     expect(progress.editorTheme, isNull);
     await tester.tap(find.text('Pakai tema ini'));
@@ -212,7 +214,7 @@ void main() {
   testWidgets('only the editor wears the theme', (tester) async {
     FakeSandbox.install();
     progress = await testStore();
-    await progress.openBox(_box);
+    await progress.claim(_box);
     await progress.setEditorTheme(_box);
     await pumpApp(
       tester,

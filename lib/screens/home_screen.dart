@@ -46,7 +46,7 @@ class HomeScreen extends StatelessWidget {
     final next = nextLesson(course, done);
     final current = currentChapter(course, done);
     final currentDone = current.lessons.where((l) => done.contains(l.id));
-    final xp = totalXp(course, done);
+    final xp = totalXp(course, progress);
     final streak = progress.streak.days;
     final goal = Text(goalStatus(progress), style: text.bodySmall);
 

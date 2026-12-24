@@ -44,7 +44,7 @@ class AccountSync extends ChangeNotifier {
       unsent > 0 ||
       _progress.unsentGoal != null ||
       _progress.unsentName != null ||
-      _progress.unsentBoxes.isNotEmpty;
+      _progress.unsentRewards.isNotEmpty;
 
   void _progressChanged() {
     if (_hasUnsent) unawaited(sync());
@@ -107,11 +107,11 @@ class AccountSync extends ChangeNotifier {
         await _progress.markNameSent(name);
         if (_progress.owner != user) return true;
       }
-      final boxes = _progress.unsentBoxes;
-      if (boxes.isNotEmpty) {
-        await backend.saveBoxes(user, boxes);
+      final rewards = _progress.unsentRewards;
+      if (rewards.isNotEmpty) {
+        await backend.saveRewards(user, rewards);
         if (_progress.owner != user) return true;
-        await _progress.mergeBoxes(boxes);
+        await _progress.mergeRewards(rewards);
       }
       final remote = await backend.fetchProgress(user);
       if (_progress.owner != user) return true;
@@ -123,9 +123,9 @@ class AccountSync extends ChangeNotifier {
         if (_progress.owner != user) return true;
         await _progress.mergeName(profile.name);
       }
-      final remoteBoxes = await backend.fetchBoxes(user);
+      final remoteRewards = await backend.fetchRewards(user);
       if (_progress.owner != user) return true;
-      await _progress.mergeBoxes(remoteBoxes);
+      await _progress.mergeRewards(remoteRewards);
       _setFailed(false);
       return true;
     } on BackendException catch (e) {

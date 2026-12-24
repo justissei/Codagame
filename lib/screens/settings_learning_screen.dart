@@ -64,8 +64,8 @@ class _GoalPanel extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Pelindung streak: ${progress.streak.freezes} dari $maxFreezes. '
-            'Dapat satu tiap $activeDaysPerFreeze hari aktif, terpakai '
-            'otomatis kalau kamu bolong sehari.',
+            'Dapat satu tiap $activeDaysPerFreeze hari aktif dan satu dari '
+            'tiap kotak bab. Terpakai otomatis kalau kamu bolong sehari.',
             style: text.bodySmall,
           ),
         ],

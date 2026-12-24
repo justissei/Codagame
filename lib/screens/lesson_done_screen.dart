@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
 import '../logic/rewards.dart';
+import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import 'home_logic.dart';
@@ -35,6 +36,11 @@ class LessonDoneScreen extends StatelessWidget {
     listenable: Listenable.merge([progress, account]),
     builder: (context, _) => _summary(context),
   );
+
+  /// Its double XP may last one more day only, so it is worth a line.
+  bool _earnedToday(StreakSticker s) =>
+      progress.streakReachedOn(s.days) == dayOf(progress.now) &&
+      s.lastDay(progress) != null;
 
   Widget _summary(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -90,7 +96,11 @@ class LessonDoneScreen extends StatelessWidget {
                             style: text.bodySmall,
                           )
                         else
-                          Text('+${lesson.xp} XP', style: text.titleMedium),
+                          Text(
+                            '+${xpFor(lesson, progress)} XP'
+                            '${isDoubled(lesson.id, progress) ? ', dobel' : ''}',
+                            style: text.titleMedium,
+                          ),
                         const SizedBox(height: 4),
                         if (goalMet)
                           Text(
@@ -99,6 +109,15 @@ class LessonDoneScreen extends StatelessWidget {
                           )
                         else
                           Text(goalStatus(progress), style: text.bodySmall),
+                        for (final s in StreakSticker.values)
+                          if (_earnedToday(s)) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              'Stiker "${s.stickerName}" didapat. '
+                              '${s.boostName} bisa dimulai di Hadiah.',
+                              style: text.bodyMedium,
+                            ),
+                          ],
                         const Spacer(),
                         if (account.available && !account.signedIn)
                           Padding(

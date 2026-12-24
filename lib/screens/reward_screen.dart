@@ -68,7 +68,8 @@ class _RewardScreenState extends State<RewardScreen>
     final inUse = progress.editorTheme == reward.chapterId;
 
     const contents =
-        'Isinya satu tema warna untuk editor kode dan satu stiker ubin.';
+        'Isinya satu tema warna untuk editor kode, satu stiker ubin, dan satu '
+        'pelindung streak.';
     final (title, body) = switch (state) {
       BoxState.locked => (
         'Kotak ini masih terkunci',
@@ -83,7 +84,9 @@ class _RewardScreenState extends State<RewardScreen>
       BoxState.opened => (
         'Ini hadiahmu',
         'Stiker "${reward.stickerName}" sekarang terpasang di '
-            '${widget.chapter.title} di Jalur.',
+            '${widget.chapter.title} di Jalur. Kamu juga dapat satu pelindung '
+            'streak. Kalau simpananmu penuh, pelindungnya masuk begitu ada '
+            'tempat.',
       ),
     };
     final toPath = TextButton(
@@ -135,7 +138,7 @@ class _RewardScreenState extends State<RewardScreen>
                           BoxState.ready => [
                             FilledButton(
                               onPressed: () =>
-                                  progress.openBox(widget.chapter.id),
+                                  progress.claim(widget.chapter.id),
                               child: const Text('Buka kotak'),
                             ),
                           ],

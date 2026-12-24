@@ -73,7 +73,50 @@ void main() {
     });
   });
 
+  group('freezes from boxes', () {
+    test('come on the day the box is opened, two at most', () {
+      final days = run(d(1, 1), 3);
+      expect(streakOf(days, d(1, 2), [d(1, 3)]).freezes, 0);
+      expect(streakOf(days, d(1, 3), [d(1, 3)]).freezes, 1);
+      expect(streakOf(days, d(1, 3), List.filled(3, d(1, 2))).freezes, 2);
+      expect(streakOf([], d(1, 3), [d(1, 3)]), (days: 0, freezes: 1));
+    });
+
+    test('one that does not fit waits until there is room', () {
+      final days = run(d(1, 1), 3);
+      final boxes = List.filled(3, d(1, 3));
+      // The 4th, 5th and 6th are covered, the 7th breaks the streak.
+      expect(streakOf(days, d(1, 5), boxes), (days: 3, freezes: 2));
+      expect(streakOf(days, d(1, 7), boxes), (days: 3, freezes: 0));
+      expect(streakOf(days, d(1, 8), boxes), (days: 0, freezes: 0));
+    });
+
+    test('the weekly freeze goes first when there is room for one', () {
+      final boxes = List.filled(2, d(1, 1));
+      expect(streakOf(run(d(1, 1), 7), d(1, 7), boxes).freezes, 2);
+      // One box, the weekly one: both kept. A later box still waits.
+      final later = [d(1, 1), d(1, 7)];
+      expect(streakOf(run(d(1, 1), 7), d(1, 9), later).days, 7);
+      expect(streakOf(run(d(1, 1), 7), d(1, 10), later).days, 7);
+      expect(streakOf(run(d(1, 1), 7), d(1, 11), later).days, 7);
+      expect(streakOf(run(d(1, 1), 7), d(1, 12), later).days, 0);
+    });
+
+    test('cover the opening day, not a day missed before', () {
+      final days = [...run(d(1, 1), 3), ...run(d(1, 5), 1)];
+      expect(streakOf(days, d(1, 5), [d(1, 4)]), (days: 4, freezes: 0));
+      expect(streakOf(days, d(1, 5), [d(1, 5)]), (days: 1, freezes: 1));
+    });
+  });
+
+  test('every new record keeps the day it was reached', () {
+    final broken = [...run(d(1, 30), 2), ...run(d(2, 10), 3)];
+    expect(streakRecordDays(broken, d(3, 1)), [d(1, 30), d(1, 31), d(2, 12)]);
+  });
+
   test('the longest streak outlives the current one', () {
+    int bestStreakOf(List<Activity> activity, DateTime today) =>
+        streakRecordDays(activity, today).length;
     expect(bestStreakOf([], d(1, 1)), 0);
     expect(bestStreakOf(run(d(1, 1), 3), d(1, 3)), 3);
     final broken = [...run(d(1, 1), 5), ...run(d(1, 10), 2)];
