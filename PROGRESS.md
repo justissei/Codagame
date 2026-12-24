@@ -130,11 +130,19 @@ Sudah dicek di HP: halaman depan, Belajar, Tampilan, ganti ke tema Terang, dan t
 
 **Sudah:** tab Hadiah berisi tiga stiker streak (7, 30, dan 100 hari), pelindung streak, dan kotak hadiah semua bab. Stiker tetap ada walau streaknya putus. Menu bawah sekarang cuma ikon, dan nama tab muncul di tab yang sedang dibuka. Sudah direview subagent, dan temuannya dibereskan.
 
-**Belum:** dicek di HP.
+Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** ketuk ikon kado di menu bawah, atau geser dari Jalur. Ketuk "HTML dasar" untuk membuka halaman kotaknya.
 
-**Berikutnya:** ganti email di halaman Akun, lalu desain Kelas dan roadmap, lalu Beranda.
+## Ganti email (berjalan, branch `change-email`)
+
+**Sudah:** halaman "Ganti email" di Pengaturan > Akun. Kode dari email lama diminta dulu, lalu kode dari email baru. Kalau aplikasinya tertutup di tengah jalan, langkahnya dilanjutkan. Baris "Nomor HP" bertulisan "Segera hadir".
+
+**Belum:** percobaan sungguhan dengan dua email, setelah pemilik mengatur Supabase (lihat "Butuh dari pemilik"). Belum direview.
+
+**Cara coba:** Pengaturan > Akun > Ganti email. Isi email kedua, lalu ketik kode dari kedua kotak masuk.
+
+**Berikutnya:** rancangan hadiah pelindung streak dan XP dobel, lalu Kelas dan roadmap, lalu Beranda.
 
 ## Cara coba di HP
 
@@ -168,6 +176,13 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
-- Keputusan untuk ganti email: kode dikirim ke mana, dan bagaimana kalau email lamanya hilang.
+- Supabase, proyek `Kodelima`: pastikan "Secure email change" menyala (Authentication > Sign In / Providers > Email), dan ganti isi template "Change email address" (Authentication > Emails) supaya menampilkan kode:
+
+  ```html
+  <h2>Ganti email Kodelima</h2>
+  <p>Ada permintaan untuk mengganti email akun Kodelima-mu ke {{ .NewEmail }}.</p>
+  <p>Kodenya: <strong>{{ .Token }}</strong></p>
+  <p>Kalau bukan kamu yang minta, abaikan email ini dan jangan kasih kodenya ke siapa pun.</p>
+  ```
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
