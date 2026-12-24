@@ -28,7 +28,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 | success | `#3D6B4A` | `#9CC9A7` | right-answer feedback text and icon; "Selesai" in Jalur |
 | error | `#A23E2C` | `#EE9A85` | wrong-answer feedback text and icon |
 
-Theme follows the phone's setting. Every text pair is AA, enforced by `test/theme/contrast_test.dart`. Widgets never use raw hex. Feedback is always text plus icon, never colour alone.
+Theme follows the phone's setting until the learner picks light or dark in Pengaturan > Tampilan; the status bar icons follow the theme shown. Every text pair is AA, enforced by `test/theme/contrast_test.dart`. Widgets never use raw hex. Feedback is always text plus icon, never colour alone.
 
 ## Type
 
@@ -65,17 +65,19 @@ Press ripple (`InkRipple`, not the Android sparkle), default route transitions a
 - Text buttons: radius 6, min 48, action colour (ink in dark).
 - Text fields: surface fill, radius 6, visible label, 1 px inkMuted border, 2 px action border while focused. Errors sit under the field in error colour and turn the border the same colour.
 - Sign-in (`lib/screens/auth_screen.dart`): full screen with a close button; one field and one full-width button per step (address, then code). While a request runs the button is disabled and its label says so. "Kirim ulang" shows the seconds left before it can be used.
-- Account panel (`lib/screens/settings_screen.dart`): title, one status sentence, then the sign-in button or a "Keluar" text button. Sync status is plain text, with no icon or colour.
+- Pengaturan (`lib/screens/settings_screen.dart`): one surface row per category (icon, name, summary of what is set, chevron), 12 apart. Each opens a full-screen `SettingsPage` with a back arrow beside its title. Controls sit on that page; there is no third layer. At most one explaining sentence per setting.
+- Account panel (Akun): title, one status sentence, then the sign-in button. "Keluar" is a text button at the bottom of the page. Sync status is plain text, with no icon or colour.
 - Beranda header: "Kodelima" on the left, or "Halo, Rani" once a name is set (at most two lines), "5 hari · 30 XP" on the right (numbers semibold ink, units muted); it drops below the name at large text. A streak of 0 is left out. The first box has one muted goal line, "Target hari ini: 0 dari 1 pelajaran" or "Target hari ini tercapai".
 - Lesson summary (`lib/screens/lesson_done_screen.dart`): before the goal is met, "Pelajaran selesai!" with the goal line and "Pelajaran berikutnya" as the filled button. Once met, "Cukup untuk hari ini!" with the streak; "Balik ke beranda" becomes the filled button and "Satu lagi" the text button. A broken streak gets no message.
-- Goal panel (Pengaturan): title, question, a `SegmentedButton` 1 to 5 (radius 6, 1 px inkMuted border, picked part action/onAction, 40 high, 48 to the touch) and a muted note about streak freezes, called "pelindung streak" in the app.
+- Goal panel (Belajar): title, question, a `SegmentedButton` 1 to 5 (radius 6, 1 px inkMuted border, picked part action/onAction, 40 high, 48 to the touch) and a muted note about streak freezes, called "pelindung streak" in the app.
 - Reward screen (`lib/screens/reward_screen.dart`): close button, the box centred at the top, then left-aligned title, body and actions. `RewardBox` is a 100 px tile in a 200 px square with four triangular flaps (sage and ochre) over the sticker. A locked box looks the same closed; the text says what is missing. Closed box: "Buka kotak" is the filled button. Open box: "Pakai tema ini", until the theme is in use.
 - Stickers (`StickerPainter`): one tile pattern per chapter in the three pigments (tag brackets, layered colours, an on/off tile). 32 px, left of the chapter title in Jalur, only after its box is opened. The "Kotak hadiah" row is the last row of a chapter.
 - Editor themes (`Reward` in `lib/logic/rewards.dart`): four colours each, the same in light and dark mode. They colour the code editor only, never lesson samples or the rest of the screen. Contrast is tested with the palettes.
-- Name panel (Pengaturan): one text field and a filled button; the button is disabled and reads "Tersimpan" while nothing changed.
-- Reminder panel (Pengaturan): one switch row, off by default, that reads "Sekitar jam 19.00" when on, with a "Ganti jam" text button. A refused permission gets a muted sentence, not an error colour. Switch and time picker use action for the picked part and tileEmpty for the rest, flat, radius 6.
-- Theme panel (Pengaturan): radio rows, "Bawaan" first, each with an `EditorSample` swatch. Before the first box it is one sentence that says where themes come from.
-- `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. In the phone app the three sit side by side (`SwipeTabs`): they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward and auth screens are full screen.
+- Name panel (Akun): one text field and a filled button; the button is disabled and reads "Tersimpan" while nothing changed.
+- Reminder panel (Belajar): one switch row, off by default, that reads "Sekitar jam 19.00" when on, with a "Ganti jam" text button. A refused permission gets a muted sentence, not an error colour. Switch and time picker use action for the picked part and tileEmpty for the rest, flat, radius 6.
+- App theme panel (Tampilan): radio rows Ikut HP, Terang, Gelap; it changes at once.
+- Editor theme panel (Tampilan): radio rows, "Bawaan" first, each with an `EditorSample` swatch. Before the first box it is one sentence that says where themes come from.
+- `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Jalur, Pengaturan. In the phone app the three sit side by side (`SwipeTabs`): they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward, auth and settings category screens are full screen.
 
 ## Rules
 

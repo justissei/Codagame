@@ -121,3 +121,5 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Pengingat yang tidak dibuka hilang sendiri setelah 12 jam,** supaya tidak menumpuk. Di Android 7 waktu habis ini tidak didukung, jadi di sana baru bersih saat aplikasi dibuka. Kalau HP mati beberapa hari, pengingat yang terlewat bisa muncul sekaligus saat HP dinyalakan. Dibiarkan.
 - **Pengaturan pengingat milik HP, tidak ikut akun,** dan terhapus saat keluar. Kolom `profiles.reminder_time` jadi tidak dipakai.
 - **Nama mengikuti aturan target harian:** yang baru diganti di HP menang, dan nama yang belum terkirim tidak menahan tombol "Keluar".
+- **Pengaturan dipecah jadi halaman per kategori** (opsi C, dipilih pemilik 2026-12-24): Akun, Belajar, Tampilan. Halaman depannya cuma ringkasan, dan semua pengaturan lama tetap ada.
+- **Tema aplikasi disimpan di HP, terpisah dari progres** (`lib/store/app_theme_store.dart`), jadi tetap berlaku setelah keluar akun. Layar pembuka dari Android masih mengikuti tema HP, karena muncul sebelum aplikasinya jalan.

@@ -116,6 +116,14 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 
 **Cara coba bagian 3:** isi nama di Pengaturan, lalu lihat Beranda. Nyalakan pengingat, izinkan notifikasinya, dan pilih jam beberapa menit dari sekarang. Target hari itu harus belum tercapai, kalau sudah pengingatnya baru muncul besok. Tutup aplikasinya dan tunggu; notifikasinya bisa telat sampai sekitar satu jam. Di HP Infinix notifikasinya belum bisa muncul selama aplikasi ditutup (lihat "Belum").
 
+## Pengaturan baru dan tema aplikasi (berjalan, branch `settings-pages`)
+
+**Sudah:** Pengaturan berisi tiga baris (Akun, Belajar, Tampilan) yang masing-masing membuka halamannya. Di Tampilan ada tema aplikasi: Ikut HP, Terang, atau Gelap. 495 tes lolos.
+
+**Belum:** cek di HP. Setelah ini, bahas halaman Hadiah, lalu Beranda dan pilihan roadmap, satu per satu.
+
+**Cara coba:** buka Pengaturan, ketuk Tampilan, lalu pilih Terang. Warnanya langsung berubah dan tetap sama setelah aplikasi ditutup dan dibuka lagi.
+
 ## Cara coba di HP
 
 1. Colok HP (USB debugging nyala), lalu `flutter run --dart-define-from-file=.env` di folder proyek.
