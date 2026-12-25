@@ -177,15 +177,11 @@ Sudah dilihat di HP dalam mode gelap.
   - Tombol navigasi HP hampir tidak kelihatan kalau aplikasinya terang dan HP-nya gelap.
   - Kursor dan blok pilihan di editor tetap merah bata walau tema editornya sudah diganti.
   - Kata bawaan Flutter masih bahasa Inggris, misalnya "Copy" di menu saat teks ditahan, dan pembaca layar diberi tahu bahwa teks aplikasinya bahasa Inggris.
-- 587 tes lolos.
+- Empat hal kecil dari review sudah dibereskan: "Pengaturan" tetap satu baris saat "teks tebal" di HP menyala, menu Potong/Salin/Tempel menutup saat tombol simbol diketuk, bahasa Indonesia di layar memuat dan layar gagal ikut dites, dan satu komentar yang salah dibetulkan.
+- 589 tes lolos.
 
 **Belum:**
 - Dicoba pemilik di HP.
-- Review lima perbaikan tadi tidak menemukan bug besar. Empat hal kecil belum dikerjakan:
-  - `app_shell.dart:30`: kalau "teks tebal" di HP dinyalakan, "Pengaturan" masih turun ke dua baris di layar 360. Padding 3 seharusnya cukup.
-  - `symbol_row.dart:36`: tahan sebuah kata lalu ketuk tombol simbol, dan menu Potong/Salin/Tempel tetap terbuka di atas kode.
-  - `main.dart:169`: bahasa Indonesia di layar memuat dan layar gagal belum punya tes.
-  - `app_shell.dart:25`: angka di komentarnya sudah tidak cocok (355, bukan 360).
 - Masih dugaan: di Android 15 ke atas dengan tema terang, tombol navigasi HP mungkin kurang jelas saat ada dialog terbuka.
 
 **Cara coba:** buka Beranda dan lihat "Minggu ini". Selesaikan satu pelajaran, lalu balik: ubin hari ini terisi.
