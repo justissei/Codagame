@@ -186,16 +186,19 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Beranda dan lihat "Minggu ini". Selesaikan satu pelajaran, lalu balik: ubin hari ini terisi.
 
-## M6: lapor salah dan baris simbol (rancangan disetujui, belum dibangun)
+## M6: lapor salah dan baris simbol (berjalan, branch `m6-report`)
 
-**Yang disetujui pemilik** (2026-12-25):
-- Tombol "Lapor" di kanan atas tiap soal. Panelnya berisi empat pilihan (Jawabanku harusnya benar, Soalnya membingungkan, Ada salah ketik, Lainnya), kolom cerita yang boleh kosong, dan tombol "Kirim laporan".
-- Laporan masuk ke tabel `error_reports` di Supabase dan dibaca pemilik dari dashboard. Pengguna cuma bisa mengirim, juga tanpa login, dengan batas jumlah per hari di server.
-- Jawaban terakhir pengguna ikut dikirim. Ini tambahan di luar brief, supaya "Jawabanku harusnya benar" bisa dicek.
-- Laporan langsung dikirim. Kalau internet putus, isinya tetap di layar dan bisa dicoba lagi.
+**Sudah:**
+- Tombol "Lapor" di kanan atas tiap soal. Panelnya berisi empat pilihan (Jawabanku harusnya benar, Soalnya membingungkan, Ada salah ketik, Lainnya), kolom catatan yang boleh kosong, dan tombol "Kirim laporan". Jawaban terakhir ikut dikirim, dan panelnya memberi tahu.
+- Kalau gagal terkirim, isinya tetap di layar dan bisa dicoba lagi.
+- Tabel `error_reports` sudah ada di Supabase Kodelima. Pengguna cuma bisa mengirim, juga tanpa login: 20 laporan per akun dan 200 untuk semua tamu dalam 24 jam. Dicek ke server asli dari laptop: laporan tamu masuk, sedangkan membaca laporan dan memalsukan waktunya ditolak. Baris percobaannya sudah dihapus.
 - Urutan baris simbol mengikuti bahasa soalnya. Untuk HTML mulai dari `< > / = " ' :`.
+- Kode direview Opus: tidak ada temuan penting. Lima temuan kecil dibetulkan, satu dicatat di `DECISIONS.md`.
+- 610 tes lolos.
 
-**Langkah berikutnya:** buat branch `m6-report` dari `home-dashboard`, tulis dokumen desain pendek dan rencananya, lalu bangun dengan tes lebih dulu.
+**Belum:** dicek di HP, karena HP-nya tidak tercolok waktu ini dibangun. Yang perlu dilihat: panel Lapor dengan keyboard terbuka, mode gelap dan terang, laporan dengan akun yang masuk, dan urutan simbol di soal HTML.
+
+**Cara coba:** buka satu soal, ketuk "Lapor", pilih alasannya, lalu "Kirim laporan". Laporannya muncul di dashboard Supabase, menu Table Editor, tabel `error_reports`.
 
 ## Cara coba di HP
 
