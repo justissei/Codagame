@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
+import '../widgets/class_card.dart';
 import '../widgets/class_list.dart';
 import '../widgets/ends.dart';
 import '../widgets/roadmap_picker.dart';
@@ -104,14 +105,33 @@ class _PathScreenState extends State<PathScreen> {
                   style: text.titleMedium,
                 ),
               ),
-              const SizedBox(height: 12),
-              ClassList(
-                key: ValueKey(section.title),
-                course: widget.course,
-                chapters: section.chapters,
-                progress: widget.progress,
-                account: widget.account,
-              ),
+              if (section.chapters.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                ClassList(
+                  key: ValueKey(section.title),
+                  course: widget.course,
+                  chapters: section.chapters,
+                  progress: widget.progress,
+                  account: widget.account,
+                ),
+              ],
+              if (section.soon.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                CardGrid(
+                  cards: [
+                    for (final c in section.soon)
+                      ClassCard(
+                        icon: c.icon,
+                        title: c.title,
+                        status: 'Segera hadir',
+                      ),
+                  ],
+                ),
+              ],
+              if (section.chapters.isEmpty && section.soon.isEmpty) ...[
+                const SizedBox(height: 4),
+                Text('Segera hadir', style: text.bodySmall),
+              ],
             ],
         ],
       ),

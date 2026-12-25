@@ -118,7 +118,9 @@ void main() {
             {
               'title': 'Bagian',
               'chapters': ['d', 'c'],
+              'soon': ['React'],
             },
+            {'title': 'Nanti', 'chapters': <String>[], 'soon': <String>[]},
           ],
         },
         {'title': 'Dua', 'description': 'Desc', 'sections': <Object?>[]},
@@ -163,7 +165,11 @@ void main() {
     expect(course.roadmaps.first.chapters.map((c) => c.id), ['d', 'c']);
     expect(course.roadmaps.first.chapters.last, same(course.chapters.first));
     expect(course.roadmaps.last.chapters, isEmpty);
-    expect(course.roadmaps.first.sections.single.title, 'Bagian');
+    final [part, later] = course.roadmaps.first.sections;
+    expect(part.title, 'Bagian');
+    expect(part.soon.single, course.soon.single);
+    expect(later.chapters, isEmpty);
+    expect(later.soon, isEmpty);
     expect(course.added.single.id, 'c');
     expect(course.soon.single.title, 'React');
   });
@@ -187,6 +193,7 @@ void main() {
             {
               'title': 'S',
               'chapters': ['zz'],
+              'soon': <String>[],
             },
           ],
         },
@@ -202,10 +209,12 @@ void main() {
             {
               'title': 'S',
               'chapters': ['c'],
+              'soon': <String>[],
             },
             {
               'title': 'T',
               'chapters': ['c'],
+              'soon': <String>[],
             },
           ],
         },
@@ -220,13 +229,14 @@ void main() {
             {
               'title': 'S',
               'chapters': ['c'],
+              'soon': <String>[],
             },
           ],
         },
       ],
     ),
     (
-      'an empty part',
+      'a class nobody announced',
       [
         {
           'title': 'A',
@@ -235,8 +245,24 @@ void main() {
             {
               'title': 'S',
               'chapters': ['c'],
+              'soon': ['Vue'],
             },
-            {'title': 'T', 'chapters': <String>[]},
+          ],
+        },
+      ],
+    ),
+    (
+      'an announced class twice',
+      [
+        {
+          'title': 'A',
+          'description': 'D',
+          'sections': [
+            {
+              'title': 'S',
+              'chapters': ['c'],
+              'soon': ['React', 'React'],
+            },
           ],
         },
       ],

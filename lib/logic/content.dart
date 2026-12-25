@@ -54,6 +54,7 @@ const _icons = <String, IconData>{
   'edit_note': Icons.edit_note,
   'functions': Icons.functions,
   'inventory': Icons.inventory_2_outlined,
+  'hourglass': Icons.hourglass_empty,
   'keyboard': Icons.keyboard_outlined,
   'label': Icons.label_outline,
   'low_priority': Icons.low_priority,
@@ -663,6 +664,9 @@ class Chapter {
   final List<Lesson> lessons;
 }
 
+/// A class announced before anything of it is written.
+typedef SoonClass = ({String title, IconData icon, String description});
+
 /// Classes in the order to take them. A class can be in several.
 class Roadmap {
   const Roadmap({
@@ -674,8 +678,10 @@ class Roadmap {
   final String title;
   final String description;
 
-  /// Empty while the roadmap is still to come.
-  final List<({String title, List<Chapter> chapters})> sections;
+  /// Empty while the roadmap is still to come. A part without any class is
+  /// itself still to come.
+  final List<({String title, List<Chapter> chapters, List<SoonClass> soon})>
+  sections;
 
   List<Chapter> get chapters => [for (final s in sections) ...s.chapters];
 }
@@ -694,8 +700,7 @@ class Course {
   /// The first one always has classes.
   final List<Roadmap> roadmaps;
 
-  /// Classes announced before anything of them is written.
-  final List<({String title, IconData icon, String description})> soon;
+  final List<SoonClass> soon;
 
   /// The classes to show as new on Beranda.
   final List<Chapter> added;
@@ -751,6 +756,18 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
     for (final id in _strings(m, key, at))
       byId[id] ?? _fail('$at$key', '"$id" is not a chapter'),
   ];
+  final soon = <String, SoonClass>{};
+  for (final (i, c) in _list(path, 'soon', 'path.json.').indexed) {
+    final at = 'path.json.soon[$i].';
+    final m = _map(c, 'path.json.soon[$i]');
+    final title = _str(m, 'title', at);
+    if (soon.containsKey(title)) _fail('${at}title', 'listed twice');
+    soon[title] = (
+      title: title,
+      icon: _icon(m, at),
+      description: _str(m, 'description', at),
+    );
+  }
   final roadmaps = <Roadmap>[];
   for (final (i, r) in _list(path, 'roadmaps', 'path.json.').indexed) {
     final at = 'path.json.roadmaps[$i].';
@@ -763,14 +780,22 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
           (
             title: _str(_map(s, '${at}sections[$j]'), 'title', at),
             chapters: classes(_map(s, '${at}sections[$j]'), 'chapters', at),
+            soon: [
+              for (final title in _strings(
+                _map(s, '${at}sections[$j]'),
+                'soon',
+                at,
+              ))
+                soon[title] ?? _fail('${at}soon', '"$title" is not announced'),
+            ],
           ),
       ],
     );
-    final all = roadmap.chapters;
+    final all = [
+      ...roadmap.chapters,
+      for (final s in roadmap.sections) ...s.soon,
+    ];
     if (all.toSet().length != all.length) _fail('${at}sections', 'repeats');
-    if (roadmap.sections.any((s) => s.chapters.isEmpty)) {
-      _fail('${at}sections', 'one is empty');
-    }
     roadmaps.add(roadmap);
   }
   if (roadmaps.isEmpty || roadmaps.first.chapters.isEmpty) {
@@ -780,21 +805,6 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
     chapters,
     roadmaps: roadmaps,
     added: classes(path, 'new', 'path.json.'),
-    soon: [
-      for (final (i, c) in _list(path, 'soon', 'path.json.').indexed)
-        (
-          title: _str(
-            _map(c, 'path.json.soon[$i]'),
-            'title',
-            'path.json.soon[$i].',
-          ),
-          icon: _icon(_map(c, 'path.json.soon[$i]'), 'path.json.soon[$i].'),
-          description: _str(
-            _map(c, 'path.json.soon[$i]'),
-            'description',
-            'path.json.soon[$i].',
-          ),
-        ),
-    ],
+    soon: [...soon.values],
   );
 }

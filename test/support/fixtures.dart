@@ -30,6 +30,10 @@ Lesson _lesson(String id, String title, {String? questionCode}) => Lesson(
   ],
 );
 
+const _soon = <SoonClass>[
+  (title: 'React', icon: Icons.widgets_outlined, description: 'Komponen'),
+];
+
 /// [chapters] in one roadmap, with another still to come.
 Course courseOf(List<Chapter> chapters, {List<Chapter> added = const []}) =>
     Course(
@@ -39,13 +43,14 @@ Course courseOf(List<Chapter> chapters, {List<Chapter> added = const []}) =>
         Roadmap(
           title: 'Fullstack',
           description: 'Web utuh',
-          sections: [(title: 'Dasar web', chapters: chapters)],
+          sections: [
+            (title: 'Dasar web', chapters: chapters, soon: _soon),
+            const (title: 'Server', chapters: [], soon: []),
+          ],
         ),
         const Roadmap(title: 'Frontend', description: 'Tampilan', sections: []),
       ],
-      soon: const [
-        (title: 'React', icon: Icons.widgets_outlined, description: 'Komponen'),
-      ],
+      soon: _soon,
     );
 
 Course testCourse({bool secondChapter = false}) => courseOf([

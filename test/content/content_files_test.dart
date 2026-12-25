@@ -17,6 +17,10 @@ void main() {
     }
     // Beranda still follows every class; only the first roadmap can open.
     expect(course.roadmaps.first.chapters, course.chapters);
+    // An announced class is on the way in the roadmap too.
+    expect([
+      for (final s in course.roadmaps.first.sections) ...s.soon,
+    ], course.soon);
     expect([for (final c in course.chapters) c.lessons.length], [13, 10, 12]);
     for (final chapter in course.chapters) {
       expect(chapter.lessons.last.isProject, isTrue, reason: chapter.id);

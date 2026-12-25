@@ -39,7 +39,7 @@ Aplikasi yang mengajari orang dari nol sampai bisa membangun web sendiri, dimula
 
 Aturan ini menjawab keluhan pengguna terhadap aplikasi belajar lain.
 
-1. **Tanpa iklan.** Tidak ada pop-up minta beli atau minta rating di tengah pelajaran.
+1. **Iklan cuma kalau pengguna yang minta.** Iklan hanya boleh berupa video yang ditonton atas kemauan sendiri untuk mendapat 5 atau 10 keping (mata uang di aplikasi), dan jumlahnya disebut sebelum diputar. Tidak ada banner, iklan yang muncul sendiri, atau iklan di dalam pelajaran. Semua pelajaran dasar tetap bisa diselesaikan tanpa menonton iklan. Keping tidak dijual pakai uang asli. Tidak ada pop-up minta beli atau minta rating di tengah pelajaran. (Diubah pemilik, 2026-12-25; sebelumnya tanpa iklan sama sekali.)
 2. **Tanpa batas pelajaran harian.** Pengguna boleh belajar sebanyak apa pun.
 3. **Jalur dasar gratis penuh** (HTML, CSS, JavaScript dasar), dengan semua jenis latihannya. MVP tidak punya pembayaran.
 4. **Jawaban kode dicek dengan menjalankan kode**, bukan mencocokkan teks persis.
@@ -260,7 +260,7 @@ Kerjakan berurutan. Tiap milestone selesai kalau semua cek lolos dan `flutter te
 - Cerita "developer magang di startup fiktif" dengan tiket dari klien.
 - Grup belajar dan fitur sosial.
 - Pelajaran JavaScript lanjut, React, backend Node, dan database.
-- Iklan: tidak akan pernah.
+- Iklan untuk keping (aturan main nomor 1): baru setelah aplikasi ada di Play Store, dan rancangannya disetujui pemilik dulu.
 
 ## 15. Cara kerja dengan Claude Code
 

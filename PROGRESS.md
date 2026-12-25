@@ -271,7 +271,6 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Belum:**
 - Dicoba pemula sungguhan, terutama mini proyek CSS, karena ketikannya paling banyak. Di HP baru dilihat tampilannya, belum dikerjakan sampai selesai.
-- `lib/screens/placeholder_screen.dart` sudah tidak dipakai. Hapus kalau pemilik mengizinkan.
 
 **Cara coba:** buka Kelas, ketuk "CSS dasar" atau "JavaScript dasar". Kelas selain HTML butuh masuk akun.
 
@@ -303,23 +302,17 @@ Sudah dilihat di HP dalam mode gelap.
 
 ## Berhenti di sini (2026-12-25)
 
-Pemilik minta jeda. Semua kode yang jadi sudah di `main`. Yang di bawah ini belum dikerjakan sama sekali.
+Pemilik minta jeda. Semua kode yang jadi sudah di `main`. Selain isi roadmap, yang di bawah ini belum dikerjakan.
 
 **Keputusan pemilik:**
 - Ujian lompat kelas (khusus roadmap): 10 soal dari kelas itu, lolos kalau benar minimal 8, boleh diulang, tanpa XP dan keping. Pelajaran terbuka satu per satu, dan yang sudah selesai tetap terbuka.
 - Kelas berbayar pertama UI/UX, dibeli pakai keping dulu. Usul harganya 300.
-- Iklan tetap ada. Ini mengubah aturan main nomor 1 dan bagian 14 di `CLAUDE.md`, jadi teksnya perlu disesuaikan dengan persetujuan pemilik. Batas yang dia sebut: 5 atau 10 keping per iklan, dan keping tidak dijual pakai uang asli. AdMob membatasi iklan untuk aplikasi yang belum ada di toko aplikasi, jadi baru berguna setelah rilis di Play Store.
+- Iklan tetap ada, cuma video yang ditonton atas kemauan sendiri untuk 5 atau 10 keping. Aturan main nomor 1 dan bagian 14 di `CLAUDE.md` sudah diubah atas izin pemilik. AdMob membatasi iklan untuk aplikasi yang belum ada di toko aplikasi, jadi dikerjakan setelah rilis di Play Store.
 - Forum ada di dalam aplikasi, bukan grup luar. Sebelumnya ditunda karena butuh moderasi, tombol lapor dan blokir, serta orang yang mengawasi. Itu perlu dirancang sendiri.
 
-**Isi roadmap Fullstack yang dia mau, kurang lebih:**
-1. Pengenalan pemrograman: mengenal pemrograman, algoritma dasar.
-2. Dasar front end: HTML, CSS, JavaScript, Bootstrap, OOP, asinkron, dan DOM di JavaScript.
-3. Front end lanjutan: Tailwind, Vue, fetch API di Vue, React dasar, React lanjutan, proyek aplikasi React, Alpine.js.
-4. Dasar back end: belum dia isi.
+**Isi roadmap Fullstack (selesai, 2026-12-25):** empat bagian, yaitu "Sebelum menulis kode", "Dasar front end", "Front end lanjutan", dan "Dasar back end". HTML, CSS, dan JavaScript dasar bisa dibuka. 13 kelas lain dan seluruh bagian back end tampil "Segera hadir". Isi back end menyusul dari pemilik. Judul dan urutannya ditulis sendiri, bukan disalin dari silabus kelas lain. Daftarnya ada di `content/path.json`.
 
-Judul dan urutannya ditulis ulang sendiri waktu dipasang, supaya tidak sama dengan silabus kelas lain. Kelas yang belum ada isinya tampil "Segera hadir". `sections` di `content/path.json` sekarang menolak bagian tanpa kelas, jadi itu perlu diubah dulu.
-
-**Langkah berikutnya:** pasang isi roadmap, lalu tulis rancangan kunci dan ujian, lalu rancangan Koleksi, keping, dan toko. Dua rancangan itu disetujui pemilik dulu sebelum koding. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
+**Langkah berikutnya:** tulis rancangan kunci dan ujian, lalu rancangan Koleksi, keping, dan toko. Keduanya disetujui pemilik dulu sebelum koding. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
 
 ## Daftar tugas berikutnya
 
@@ -361,8 +354,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 ## Butuh dari pemilik
 
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
-- Izin menghapus `lib/screens/placeholder_screen.dart`. Isinya layar "belum tersedia" untuk mini proyek, dan sekarang tidak dipakai lagi.
-- Coba pasang password lalu masuk dengannya di HP.
+- Coba pasang password lalu masuk dengannya di HP. Ditunda pemilik (2026-12-25).
 - Persetujuan rancangan ujian dan toko, setelah ditulis. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
 - Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.
 

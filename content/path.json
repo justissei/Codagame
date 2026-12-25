@@ -10,12 +10,44 @@
       "description": "Bikin web utuh. Mulainya dari HTML, CSS, dan JavaScript.",
       "sections": [
         {
-          "title": "Dasar web",
+          "title": "Sebelum menulis kode",
+          "chapters": [],
+          "soon": [
+            "Cara kerja program",
+            "Berpikir langkah demi langkah"
+          ]
+        },
+        {
+          "title": "Dasar front end",
           "chapters": [
             "html-basics",
             "css-basics",
             "js-basics"
+          ],
+          "soon": [
+            "JavaScript di halaman web",
+            "Objek dan class",
+            "Menunggu data",
+            "Bootstrap"
           ]
+        },
+        {
+          "title": "Front end lanjutan",
+          "chapters": [],
+          "soon": [
+            "Tailwind",
+            "React",
+            "React lebih dalam",
+            "Bikin aplikasi dengan React",
+            "Vue",
+            "Vue dan data dari internet",
+            "Alpine.js"
+          ]
+        },
+        {
+          "title": "Dasar back end",
+          "chapters": [],
+          "soon": []
         }
       ]
     },
@@ -42,9 +74,69 @@
   ],
   "soon": [
     {
+      "title": "Cara kerja program",
+      "icon": "terminal",
+      "description": "Apa yang terjadi waktu komputer menjalankan perintahmu."
+    },
+    {
+      "title": "Berpikir langkah demi langkah",
+      "icon": "call_split",
+      "description": "Pecah masalah jadi langkah kecil yang jelas urutannya."
+    },
+    {
+      "title": "JavaScript di halaman web",
+      "icon": "ads_click",
+      "description": "Ubah isi halaman waktu orang mengetuk atau mengetik."
+    },
+    {
+      "title": "Objek dan class",
+      "icon": "inventory",
+      "description": "Kumpulkan data dan fungsi yang berhubungan di satu tempat."
+    },
+    {
+      "title": "Menunggu data",
+      "icon": "hourglass",
+      "description": "Ambil data yang datangnya belakangan tanpa bikin halaman macet."
+    },
+    {
+      "title": "Bootstrap",
+      "icon": "view_column",
+      "description": "Susun halaman dari potongan tampilan yang sudah jadi."
+    },
+    {
+      "title": "Tailwind",
+      "icon": "palette",
+      "description": "Atur tampilan langsung dari HTML dengan class kecil."
+    },
+    {
       "title": "React",
       "icon": "widgets",
       "description": "Susun tampilan web dari komponen kecil yang bisa dipakai ulang."
+    },
+    {
+      "title": "React lebih dalam",
+      "icon": "layers",
+      "description": "Kelola data dan efek di komponen yang makin banyak."
+    },
+    {
+      "title": "Bikin aplikasi dengan React",
+      "icon": "handyman",
+      "description": "Satu aplikasi utuh, dari halaman kosong sampai bisa dipakai."
+    },
+    {
+      "title": "Vue",
+      "icon": "web",
+      "description": "Cara lain menyusun tampilan dari komponen."
+    },
+    {
+      "title": "Vue dan data dari internet",
+      "icon": "link",
+      "description": "Tampilkan data dari server di halaman Vue."
+    },
+    {
+      "title": "Alpine.js",
+      "icon": "code",
+      "description": "Tambah menu, tab, dan jendela kecil langsung dari HTML."
     }
   ],
   "new": [

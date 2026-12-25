@@ -197,3 +197,4 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **"Terakhir dipelajari" mengingat dari mana pelajaran dibuka,** paling banyak empat tempat. Ini dan roadmap yang dipilih disimpan di HP itu saja; setelah ganti HP, roadmapnya dipilih sekali lagi.
 - **Roadmap dibagi jadi bagian** (`sections` di `content/path.json`), dan nomornya dibuat aplikasi.
 - **"Kelas baru" diisi tangan** lewat `new` di `content/path.json`. Kelas hilang dari situ setelah dipelajari.
+- **Kelas "Segera hadir" di roadmap ditulis sekali** di `soon` paling luar `content/path.json`, lalu disebut judulnya di tiap bagian. Bagian yang belum punya kelas sama sekali boleh ada dan tampil "Segera hadir", seperti "Dasar back end".

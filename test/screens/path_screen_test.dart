@@ -6,6 +6,7 @@ import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/auth_screen.dart';
 import 'package:kodelima/theme/palette.dart';
+import 'package:kodelima/widgets/class_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_backend.dart';
@@ -57,7 +58,14 @@ void main() {
       Icons.code,
       Icons.title,
     ]) {
-      expect(find.byIcon(icon), findsOneWidget);
+      // The announced classes below may share an icon with a lesson.
+      expect(
+        find.descendant(
+          of: find.byType(ClassList),
+          matching: find.byIcon(icon),
+        ),
+        findsOneWidget,
+      );
     }
     final first = _card(tester, 'Apa itu HTML');
     final second = _card(tester, 'Tag dan elemen');
@@ -413,6 +421,23 @@ void main() {
     expect(store.roadmap, 'Fullstack');
     expect(find.text('1. Dasar web'), findsOneWidget);
     expect(find.text('Bab A'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('announced classes and a part without any say so', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, '/path', size: const Size(390, 1600));
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('React, Segera hadir')),
+      isSemantics(isButton: false),
+    );
+    expect(find.text('2. Server'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Segera hadir').last).dy,
+      greaterThan(tester.getTopLeft(find.text('2. Server')).dy),
+    );
     semantics.dispose();
   });
 
