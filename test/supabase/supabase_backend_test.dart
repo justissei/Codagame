@@ -27,6 +27,7 @@ void main() {
     Exception('ClientException: Failed host lookup'): BackendError.offline,
     const AuthApiException('x', statusCode: '500'): BackendError.other,
     const PostgrestException(message: 'x', code: '42501'): BackendError.other,
+    const PostgrestException(message: 'x', code: 'PT429'): BackendError.tooMany,
     const FormatException('x'): BackendError.other,
   };
   for (final MapEntry(key: cause, value: error) in errors.entries) {
@@ -232,6 +233,54 @@ void main() {
       };
       await backend.changeEmail('b@email.com');
       expect(requests, hasLength(3));
+    });
+
+    const report = (
+      lessonId: 'a/01',
+      exerciseId: 'q1',
+      reason: ReportReason.answer,
+      message: '',
+      answer: '<p>',
+    );
+
+    test('a guest sends a report without a name', () async {
+      answer = (_) async => http.Response('', 201);
+      await backend.sendReport(report);
+      expect(requests.single.url.path, '/rest/v1/error_reports');
+      // Asking for the row back would be refused: nobody may read them.
+      expect(
+        requests.single.headers['Prefer'] ?? '',
+        isNot(contains('return=representation')),
+      );
+      expect(jsonDecode(requests.single.body), {
+        'user_id': null,
+        'lesson_id': 'a/01',
+        'exercise_id': 'q1',
+        'reason': 'answer',
+        'message': null,
+        'answer': '<p>',
+      });
+    });
+
+    test('a signed-in report has a profile to point at, and fits', () async {
+      await backend.verifyCode('a@email.com', '123456');
+      requests.clear();
+      answer = (_) async => http.Response('', 201);
+      await backend.sendReport((
+        lessonId: 'a/01',
+        exerciseId: 'q1',
+        reason: ReportReason.other,
+        message: 'x' * 1001,
+        answer: 'x' * 4001,
+      ));
+      expect(requests.map((r) => r.url.path), [
+        '/rest/v1/profiles',
+        '/rest/v1/error_reports',
+      ]);
+      final row = jsonDecode(requests.last.body) as Map<String, Object?>;
+      expect(row['user_id'], 'A');
+      expect(row['message'], hasLength(1000));
+      expect(row['answer'], hasLength(4000));
     });
 
     test('progress is sent as rows that never replace older ones', () async {

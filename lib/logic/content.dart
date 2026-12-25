@@ -76,6 +76,9 @@ sealed class Exercise extends LessonStep {
 
   /// The code to run for [answer], or null when nothing has to run.
   CodeProgram? programFor(List<String> answer) => null;
+
+  /// [answer] as a person reads it, without ids.
+  String textOf(List<String> answer);
 }
 
 /// Code to run in the sandbox. [html] is the fixed page for css and js.
@@ -247,6 +250,10 @@ class MultipleChoiceStep extends Exercise {
   @override
   bool isCorrect(List<String> answer) =>
       answer.length == 1 && answer.single == answerId;
+
+  @override
+  String textOf(List<String> answer) =>
+      choices.firstWhere((c) => c.id == answer.single).text;
 }
 
 class ParsonsLine {
@@ -321,6 +328,11 @@ class ParsonsStep extends Exercise {
 
   @override
   bool isCorrect(List<String> answer) => _oneOf(solutions, answer);
+
+  @override
+  String textOf(List<String> answer) =>
+      [for (final id in answer) lines.firstWhere((l) => l.id == id).code]
+          .join('\n');
 
   /// Whether [order] already reads as a solution once unused lines are skipped.
   bool readsSolved(List<String> order) => solutions.any(
@@ -413,13 +425,14 @@ class FillBlankStep extends Exercise {
   bool isCorrect(List<String> answer) => _oneOf(accepted, answer);
 
   @override
-  CodeProgram? programFor(List<String> answer) {
-    if (checks.isEmpty) return null;
+  CodeProgram? programFor(List<String> answer) => checks.isEmpty
+      ? null
+      : CodeProgram(language: language, code: textOf(answer));
+
+  @override
+  String textOf(List<String> answer) {
     var i = 0;
-    return CodeProgram(
-      language: language,
-      code: template.replaceAllMapped(blank, (_) => answer[i++]),
-    );
+    return template.replaceAllMapped(blank, (_) => answer[i++]);
   }
 }
 
@@ -470,6 +483,9 @@ class CodeEditStep extends Exercise {
   @override
   CodeProgram programFor(List<String> answer) =>
       CodeProgram(language: language, code: answer.single, html: html);
+
+  @override
+  String textOf(List<String> answer) => answer.single;
 }
 
 class Lesson {

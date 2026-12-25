@@ -23,6 +23,18 @@ class BackendException implements Exception {
 
 typedef Profile = ({int goal, String name});
 
+enum ReportReason { answer, unclear, typo, other }
+
+/// What a learner says is wrong with an exercise. [message] may be empty, and
+/// [answer] is null when they had not answered.
+typedef Report = ({
+  String lessonId,
+  String exerciseId,
+  ReportReason reason,
+  String message,
+  String? answer,
+});
+
 /// The account server. Every method may throw a [BackendException].
 abstract interface class Backend {
   /// The account with a session on this device; null when there is none.
@@ -65,4 +77,7 @@ abstract interface class Backend {
   /// Keeps the time of a reward the account already has.
   Future<void> saveRewards(String userId, List<EarnedReward> rows);
   Future<List<EarnedReward>> fetchRewards(String userId);
+
+  /// Works without a session too; the report then carries no account.
+  Future<void> sendReport(Report report);
 }

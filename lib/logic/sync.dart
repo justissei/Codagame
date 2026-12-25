@@ -169,6 +169,8 @@ class AccountSync extends ChangeNotifier {
   Future<void> confirmEmailChange(String address, String code) =>
       _backend!.confirmEmailChange(address, code);
 
+  Future<void> sendReport(Report report) => _backend!.sendReport(report);
+
   /// Signs out and removes the account's progress from this device. False when
   /// some of it could not be sent first; nothing has changed then.
   Future<bool> signOut({bool discardUnsent = false}) async {

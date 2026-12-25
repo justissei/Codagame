@@ -142,3 +142,13 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Nama hari di "Minggu ini" tidak ikut membesar dengan ukuran huruf HP.** Tujuh nama berbagi lebar layar, dan di layar 320 "Kam" sudah memenuhi ubinnya.
 - **Lapisan bawaan Android di belakang tombol navigasi HP dimatikan** (`systemNavigationBarContrastEnforced: false`). Lapisan itu ikut tema HP, bukan tema aplikasi, jadi tombolnya hampir hilang waktu aplikasi terang dibuka di HP yang gelap. Sejak Android 15 warna bar dari Flutter diabaikan, sehingga yang terlihat di sana adalah latar aplikasinya sendiri. Semua layar memakai `SafeArea`, jadi tidak ada isi yang tertutup tombol.
 - **Kata bawaan Flutter dan bahasa untuk TalkBack diatur ke bahasa Indonesia,** memakai terjemahan yang sudah ada di `material_ui`, tanpa library baru. Bahasa HP tidak berpengaruh, karena semua teks aplikasinya memang bahasa Indonesia.
+
+## M6
+
+- **Tabel `error_reports` punya kolom tambahan `reason` dan `answer`** di luar rancangan awal di `CLAUDE.md`. `reason` menyimpan pilihan yang diketuk pelapor, `answer` menyimpan jawabannya sebagai teks biasa, supaya laporan "jawabanku harusnya benar" bisa langsung dicek.
+- **Siapa saja boleh melapor, juga tanpa login, tapi ada batasnya di server:** 20 laporan per akun dan 200 untuk semua tamu digabung, dalam 24 jam terakhir. Risikonya, satu orang iseng bisa menghabiskan jatah tamu hari itu. Yang masuk dengan akun tidak terpengaruh.
+- **Waktu laporan dicatat server dan tidak bisa dikirim dari aplikasi.** Kalau bisa, waktu palsu dipakai untuk melewati batas harian.
+- **Yang ikut dikirim adalah jawaban yang terakhir dicek.** Kalau belum pernah dicek, yang dikirim adalah jawaban yang sedang ada di layar. Panelnya memberi tahu kalau jawaban ikut dikirim.
+- **Laporan tidak diantre saat internet putus.** Isinya tetap di panel dan bisa dikirim ulang, tapi hilang kalau panelnya ditutup. Kalau balasan server telat lebih dari 15 detik lalu dikirim ulang, laporannya bisa masuk dua kali.
+- **Tombol Lapor tidak muncul di build tanpa kunci Supabase,** karena laporannya tidak punya tujuan.
+- **Baris simbol diurutkan menurut bahasa soalnya.** Layar 360 cuma memuat sekitar tujuh tombol sebelum digeser, jadi yang paling sering dipakai ditaruh duluan. Semua simbol tetap ada.

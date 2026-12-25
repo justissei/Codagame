@@ -140,6 +140,7 @@ GoRouter createRouter({
                   key: ValueKey(lesson.id),
                   lesson: lesson,
                   progress: progress,
+                  account: account,
                 );
         },
         routes: [

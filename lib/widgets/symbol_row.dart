@@ -4,7 +4,7 @@ import '../theme/palette.dart';
 import 'markdown_text.dart';
 import 'side_scroll.dart';
 
-const _symbols = {
+const _names = {
   '<': 'kurang dari',
   '>': 'lebih dari',
   '/': 'garis miring',
@@ -17,6 +17,14 @@ const _symbols = {
   '"': 'kutip dua',
   "'": 'kutip satu',
   ':': 'titik dua',
+};
+
+/// What each language needs most comes first: a 360 dp phone shows about seven
+/// keys before scrolling.
+const _order = {
+  'html': '<>/="\':;(){}',
+  'css': '{}:;()"\'/><=',
+  'js': '(){};="\':<>/',
 };
 
 /// Puts [s] at the cursor, over any selected text.
@@ -44,9 +52,16 @@ void insertAtCursor(TextEditingController c, String s) {
 
 /// Symbols that take several taps on a phone keyboard.
 class SymbolRow extends StatelessWidget {
-  const SymbolRow({super.key, required this.controller});
+  const SymbolRow({
+    super.key,
+    required this.controller,
+    required this.language,
+  });
 
   final TextEditingController controller;
+
+  /// html, css or js.
+  final String language;
 
   @override
   Widget build(BuildContext context) {
@@ -59,9 +74,9 @@ class SymbolRow extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: Row(
             children: [
-              for (final MapEntry(key: symbol, value: name) in _symbols.entries)
+              for (final symbol in _order[language]!.split(''))
                 Semantics(
-                  label: name,
+                  label: _names[symbol],
                   button: true,
                   excludeSemantics: true,
                   onTap: () => insertAtCursor(controller, symbol),

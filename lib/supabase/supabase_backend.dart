@@ -210,6 +210,25 @@ class SupabaseBackend implements Backend {
     return rows.map(parseRewardRow).toList();
   });
 
+  @override
+  Future<void> sendReport(Report report) => _call(() async {
+    final user = userId;
+    if (user != null) await _ensureProfile(user);
+    // Learners may not read reports, so the new row is not asked back.
+    await _client.from('error_reports').insert({
+      'user_id': user,
+      'lesson_id': report.lessonId,
+      'exercise_id': report.exerciseId,
+      'reason': report.reason.name,
+      'message': report.message.isEmpty ? null : _clip(report.message, 1000),
+      'answer': report.answer == null ? null : _clip(report.answer!, 4000),
+    });
+  });
+
+  /// The table refuses longer text. Runes, so an emoji is never cut in half.
+  static String _clip(String s, int max) =>
+      String.fromCharCodes(s.runes.take(max));
+
   Future<void> _ensureProfile(String userId) =>
       _client.from('profiles').upsert({'id': userId}, ignoreDuplicates: true);
 
@@ -286,7 +305,8 @@ BackendException toBackendException(Object cause) =>
       AuthException(code: 'otp_expired') => BackendError.wrongCode,
       AuthException(code: 'email_address_invalid') => BackendError.badEmail,
       AuthException(code: 'email_exists') => BackendError.emailTaken,
-      AuthException(statusCode: '429') => BackendError.tooMany,
+      AuthException(statusCode: '429') ||
+      PostgrestException(code: 'PT429') => BackendError.tooMany,
       AuthRetryableFetchException(statusCode: null) => BackendError.offline,
       AuthException() ||
       PostgrestException() ||

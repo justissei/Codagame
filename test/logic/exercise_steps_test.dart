@@ -44,6 +44,29 @@ void bad(Map<String, Object?> m, String field) => expect(
 );
 
 void main() {
+  test('an answer reads as text, not as ids', () {
+    final choice = MultipleChoiceStep(
+      id: 'q1',
+      prompt: 'Pilih?',
+      hints: const ['Petunjuk'],
+      choices: const [Choice('x', 'Salah'), Choice('y', 'Benar')],
+      answerId: 'y',
+    );
+    expect(choice.textOf(['x']), 'Salah');
+    expect((parse(parsons()) as Exercise).textOf(['c', 'a']), '</p>\n<p>');
+    expect((parse(fill()) as Exercise).textOf(['h1', 'p']), '<h1>Halo</p>');
+    const code = CodeEditStep(
+      id: 'c1',
+      prompt: 'Tulis?',
+      hints: ['Petunjuk'],
+      language: 'html',
+      starter: '',
+      solution: '<p>',
+      checks: [],
+    );
+    expect(code.textOf(['<p>\n']), '<p>\n');
+  });
+
   group('parsons rejects', () {
     test('fewer than 2 lines', () {
       bad(

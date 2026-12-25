@@ -25,6 +25,7 @@ void main() {
     WidgetTester tester, {
     double textScale = 1,
     bool readOnly = false,
+    String language = 'html',
   }) => tester.pumpWidget(
     MaterialApp(
       theme: buildTheme(Palette.light, Brightness.light),
@@ -40,7 +41,7 @@ void main() {
                   focusNode: focus,
                   readOnly: readOnly,
                 ),
-                SymbolRow(controller: controller),
+                SymbolRow(controller: controller, language: language),
               ],
             ),
           ),
@@ -137,6 +138,32 @@ void main() {
     expect(controller.text, '<');
     expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
   });
+
+  for (final (language, first) in [
+    ('html', '< > / = " \' :'),
+    ('css', '{ } : ; ( ) "'),
+    ('js', '( ) { } ; = "'),
+  ]) {
+    testWidgets('a 360 phone starts with the symbols $language needs most', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester, language: language);
+      final keys = find.descendant(
+        of: find.byType(SymbolRow),
+        matching: find.byType(Text),
+      );
+      final shown = [
+        for (final key in keys.evaluate())
+          if (tester.getRect(find.byWidget(key.widget)).right < 360)
+            (key.widget as Text).data,
+      ];
+      expect(shown.join(' '), first);
+      expect(keys, findsNWidgets(12));
+    });
+  }
 
   testWidgets('the row shows that more symbols are hidden', (tester) async {
     tester.view.physicalSize = const Size(384, 800);

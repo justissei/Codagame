@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
 import '../logic/rewards.dart';
+import '../logic/sync.dart';
 import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
 import '../store/progress_store.dart';
@@ -13,14 +14,21 @@ import '../exercises/fill_blank_exercise.dart';
 import '../exercises/multiple_choice_exercise.dart';
 import '../exercises/parsons_exercise.dart';
 import '../widgets/markdown_text.dart';
+import '../widgets/report_sheet.dart';
 import '../widgets/symbol_row.dart';
 
 /// Plays one lesson step by step; stores it as finished on the last step.
 class LessonScreen extends StatefulWidget {
-  const LessonScreen({super.key, required this.lesson, required this.progress});
+  const LessonScreen({
+    super.key,
+    required this.lesson,
+    required this.progress,
+    required this.account,
+  });
 
   final Lesson lesson;
   final ProgressStore progress;
+  final AccountSync account;
 
   @override
   State<LessonScreen> createState() => _LessonScreenState();
@@ -29,6 +37,9 @@ class LessonScreen extends StatefulWidget {
 class _LessonScreenState extends State<LessonScreen> {
   int _index = 0;
   List<String>? _answer;
+
+  /// The answer the last verdict was about; a report is most likely about it.
+  List<String>? _judged;
   bool? _correct;
   bool _missedOnce = false;
   int _hintsShown = 0;
@@ -123,6 +134,7 @@ class _LessonScreenState extends State<LessonScreen> {
       _report = report;
       // A sandbox that did not start says nothing about the answer.
       if (report?.failedToLoad ?? false) return;
+      _judged = answer;
       _correct = report?.allPassed ?? q.isCorrect(answer);
       if (!_correct!) _missedOnce = true;
     });
@@ -136,11 +148,23 @@ class _LessonScreenState extends State<LessonScreen> {
     _checking = false;
   });
 
+  void _reportProblem(Exercise q) {
+    final answer = _judged ?? _answer;
+    showReportSheet(
+      context,
+      account: widget.account,
+      lessonId: widget.lesson.id,
+      exerciseId: q.id,
+      answer: answer == null ? null : q.textOf(answer),
+    );
+  }
+
   Future<void> _next() async {
     if (!_isLast) {
       setState(() {
         _index++;
         _answer = null;
+        _judged = null;
         _missedOnce = false;
         _hintsShown = 0;
         _correct = null;
@@ -177,13 +201,15 @@ class _LessonScreenState extends State<LessonScreen> {
 
     // Android keeps the focus after its keyboard is closed, so focus alone
     // would hide the button for good.
-    final typingCode =
+    final typing =
         _codeFocus.hasFocus &&
         MediaQuery.viewInsetsOf(context).bottom > 0 &&
         switch (defaultTargetPlatform) {
           TargetPlatform.android || TargetPlatform.iOS => true,
           _ => false,
         };
+
+    final canReport = step is Exercise && widget.account.available;
 
     return Scaffold(
       body: SafeArea(
@@ -194,7 +220,7 @@ class _LessonScreenState extends State<LessonScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 20, 0),
+                  padding: EdgeInsets.fromLTRB(8, 8, canReport ? 8 : 20, 0),
                   child: Row(
                     children: [
                       IconButton(
@@ -212,6 +238,11 @@ class _LessonScreenState extends State<LessonScreen> {
                           backgroundColor: p.tileEmpty,
                         ),
                       ),
+                      if (canReport)
+                        TextButton(
+                          onPressed: () => _reportProblem(step),
+                          child: const Text('Lapor'),
+                        ),
                     ],
                   ),
                 ),
@@ -248,8 +279,8 @@ class _LessonScreenState extends State<LessonScreen> {
                     ),
                   ),
                 ),
-                if (typingCode)
-                  SymbolRow(controller: _code)
+                if (step is CodeEditStep && typing)
+                  SymbolRow(controller: _code, language: step.language)
                 else
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
