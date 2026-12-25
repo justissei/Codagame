@@ -1,0 +1,81 @@
+{
+  "id": "html-basics/project",
+  "title": "Mini proyek: Halaman profil",
+  "icon": "handyman",
+  "minutes": 15,
+  "xp": 50,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Sekarang kamu membuat halaman sungguhan: **halaman profil** tentang dirimu. Semua yang dibutuhkan sudah kamu pelajari.\n\nTidak ada satu jawaban yang benar. Tulisannya bebas, urutannya juga bebas, asal semua yang ada di daftar terpenuhi."
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kerjakan pelan-pelan. Tulisanmu tersimpan sendiri di HP, jadi kamu boleh menutupnya dan melanjutkan besok.\n\nCara yang enak: tulis satu bagian, buka tab Hasil, baru lanjut ke bagian berikutnya. Kalau ada yang aneh, kamu tahu salahnya ada di bagian yang baru ditulis.\n\nUntuk gambar, kamu bisa memakai `profil.svg`, `kucing.svg`, atau `kopi.svg`."
+    },
+    {
+      "kind": "code_edit",
+      "id": "q1",
+      "prompt": "Buat halaman profilmu.",
+      "hints": [
+        "Mulai dari yang gampang: <title> dan <h1>.",
+        "Untuk isi di dalam <main>, pakai pola judul bagian lalu paragraf atau daftar di bawahnya.",
+        "Kalau hasilnya aneh, periksa tag penutup di bagian terakhir yang kamu tulis."
+      ],
+      "language": "html",
+      "starter": "<!DOCTYPE html>\n<html>\n<head>\n  <title></title>\n</head>\n<body>\n\n</body>\n</html>",
+      "solution": "<!DOCTYPE html>\n<html>\n<head>\n  <title>Profil Rani</title>\n</head>\n<body>\n  <header>\n    <h1>Halo, aku Rani</h1>\n    <img src=\"profil.svg\" alt=\"Gambar wajah tersenyum\">\n  </header>\n  <main>\n    <h2>Tentang aku</h2>\n    <p>Aku tinggal di Malang dan <strong>suka masak</strong>.</p>\n    <h2>Hobiku</h2>\n    <ul>\n      <li>Masak</li>\n      <li>Bersepeda</li>\n      <li>Baca komik</li>\n    </ul>\n    <p>Bacaan favoritku ada di <a href=\"https://id.wikipedia.org\">Wikipedia</a>.</p>\n  </main>\n</body>\n</html>",
+      "checks": [
+        {
+          "kind": "textNotEmpty",
+          "selector": "title",
+          "label": "Nama halaman di <title>",
+          "message": "<title> belum terisi"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "h1",
+          "label": "Satu judul utama, misalnya namamu",
+          "message": "Belum ada <h1> yang terisi"
+        },
+        {
+          "kind": "selectorExists",
+          "selector": "img[src][alt]:not([alt=\"\"])",
+          "label": "Satu gambar yang punya alt",
+          "message": "Belum ada gambar yang punya src dan alt"
+        },
+        {
+          "kind": "elementCount",
+          "selector": "h2",
+          "min": 2,
+          "label": "Dua judul bagian atau lebih",
+          "message": "Butuh paling sedikit dua <h2>"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "main p",
+          "label": "Paragraf tentang dirimu di dalam <main>",
+          "message": "Belum ada <p> yang terisi di dalam <main>"
+        },
+        {
+          "kind": "elementCount",
+          "selector": "li",
+          "min": 3,
+          "label": "Daftar berisi tiga barang atau lebih",
+          "message": "Belum ada daftar dengan paling sedikit tiga <li>"
+        },
+        {
+          "kind": "selectorExists",
+          "selector": "a[href]:not([href=\"\"])",
+          "label": "Satu link yang punya alamat",
+          "message": "Belum ada link <a> yang punya href"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

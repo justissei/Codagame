@@ -7,45 +7,23 @@
   "steps": [
     {
       "kind": "explain",
-      "markdown": "Untuk judul utama, HTML punya tag `<h1>`. Huruf **h** berasal dari kata heading, artinya judul. Browser menampilkannya besar dan tebal.",
-      "code": "<h1>Resep Nasi Goreng</h1>"
+      "markdown": "Nama tag HTML diambil dari bahasa Inggris. **h1** dari kata heading, artinya judul. Angka 1 berarti judul paling utama. Browser menampilkannya besar dan tebal.",
+      "code": "<h1>Resep Nasi Goreng</h1>",
+      "result": true
+    },
+    {
+      "kind": "explain",
+      "markdown": "Teks biasa ditulis di dalam `<p>`, dari kata paragraph. Satu `<p>` untuk satu paragraf. Browser memberi jarak di antara paragraf, jadi tulisannya enak dibaca.",
+      "code": "<h1>Resep Nasi Goreng</h1>\n<p>Siapkan nasi, telur, dan kecap.</p>\n<p>Tumis bawang sampai harum.</p>",
+      "result": true
     },
     {
       "kind": "multiple_choice",
       "id": "q1",
-      "prompt": "Tag apa yang cocok untuk judul utama halaman?",
-      "hints": [
-        "Nama tag HTML diambil dari bahasa Inggris.",
-        "Judul dalam bahasa Inggris adalah heading."
-      ],
-      "choices": [
-        {
-          "id": "a",
-          "text": "<p>"
-        },
-        {
-          "id": "b",
-          "text": "<h1>"
-        },
-        {
-          "id": "c",
-          "text": "<judul>"
-        }
-      ],
-      "answerId": "b"
-    },
-    {
-      "kind": "explain",
-      "markdown": "Untuk teks biasa, pakai `<p>`, dari kata paragraph. Satu `<p>` untuk satu paragraf.\n\nBiasanya halaman diawali satu judul `<h1>`, lalu beberapa paragraf di bawahnya.",
-      "code": "<h1>Resep Nasi Goreng</h1>\n<p>Siapkan nasi, telur, dan kecap.</p>\n<p>Tumis bawang sampai harum.</p>"
-    },
-    {
-      "kind": "multiple_choice",
-      "id": "q2",
       "prompt": "Ada berapa paragraf di kode ini?",
       "code": "<h1>Resep Nasi Goreng</h1>\n<p>Siapkan nasi, telur, dan kecap.</p>\n<p>Tumis bawang sampai harum.</p>",
       "hints": [
-        "Tidak semua baris adalah paragraf."
+        "Tidak semua baris adalah paragraf. Lihat nama tag-nya."
       ],
       "choices": [
         {
@@ -64,36 +42,42 @@
       "answerId": "b"
     },
     {
+      "kind": "explain",
+      "markdown": "Bandingkan dengan yang ini. Isinya sama, tapi kedua kalimatnya masuk ke satu `<p>`. Hasilnya cuma satu paragraf, walau di kodenya ditulis dua baris. Yang menentukan paragraf adalah tag-nya, bukan baris di kodenya.",
+      "code": "<h1>Resep Nasi Goreng</h1>\n<p>Siapkan nasi, telur, dan kecap.\nTumis bawang sampai harum.</p>",
+      "result": true
+    },
+    {
       "kind": "multiple_choice",
-      "id": "q3",
+      "id": "q2",
       "prompt": "Kamu mau menulis kalimat pembuka di bawah judul. Kode mana yang tepat?",
       "hints": [
-        "Kalimat pembuka itu teks biasa.",
-        "Tag penutup harus punya garis miring /."
+        "Kalimat pembuka itu teks biasa, bukan judul.",
+        "Cek juga tag penutupnya."
       ],
       "choices": [
         {
           "id": "a",
-          "text": "<h1>Aku suka masak.</h1>"
+          "text": "<p>Aku suka masak.</p>"
         },
         {
           "id": "b",
-          "text": "<p>Aku suka masak.</p>"
+          "text": "<h1>Aku suka masak.</h1>"
         },
         {
           "id": "c",
           "text": "<p>Aku suka masak.<p>"
         }
       ],
-      "answerId": "b"
+      "answerId": "a"
     },
     {
       "kind": "parsons",
-      "id": "q4",
-      "prompt": "Susun baris kode ini: judul di paling atas, lalu dua paragraf di bawahnya.",
+      "id": "q3",
+      "prompt": "Susun kodenya: judul di paling atas, lalu dua paragraf di bawahnya. Ada satu baris yang tidak dipakai.",
       "hints": [
-        "Judul utama memakai tag <h1>, dan judul ditaruh paling atas.",
-        "Ada satu baris jebakan: tulisannya judul, tapi tag-nya <p>. Baris itu tidak usah dipakai."
+        "Mulai dari baris yang tag-nya menandai judul utama.",
+        "Ada dua baris bertuliskan Catatan Belajar. Bandingkan tag-nya."
       ],
       "lines": [
         {
@@ -128,7 +112,7 @@
     },
     {
       "kind": "code_edit",
-      "id": "q5",
+      "id": "q4",
       "prompt": "Buat halaman kecil tentang hobimu: satu judul utama, lalu dua paragraf di bawahnya.",
       "hints": [
         "Mulai dengan mengisi tulisan di antara <h1> dan </h1>.",
@@ -139,17 +123,23 @@
       "solution": "<h1>Main Gitar</h1>\n<p>Aku belajar gitar sejak SMP.</p>\n<p>Lagu pertamaku cuma pakai tiga kunci.</p>",
       "checks": [
         {
-          "kind": "selectorExists",
-          "selector": "h1:not(:empty)",
+          "kind": "textNotEmpty",
+          "selector": "h1",
           "label": "Judul utama sudah terisi",
           "message": "Judul h1 belum ada tulisannya"
         },
         {
           "kind": "elementCount",
-          "selector": "h1 ~ p:not(:empty)",
+          "selector": "h1 ~ p",
           "count": 2,
           "label": "Ada dua paragraf di bawah judul",
-          "message": "Di bawah judul harus ada dua paragraf p yang berisi tulisan"
+          "message": "Di bawah judul harus ada dua paragraf p"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "p",
+          "label": "Paragrafnya sudah terisi",
+          "message": "Masih ada paragraf yang kosong"
         },
         {
           "kind": "tagsClosed",

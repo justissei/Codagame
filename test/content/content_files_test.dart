@@ -16,7 +16,10 @@ void main() {
     }
     // Beranda still follows every class; only the first roadmap can open.
     expect(course.roadmaps.first.chapters, course.chapters);
-    expect(course.lessons, hasLength(3));
+    final html = course.chapters.first.lessons;
+    expect(html, hasLength(13));
+    expect(html.last.isProject, isTrue);
+    expect(html.where((l) => l.isProject), hasLength(1));
     expect(course.lessons.first.id, 'html-basics/01-what-is-html');
   });
 
@@ -37,6 +40,45 @@ void main() {
           isFalse,
           reason: f.path,
         );
+      }
+    }
+  });
+
+  test('every step has its own id, and hints do not hold the answer', () async {
+    final course = await loadCourse((p) => File(p).readAsString());
+    for (final lesson in course.lessons) {
+      final questions = [...lesson.steps.whereType<Exercise>()];
+      expect(
+        questions.map((q) => q.id).toSet(),
+        hasLength(questions.length),
+        reason: lesson.id,
+      );
+      for (final q in questions.whereType<MultipleChoiceStep>()) {
+        final answer = q.choices.firstWhere((c) => c.id == q.answerId).text;
+        expect(
+          q.hints.where((h) => h.contains(answer) && answer.length > 3),
+          isEmpty,
+          reason: '${lesson.id} ${q.id}',
+        );
+      }
+    }
+  });
+
+  test('examples with a result run without errors', () async {
+    final course = await loadCourse((p) => File(p).readAsString());
+    final chromium = await Chromium.start();
+    addTearDown(chromium.stop);
+    for (final lesson in course.lessons) {
+      for (final step in lesson.steps.whereType<ExplainStep>()) {
+        if (step.program case final program?) {
+          final result = await chromium.run(SandboxJob(program));
+          expect(result.report.allPassed, isTrue, reason: lesson.id);
+          expect(
+            result.console.where((l) => l.isError),
+            isEmpty,
+            reason: '${lesson.id}: ${step.code}',
+          );
+        }
       }
     }
   });

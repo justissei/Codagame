@@ -10,6 +10,7 @@ import '../theme/editor_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/code_editor.dart';
 import '../widgets/markdown_text.dart';
+import '../widgets/sandbox_preview.dart';
 
 /// Write code and see what it makes: two tabs on a phone, side by side when
 /// there is room. The lesson player owns the code and the checking.
@@ -24,6 +25,7 @@ class CodeEditExercise extends StatefulWidget {
     required this.report,
     required this.locked,
     this.theme,
+    this.showGoals = false,
   });
 
   final CodeEditStep step;
@@ -36,6 +38,9 @@ class CodeEditExercise extends StatefulWidget {
 
   /// The reward whose colours the editor wears; null for the standard ones.
   final Reward? theme;
+
+  /// Lists what the code must have under the editor, before any check.
+  final bool showGoals;
 
   @override
   State<CodeEditExercise> createState() => _CodeEditExerciseState();
@@ -116,6 +121,17 @@ class _CodeEditExerciseState extends State<CodeEditExercise>
             ),
           ),
         ),
+        if (widget.showGoals) ...[
+          const SizedBox(height: 8),
+          Semantics(
+            header: true,
+            child: Text(
+              'Yang harus ada',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          for (final check in widget.step.checks) _CheckRow(check),
+        ],
       ],
     );
     final result = _Result(
@@ -233,18 +249,7 @@ class _ResultState extends State<_Result> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: Container(
-            height: 240,
-            // A browser page is white in both themes.
-            color: Colors.white,
-            child: ListenableBuilder(
-              listenable: widget.sandbox,
-              builder: (context, _) => widget.sandbox.view,
-            ),
-          ),
-        ),
+        SandboxPreview(widget.sandbox),
         if (passed.length == widget.step.checks.length)
           for (final (i, check) in widget.step.checks.indexed)
             _CheckRow(check, passed: passed[i]),
@@ -260,10 +265,12 @@ class _ResultState extends State<_Result> {
 }
 
 class _CheckRow extends StatelessWidget {
-  const _CheckRow(this.check, {required this.passed});
+  const _CheckRow(this.check, {this.passed});
 
   final Check check;
-  final bool passed;
+
+  /// Null while it has not been checked.
+  final bool? passed;
 
   @override
   Widget build(BuildContext context) {
@@ -273,16 +280,29 @@ class _CheckRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            passed ? Icons.check : Icons.close,
-            size: 20,
-            color: passed ? p.success : p.error,
-            semanticLabel: passed ? 'Sudah' : 'Belum',
-          ),
+          switch (passed) {
+            null => Icon(
+              Icons.radio_button_unchecked,
+              size: 20,
+              color: p.inkMuted,
+            ),
+            true => Icon(
+              Icons.check,
+              size: 20,
+              color: p.success,
+              semanticLabel: 'Sudah',
+            ),
+            false => Icon(
+              Icons.close,
+              size: 20,
+              color: p.error,
+              semanticLabel: 'Belum',
+            ),
+          },
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              passed ? check.label : check.message,
+              passed ?? true ? check.label : check.message,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),

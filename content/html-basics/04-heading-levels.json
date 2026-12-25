@@ -1,0 +1,157 @@
+{
+  "id": "html-basics/04-heading-levels",
+  "title": "Tingkatan judul",
+  "icon": "format_size",
+  "minutes": 4,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Halaman yang panjang butuh lebih dari satu judul. HTML punya enam tingkat, dari `<h1>` sampai `<h6>`. Makin besar angkanya, makin kecil bagiannya.\n\nBayangkan daftar isi buku: judul bukunya `<h1>`, judul babnya `<h2>`, dan judul bagian di dalam bab `<h3>`.",
+      "code": "<h1>Resep Nasi Goreng</h1>\n<h2>Bahan</h2>\n<h3>Bumbu</h3>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Halaman ini berjudul Panduan Kucing. Di dalamnya ada bagian Makanan. Tag apa yang cocok untuk Makanan?",
+      "hints": [
+        "Makanan adalah satu bagian dari halaman, bukan judul seluruh halaman.",
+        "Turun satu tingkat dari judul utamanya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<h1>"
+        },
+        {
+          "id": "b",
+          "text": "<p>"
+        },
+        {
+          "id": "c",
+          "text": "<h2>"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Pakai satu `<h1>` saja di tiap halaman, karena satu halaman punya satu topik. Lalu turunnya berurutan: setelah `<h1>` pakai `<h2>`, jangan langsung loncat ke `<h4>`.\n\nOrang yang tidak bisa melihat layar memakai pembaca layar, dan mereka meloncat dari judul ke judul. Tingkat yang acak bikin mereka tersesat."
+    },
+    {
+      "kind": "explain",
+      "markdown": "Mungkin kamu tergoda memakai `<h3>` supaya tulisannya agak kecil. Jangan. Tag dipilih dari **artinya**, bukan dari ukurannya. Ukuran huruf nanti kamu atur sendiri dengan CSS."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Temanmu memakai <h4> untuk judul utama karena <h1> terlihat terlalu besar. Apa masalahnya?",
+      "hints": [
+        "Angka di tag judul menunjukkan tingkat, bukan ukuran.",
+        "Apa arti angka 4 buat browser?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tidak ada masalah"
+        },
+        {
+          "id": "b",
+          "text": "Browser jadi salah mengira itu judul bagian kecil"
+        },
+        {
+          "id": "c",
+          "text": "<h4> tidak bisa ditampilkan browser"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "parsons",
+      "id": "q3",
+      "prompt": "Susun halaman resep ini. Bagian Bahan dulu, baru Cara membuat, dan tiap bagian punya satu paragraf.",
+      "hints": [
+        "Judul seluruh halaman ada di paling atas.",
+        "Isi sebuah bagian ditaruh tepat di bawah judul bagiannya."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "<h1>Es Kopi Susu</h1>"
+        },
+        {
+          "id": "b",
+          "code": "<h2>Bahan</h2>"
+        },
+        {
+          "id": "c",
+          "code": "<p>Kopi, susu, gula, dan es batu.</p>"
+        },
+        {
+          "id": "d",
+          "code": "<h2>Cara membuat</h2>"
+        },
+        {
+          "id": "e",
+          "code": "<p>Aduk kopi dan gula, lalu tuang susu.</p>"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Halaman ini baru punya judul utama. Tambahkan dua bagian memakai <h2>, dan tulis satu paragraf di bawah tiap <h2>.",
+      "hints": [
+        "Tulis satu bagian dulu sampai lengkap, baru bagian kedua.",
+        "Satu bagian berisi satu <h2> dan satu <p> di bawahnya."
+      ],
+      "language": "html",
+      "starter": "<h1>Kota Impianku</h1>\n",
+      "solution": "<h1>Kota Impianku</h1>\n<h2>Makanannya</h2>\n<p>Banyak warung yang buka sampai malam.</p>\n<h2>Tempatnya</h2>\n<p>Dekat pantai dan banyak pohon.</p>",
+      "checks": [
+        {
+          "kind": "elementCount",
+          "selector": "h1",
+          "count": 1,
+          "label": "Judul utamanya tetap satu",
+          "message": "Halaman ini cukup punya satu h1"
+        },
+        {
+          "kind": "elementCount",
+          "selector": "h2",
+          "count": 2,
+          "label": "Ada dua judul bagian",
+          "message": "Harus ada dua judul bagian h2"
+        },
+        {
+          "kind": "elementCount",
+          "selector": "h2 + p",
+          "count": 2,
+          "label": "Tiap bagian punya paragraf",
+          "message": "Tepat di bawah tiap h2 harus ada paragraf p"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "h2, p",
+          "label": "Semuanya sudah terisi",
+          "message": "Masih ada judul bagian atau paragraf yang kosong"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

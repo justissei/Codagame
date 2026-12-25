@@ -1,0 +1,133 @@
+{
+  "id": "html-basics/09-links",
+  "title": "Link ke mana saja",
+  "icon": "link",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Isi `href` bisa tiga macam. Yang pertama sudah kamu kenal: **alamat lengkap** yang diawali `https://`, untuk membuka situs lain.\n\nDi aplikasi ini link ke luar sengaja tidak terbuka. Di browser sungguhan bisa.",
+      "code": "<a href=\"https://id.wikipedia.org\">Buka Wikipedia</a>",
+      "result": true
+    },
+    {
+      "kind": "explain",
+      "markdown": "Yang kedua, **nama file** untuk halaman lain di situsmu sendiri. Kalau situsmu punya file `resep.html` di folder yang sama, tulis nama filenya saja. Tidak perlu `https://`.",
+      "code": "<a href=\"resep.html\">Lihat semua resep</a>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Kamu punya halaman kontak.html di folder yang sama. Isi href mana yang tepat?",
+      "hints": [
+        "Halamannya ada di situsmu sendiri, bukan di situs lain.",
+        "Browser mencari file dengan nama yang persis sama."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "https://kontak"
+        },
+        {
+          "id": "b",
+          "text": "Halaman kontak"
+        },
+        {
+          "id": "c",
+          "text": "kontak.html"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Yang ketiga, **bagian di halaman yang sama**. Beri tujuannya nama dengan atribut `id`, lalu tulis `#` dan nama itu di `href`.\n\nCoba ketuk link-nya di kotak hasil.",
+      "code": "<a href=\"#penutup\">Loncat ke penutup</a>\n<p>Paragraf pertama.</p>\n<p>Paragraf kedua.</p>\n<p>Paragraf ketiga.</p>\n<p>Paragraf keempat.</p>\n<h2 id=\"penutup\">Penutup</h2>\n<p>Selesai!</p>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Link ini harus meloncat ke bagian Harga. Apa yang kurang?",
+      "code": "<a href=\"#harga\">Lihat harga</a>\n<h2>Harga</h2>",
+      "hints": [
+        "Link-nya mencari sesuatu yang bernama harga.",
+        "Apakah <h2> itu sudah punya nama?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tanda # di href"
+        },
+        {
+          "id": "b",
+          "text": "Atribut id=\"harga\" di <h2>"
+        },
+        {
+          "id": "c",
+          "text": "Tag penutup </h2>"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Satu hal lagi: tulisan link harus menjelaskan tujuannya. \"Klik di sini\" tidak memberi tahu apa-apa. \"Lihat daftar harga\" langsung jelas, termasuk buat orang yang mendengarkan halamannya lewat pembaca layar."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Tulisan link mana yang paling jelas?",
+      "hints": [
+        "Bayangkan kamu cuma mendengar tulisan link-nya, tanpa melihat sekitarnya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Klik di sini"
+        },
+        {
+          "id": "b",
+          "text": "Selengkapnya"
+        },
+        {
+          "id": "c",
+          "text": "Baca resep soto ayam"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Link di atas belum bekerja. Buat supaya meloncat ke bagian Bahan. Pakai nama bahan untuk tujuannya.",
+      "hints": [
+        "Ada dua tempat yang harus diubah: tujuannya dan link-nya.",
+        "Nama ditulis polos di id, dan diberi tanda pagar di href."
+      ],
+      "language": "html",
+      "starter": "<h1>Soto Ayam</h1>\n<a href=\"\">Langsung ke bahan</a>\n<p>Soto ini resep nenekku.</p>\n<p>Kuahnya bening dan segar.</p>\n<p>Paling enak dimakan waktu hujan.</p>\n<h2>Bahan</h2>\n<p>Ayam, kunyit, dan serai.</p>",
+      "solution": "<h1>Soto Ayam</h1>\n<a href=\"#bahan\">Langsung ke bahan</a>\n<p>Soto ini resep nenekku.</p>\n<p>Kuahnya bening dan segar.</p>\n<p>Paling enak dimakan waktu hujan.</p>\n<h2 id=\"bahan\">Bahan</h2>\n<p>Ayam, kunyit, dan serai.</p>",
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "h2#bahan",
+          "label": "Bagian Bahan punya nama",
+          "message": "Bagian Bahan belum punya id bernama bahan"
+        },
+        {
+          "kind": "selectorExists",
+          "selector": "a[href=\"#bahan\"]",
+          "label": "Link menuju bagian Bahan",
+          "message": "Isi href belum menuju ke bahan"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

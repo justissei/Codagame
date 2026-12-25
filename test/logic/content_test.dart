@@ -209,6 +209,39 @@ void main() {
     });
   }
 
+  test('an explanation can run its code', () {
+    ExplainStep step(Map<String, Object?> more) =>
+        LessonStep.fromJson({'kind': 'explain', 'markdown': 'a', ...more}, 's')
+            as ExplainStep;
+    expect(step({'code': '<p>a</p>'}).program, isNull);
+    expect(step({'code': 'a', 'result': false}).program, isNull);
+    final css = step({
+      'code': 'p {}',
+      'result': true,
+      'language': 'css',
+      'html': '<p>a</p>',
+    }).program!;
+    expect((css.language, css.code, css.html), ('css', 'p {}', '<p>a</p>'));
+    expect(() => step({'result': true}), throwsFormatException);
+    expect(() => step({'code': 'a', 'result': 1}), throwsFormatException);
+  });
+
+  test('only a mini project may take longer than 5 minutes', () {
+    expectBad(validLesson()..['minutes'] = 6, 'minutes');
+    final project = Lesson.fromJson(
+      validLesson(id: 'c/project')..['minutes'] = 15,
+      expectedId: 'c/project',
+    );
+    expect(project.isProject, isTrue);
+    expect(
+      () => Lesson.fromJson(
+        validLesson(id: 'c/project')..['minutes'] = 21,
+        expectedId: 'c/project',
+      ),
+      throwsFormatException,
+    );
+  });
+
   for (final (name, icon) in [('missing', null), ('unknown', 'zz')]) {
     test('$name icon throws', () {
       expectBad(validLesson()..['icon'] = icon, 'icon');

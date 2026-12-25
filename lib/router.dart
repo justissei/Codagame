@@ -15,7 +15,6 @@ import 'screens/lesson_screen.dart';
 import 'screens/not_found_screen.dart';
 import 'screens/password_screen.dart';
 import 'screens/path_screen.dart';
-import 'screens/placeholder_screen.dart';
 import 'screens/reward_screen.dart';
 import 'screens/rewards_screen.dart';
 import 'screens/settings_account_screen.dart';
@@ -39,11 +38,6 @@ GoRouter createRouter({
 }) {
   Lesson? lessonOf(GoRouterState s) => course.lessonById(
     '${s.pathParameters['chapterId']}/${s.pathParameters['lessonId']}',
-  );
-
-  GoRoute page(String path, String Function(GoRouterState) title) => GoRoute(
-    path: path,
-    builder: (context, state) => PlaceholderScreen(title: title(state)),
   );
 
   // In the order of the bottom navigation.
@@ -170,9 +164,10 @@ GoRouter createRouter({
           ),
         ],
       ),
-      page(
-        '/project/:chapterId',
-        (s) => 'Mini proyek ${s.pathParameters['chapterId']}',
+      GoRoute(
+        path: '/project/:chapterId',
+        redirect: (context, state) =>
+            '/lesson/${state.pathParameters['chapterId']}/project',
       ),
       GoRoute(
         path: '/reward/:chapterId',

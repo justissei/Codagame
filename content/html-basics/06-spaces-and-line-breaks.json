@@ -1,0 +1,134 @@
+{
+  "id": "html-basics/06-spaces-and-line-breaks",
+  "title": "Spasi dan baris baru",
+  "icon": "keyboard_return",
+  "minutes": 4,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Coba lihat kode ini. Spasinya banyak dan tulisannya dipecah jadi tiga baris. Di layar, semuanya jadi satu baris dengan spasi biasa.\n\nBrowser menganggap spasi dan baris baru yang berderet sebagai **satu spasi**.",
+      "code": "<p>Aku     belajar\nHTML\ndi HP.</p>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Apa yang tampil di layar?",
+      "code": "<p>Kopi\n\n\nsusu</p>",
+      "hints": [
+        "Yang dihitung browser bukan baris di kodenya.",
+        "Berapa pun spasi atau baris baru yang berderet, jadinya sama."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Dua baris: Kopi, lalu susu"
+        },
+        {
+          "id": "b",
+          "text": "Satu baris: Kopi susu"
+        },
+        {
+          "id": "c",
+          "text": "Kopi dan susu dengan jarak lebar"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Aturan ini menguntungkanmu. Kode boleh dirapikan sesukamu, misalnya elemen yang ada di dalam digeser sedikit ke kanan, dan tampilannya tidak berubah."
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kalau memang butuh pindah baris di tengah paragraf, pakai `<br>`, dari kata break. Tag ini **tidak punya penutup**, karena tidak punya isi. Dia cuma berkata \"pindah baris di sini\".",
+      "code": "<p>Warung Bu Sri<br>Jalan Melati 5<br>Bandung</p>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Kenapa <br> tidak ditutup dengan </br>?",
+      "hints": [
+        "Tag penutup memberi tahu di mana isi sebuah elemen selesai."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Karena tidak punya isi"
+        },
+        {
+          "id": "b",
+          "text": "Karena cuma dipakai sekali"
+        },
+        {
+          "id": "c",
+          "text": "Karena browser lama tidak mengenalnya"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Pakai `<br>` untuk tulisan yang barisnya memang penting, seperti alamat dan puisi. Untuk memisahkan dua paragraf, tetap pakai dua `<p>`."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Kamu menulis cerita yang punya dua paragraf. Cara mana yang tepat?",
+      "hints": [
+        "Ada tag yang artinya memang paragraf.",
+        "Pilih tag dari artinya, bukan dari jarak yang terlihat."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Satu <p>, dipisah dengan dua <br>"
+        },
+        {
+          "id": "b",
+          "text": "Satu <p>, dipisah dengan baris kosong"
+        },
+        {
+          "id": "c",
+          "text": "Dua <p>"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Pantun ini tampil jadi satu baris panjang. Buat jadi empat baris di layar, tetap dalam satu paragraf.",
+      "hints": [
+        "Buka tab Hasil dulu untuk melihat keadaannya sekarang.",
+        "Baris terakhir tidak perlu pindah baris lagi."
+      ],
+      "language": "html",
+      "starter": "<p>Pagi-pagi menyeduh kopi,\nkopinya tumpah ke atas meja.\nBelajar ngoding sedikit tiap hari,\nlama-lama jadi biasa.</p>",
+      "solution": "<p>Pagi-pagi menyeduh kopi,<br>\nkopinya tumpah ke atas meja.<br>\nBelajar ngoding sedikit tiap hari,<br>\nlama-lama jadi biasa.</p>",
+      "checks": [
+        {
+          "kind": "elementCount",
+          "selector": "p",
+          "count": 1,
+          "label": "Pantunnya tetap satu paragraf",
+          "message": "Cukup pakai satu <p>"
+        },
+        {
+          "kind": "elementCount",
+          "selector": "p br",
+          "count": 3,
+          "label": "Pantunnya jadi empat baris",
+          "message": "Untuk empat baris, butuh tiga kali pindah baris"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

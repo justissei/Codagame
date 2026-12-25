@@ -327,6 +327,82 @@
     );
   }
 
+  // ---- Pictures ----
+  //
+  // The sandbox has no network, so these file names stand for built-in ones.
+
+  const svg = (body) =>
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" ' +
+        'viewBox="0 0 200 150">' + body + '</svg>',
+    );
+  const PICTURES = {
+    'kucing.svg': svg(
+      '<rect width="200" height="150" fill="#dce1d7"/>' +
+        '<path d="M140 125q45-5 32-50" fill="none" stroke="#c96f2e" stroke-width="12" stroke-linecap="round"/>' +
+        '<ellipse cx="100" cy="112" rx="46" ry="34" fill="#e08a45"/>' +
+        '<path d="M66 58V20l28 18zM134 58V20l-28 18z" fill="#c96f2e"/>' +
+        '<circle cx="100" cy="62" r="37" fill="#e08a45"/>' +
+        '<circle cx="86" cy="58" r="5" fill="#26332d"/><circle cx="114" cy="58" r="5" fill="#26332d"/>' +
+        '<path d="M95 70h10l-5 6z" fill="#26332d"/>' +
+        '<path d="M100 76q-6 8-13 3M100 76q6 8 13 3M74 70l-22-4M74 76l-21 5M126 70l22-4M126 76l21 5" fill="none" stroke="#26332d" stroke-width="2"/>' +
+        '<path d="M84 142v-14M116 142v-14" stroke="#c96f2e" stroke-width="4" stroke-linecap="round"/>',
+    ),
+    'kopi.svg': svg(
+      '<rect width="200" height="150" fill="#ead9b8"/>' +
+        '<path d="M82 42q-10-10 0-20t0-16M104 42q-10-10 0-20t0-16" fill="none" stroke="#a88f68" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M130 66h14a16 16 0 0 1 0 34h-18" fill="none" stroke="#f6f7f2" stroke-width="9"/>' +
+        '<path d="M52 54h82v42a26 26 0 0 1-26 26H78a26 26 0 0 1-26-26z" fill="#f6f7f2"/>' +
+        '<ellipse cx="93" cy="56" rx="41" ry="8" fill="#5a3824"/>' +
+        '<rect x="38" y="126" width="110" height="8" rx="4" fill="#9e553c"/>',
+    ),
+    'profil.svg': svg(
+      '<rect width="200" height="150" fill="#c9ddd0"/>' +
+        '<path d="M50 150a50 42 0 0 1 100 0z" fill="#3d6b4a"/>' +
+        '<circle cx="100" cy="66" r="34" fill="#d9a27c"/>' +
+        '<path d="M65 64a35 35 0 0 1 70 0q-18-6-26-20-14 18-44 20z" fill="#26332d"/>' +
+        '<circle cx="88" cy="70" r="4" fill="#26332d"/><circle cx="112" cy="70" r="4" fill="#26332d"/>' +
+        '<path d="M88 83q12 10 24 0" fill="none" stroke="#26332d" stroke-width="3" stroke-linecap="round"/>',
+    ),
+  };
+  const named = new WeakMap();
+
+  function usePicture(img) {
+    const name = img.getAttribute('src');
+    if (name === null || !Object.hasOwn(PICTURES, name)) return;
+    named.set(img, name);
+    img.setAttribute('src', PICTURES[name]);
+  }
+
+  function watchPictures() {
+    new MutationObserver((changes) => {
+      for (const { type, target, addedNodes } of changes) {
+        if (type === 'attributes') {
+          if (target.tagName === 'IMG') usePicture(target);
+          continue;
+        }
+        for (const node of addedNodes) {
+          if (node.tagName === 'IMG') usePicture(node);
+          else node.querySelectorAll?.('img').forEach(usePicture);
+        }
+      }
+    }).observe(document, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['src'],
+    });
+  }
+
+  /// The attribute as the learner wrote it.
+  function attribute(element, name) {
+    const value = element.getAttribute(name);
+    const picture = named.get(element);
+    return name === 'src' && picture && value === PICTURES[picture]
+      ? picture
+      : value;
+  }
+
   // ---- Checks ----
 
   const VOID =
@@ -418,11 +494,18 @@
 
   const CHECKS = {
     selectorExists: (c) => all(c.selector).length > 0,
-    elementCount: (c) => all(c.selector).length === c.count,
+    elementCount: (c) => {
+      const n = all(c.selector).length;
+      return c.min === undefined ? n === c.count : n >= c.min;
+    },
+    textNotEmpty: (c) => {
+      const found = all(c.selector);
+      return found.length > 0 && found.every((e) => plain(e.textContent));
+    },
     textContains: (c) =>
       all(c.selector).some((e) => plain(e.textContent).includes(plain(c.text))),
     attributeEquals: (c) =>
-      all(c.selector).some((e) => e.getAttribute(c.attribute) === c.value),
+      all(c.selector).some((e) => attribute(e, c.attribute) === c.value),
     computedStyleEquals: (c) => {
       const element = document.querySelector(c.selector);
       return !!element && sameStyle(element, c.property, c.value);
@@ -473,6 +556,7 @@
       .querySelectorAll('script, meta:not([name=viewport])')
       .forEach((e) => e.remove());
     guardHandlers();
+    watchPictures();
     window.addEventListener('load', () =>
       later(() => {
         const passed = job.checks.map((c) => verdict(c, job));

@@ -148,4 +148,56 @@ void main() {
     expect(made.single.disposed, isTrue);
     expect(made, hasLength(1));
   });
+
+  testWidgets('an explanation shows what its code makes', (tester) async {
+    final made = FakeSandbox.install();
+    await pumpApp(
+      tester,
+      '/lesson/a/01',
+      course: _course(const [
+        ExplainStep(
+          'Lihat.',
+          '<p>hi</p>',
+          CodeProgram(language: 'html', code: '<p>hi</p>'),
+        ),
+        ExplainStep('Tanpa hasil.', '<p>hi</p>'),
+      ]),
+    );
+    expect(find.text('Hasilnya'), findsOneWidget);
+    expect(made.single.hidden, isFalse);
+    expect(made.single.job['code'], '<p>hi</p>');
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hasilnya'), findsNothing);
+    expect(made.single.disposed, isTrue);
+  });
+
+  testWidgets('a mini project lists its goals and keeps the code', (
+    tester,
+  ) async {
+    FakeSandbox.install();
+    final progress = await testStore();
+    Future<void> open() => pumpApp(
+      tester,
+      '/lesson/a/project',
+      course: projectCourse(),
+      progress: progress,
+    );
+    TextEditingController code() =>
+        tester.widget<EditableText>(find.byType(EditableText)).controller;
+
+    await open();
+    expect(find.text('Yang harus ada'), findsOneWidget);
+    expect(find.text('Satu judul'), findsOneWidget);
+    expect(code().text, '<h1></h1>');
+    await tester.enterText(find.byType(EditableText), '<h1>Ra</h1>');
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const SizedBox());
+    await open();
+    expect(code().text, '<h1>Ra</h1>');
+
+    await progress.clear();
+    expect(progress.draftOf('a/project'), isNull, reason: 'signed out');
+  });
 }

@@ -1,0 +1,166 @@
+{
+  "id": "html-basics/11-page-skeleton",
+  "title": "Kerangka halaman",
+  "icon": "description",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Sejauh ini kamu menulis isi halaman saja, dan browser membantu melengkapi sisanya. File HTML yang utuh punya **kerangka** seperti ini.\n\nKelihatannya banyak, tapi cuma ada tiga bagian. Kita bahas satu per satu.",
+      "code": "<!DOCTYPE html>\n<html>\n<head>\n  <title>Blog Rani</title>\n</head>\n<body>\n  <h1>Halo!</h1>\n</body>\n</html>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Baris pertama, `<!DOCTYPE html>`, memberi tahu browser bahwa ini HTML modern. Tanpa baris ini, browser memakai aturan lama dan tampilannya bisa aneh.\n\nLalu `<html>` membungkus seluruh isi file."
+    },
+    {
+      "kind": "explain",
+      "markdown": "Di dalam `<html>` ada dua bagian:\n\n`<head>` berisi keterangan **tentang** halaman. Isinya tidak tampil di halaman. Contohnya `<title>`, nama yang muncul di tab browser dan di hasil pencarian Google.\n\n`<body>` berisi semua yang **tampil** di halaman."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Di mana tulisan di dalam <title> muncul?",
+      "hints": [
+        "<title> ada di dalam <head>.",
+        "Judul besar di halaman memakai tag lain yang sudah kamu kenal."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Di paling atas halaman, besar dan tebal"
+        },
+        {
+          "id": "b",
+          "text": "Tidak muncul di mana pun"
+        },
+        {
+          "id": "c",
+          "text": "Di tab browser"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Kamu mau menambah paragraf yang bisa dibaca pengunjung. Taruh di mana?",
+      "hints": [
+        "Paragraf itu harus tampil di halaman."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Di dalam <head>"
+        },
+        {
+          "id": "b",
+          "text": "Di dalam <body>"
+        },
+        {
+          "id": "c",
+          "text": "Di atas <!DOCTYPE html>"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "parsons",
+      "id": "q3",
+      "prompt": "Susun kerangka halaman ini dari atas sampai bawah.",
+      "hints": [
+        "Keterangan tentang halaman ditulis sebelum bagian yang tampil.",
+        "Tag yang dibuka paling awal ditutup paling akhir."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "<!DOCTYPE html>"
+        },
+        {
+          "id": "b",
+          "code": "<html>"
+        },
+        {
+          "id": "c",
+          "code": "<head>"
+        },
+        {
+          "id": "d",
+          "code": "  <title>Toko Kue</title>"
+        },
+        {
+          "id": "e",
+          "code": "</head>"
+        },
+        {
+          "id": "f",
+          "code": "<body>"
+        },
+        {
+          "id": "g",
+          "code": "  <h1>Kue hari ini</h1>"
+        },
+        {
+          "id": "h",
+          "code": "</body>"
+        },
+        {
+          "id": "i",
+          "code": "</html>"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Lengkapi kerangka ini: isi nama halamannya, lalu tulis satu judul utama dan satu paragraf di bagian yang tampil.",
+      "hints": [
+        "Nama halaman ditulis di dalam <head>, yang tampil ditulis di dalam <body>.",
+        "Tulis isinya sebelum </body>."
+      ],
+      "language": "html",
+      "starter": "<!DOCTYPE html>\n<html>\n<head>\n  <title></title>\n</head>\n<body>\n</body>\n</html>",
+      "solution": "<!DOCTYPE html>\n<html>\n<head>\n  <title>Taman Kecilku</title>\n</head>\n<body>\n  <h1>Taman Kecilku</h1>\n  <p>Ada cabai, tomat, dan kemangi.</p>\n</body>\n</html>",
+      "checks": [
+        {
+          "kind": "textNotEmpty",
+          "selector": "title",
+          "label": "Halamannya punya nama",
+          "message": "<title> masih kosong"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "body > h1",
+          "label": "Ada judul utama di body",
+          "message": "Belum ada <h1> di dalam <body>"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "body > p",
+          "label": "Ada paragraf di body",
+          "message": "Belum ada <p> di dalam <body>"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

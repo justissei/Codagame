@@ -98,6 +98,45 @@ Course testCourse({bool secondChapter = false}) => courseOf([
   ),
 ]);
 
+/// A class with one lesson and a mini project.
+Course projectCourse() => courseOf([
+  Chapter(
+    id: 'a',
+    title: 'Bab A',
+    icon: Icons.code,
+    description: 'Desc',
+    miniProject: 'Kartu',
+    lessons: [
+      _lesson('a/01-one', 'Pelajaran satu'),
+      const Lesson(
+        id: 'a/project',
+        title: 'Mini proyek: Kartu',
+        icon: Icons.handyman_outlined,
+        minutes: 15,
+        xp: 50,
+        steps: [
+          CodeEditStep(
+            id: 'q1',
+            prompt: 'Buat kartu.',
+            hints: ['Mulai dari judul.'],
+            language: 'html',
+            starter: '<h1></h1>',
+            solution: '<h1>Hai</h1>',
+            checks: [
+              Check(
+                kind: 'textNotEmpty',
+                label: 'Satu judul',
+                message: 'Belum ada judul',
+                args: {'selector': 'h1'},
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  ),
+]);
+
 /// [testCourse] with a first chapter that has a reward box.
 Course rewardCourse() {
   final course = testCourse();

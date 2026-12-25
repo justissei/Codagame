@@ -6,6 +6,16 @@
   "lessons": [
     "01-what-is-html",
     "02-tags-and-elements",
-    "03-headings-and-paragraphs"
+    "03-headings-and-paragraphs",
+    "04-heading-levels",
+    "05-nesting",
+    "06-spaces-and-line-breaks",
+    "07-lists",
+    "08-attributes",
+    "09-links",
+    "10-images",
+    "11-page-skeleton",
+    "12-page-parts",
+    "project"
   ]
 }

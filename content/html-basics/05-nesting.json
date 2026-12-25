@@ -1,0 +1,141 @@
+{
+  "id": "html-basics/05-nesting",
+  "title": "Elemen di dalam elemen",
+  "icon": "layers",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Isi sebuah elemen tidak harus tulisan saja. Elemen lain juga boleh masuk. Contohnya `<strong>`, tanda untuk bagian yang penting. Browser menampilkannya tebal.\n\nDi sini `<strong>` ada **di dalam** `<p>`.",
+      "code": "<p>Jangan lupa <strong>matikan kompor</strong> sebelum pergi.</p>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Elemen <strong> di kode ini ada di dalam elemen apa?",
+      "code": "<h1>Pengingat</h1>\n<p>Bawa <strong>payung</strong> hari ini.</p>",
+      "hints": [
+        "Cari tag pembuka yang belum ditutup waktu <strong> dimulai."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<h1>"
+        },
+        {
+          "id": "b",
+          "text": "Tidak di dalam apa-apa"
+        },
+        {
+          "id": "c",
+          "text": "<p>"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Bayangkan kotak kecil di dalam kotak besar. Kotak kecil harus ditutup dulu, baru kotak besarnya. Di HTML juga begitu: tag yang **terakhir dibuka, pertama ditutup**.\n\nJadi urutannya `<p>`, `<strong>`, `</strong>`, `</p>`."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Kode mana yang urutan penutupnya benar?",
+      "hints": [
+        "Tag mana yang dibuka terakhir? Itu yang harus ditutup duluan."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<p>Aku <strong>suka</strong></p>"
+        },
+        {
+          "id": "b",
+          "text": "<p>Aku <strong>suka</p></strong>"
+        },
+        {
+          "id": "c",
+          "text": "<p>Aku <strong>suka</p>"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kalau `<strong>` lupa ditutup, tebalnya bocor ke mana-mana. Lihat: paragraf kedua ikut tebal, padahal tidak punya `<strong>`.",
+      "code": "<p>Awas, <strong>lantai licin.</p>\n<p>Toko buka jam sembilan.</p>",
+      "result": true
+    },
+    {
+      "kind": "explain",
+      "markdown": "Ada juga `<em>` untuk kata yang ditekankan waktu dibaca. Browser menampilkannya miring. Aturan membuka dan menutupnya sama.",
+      "code": "<p>Aku <em>benar-benar</em> butuh liburan.</p>",
+      "result": true
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Tandai tulisan \"lantai licin\" sebagai bagian yang penting.",
+      "hints": [
+        "Bagian yang penting tampil tebal di layar, tapi bukan judul.",
+        "Kotak pertama dan kedua diisi nama tag yang sama."
+      ],
+      "template": "<p>Awas, <___>lantai licin</___>!</p>",
+      "tokens": [
+        "strong",
+        "h1",
+        "p"
+      ],
+      "solution": [
+        "strong",
+        "strong"
+      ],
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "p strong",
+          "label": "Bagian penting ada di dalam paragraf",
+          "message": "Belum ada bagian penting di dalam paragraf"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Tulis satu paragraf berisi pengumuman. Tandai satu bagian yang penting dengan <strong>.",
+      "hints": [
+        "Tulis kalimatnya dulu tanpa tanda apa-apa.",
+        "Setelah itu taruh tag pembuka sebelum kata yang penting dan tag penutup sesudahnya."
+      ],
+      "language": "html",
+      "starter": "<p></p>",
+      "solution": "<p>Warung tutup <strong>hari Minggu</strong>.</p>",
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "p > strong",
+          "label": "Ada strong di dalam paragraf",
+          "message": "Belum ada <strong> di dalam <p>"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "strong",
+          "label": "Bagian pentingnya terisi",
+          "message": "Belum ada tulisan di dalam <strong>"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

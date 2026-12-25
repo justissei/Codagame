@@ -1,0 +1,173 @@
+{
+  "id": "html-basics/10-images",
+  "title": "Gambar",
+  "icon": "image",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Gambar memakai tag `<img>`. Gambarnya sendiri adalah file terpisah, jadi tag-nya cuma menunjuk nama filenya lewat atribut `src`, dari kata source atau sumber.\n\nSeperti `<br>`, tag ini tidak punya isi, jadi tidak punya penutup. File `kucing.svg` sudah disediakan di aplikasi ini.",
+      "code": "<img src=\"kucing.svg\" alt=\"Kucing oranye sedang duduk\">",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Kenapa <img> tidak punya tag penutup?",
+      "hints": [
+        "Tag lain yang tidak punya penutup adalah <br>. Apa persamaannya?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Karena gambarnya ada di file lain, jadi tag-nya tidak punya isi"
+        },
+        {
+          "id": "b",
+          "text": "Karena gambar selalu ada di akhir halaman"
+        },
+        {
+          "id": "c",
+          "text": "Karena sudah punya atribut src"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Lalu apa gunanya `alt`? Itu **pengganti gambar dalam bentuk tulisan**. Di contoh ini nama filenya salah ketik, jadi gambarnya tidak ketemu, dan browser menampilkan tulisan `alt`.\n\nPembaca layar juga membacakan `alt` untuk orang yang tidak bisa melihat gambarnya.",
+      "code": "<img src=\"kucin.svg\" alt=\"Kucing oranye sedang duduk\">",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Gambarnya tidak muncul, yang tampil cuma tulisan. Apa yang pertama kamu cek?",
+      "hints": [
+        "Browser mencari file dengan nama yang persis sama.",
+        "Salah satu huruf saja sudah cukup bikin filenya tidak ketemu."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tag penutup </img>"
+        },
+        {
+          "id": "b",
+          "text": "Isi atribut src"
+        },
+        {
+          "id": "c",
+          "text": "Ukuran layar"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Mana isi alt yang paling membantu?",
+      "hints": [
+        "Bayangkan kamu menceritakan gambarnya lewat telepon."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Secangkir kopi panas di atas meja kayu"
+        },
+        {
+          "id": "b",
+          "text": "gambar"
+        },
+        {
+          "id": "c",
+          "text": "kopi.svg"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q4",
+      "prompt": "Lengkapi tag gambar ini.",
+      "hints": [
+        "Kotak pertama menunjuk file, kotak kedua menjelaskan gambarnya.",
+        "src singkatan dari source, artinya sumber."
+      ],
+      "template": "<img ___=\"kopi.svg\" ___=\"Secangkir kopi panas\">",
+      "tokens": [
+        "src",
+        "alt",
+        "href"
+      ],
+      "solution": [
+        "src",
+        "alt"
+      ],
+      "checks": [
+        {
+          "kind": "attributeEquals",
+          "selector": "img",
+          "attribute": "src",
+          "value": "kopi.svg",
+          "label": "Gambarnya ketemu",
+          "message": "Browser belum tahu file gambarnya"
+        },
+        {
+          "kind": "attributeEquals",
+          "selector": "img",
+          "attribute": "alt",
+          "value": "Secangkir kopi panas",
+          "label": "Ada tulisan penggantinya",
+          "message": "Tulisan penggantinya belum ada"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Buat halaman tentang kucing: judul utama, gambar kucing.svg dengan alt, dan satu paragraf.",
+      "hints": [
+        "Tag gambar butuh dua atribut: satu untuk file, satu untuk penjelasannya.",
+        "Tulis nama filenya persis, termasuk .svg di belakangnya."
+      ],
+      "language": "html",
+      "starter": "<h1></h1>\n",
+      "solution": "<h1>Si Oren</h1>\n<img src=\"kucing.svg\" alt=\"Kucing oranye sedang duduk\">\n<p>Oren suka tidur di atas keyboard.</p>",
+      "checks": [
+        {
+          "kind": "textNotEmpty",
+          "selector": "h1",
+          "label": "Judulnya terisi",
+          "message": "Judul h1 belum terisi"
+        },
+        {
+          "kind": "attributeEquals",
+          "selector": "img",
+          "attribute": "src",
+          "value": "kucing.svg",
+          "label": "Gambar kucing.svg terpasang",
+          "message": "Belum ada gambar dengan src kucing.svg"
+        },
+        {
+          "kind": "selectorExists",
+          "selector": "img[alt]:not([alt=\"\"])",
+          "label": "Gambar punya alt",
+          "message": "Gambarnya belum punya alt yang terisi"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "p",
+          "label": "Ada paragraf",
+          "message": "Belum ada paragraf yang terisi"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

@@ -2,25 +2,37 @@
   "id": "html-basics/01-what-is-html",
   "title": "Apa itu HTML",
   "icon": "web",
-  "minutes": 3,
+  "minutes": 4,
   "xp": 10,
   "steps": [
     {
       "kind": "explain",
-      "markdown": "Setiap halaman web yang kamu buka sebenarnya cuma **teks biasa**. Browser membaca teks itu, lalu menyusunnya jadi tampilan yang kamu lihat.\n\nTeks itu ditulis dengan **HTML**, singkatan dari HyperText Markup Language. HTML bukan bahasa untuk berhitung. Tugasnya memberi tahu browser bagian mana yang judul, mana yang paragraf, dan mana yang gambar."
+      "markdown": "Halaman web sebenarnya file berisi teks. Waktu kamu membuka sebuah halaman, HP-mu mengambil file itu. Lalu **browser**, misalnya Chrome, membacanya dan menggambar tampilannya di layar.\n\nTeks di file itu ditulis dengan **HTML**."
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kenapa tidak pakai teks biasa saja? Lihat contoh ini. Kamu bisa menebak baris pertama itu judul. Browser tidak bisa menebak. Buat dia, semuanya tulisan yang sama, jadi dua baris itu malah disambung.",
+      "code": "Resep Nasi Goreng\nSiapkan nasi dan telur.",
+      "result": true
+    },
+    {
+      "kind": "explain",
+      "markdown": "Karena itu tulisannya diberi **penanda**. `<h1>` artinya \"ini judul utama\", dan `<p>` artinya \"ini paragraf\". Sekarang browser tahu bagian mana yang harus dibuat besar dan mana yang ditaruh di baris sendiri.",
+      "code": "<h1>Resep Nasi Goreng</h1>\n<p>Siapkan nasi dan telur.</p>",
+      "result": true
     },
     {
       "kind": "multiple_choice",
       "id": "q1",
-      "prompt": "HTML dipakai untuk apa?",
+      "prompt": "Apa tugas HTML?",
       "hints": [
-        "Ingat namanya: HyperText Markup Language. Markup artinya penanda.",
-        "Pikirkan siapa yang membaca penanda itu sebelum halaman tampil."
+        "Ingat bedanya contoh pertama dan contoh kedua tadi.",
+        "Yang ditambahkan di contoh kedua cuma penanda."
       ],
       "choices": [
         {
           "id": "a",
-          "text": "Memberi tahu browser susunan isi halaman"
+          "text": "Memberi tahu browser arti tiap bagian halaman"
         },
         {
           "id": "b",
@@ -28,39 +40,88 @@
         },
         {
           "id": "c",
-          "text": "Menyimpan data pengguna di server"
+          "text": "Mempercepat internet"
         }
       ],
       "answerId": "a"
     },
     {
       "kind": "explain",
-      "markdown": "Coba lihat contoh kecil ini. Kata yang diapit tanda `<` dan `>` adalah petunjuk untuk browser.\n\nPetunjuk itu **tidak muncul** di layar. Yang muncul cuma tulisan di antaranya.",
-      "code": "<h1>Halo, dunia!</h1>\n<p>Ini halaman pertamaku.</p>"
+      "markdown": "Penanda itu petunjuk untuk browser, bukan untuk pembaca. Jadi `<h1>` dan `<p>` **tidak ikut tampil** di layar. Yang tampil cuma tulisan di antaranya."
     },
     {
       "kind": "multiple_choice",
       "id": "q2",
-      "prompt": "Kalau kode ini dibuka di browser, apa yang tampil di layar?",
-      "code": "<h1>Halo, dunia!</h1>\n<p>Ini halaman pertamaku.</p>",
+      "prompt": "Kode ini dibuka di browser. Tulisan apa yang tampil di layar?",
+      "code": "<h1>Halo, dunia!</h1>",
       "hints": [
-        "Bayangkan kamu browser: tanda < dan > itu untukmu atau untuk pembaca?"
+        "Bayangkan kamu browser: tanda < dan > itu pesan untukmu atau untuk pembaca?"
       ],
       "choices": [
         {
           "id": "a",
-          "text": "Tulisan lengkap beserta tanda < dan >"
+          "text": "<h1>Halo, dunia!</h1>"
         },
         {
           "id": "b",
-          "text": "Halo, dunia! dan Ini halaman pertamaku."
+          "text": "h1 Halo, dunia! h1"
         },
         {
           "id": "c",
-          "text": "Tidak ada, karena browser tidak membaca HTML"
+          "text": "Halo, dunia!"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Penanda <h1> dan </h1> dihapus, tapi tulisannya dibiarkan. Apa yang terjadi?",
+      "code": "<h1>Halo, dunia!</h1>",
+      "hints": [
+        "Lihat lagi contoh pertama: teksnya tidak punya penanda sama sekali.",
+        "Browser tetap menampilkan teks tanpa penanda, cuma tidak tahu artinya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tulisannya ikut hilang"
+        },
+        {
+          "id": "b",
+          "text": "Tulisannya tetap tampil, tapi tidak lagi jadi judul"
+        },
+        {
+          "id": "c",
+          "text": "Halamannya tidak bisa dibuka"
         }
       ],
       "answerId": "b"
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Sekarang giliranmu. Tulis namamu di antara <h1> dan </h1>, lalu buka tab Hasil.",
+      "hints": [
+        "Ketuk kodenya, lalu taruh kursor tepat setelah <h1>.",
+        "Tanda < dan > yang sudah ada jangan dihapus."
+      ],
+      "language": "html",
+      "starter": "<h1></h1>",
+      "solution": "<h1>Rani</h1>",
+      "checks": [
+        {
+          "kind": "textNotEmpty",
+          "selector": "h1",
+          "label": "Judulnya sudah terisi",
+          "message": "Belum ada tulisan di antara <h1> dan </h1>"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
     }
   ]
 }

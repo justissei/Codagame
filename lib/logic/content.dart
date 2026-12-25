@@ -37,9 +37,19 @@ List<String> _strings(Map<String, Object?> m, String key, String path) => [
 const _icons = <String, IconData>{
   'code': Icons.code,
   'css': Icons.css_outlined,
+  'description': Icons.description_outlined,
+  'format_list_bulleted': Icons.format_list_bulleted,
+  'format_size': Icons.format_size,
+  'handyman': Icons.handyman_outlined,
   'html': Icons.html_outlined,
+  'image': Icons.image_outlined,
   'javascript': Icons.javascript_outlined,
+  'keyboard_return': Icons.keyboard_return,
+  'layers': Icons.layers_outlined,
+  'link': Icons.link,
+  'sell': Icons.sell_outlined,
   'title': Icons.title,
+  'view_agenda': Icons.view_agenda_outlined,
   'web': Icons.web,
   'widgets': Icons.widgets_outlined,
 };
@@ -65,6 +75,13 @@ sealed class LessonStep {
       'explain' => ExplainStep(
         _str(m, 'markdown', p),
         m['code'] == null ? null : _str(m, 'code', p),
+        m['result'] == null || !_field<bool>(m, 'result', p)
+            ? null
+            : CodeProgram(
+                language: m['language'] == null ? 'html' : _language(m, p),
+                code: _str(m, 'code', p),
+                html: m['html'] == null ? '' : _str(m, 'html', p),
+              ),
       ),
       'multiple_choice' => MultipleChoiceStep._fromJson(m, p),
       'parsons' => ParsonsStep._fromJson(m, p),
@@ -76,9 +93,12 @@ sealed class LessonStep {
 }
 
 class ExplainStep extends LessonStep {
-  const ExplainStep(this.markdown, [this.code]);
+  const ExplainStep(this.markdown, [this.code, this.program]);
   final String markdown;
   final String? code;
+
+  /// Runs [code], to show what it makes under it; null shows the code alone.
+  final CodeProgram? program;
 }
 
 /// A step the learner answers. Every answer is a list of ids, tokens or code.
@@ -133,7 +153,14 @@ class Check {
     final kind = _str(m, 'kind', p);
     String selector() => _str(m, 'selector', p);
     final args = switch (kind) {
-      'selectorExists' => {'selector': selector()},
+      'selectorExists' || 'textNotEmpty' => {'selector': selector()},
+      'elementCount' when m.containsKey('min') => {
+        'selector': selector(),
+        'min': switch (_field<int>(m, 'min', p)) {
+          < 1 => _fail('${p}min', 'must be 1 or more'),
+          final n => n,
+        },
+      },
       'elementCount' => {
         'selector': selector(),
         'count': switch (_field<int>(m, 'count', p)) {
@@ -521,7 +548,10 @@ class Lesson {
     final id = _str(m, 'id', '');
     if (id != expectedId) _fail('id', '"$id" must be "$expectedId"');
     final minutes = _field<int>(m, 'minutes', '');
-    if (minutes < 3 || minutes > 5) _fail('minutes', 'must be 3 to 5');
+    final longest = _isProject(id) ? 20 : 5;
+    if (minutes < 3 || minutes > longest) {
+      _fail('minutes', 'must be 3 to $longest');
+    }
     final xp = _field<int>(m, 'xp', '');
     if (xp <= 0) _fail('xp', 'must be above 0');
     final steps = [
@@ -545,7 +575,12 @@ class Lesson {
   final int minutes;
   final int xp;
   final List<LessonStep> steps;
+
+  /// The mini project at the end of a chapter: longer, and its code is kept.
+  bool get isProject => _isProject(id);
 }
+
+bool _isProject(String lessonId) => lessonId.endsWith('/project');
 
 class Chapter {
   const Chapter({

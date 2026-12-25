@@ -75,6 +75,74 @@ void main() {
     );
   });
 
+  test('textNotEmpty wants text in every element it finds', () async {
+    await verdicts(
+      {'kind': 'textNotEmpty', 'selector': 'p'},
+      {
+        '<p>a</p><p><b>b</b></p>': true,
+        '<p>a</p><p> \n </p>': false,
+        '<p></p>': false,
+        '<h1>a</h1>': false,
+      },
+    );
+  });
+
+  test('elementCount with min takes that many or more', () async {
+    await verdicts(
+      {'kind': 'elementCount', 'selector': 'li', 'min': 2},
+      {
+        '<li>a</li>': false,
+        '<li>a</li><li>b</li>': true,
+        '<li>a</li><li>b</li><li>c</li>': true,
+      },
+    );
+  });
+
+  test(
+    'a built-in picture shows, and keeps the name the learner wrote',
+    () async {
+      await verdicts(
+        {
+          'kind': 'attributeEquals',
+          'selector': 'img',
+          'attribute': 'src',
+          'value': 'kucing.svg',
+        },
+        {
+          '<img src=kucing.svg>': true,
+          '<img src="kopi.svg">': false,
+          '<img src="kucing.png">': false,
+        },
+      );
+      // Its own size tells that the picture was loaded.
+      for (final (name, width) in [
+        ('kucing.svg', '200'),
+        ('kopi.svg', '200'),
+        ('profil.svg', '200'),
+        ('lain.svg', '0'),
+        ('toString', '0'),
+      ]) {
+        final result = await run(
+          '<img src="$name"><script>onload = () => '
+          "console.log(document.querySelector('img').naturalWidth)</script>",
+          {'kind': 'noErrors'},
+        );
+        expect(result.console.single.text, width, reason: name);
+      }
+    },
+  );
+
+  test('a picture put in by a script shows too', () async {
+    final result = await run(
+      "const i = document.querySelector('img');"
+      "i.onload = () => console.log(i.naturalWidth); i.src = 'kopi.svg';",
+      {'kind': 'noErrors'},
+      language: 'js',
+      html: '<img src="kucing.svg">',
+    );
+    expect(result.console.last.text, '200');
+  });
+
   test('attributeEquals ignores quotes and order', () async {
     await verdicts(
       {

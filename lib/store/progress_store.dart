@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -10,6 +11,7 @@ import '../logic/streak.dart';
 
 const _key = 'progress_v2';
 const _oldKey = 'completed_lessons_v1';
+const _draftKey = 'draft_';
 
 const _maxName = 50;
 
@@ -500,7 +502,16 @@ class ProgressStore extends ChangeNotifier {
     _nameSent = true;
     _reminder = null;
     _best = 0;
+    for (final key in _prefs.getKeys()) {
+      if (key.startsWith(_draftKey)) unawaited(_prefs.remove(key));
+    }
   }
+
+  /// The code last written for a mini project; stays on this device.
+  String? draftOf(String lessonId) => _prefs.getString('$_draftKey$lessonId');
+
+  Future<void> saveDraft(String lessonId, String code) =>
+      _prefs.setString('$_draftKey$lessonId', code);
 
   Future<void> clear() async {
     _reset();

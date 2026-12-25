@@ -1,29 +1,22 @@
-import 'package:kodelima/screens/placeholder_screen.dart';
+import 'package:kodelima/screens/not_found_screen.dart';
 import 'package:kodelima/screens/settings_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_sandbox.dart';
 import 'support/fixtures.dart';
 
 void main() {
-  const placeholders = {'/project/html-basics': 'Mini proyek html-basics'};
+  testWidgets('/project opens the mini project of the class', (tester) async {
+    FakeSandbox.install();
+    await pumpApp(tester, '/project/a', course: projectCourse());
+    expect(find.text('Mini proyek: Kartu'), findsOneWidget);
+  });
 
-  for (final MapEntry(key: url, value: title) in placeholders.entries) {
-    testWidgets('$url shows "$title" as a header', (tester) async {
-      final handle = tester.ensureSemantics();
-      await pumpApp(tester, url);
-      final header = find.descendant(
-        of: find.byType(PlaceholderScreen),
-        matching: find.text(title),
-      );
-      expect(header, findsOneWidget);
-      expect(
-        tester.getSemantics(header),
-        isSemantics(label: title, isHeader: true),
-      );
-      handle.dispose();
-    });
-  }
+  testWidgets('/project of a class without one is not found', (tester) async {
+    await pumpApp(tester, '/project/b');
+    expect(find.byType(NotFoundScreen), findsOneWidget);
+  });
 
   testWidgets('/ shows Beranda', (tester) async {
     await pumpApp(tester, '/');

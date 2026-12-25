@@ -15,6 +15,7 @@ import '../exercises/multiple_choice_exercise.dart';
 import '../exercises/parsons_exercise.dart';
 import '../widgets/markdown_text.dart';
 import '../widgets/report_sheet.dart';
+import '../widgets/sandbox_preview.dart';
 import '../widgets/symbol_row.dart';
 
 /// Plays one lesson step by step; stores it as finished on the last step.
@@ -77,6 +78,9 @@ class _LessonScreenState extends State<LessonScreen> {
     // Moving the cursor notifies too.
     if (_code.text == _lastCode) return;
     _lastCode = _code.text;
+    if (widget.lesson.isProject) {
+      widget.progress.saveDraft(widget.lesson.id, _code.text);
+    }
     _answered(_codeAnswer);
   }
 
@@ -84,8 +88,10 @@ class _LessonScreenState extends State<LessonScreen> {
   void _openStep() {
     final step = _step;
     if (step is CodeEditStep) {
-      _lastCode = step.starter;
-      _code.text = step.starter;
+      _lastCode = widget.lesson.isProject
+          ? widget.progress.draftOf(widget.lesson.id) ?? step.starter
+          : step.starter;
+      _code.text = _lastCode;
       _answer = _codeAnswer;
     }
     _session?.dispose();
@@ -93,6 +99,9 @@ class _LessonScreenState extends State<LessonScreen> {
       Exercise(:final checks) when checks.isNotEmpty => SandboxSession(
         hidden: step is! CodeEditStep,
       ),
+      ExplainStep(:final program?) => SandboxSession(
+        hidden: false,
+      )..run(SandboxJob(program, limitMs: 200)),
       _ => null,
     };
   }
@@ -272,6 +281,12 @@ class _LessonScreenState extends State<LessonScreen> {
                               const SizedBox(height: 16),
                               CodeBlock(code),
                             ],
+                            if (_session case final session?) ...[
+                              const SizedBox(height: 16),
+                              Text('Hasilnya', style: text.bodySmall),
+                              const SizedBox(height: 4),
+                              SandboxPreview(session, height: 200),
+                            ],
                           ],
                           Exercise() => _question(step, p, text),
                         },
@@ -335,6 +350,7 @@ class _LessonScreenState extends State<LessonScreen> {
             report: _report,
             locked: locked,
             theme: Reward.of(widget.progress.editorTheme),
+            showGoals: widget.lesson.isProject,
           ),
         },
       ),

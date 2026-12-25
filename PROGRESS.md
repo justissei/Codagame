@@ -234,6 +234,19 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Hadiah, gulir ke kalender, lalu ketuk tanggal hijau.
 
+## Kelas HTML lengkap (selesai)
+
+**Sudah:**
+- 12 pelajaran HTML, dari "Apa itu HTML" sampai bagian-bagian halaman, lalu mini proyek halaman profil. Tiga pelajaran lama ditulis ulang.
+- Contoh kode di penjelasan punya kotak "Hasilnya", jadi yang dibaca langsung kelihatan jadinya.
+- Mini proyek menampilkan daftar "Yang harus ada" sejak awal, dan kodenya tersimpan di HP kalau ditinggal di tengah jalan.
+- Tiga gambar bawaan (kucing, kopi, profil) untuk pelajaran gambar, karena kode pelajaran tidak bisa membuka internet.
+- Contoh jawaban tiap soal kode dijalankan di Chromium sungguhan dan lolos cek. 644 tes lolos.
+
+**Belum:** dicek di HP, dan belum dicoba pemula sungguhan. Lama 5 menit per pelajaran masih perkiraan.
+
+**Cara coba:** buka Jalur dan mulai dari pelajaran 4. Pelajaran yang sudah selesai tetap tercatat, tapi 1 sampai 3 isinya baru, jadi layak diulang. Di mini proyek, ketik sedikit, tutup, lalu buka lagi: ketikannya masih ada.
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
@@ -242,7 +255,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 2. **(selesai) Kelas dan Jalur:** ikon untuk tiap kelas dan pelajaran, menggantikan ubin kosong dan stiker di daftar; pelajaran jadi kartu di dua halaman itu.
 3. **(selesai) Beranda:** bar kemajuan roadmap paling atas dengan ikon api atau es, menyatu dengan tombol lanjut belajar.
 4. **(selesai) Kalender streak di Hadiah:** tanggal yang ada kegiatannya bisa diketuk untuk melihat pelajarannya.
-5. **M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
+5. **(selesai) M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
 6. **Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
 7. **M7 bagian CSS dan JavaScript.**
 8. **Toko dan hadiah baru.** Aturannya dibahas dulu dengan pemilik, lihat "Butuh dari pemilik".
@@ -267,7 +280,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 
 ## Catatan untuk M7
 
-Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). Tiga pelajaran yang ada baru contoh untuk menguji pemutar. Di M7, tulis ulang ketiganya dan pakai patokan ini untuk semua pelajaran:
+Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). Kelas HTML sudah ditulis dengan patokan ini; CSS dan JavaScript menyusul:
 - **Fundamental harus kuat** (permintaan pemilik). Dahulukan paham cara kerjanya daripada hafal banyak tag. Konsep dasar diulang lagi di pelajaran berikutnya, dan pelajaran baru tidak memakai hal yang belum diajarkan.
 - Penjelasan: apa itu, dan kenapa dibutuhkan.
 - Contoh kode yang bisa dilihat hasilnya, lebih dari satu kalau konsepnya butuh.
@@ -276,9 +289,7 @@ Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). 
 
 Judul bab yang panjang membuat statusnya turun ke baris kedua di HP selebar 360 (misalnya "JavaScript dasar" dengan "3 dari 10 selesai"). Cek lagi di Jalur kalau pelajaran JavaScript sudah ada.
 
-Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
-- Check `:not(:empty)` menganggap spasi sebagai isi. Tentukan apakah perlu check khusus "ada tulisannya".
-- Sandbox selalu punya meta viewport sendiri, jadi `selectorExists` untuk tag itu selalu lolos, walau pengguna belum menulisnya.
+Dari review M3: sandbox selalu punya meta viewport sendiri, jadi `selectorExists` untuk tag itu selalu lolos, walau pengguna belum menulisnya.
 
 ## Catatan untuk M8
 
@@ -288,6 +299,8 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
+- Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
+- Izin menghapus `lib/screens/placeholder_screen.dart`. Isinya layar "belum tersedia" untuk mini proyek, dan sekarang tidak dipakai lagi.
 - Coba pasang password lalu masuk dengannya di HP.
 - Aturan toko (sebelum bagian 8): boleh atau tidak menjual kelas, dan apakah belanja memotong XP. Aturan main nomor 3 mewajibkan HTML, CSS, dan JavaScript dasar gratis penuh.
 - Tempat fitur baru (sebelum bagian 6): usulnya semua masuk tab Hadiah, tanpa tab keenam.

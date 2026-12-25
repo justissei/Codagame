@@ -2,21 +2,22 @@
   "id": "html-basics/02-tags-and-elements",
   "title": "Tag dan elemen",
   "icon": "code",
-  "minutes": 4,
+  "minutes": 5,
   "xp": 10,
   "steps": [
     {
       "kind": "explain",
-      "markdown": "Petunjuk di dalam `<` dan `>` namanya **tag**. Kebanyakan tag datang berpasangan: **tag pembuka** seperti `<p>` dan **tag penutup** seperti `</p>`.\n\nBedanya cuma satu: tag penutup punya garis miring `/` setelah tanda `<`.",
-      "code": "<p>Aku belajar HTML.</p>"
+      "markdown": "Penanda yang kamu lihat di pelajaran pertama namanya **tag**. Tag selalu diapit `<` dan `>`.\n\nKebanyakan tag datang berpasangan. `<p>` adalah **tag pembuka**, artinya \"paragraf mulai di sini\". `</p>` adalah **tag penutup**, artinya \"paragraf selesai di sini\". Bedanya cuma garis miring `/`.",
+      "code": "<p>Aku belajar HTML.</p>",
+      "result": true
     },
     {
       "kind": "multiple_choice",
       "id": "q1",
       "prompt": "Mana tag penutup untuk paragraf?",
       "hints": [
-        "Tag penutup tetap memakai tanda < dan >, sama seperti tag pembuka.",
-        "Bedanya, tag penutup punya satu tanda tambahan di depan nama tag."
+        "Tag penutup memakai tanda < dan >, sama seperti tag pembuka.",
+        "Garis miringnya ada di depan nama tag."
       ],
       "choices": [
         {
@@ -25,65 +26,74 @@
         },
         {
           "id": "b",
-          "text": "</p>"
+          "text": "<p/>"
         },
         {
           "id": "c",
-          "text": "(/p)"
+          "text": "</p>"
         }
       ],
-      "answerId": "b"
+      "answerId": "c"
     },
     {
       "kind": "explain",
-      "markdown": "Tag pembuka, isi, dan tag penutup kalau digabung disebut **elemen**.\n\nJadi `<p>Aku belajar HTML.</p>` adalah satu elemen paragraf. Isinya adalah tulisan `Aku belajar HTML.`"
+      "markdown": "Tag pembuka, isi, dan tag penutup kalau digabung disebut **elemen**. Jadi seluruh baris ini adalah satu elemen paragraf, dan isinya `Aku belajar HTML.`",
+      "code": "<p>Aku belajar HTML.</p>"
     },
     {
       "kind": "multiple_choice",
       "id": "q2",
-      "prompt": "Di elemen <p>Halo</p>, mana yang disebut isi?",
+      "prompt": "Di elemen ini, mana yang disebut isi?",
+      "code": "<p>Halo</p>",
       "hints": [
         "Isi adalah bagian yang tampil di layar. Tag tidak ikut tampil."
       ],
       "choices": [
         {
           "id": "a",
-          "text": "<p>"
+          "text": "Halo"
         },
         {
           "id": "b",
-          "text": "Halo"
+          "text": "<p>"
         },
         {
           "id": "c",
           "text": "</p>"
         }
       ],
-      "answerId": "b"
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Apa yang terjadi kalau tag penutupnya lupa ditulis? Di contoh ini judulnya tidak ditutup. Browser mengira judulnya belum selesai, jadi paragraf di bawahnya ikut besar dan tebal.",
+      "code": "<h1>Catatan Harian\n<p>Hari ini hujan.</p>",
+      "result": true
     },
     {
       "kind": "multiple_choice",
       "id": "q3",
-      "prompt": "Elemen <p>Halo belum lengkap. Apa yang kurang?",
+      "prompt": "Kenapa paragraf di contoh tadi ikut besar?",
+      "code": "<h1>Catatan Harian\n<p>Hari ini hujan.</p>",
       "hints": [
-        "Elemen yang lengkap punya dua tag: satu sebelum tulisan, satu sesudahnya.",
-        "Coba lihat bagian paling akhir dari kode <p>Halo."
+        "Tag penutup memberi tahu browser di mana sebuah bagian selesai.",
+        "Coba cari </h1> di kodenya."
       ],
       "choices": [
         {
           "id": "a",
-          "text": "Tag penutup"
+          "text": "Karena tag pembuka paragrafnya salah"
         },
         {
           "id": "b",
-          "text": "Tulisannya terlalu pendek"
+          "text": "Karena browser tidak tahu di mana judulnya selesai"
         },
         {
           "id": "c",
-          "text": "Huruf p harus besar"
+          "text": "Karena paragraf memang selalu besar"
         }
       ],
-      "answerId": "a"
+      "answerId": "b"
     },
     {
       "kind": "fill_blank",
@@ -91,7 +101,7 @@
       "prompt": "Lengkapi elemen ini supaya jadi paragraf yang utuh.",
       "hints": [
         "Tag pembuka dan tag penutup selalu memakai nama yang sama.",
-        "Nama tag paragraf diambil dari kata bahasa Inggris paragraph."
+        "Nama tag paragraf adalah huruf pertama dari kata paragraph."
       ],
       "template": "<___>Aku suka belajar HTML.</___>",
       "tokens": [
@@ -114,6 +124,37 @@
           "kind": "tagsClosed",
           "label": "Tag pembuka dan penutup cocok",
           "message": "Tag pembuka dan penutupnya belum cocok"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Kode ini punya satu tag yang lupa ditutup. Betulkan, lalu lihat bedanya di tab Hasil.",
+      "hints": [
+        "Cek tiap tag pembuka: apakah punya pasangan yang ada garis miringnya?",
+        "Judulnya harus selesai sebelum paragrafnya mulai."
+      ],
+      "language": "html",
+      "starter": "<h1>Catatan Harian\n<p>Hari ini hujan.</p>",
+      "solution": "<h1>Catatan Harian</h1>\n<p>Hari ini hujan.</p>",
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "h1 + p",
+          "label": "Paragrafnya sudah lepas dari judul",
+          "message": "Paragrafnya masih ikut masuk ke judul"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "h1",
+          "label": "Judulnya masih ada",
+          "message": "Tulisan judulnya jangan dihapus"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
         }
       ]
     }

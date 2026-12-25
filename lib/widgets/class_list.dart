@@ -152,12 +152,13 @@ class _ClassListState extends State<ClassList> {
             Text(chapter.description, style: text.bodySmall),
             for (final lesson in chapter.lessons)
               _lesson(context, lesson, done, isNext: lesson == next),
-            _LessonCard(
-              icon: Icons.handyman_outlined,
-              title: 'Mini proyek: ${chapter.miniProject}',
-              note: const ['Segera hadir'],
-              state: TileState.empty,
-            ),
+            if (!chapter.lessons.any((l) => l.isProject))
+              _LessonCard(
+                icon: Icons.handyman_outlined,
+                title: 'Mini proyek: ${chapter.miniProject}',
+                note: const ['Segera hadir'],
+                state: TileState.empty,
+              ),
             if (box != null)
               _LessonCard(
                 icon: Icons.card_giftcard,

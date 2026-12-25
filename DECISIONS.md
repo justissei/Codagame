@@ -170,3 +170,11 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Bar roadmap menghitung pelajaran yang sudah ada isinya.** Selama CSS dan JavaScript masih kosong, barnya bisa penuh setelah HTML selesai, lalu turun lagi waktu pelajaran baru ditambahkan.
 - **Ikon es tampil sampai target hari ini tercapai,** lalu kembali jadi api. Streak yang putus dan yang belum pernah dimulai sama-sama tertulis "Belum ada streak".
 - **Kalender menandai hari yang ada pelajaran selesai, walau targetnya belum tercapai.** Hari yang ditutup pelindung tidak ditandai di sana; itu sudah terlihat di "Minggu ini" di Beranda.
+
+## M7
+
+- **Mini proyek adalah pelajaran terakhir di kelasnya,** dengan id `<kelas>/project`, 50 XP, dan batas 20 menit. Jadi ia memakai pemutar, sinkron, dan streak yang sudah ada, dan kotak hadiah baru terbuka setelah proyeknya selesai. Alamat `/project/<kelas>` diarahkan ke sana. Kotak yang sudah pernah dibuka tidak ditarik lagi.
+- **Kode mini proyek disimpan di HP itu saja** dan dihapus saat keluar akun. Soal biasa tidak menyimpan ketikan, karena selesainya sebentar.
+- **Check baru `textNotEmpty`** untuk "ada tulisannya", karena `:not(:empty)` menganggap spasi sebagai isi. `elementCount` juga menerima `min`, supaya orang boleh menulis lebih banyak dari yang diminta.
+- **Tiga gambar buatan sendiri ditanam di sandbox** (`kucing.svg`, `kopi.svg`, `profil.svg`). Sandbox tidak punya akses internet, jadi tanpa itu pelajaran gambar cuma menampilkan gambar rusak.
+- **Id tiga pelajaran HTML pertama tidak diubah** walau isinya ditulis ulang, supaya progres lama tetap terhitung.

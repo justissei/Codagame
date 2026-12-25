@@ -1,0 +1,174 @@
+{
+  "id": "html-basics/07-lists",
+  "title": "Daftar",
+  "icon": "format_list_bulleted",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Daftar belanja, menu, langkah memasak: semuanya daftar. HTML membuatnya dengan dua macam tag. Satu **pembungkus** untuk seluruh daftar, dan satu `<li>` untuk **tiap barang** di dalamnya.\n\n`<ul>` membuat daftar dengan titik. Pakai ini kalau urutannya tidak penting.",
+      "code": "<ul>\n  <li>Telur</li>\n  <li>Kecap</li>\n  <li>Bawang</li>\n</ul>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Ada berapa barang di daftar ini?",
+      "code": "<ul>\n  <li>Pensil</li>\n  <li>Buku tulis</li>\n</ul>",
+      "hints": [
+        "Tiap barang punya tag sendiri. Pembungkusnya tidak dihitung."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kalau urutannya penting, ganti pembungkusnya jadi `<ol>`. Tiap `<li>` langsung dapat nomor.\n\nKamu tidak perlu mengetik nomornya. Kalau ada langkah yang ditambah atau dipindah, browser menghitung ulang.",
+      "code": "<ol>\n  <li>Rebus air</li>\n  <li>Masukkan mi</li>\n  <li>Tunggu tiga menit</li>\n</ol>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Daftar mana yang paling cocok memakai <ol>?",
+      "hints": [
+        "Bayangkan urutannya diacak. Daftar mana yang jadi kacau?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Isi tas sekolah"
+        },
+        {
+          "id": "b",
+          "text": "Langkah mengganti ban"
+        },
+        {
+          "id": "c",
+          "text": "Warna kesukaan"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Langkah kedua di daftar ini dihapus. Nomor berapa yang dipakai langkah terakhir?",
+      "code": "<ol>\n  <li>Siapkan ember</li>\n  <li>Cari lap</li>\n  <li>Cuci motornya</li>\n</ol>",
+      "hints": [
+        "Nomornya tidak ditulis di kode. Siapa yang membuatnya?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tetap 3"
+        },
+        {
+          "id": "b",
+          "text": "Nomornya hilang"
+        },
+        {
+          "id": "c",
+          "text": "Jadi 2"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "parsons",
+      "id": "q4",
+      "prompt": "Susun daftar bernomor untuk menyeduh teh: air dulu, lalu tehnya, lalu gulanya. Ada satu baris yang tidak dipakai.",
+      "hints": [
+        "Pembungkus dibuka di paling atas dan ditutup di paling bawah.",
+        "Langkah yang berurutan memakai daftar bernomor. Cocokkan dengan tag penutup yang tersedia."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "<ol>"
+        },
+        {
+          "id": "b",
+          "code": "  <li>Didihkan air</li>"
+        },
+        {
+          "id": "c",
+          "code": "  <li>Celupkan teh</li>"
+        },
+        {
+          "id": "d",
+          "code": "  <li>Tambahkan gula</li>"
+        },
+        {
+          "id": "e",
+          "code": "</ol>"
+        },
+        {
+          "id": "f",
+          "code": "<ul>"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Buat daftar berisi tiga makanan kesukaanmu. Urutannya tidak penting.",
+      "hints": [
+        "Mulai dari pembungkusnya: tulis tag pembuka dan penutupnya dulu.",
+        "Tiap makanan ditulis di tag-nya sendiri, di antara pembungkus tadi."
+      ],
+      "language": "html",
+      "starter": "<h2>Makanan kesukaanku</h2>\n",
+      "solution": "<h2>Makanan kesukaanku</h2>\n<ul>\n  <li>Soto ayam</li>\n  <li>Pempek</li>\n  <li>Rujak</li>\n</ul>",
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "ul",
+          "label": "Memakai daftar tanpa nomor",
+          "message": "Belum ada daftar <ul>"
+        },
+        {
+          "kind": "elementCount",
+          "selector": "ul > li",
+          "count": 3,
+          "label": "Ada tiga makanan di dalam daftar",
+          "message": "Di dalam <ul> harus ada tiga <li>"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "li",
+          "label": "Semuanya sudah terisi",
+          "message": "Masih ada <li> yang kosong"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

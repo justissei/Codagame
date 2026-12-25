@@ -1,0 +1,156 @@
+{
+  "id": "html-basics/08-attributes",
+  "title": "Atribut",
+  "icon": "sell",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Beberapa tag butuh keterangan tambahan. Contohnya **link**, tulisan yang membuka alamat lain waktu diketuk. Tag-nya `<a>`. Tapi browser juga harus tahu alamatnya, padahal alamat itu tidak perlu tampil di layar.\n\nKeterangan seperti itu ditulis sebagai **atribut**, di dalam tag pembuka.",
+      "code": "<a href=\"https://id.wikipedia.org\">Buka Wikipedia</a>",
+      "result": true
+    },
+    {
+      "kind": "explain",
+      "markdown": "Bentuknya selalu sama: **nama**, tanda `=`, lalu **nilai** di dalam tanda kutip.\n\nDi sini namanya `href` dan nilainya `https://id.wikipedia.org`. Sebelum nama atribut ada satu spasi, supaya tidak menempel ke nama tag.",
+      "code": "<a href=\"https://id.wikipedia.org\">"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Di tag ini, mana nama atributnya?",
+      "code": "<a href=\"https://contoh.com\">",
+      "hints": [
+        "Nama atribut ada di sebelah kiri tanda =.",
+        "a adalah nama tag-nya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "href"
+        },
+        {
+          "id": "b",
+          "text": "a"
+        },
+        {
+          "id": "c",
+          "text": "https://contoh.com"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Di mana atribut ditulis?",
+      "hints": [
+        "Tulisan di antara dua tag akan tampil di layar. Atribut tidak tampil."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Di tag penutup"
+        },
+        {
+          "id": "b",
+          "text": "Di dalam tag pembuka"
+        },
+        {
+          "id": "c",
+          "text": "Di antara tag pembuka dan penutup"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tanpa `href`, browser tidak tahu harus membuka apa. Bandingkan dua baris ini: yang pertama biru dan bisa diketuk, yang kedua cuma tulisan biasa.",
+      "code": "<p><a href=\"https://id.wikipedia.org\">Buka Wikipedia</a></p>\n<p><a>Buka Wikipedia</a></p>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Apa akibatnya kalau tanda kutip penutup lupa ditulis?",
+      "code": "<a href=\"https://contoh.com>Buka</a>",
+      "hints": [
+        "Tanda kutip penutup punya tugas yang mirip dengan tag penutup.",
+        "Dari mana browser tahu alamatnya sudah selesai?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Browser mengira nilainya belum selesai, jadi teks setelahnya ikut terbaca sebagai alamat"
+        },
+        {
+          "id": "b",
+          "text": "Tidak ada, browser menambahkannya di tempat yang tepat"
+        },
+        {
+          "id": "c",
+          "text": "Tulisannya jadi tebal"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q4",
+      "prompt": "Lengkapi link ini supaya bisa diketuk.",
+      "hints": [
+        "Nama atribut tidak bisa dikarang, browser cuma mengenal nama tertentu.",
+        "Lihat lagi contoh link di awal: apa yang ditulis di sebelah kiri tanda =?"
+      ],
+      "template": "<a ___=\"https://contoh.com\">Baca selengkapnya</a>",
+      "tokens": [
+        "href",
+        "link",
+        "alamat"
+      ],
+      "solution": [
+        "href"
+      ],
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "a[href=\"https://contoh.com\"]",
+          "label": "Link punya alamat",
+          "message": "Browser belum menemukan alamat link-nya"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Link ini belum punya alamat. Tambahkan supaya membuka situs pilihanmu. Alamatnya diawali https://.",
+      "hints": [
+        "Atributnya ditulis di dalam tag pembuka, setelah huruf a dan satu spasi.",
+        "Bentuknya nama, tanda sama dengan, lalu alamat di dalam tanda kutip."
+      ],
+      "language": "html",
+      "starter": "<a>Situs favoritku</a>",
+      "solution": "<a href=\"https://id.wikipedia.org\">Situs favoritku</a>",
+      "checks": [
+        {
+          "kind": "selectorExists",
+          "selector": "a[href^=\"https://\"]",
+          "label": "Link punya alamat https",
+          "message": "Link belum punya alamat yang diawali https://"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "a",
+          "label": "Link punya tulisan",
+          "message": "Tulisan link-nya jangan dihapus"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

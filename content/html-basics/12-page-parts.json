@@ -1,0 +1,182 @@
+{
+  "id": "html-basics/12-page-parts",
+  "title": "Bagian-bagian halaman",
+  "icon": "view_agenda",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Buka situs apa saja, polanya mirip: bagian atas, isi utama, dan bagian bawah. HTML punya tag pembungkus untuk ketiganya.\n\n`<header>` untuk bagian atas, `<main>` untuk isi utama, dan `<footer>` untuk bagian bawah.",
+      "code": "<header>\n  <h1>Warung Bu Sri</h1>\n</header>\n<main>\n  <p>Hari ini ada soto dan rujak.</p>\n</main>\n<footer>\n  <p>Buka tiap hari jam 8 pagi</p>\n</footer>",
+      "result": true
+    },
+    {
+      "kind": "explain",
+      "markdown": "Lihat hasilnya: tampilannya tidak berubah dibanding tanpa pembungkus. Lalu buat apa?\n\nPertama, pembaca layar bisa langsung loncat ke `<main>`. Kedua, nanti di CSS kamu bisa mengatur satu bagian sekaligus, misalnya memberi warna ke seluruh `<header>`."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Tulisan hak cipta di paling bawah halaman cocok dibungkus dengan apa?",
+      "hints": [
+        "Foot artinya kaki."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<header>"
+        },
+        {
+          "id": "b",
+          "text": "<main>"
+        },
+        {
+          "id": "c",
+          "text": "<footer>"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "<header> dan <head> itu berbeda. Mana yang tampil di halaman?",
+      "hints": [
+        "Salah satunya berisi <title> dan keterangan tentang halaman.",
+        "Yang satu lagi ditulis di dalam <body>."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<header>"
+        },
+        {
+          "id": "b",
+          "text": "<head>"
+        },
+        {
+          "id": "c",
+          "text": "Dua-duanya tampil"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kadang kamu butuh pembungkus, tapi tidak ada tag yang artinya cocok. Untuk itu ada `<div>`, kotak polos tanpa arti. Pakai tag yang punya arti dulu, dan pilih `<div>` kalau memang tidak ada yang pas.",
+      "code": "<main>\n  <div>\n    <h2>Soto ayam</h2>\n    <p>Rp15.000</p>\n  </div>\n  <div>\n    <h2>Rujak</h2>\n    <p>Rp10.000</p>\n  </div>\n</main>",
+      "result": true
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Kamu mau mengelompokkan foto dan harga satu menu. Tidak ada tag yang artinya cocok. Pakai apa?",
+      "hints": [
+        "Pembungkus ini tidak punya arti khusus."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "<footer>"
+        },
+        {
+          "id": "b",
+          "text": "<div>"
+        },
+        {
+          "id": "c",
+          "text": "<h2>"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "parsons",
+      "id": "q4",
+      "prompt": "Susun halaman ini dari atas ke bawah.",
+      "hints": [
+        "Tiap pembungkus ditutup dulu sebelum pembungkus berikutnya dibuka.",
+        "Isi utama ada di antara bagian atas dan bagian bawah."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "<header>"
+        },
+        {
+          "id": "b",
+          "code": "  <h1>Blog Rani</h1>"
+        },
+        {
+          "id": "c",
+          "code": "</header>"
+        },
+        {
+          "id": "d",
+          "code": "<main>"
+        },
+        {
+          "id": "e",
+          "code": "  <p>Hari ini aku belajar HTML.</p>"
+        },
+        {
+          "id": "f",
+          "code": "</main>"
+        },
+        {
+          "id": "g",
+          "code": "<footer><p>Dibuat di Malang</p></footer>"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Halaman ini belum dikelompokkan. Bungkus judulnya dengan <header>, paragraf tentang menu dengan <main>, dan baris terakhir dengan <footer>.",
+      "hints": [
+        "Kerjakan satu pembungkus dulu, lalu lihat apakah masih rapi.",
+        "Tag pembukanya di atas elemen, tag penutupnya di bawah elemen itu."
+      ],
+      "language": "html",
+      "starter": "<h1>Kedai Kopi Pagi</h1>\n<p>Menu hari ini kopi susu dan roti bakar.</p>\n<p>Jalan Kenanga 12</p>",
+      "solution": "<header>\n  <h1>Kedai Kopi Pagi</h1>\n</header>\n<main>\n  <p>Menu hari ini kopi susu dan roti bakar.</p>\n</main>\n<footer>\n  <p>Jalan Kenanga 12</p>\n</footer>",
+      "checks": [
+        {
+          "kind": "textNotEmpty",
+          "selector": "header h1",
+          "label": "Judul ada di header",
+          "message": "Judulnya belum dibungkus <header>"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "main p",
+          "label": "Menu ada di main",
+          "message": "Paragraf menu belum dibungkus <main>"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "footer p",
+          "label": "Alamat ada di footer",
+          "message": "Baris terakhir belum dibungkus <footer>"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}
