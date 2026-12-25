@@ -254,6 +254,7 @@ void main() {
       'photoSent': true,
       'roadmap': null,
       'recent': <Object?>[],
+      'seenClasses': <String>[],
       'name': '',
       'nameSent': true,
       'reminder': null,

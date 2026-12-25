@@ -34,7 +34,7 @@ Theme follows the phone's setting until the learner picks light or dark in Penga
 
 ## Type
 
-Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the app). Chosen because it was designed for reading fluency, which suits beginners reading on phones for long stretches. Scale, the same in every tab: 24 screen title, 18 box title (a chapter, the next lesson, the account), 16 body and button, 13 note and small button. The bottom nav uses 12, code 14. Code: Atkinson Hyperlegible Mono 400 (`codeFont`), bundled, OFL; made to tell `l 1 I 0 O` apart, which matters when a beginner copies code.
+Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the app). Chosen because it was designed for reading fluency, which suits beginners reading on phones for long stretches. Scale, the same in every tab: 24 screen title, 18 box title (a chapter, the next lesson, the account), 16 body and button, 13 note and small button. The bottom nav uses 11, so that "Pengaturan" fits its pill on a 360 phone, code 14. Code: Atkinson Hyperlegible Mono 400 (`codeFont`), bundled, OFL; made to tell `l 1 I 0 O` apart, which matters when a beginner copies code.
 
 ## Space, shape, depth
 
@@ -51,13 +51,13 @@ Spec: `docs/superpowers/specs/2026-12-25-cards-and-motion-design.md`. Code: `lib
 - Never linear: `settle` (`easeOutCubic`) for arriving, `springBack` (`easeOutBack`) for a release.
 - 200 to 300 ms. Exceptions: the typed name (500), a parsons line (400), a reward box (500).
 - `Rise`: items of a list arrive 35 ms apart, at most eight steps.
-- `PressScale`: what is pressed shrinks to 0.96 and springs back.
+- `Pressable`: everything that can be tapped shrinks the moment a finger lands and springs back: to 0.96, or 0.88 for icons, text buttons, tabs and symbol keys, where 0.96 is too little to see. It always goes all the way down first (100 ms), so a quick tap shows too.
 - `GrowFromTap` and `GrowIn`: dialogs and the roadmap choice grow out of what was tapped. The report sheet slides up from the bottom, where it stays.
 - `Hero`: a class card's icon grows into the top of the class page. `PullToClose`: pulled down more than 110 px, the page closes, and the page below shows meanwhile.
 - `ProgressBar` and `CountUp` (`lib/widgets/progress_bar.dart`): bar and number climb together for 300 ms; screen readers hear the last number at once.
-- `CatchBadge` (`lib/widgets/catch_badge.dart`): springs in, only where there is something to do or see: a box to open, a double XP to start, a new class.
+- `CatchBadge` (`lib/widgets/catch_badge.dart`): springs in, only where there is something to do or see: a box to open or a double XP to start (Hadiah tab), a new class (Kelas tab until that tab is opened, and "Baru" on its card until it is studied).
 - Skeletons (`lib/widgets/skeleton.dart`): only for real waiting, namely app start and a code result. They have the shape of what follows and fade into it.
-- Launch: a plain ground-coloured Android screen, then "Kodelima" typed in 500 ms while the app loads.
+- Launch: a plain ground-coloured Android screen, then "Kodelima" typed in 500 ms while the app loads. Slow frames stretch the typing instead of skipping it.
 
 Older moments: A parsons line that lands in the answer springs from 0.92 to 1 with `Curves.elasticOut` over 400 ms, off under reduce-motion. `Unfold` (finished lessons) opens and closes in 200 ms, pushing what follows down, at once under reduce-motion. A reward box folds its four flaps outward in 500 ms (`easeInOut`), once, when the learner opens it; open at once under reduce-motion.
 
@@ -85,7 +85,7 @@ Older moments: A parsons line that lands in the answer springs from 0.92 to 1 wi
 - Text fields: surface fill, radius 12, visible label, 1 px inkMuted border, 2 px action border while focused. Errors sit under the field in error colour and turn the border the same colour.
 - Sign-in (`lib/screens/auth_screen.dart`): full screen with a close button; one field and one full-width button per step (address, then code). While a request runs the button is disabled and its label says so. "Kirim ulang" shows the seconds left before it can be used. A text button switches between the code and a password; the password can be shown (`PasswordField`). One muted line says Google and others come later.
 - Pengaturan (`lib/screens/settings_screen.dart`): one surface row per category (icon, name, summary of what is set, chevron), 12 apart. Each opens a full-screen `SettingsPage` with a back arrow beside its title. Controls sit on that page; there is no third layer. At most one explaining sentence per setting.
-- Akun, top to bottom: name, email (title, one status sentence, then the sign-in button, or two small buttons "Ganti email" and "Atur password"), "Verifikasi dua langkah (2FA)" and "Nomor HP" as panels reading "Segera hadir", then "Keluar" as a full-width danger button. Small buttons (`smallButton`): text 13, 36 high, 48 to the touch. Sync status is plain text, with no icon or colour.
+- Akun, top to bottom: name, email (title, one status sentence, then the sign-in button, or two small buttons "Ganti email" and "Atur password"), "Verifikasi dua langkah (2FA)" and "Nomor HP" as panels reading "Segera hadir", then "Keluar" as a full-width danger button, which asks first. Small buttons (`smallButton`): text 13, 36 high, 48 to the touch. Sync status is plain text, with no icon or colour.
 - Beranda header: "Kodelima", or "Halo, Rani" once a name is set (at most two lines). The first box has one muted goal line, "Target hari ini: 0 dari 1 pelajaran" or "Target hari ini tercapai".
 - Roadmap bar, first thing in the first box: a 44 px streak icon, the roadmap's name (18) with "3 dari 30 pelajaran", a 16 px tileSage bar and one line about the streak. A flame in `flame` while the streak lives, a snowflake in `ice` when a freeze covered the last day (until today's goal is met), a grey flame with "Belum ada streak" otherwise. The words always say what the icon means, and never that something was missed.
 - Beranda order: the roadmap bar and the next lesson in one box, a row for a double XP that can be started (leads to Hadiah), "Minggu ini", then two headed groups of cards on the ground: "Terakhir dipelajari" (roadmaps and classes, at most four) and "Kelas baru". A group without cards is left out.

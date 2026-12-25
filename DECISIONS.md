@@ -208,3 +208,6 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Skeleton cuma dipakai saat membuka aplikasi dan menunggu hasil kode.** Halaman lain datanya sudah ada di HP, jadi skeleton di sana cuma memperlambat.
 - **Badge cuma muncul kalau ada yang bisa dilakukan atau dilihat:** kotak siap dibuka, XP dobel siap, atau kelas baru.
 - **Ubin tidak lagi dipakai untuk kemajuan kelas.** Gantinya bar, garis di Jalur, dan angka. Ubin tetap ada di "Minggu ini" dan stiker.
+- **Titik di tab Kelas hilang setelah tab itu dibuka,** walau kelas barunya belum dipelajari. Kalau tidak, titiknya bisa nyala berminggu-minggu untuk orang yang masih di HTML. Label "Baru" di kartunya tetap ada sampai kelasnya dipelajari.
+- **Tombol kecil mengecil sampai 0,88, bukan 0,96,** karena di ikon dan teks pendek 0,96 cuma sekitar satu piksel.
+- **Keluar akun selalu ditanya dulu.** Pesannya menyebut yang ikut terhapus dari HP: kode mini proyek dan pengaturan.

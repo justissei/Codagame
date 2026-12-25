@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../logic/stickers.dart';
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../widgets/ends.dart';
 import '../widgets/panel.dart';
@@ -111,46 +112,49 @@ class StickersScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final open = s.isOpen(course, progress);
     final note = s.source(course);
-    return TapRow(
-      label:
-          '${s.title}. $note. '
-          '${chosen
-              ? 'Foto profilmu'
-              : open
-              ? 'Terbuka, pakai jadi foto profil'
-              : 'Belum terbuka'}',
-      onTap: open ? () => progress.setPhoto(chosen ? null : s.name) : null,
-      child: Row(
-        children: [
-          // The frame shows the rarity; the heading above names it.
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              border: Border.all(
-                width: 2,
-                color: open ? _frame(s.rarity, p) : p.tileEmpty,
-              ),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: StickerTile(open ? s : null),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  s.title,
-                  style: open
-                      ? text.bodyMedium
-                      : text.bodyMedium?.copyWith(color: p.inkMuted),
+    return Pressable(
+      enabled: open,
+      child: TapRow(
+        label:
+            '${s.title}. $note. '
+            '${chosen
+                ? 'Foto profilmu'
+                : open
+                ? 'Terbuka, pakai jadi foto profil'
+                : 'Belum terbuka'}',
+        onTap: open ? () => progress.setPhoto(chosen ? null : s.name) : null,
+        child: Row(
+          children: [
+            // The frame shows the rarity; the heading above names it.
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  width: 2,
+                  color: open ? _frame(s.rarity, p) : p.tileEmpty,
                 ),
-                Text(note, style: text.bodySmall),
-              ],
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: StickerTile(open ? s : null),
             ),
-          ),
-          if (chosen) Icon(Icons.check, color: p.success),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.title,
+                    style: open
+                        ? text.bodyMedium
+                        : text.bodyMedium?.copyWith(color: p.inkMuted),
+                  ),
+                  Text(note, style: text.bodySmall),
+                ],
+              ),
+            ),
+            if (chosen) Icon(Icons.check, color: p.success),
+          ],
+        ),
       ),
     );
   }

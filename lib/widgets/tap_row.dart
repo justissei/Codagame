@@ -12,7 +12,6 @@ class TapRow extends StatefulWidget {
     this.onTap,
     this.expanded,
     this.isHeader = false,
-    this.onPress,
   });
 
   final String label;
@@ -20,9 +19,6 @@ class TapRow extends StatefulWidget {
   final VoidCallback? onTap;
   final bool? expanded;
   final bool isHeader;
-
-  /// For a [PressScale] around the card this row fills.
-  final ValueChanged<bool>? onPress;
 
   @override
   State<TapRow> createState() => _TapRowState();
@@ -42,7 +38,6 @@ class _TapRowState extends State<TapRow> {
     excludeSemantics: true,
     child: InkWell(
       onTap: widget.onTap,
-      onHighlightChanged: widget.onPress,
       onFocusChange: (focused) => setState(() => _focused = focused),
       child: Container(
         constraints: const BoxConstraints(minHeight: 56),
@@ -80,8 +75,9 @@ class TapCard extends StatelessWidget {
   final Color? outline;
 
   @override
-  Widget build(BuildContext context) => PressScale(
-    builder: (context, onPress) => Material(
+  Widget build(BuildContext context) => Pressable(
+    enabled: onTap != null,
+    child: Material(
       color: Theme.of(context).extension<Palette>()!.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -90,7 +86,7 @@ class TapCard extends StatelessWidget {
             : BorderSide(color: outline!, width: 2),
       ),
       clipBehavior: Clip.antiAlias,
-      child: TapRow(label: label, onTap: onTap, onPress: onPress, child: child),
+      child: TapRow(label: label, onTap: onTap, child: child),
     ),
   );
 }

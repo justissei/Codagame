@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,7 @@ import 'store/progress_store.dart';
 import 'supabase/backend.dart';
 import 'supabase/supabase_backend.dart';
 import 'theme/app_theme.dart';
-import 'theme/motion.dart';
+import 'theme/motion.dart' show TapOrigin;
 import 'theme/palette.dart';
 import 'widgets/skeleton.dart';
 
@@ -226,22 +227,39 @@ class _LoadingState extends State<_Loading>
     with SingleTickerProviderStateMixin {
   static const _name = 'Kodelima';
 
-  late final _typing = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 500),
-  );
+  static const _typing = 500, _done = _typing + 200;
+
+  /// Loading makes the first frames slow. Each counts for this long at most,
+  /// so the name takes longer then, but is never skipped.
+  static const _longest = Duration(milliseconds: 20);
+
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+  Duration _shownFor = Duration.zero;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_typing.status != AnimationStatus.dismissed) return;
-    _typing.duration = motion(context, 500);
-    _typing.forward().whenComplete(widget.onTyped);
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick)..start();
+  }
+
+  void _tick(Duration now) {
+    final frame = now - _last;
+    _last = now;
+    final still = MediaQuery.disableAnimationsOf(context);
+    setState(() {
+      _shownFor = still
+          ? const Duration(milliseconds: _done)
+          : _shownFor + (frame < _longest ? frame : _longest);
+    });
+    if (_shownFor.inMilliseconds < _done) return;
+    _ticker.stop();
+    widget.onTyped();
   }
 
   @override
   void dispose() {
-    _typing.dispose();
+    _ticker.dispose();
     super.dispose();
   }
 
@@ -253,46 +271,44 @@ class _LoadingState extends State<_Loading>
       body: Semantics(
         label: 'Memuat pelajaran',
         excludeSemantics: true,
-        child: AnimatedBuilder(
-          animation: _typing,
-          builder: (context, _) {
-            // Only seen when loading takes longer than the name.
-            if (_typing.isCompleted) return const HomeSkeleton();
-            final shown =
-                (Curves.easeOut.transform(_typing.value) * _name.length).ceil();
-            // The rest is there but unseen, so the name does not shift.
-            return Center(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: _name.substring(0, shown)),
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: SizedBox(
-                        width: 0,
-                        height: 36,
-                        child: OverflowBox(
-                          maxWidth: 3,
-                          alignment: Alignment.centerLeft,
-                          child: ColoredBox(
-                            color: p.action,
-                            child: const SizedBox(width: 3, height: 36),
-                          ),
-                        ),
-                      ),
-                    ),
-                    TextSpan(
-                      text: _name.substring(shown),
-                      style: const TextStyle(color: Colors.transparent),
-                    ),
-                  ],
-                ),
-                style: text.copyWith(fontSize: 36),
-              ),
-            );
-          },
-        ),
+        // Only seen when loading takes longer than the name.
+        child: _shownFor.inMilliseconds >= _done
+            ? const HomeSkeleton()
+            : Center(child: _word(p, text)),
       ),
+    );
+  }
+
+  Widget _word(Palette p, TextStyle text) {
+    final typed = (_shownFor.inMilliseconds / _typing).clamp(0.0, 1.0);
+    final shown = (Curves.easeOut.transform(typed) * _name.length).ceil();
+    // The rest is there but unseen, so the name does not shift.
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: _name.substring(0, shown)),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: SizedBox(
+              width: 0,
+              height: 36,
+              child: OverflowBox(
+                maxWidth: 3,
+                alignment: Alignment.centerLeft,
+                child: ColoredBox(
+                  color: p.action,
+                  child: const SizedBox(width: 3, height: 36),
+                ),
+              ),
+            ),
+          ),
+          TextSpan(
+            text: _name.substring(shown),
+            style: const TextStyle(color: Colors.transparent),
+          ),
+        ],
+      ),
+      style: text.copyWith(fontSize: 36),
     );
   }
 }

@@ -33,10 +33,18 @@ void main() {
     expect(Localizations.localeOf(tester.element(loading)), const Locale('id'));
 
     // The name is typed first; a skeleton follows when loading takes longer.
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(HomeSkeleton), findsNothing);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(HomeSkeleton), findsOneWidget);
+    // However slow the frames are, every one shows a bit more of it.
+    final typed = <String>{};
+    while (find.byType(HomeSkeleton).evaluate().isEmpty) {
+      final word = tester.widget<RichText>(find.byType(RichText)).text;
+      word.visitChildren((span) {
+        if (span is TextSpan && span.text != null) typed.add(span.text!);
+        return span is! TextSpan || span.text == null;
+      });
+      expect(typed.length, lessThan(20));
+      await tester.pump(const Duration(milliseconds: 800));
+    }
+    expect(typed, containsAll(['K', 'Kod', 'Kodeli', 'Kodelima']));
 
     done.complete(await _loaded());
     await tester.pumpAndSettle();

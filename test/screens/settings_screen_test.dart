@@ -212,12 +212,20 @@ void main() {
     expect(find.byType(AuthScreen), findsOneWidget);
   });
 
-  testWidgets('Keluar signs out at once when all is sent', (tester) async {
+  testWidgets('Keluar asks first, then signs out', (tester) async {
     await open(tester, '/settings/account');
     await progress.markDone('a/01-one');
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Keluar'));
     await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keluar dari akun?'), findsOneWidget);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(account.signedIn, isTrue);
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keluar').last);
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(account.signedIn, isFalse);
@@ -235,6 +243,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Keluar').last);
+    await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
@@ -244,6 +254,8 @@ void main() {
     await tester.ensureVisible(find.text('Keluar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keluar').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tetap keluar'));
     await tester.pumpAndSettle();
@@ -498,6 +510,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Keluar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Tetap keluar'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

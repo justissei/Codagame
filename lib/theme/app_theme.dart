@@ -26,8 +26,8 @@ ButtonStyle filledStyle(Color fill, Color on, Color ink) =>
       disabledBackgroundColor: Colors.transparent,
       foregroundColor: on,
     ).copyWith(
-      backgroundBuilder: (_, states, child) => Pressed(
-        pressed: states.contains(WidgetState.pressed),
+      backgroundBuilder: (_, states, child) => Pressable(
+        enabled: !states.contains(WidgetState.disabled),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: states.contains(WidgetState.disabled)
@@ -41,6 +41,13 @@ ButtonStyle filledStyle(Color fill, Color on, Color ink) =>
           child: child,
         ),
       ),
+    );
+
+Widget _pressSmall(BuildContext _, Set<WidgetState> states, Widget? child) =>
+    Pressable(
+      enabled: !states.contains(WidgetState.disabled),
+      scale: Pressable.small,
+      child: child!,
     );
 
 /// Material 3 theme for one Lantai tegel palette: flat, no elevation.
@@ -102,18 +109,15 @@ ThemeData buildTheme(Palette p, Brightness b) {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style:
-          TextButton.styleFrom(
-            foregroundColor: b == Brightness.light ? p.action : p.ink,
-            minimumSize: const Size(48, 48),
-            shape: radius12,
-            textStyle: style(16, FontWeight.w500, p.action),
-          ).copyWith(
-            foregroundBuilder: (_, states, child) => Pressed(
-              pressed: states.contains(WidgetState.pressed),
-              child: child!,
-            ),
-          ),
+      style: TextButton.styleFrom(
+        foregroundColor: b == Brightness.light ? p.action : p.ink,
+        minimumSize: const Size(48, 48),
+        shape: radius12,
+        textStyle: style(16, FontWeight.w500, p.action),
+      ).copyWith(backgroundBuilder: _pressSmall),
+    ),
+    iconButtonTheme: const IconButtonThemeData(
+      style: ButtonStyle(backgroundBuilder: _pressSmall),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
@@ -148,8 +152,8 @@ ThemeData buildTheme(Palette p, Brightness b) {
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) =>
             (states.contains(WidgetState.selected)
-                    ? style(12, FontWeight.w500, p.ink)
-                    : style(12, FontWeight.w400, p.inkMuted))
+                    ? style(11, FontWeight.w500, p.ink)
+                    : style(11, FontWeight.w400, p.inkMuted))
                 .copyWith(letterSpacing: 0),
       ),
       iconTheme: WidgetStateProperty.resolveWith(

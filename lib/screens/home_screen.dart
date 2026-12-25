@@ -258,14 +258,14 @@ class _PhotoButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
-    return PressScale(
-      builder: (context, onPress) => Semantics(
+    return Pressable(
+      scale: Pressable.small,
+      child: Semantics(
         button: true,
         label: 'Akun',
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () => context.push('/settings/account'),
-          onHighlightChanged: onPress,
           child: ExcludeSemantics(
             child: photo == null
                 ? CircleAvatar(

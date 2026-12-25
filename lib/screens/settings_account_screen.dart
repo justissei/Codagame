@@ -8,6 +8,7 @@ import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
+import '../widgets/confirm.dart';
 import '../widgets/panel.dart';
 import '../widgets/settings_page.dart';
 import '../widgets/sticker_tile.dart';
@@ -58,29 +59,24 @@ class _PhotoRow extends StatelessWidget {
     final note = photo == null
         ? 'Pilih dari stikermu'
         : 'Stiker "${photo!.title}"';
-    return Material(
-      color: p.surface,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: TapRow(
-        label: 'Foto profil. $note',
-        onTap: () => context.push('/stickers'),
-        child: Row(
-          children: [
-            ProfilePhoto(photo),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Foto profil', style: text.titleMedium),
-                  Text(note, style: text.bodySmall),
-                ],
-              ),
+    return TapCard(
+      label: 'Foto profil. $note',
+      onTap: () => context.push('/stickers'),
+      child: Row(
+        children: [
+          ProfilePhoto(photo),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Foto profil', style: text.titleMedium),
+                Text(note, style: text.bodySmall),
+              ],
             ),
-            Icon(Icons.chevron_right, color: p.inkMuted),
-          ],
-        ),
+          ),
+          Icon(Icons.chevron_right, color: p.inkMuted),
+        ],
       ),
     );
   }
@@ -192,6 +188,15 @@ class _SignOutButtonState extends State<_SignOutButton> {
 
   Future<void> _signOut() async {
     final account = widget.account;
+    final sure = await confirm(
+      context,
+      title: 'Keluar dari akun?',
+      message:
+          '${account.unsent > 0 ? 'Progres yang belum terkirim dikirim dulu. ' : 'Progresmu tersimpan di akun dan balik lagi waktu kamu masuk. '}'
+          'Kode mini proyek dan pengaturan di HP ini ikut terhapus.',
+      yes: 'Keluar',
+    );
+    if (!mounted || !sure) return;
     setState(() => _leaving = true);
     if (!await account.signOut() &&
         mounted &&

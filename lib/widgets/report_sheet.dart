@@ -184,16 +184,18 @@ class _ReportSheetState extends State<_ReportSheet> {
           child: Column(
             children: [
               for (final reason in ReportReason.values)
-                RadioListTile<ReportReason>(
-                  value: reason,
-                  contentPadding: EdgeInsets.zero,
-                  horizontalTitleGap: 8,
-                  title: Text(switch (reason) {
-                    ReportReason.answer => 'Jawabanku harusnya benar',
-                    ReportReason.unclear => 'Soalnya membingungkan',
-                    ReportReason.typo => 'Ada salah ketik',
-                    ReportReason.other => 'Lainnya',
-                  }, style: text.bodyMedium),
+                Pressable(
+                  child: RadioListTile<ReportReason>(
+                    value: reason,
+                    contentPadding: EdgeInsets.zero,
+                    horizontalTitleGap: 8,
+                    title: Text(switch (reason) {
+                      ReportReason.answer => 'Jawabanku harusnya benar',
+                      ReportReason.unclear => 'Soalnya membingungkan',
+                      ReportReason.typo => 'Ada salah ketik',
+                      ReportReason.other => 'Lainnya',
+                    }, style: text.bodyMedium),
+                  ),
                 ),
             ],
           ),

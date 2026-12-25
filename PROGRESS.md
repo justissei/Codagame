@@ -309,6 +309,7 @@ Rancangannya di `docs/superpowers/specs/2026-12-25-cards-and-motion-design.md`.
 - Kartu kelas membesar jadi halaman kelas: judul, deskripsi, kemajuan, daftar pelajaran, dan tombol "Mulai belajar" atau "Lanjutkan belajar". Tarik ke bawah untuk menutup.
 - Angka dan bar kemajuan naik bareng. Badge memantul di tab Hadiah kalau ada yang siap dibuka, dan di kelas baru.
 - Aplikasi dibuka dengan "Kodelima" yang diketik. Kalau memuatnya lama, kerangka halaman muncul dulu.
+- Dari tes pemilik (2026-12-25): "Kodelima" sekarang terlihat diketik waktu dibuka dari ikon, nama tab pas di dalam pilnya, efek tekan terasa di semua tombol walau diketuk cepat, keluar akun ditanya dulu, dan tab Kelas punya titik kalau ada kelas baru.
 - Foto profil di Beranda membuka halaman Akun. Kalau belum ada foto, yang tampil ikon orang.
 
 ## Berhenti di sini (2026-12-25)

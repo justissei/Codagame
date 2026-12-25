@@ -4,6 +4,7 @@ import 'package:kodelima/screens/home_screen.dart';
 import 'package:kodelima/screens/path_screen.dart';
 import 'package:kodelima/screens/rewards_screen.dart';
 import 'package:kodelima/screens/settings_screen.dart';
+import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/widgets/catch_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -209,5 +210,24 @@ void main() {
       );
     }
     semantics.dispose();
+  });
+
+  testWidgets('Kelas has a badge until a new class was seen there', (
+    tester,
+  ) async {
+    final chapters = testCourse(secondChapter: true).chapters;
+    final course = courseOf(chapters, added: [chapters.last]);
+    final badge = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byType(CatchBadge),
+    );
+    final store = await testStore();
+    await pumpApp(tester, '/', course: course, progress: store);
+    expect(tester.getSize(badge), const Size.square(10));
+    await tester.tap(navTab('Kelas'));
+    await tester.pumpAndSettle();
+    expect(badge, findsNothing);
+    expect(find.text('Baru'), findsOneWidget, reason: 'the card still says it');
+    expect((await ProgressStore.load()).seenClasses, {'b'});
   });
 }

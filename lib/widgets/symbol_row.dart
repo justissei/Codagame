@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import 'markdown_text.dart';
 import 'side_scroll.dart';
@@ -80,15 +81,18 @@ class SymbolRow extends StatelessWidget {
                   button: true,
                   excludeSemantics: true,
                   onTap: () => insertAtCursor(controller, symbol),
-                  child: InkWell(
-                    canRequestFocus: false,
-                    onTap: () => insertAtCursor(controller, symbol),
-                    child: SizedBox.square(
-                      dimension: 48,
-                      child: Center(
-                        child: Text(
-                          symbol,
-                          style: codeStyle(p).copyWith(fontSize: 18),
+                  child: Pressable(
+                    scale: Pressable.small,
+                    child: InkWell(
+                      canRequestFocus: false,
+                      onTap: () => insertAtCursor(controller, symbol),
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Center(
+                          child: Text(
+                            symbol,
+                            style: codeStyle(p).copyWith(fontSize: 18),
+                          ),
                         ),
                       ),
                     ),

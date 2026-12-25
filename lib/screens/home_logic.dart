@@ -31,6 +31,12 @@ bool isNewClass(Course course, Chapter c, ProgressStore progress) =>
     !progress.recent.contains('class/${c.id}') &&
     progressOf(c, progress.done) == 0;
 
+/// Whether a new class was added since Kelas was last open.
+bool unseenClass(Course course, ProgressStore progress) => course.added.any(
+  (c) =>
+      isNewClass(course, c, progress) && !progress.seenClasses.contains(c.id),
+);
+
 /// Whether Hadiah has something to open or start.
 bool rewardWaits(Course course, ProgressStore progress) =>
     nextBoost(progress) != null ||

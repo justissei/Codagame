@@ -25,15 +25,15 @@ class AppShell extends StatelessWidget {
     super.key,
     required this.location,
     required this.progress,
-    this.rewardWaits,
+    this.news,
     required this.child,
   });
 
   final String location;
   final ProgressStore progress;
 
-  /// Whether Hadiah gets a badge.
-  final bool Function()? rewardWaits;
+  /// What the badge on the tab at this path says; null for no badge.
+  final String? Function(String path)? news;
   final Widget child;
 
   String _whatLeavingDoes() {
@@ -67,9 +67,8 @@ class AppShell extends StatelessWidget {
       ),
       child: Scaffold(
         body: child,
-        // Rounded on top only: "Pengaturan" needs the full width.
-        // "Pengaturan" just fits a fifth of 360, even in bold; scaled up, it breaks.
-        // The padding keeps it off the edge of the screen.
+        // Rounded on top only: "Pengaturan" needs the full width. It just fits
+        // the pill on a 360 phone, even in bold; scaled up, it breaks.
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             color: Theme.of(context).extension<Palette>()!.surface,
@@ -92,11 +91,16 @@ class AppShell extends StatelessWidget {
                     onDestinationSelected: (i) => context.go(_tabs[i].path),
                     destinations: [
                       for (final t in _tabs)
-                        NavigationDestination(
-                          icon: t.path == '/rewards'
-                              ? _RewardIcon(progress, rewardWaits, t.icon)
-                              : Icon(t.icon),
-                          label: t.label,
+                        Pressable(
+                          scale: Pressable.small,
+                          child: NavigationDestination(
+                            icon: _TabIcon(
+                              progress,
+                              () => news?.call(t.path),
+                              t.icon,
+                            ),
+                            label: t.label,
+                          ),
                         ),
                     ],
                   ),
@@ -125,7 +129,6 @@ class _Pill extends StatelessWidget {
       widthFactor: 1 / _tabs.length,
       child: Container(
         height: 60,
-        margin: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
           color: Theme.of(context).extension<Palette>()!.tileEmpty,
           borderRadius: BorderRadius.circular(16),
@@ -135,24 +138,26 @@ class _Pill extends StatelessWidget {
   );
 }
 
-class _RewardIcon extends StatelessWidget {
-  const _RewardIcon(this.progress, this.waits, this.icon);
+class _TabIcon extends StatelessWidget {
+  const _TabIcon(this.progress, this.news, this.icon);
 
   final ProgressStore progress;
-  final bool Function()? waits;
+  final String? Function() news;
   final IconData icon;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: progress,
     builder: (context, _) {
-      final badge = waits?.call() ?? false;
+      final said = news();
       return Badge(
-        isLabelVisible: badge,
+        isLabelVisible: said != null,
         backgroundColor: Colors.transparent,
         padding: EdgeInsets.zero,
+        // The dot itself is 10; the default would stretch it over the icon.
+        largeSize: 10,
         label: const CatchBadge(),
-        child: Icon(icon, semanticLabel: badge ? 'Ada yang siap dibuka' : null),
+        child: Icon(icon, semanticLabel: said),
       );
     },
   );

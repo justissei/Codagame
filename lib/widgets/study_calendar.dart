@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../logic/streak.dart';
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 
 const _months = [
@@ -184,35 +185,39 @@ class _StudyCalendarState extends State<StudyCalendar> {
       ].join(', '),
       onTap: studied ? pick : null,
       excludeSemantics: true,
-      child: InkWell(
-        onTap: studied ? pick : null,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          height: 48,
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: picked ? p.ink : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: Ink(
+      child: Pressable(
+        enabled: studied,
+        scale: Pressable.small,
+        child: InkWell(
+          onTap: studied ? pick : null,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
-              color: studied ? p.success : null,
-              borderRadius: BorderRadius.circular(4),
-              border: day == today && !studied
-                  ? Border.all(color: p.terracotta, width: 2)
-                  : null,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: picked ? p.ink : Colors.transparent,
+                width: 2,
+              ),
             ),
-            child: Center(
-              child: Text(
-                '${day.day}',
-                // Seven numbers share the width.
-                textScaler: TextScaler.noScaling,
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  color: studied ? p.surface : p.inkMuted,
-                  fontWeight: day == today ? FontWeight.w600 : null,
+            child: Ink(
+              decoration: BoxDecoration(
+                color: studied ? p.success : null,
+                borderRadius: BorderRadius.circular(4),
+                border: day == today && !studied
+                    ? Border.all(color: p.terracotta, width: 2)
+                    : null,
+              ),
+              child: Center(
+                child: Text(
+                  '${day.day}',
+                  // Seven numbers share the width.
+                  textScaler: TextScaler.noScaling,
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: studied ? p.surface : p.inkMuted,
+                    fontWeight: day == today ? FontWeight.w600 : null,
+                  ),
                 ),
               ),
             ),

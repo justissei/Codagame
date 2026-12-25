@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:material_ui/material_ui.dart';
 
 /// A fast start and a soft stop: how everything moves, never linear.
@@ -12,43 +13,89 @@ Duration motion(BuildContext context, [int ms = 250]) =>
     ? Duration.zero
     : Duration(milliseconds: ms);
 
-/// Shrinks [child] while [pressed] and lets it spring back.
-class Pressed extends StatelessWidget {
-  const Pressed({super.key, required this.pressed, required this.child});
+/// Shrinks [child] as soon as a finger lands on it and lets it spring back.
+/// It listens to the touch itself: a button only counts as pressed after a
+/// while, so a quick tap would show nothing.
+class Pressable extends StatefulWidget {
+  const Pressable({
+    super.key,
+    this.enabled = true,
+    this.scale = 0.96,
+    required this.child,
+  });
 
-  final bool pressed;
+  /// For icons and short words, where 0.96 is too little to see.
+  static const small = 0.88;
+
+  final bool enabled;
+  final double scale;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => AnimatedScale(
-    scale: pressed ? 0.96 : 1,
-    duration: motion(context, pressed ? 100 : 250),
-    curve: pressed ? settle : springBack,
-    child: child,
+  State<Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<Pressable>
+    with SingleTickerProviderStateMixin {
+  /// The touch that already presses something, so that a button inside a card
+  /// does not press the card too. The innermost one hears of it first.
+  static int? _taken;
+
+  late final _press = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 100),
+    reverseDuration: const Duration(milliseconds: 250),
+  )..addStatusListener(_springBack);
+  late final _depth = CurvedAnimation(
+    parent: _press,
+    curve: settle,
+    reverseCurve: springBack.flipped,
   );
-}
+  int? _finger;
+  Offset _start = Offset.zero;
 
-/// A [Pressed] whose content reports the press, usually through
-/// [InkWell.onHighlightChanged]: that waits until a touch is no scroll.
-class PressScale extends StatefulWidget {
-  const PressScale({super.key, required this.builder});
+  void _down(PointerDownEvent e) {
+    if (!widget.enabled || e.pointer == _taken) return;
+    _taken = e.pointer;
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _finger = e.pointer;
+    _start = e.position;
+    _press.forward();
+  }
 
-  final Widget Function(BuildContext context, ValueChanged<bool> onPress)
-  builder;
+  void _move(PointerMoveEvent e) {
+    // A scroll, not a tap.
+    if ((e.position - _start).distance > kTouchSlop) _up(e);
+  }
+
+  void _up(PointerEvent e) {
+    if (e.pointer != _finger) return;
+    _finger = null;
+    _springBack(_press.status);
+  }
+
+  /// Not before it is all the way down, however short the tap.
+  void _springBack(AnimationStatus status) {
+    if (status.isCompleted && _finger == null) _press.reverse();
+  }
 
   @override
-  State<PressScale> createState() => _PressScaleState();
-}
-
-class _PressScaleState extends State<PressScale> {
-  bool _pressed = false;
+  void dispose() {
+    _depth.dispose();
+    _press.dispose();
+    super.dispose();
+  }
 
   @override
-  Widget build(BuildContext context) => Pressed(
-    pressed: _pressed,
-    child: widget.builder(
-      context,
-      (pressed) => setState(() => _pressed = pressed),
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: _down,
+    onPointerMove: _move,
+    onPointerUp: _up,
+    onPointerCancel: _up,
+    child: ScaleTransition(
+      scale: _depth.drive(Tween(begin: 1, end: widget.scale)),
+      child: widget.child,
     ),
   );
 }

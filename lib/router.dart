@@ -80,18 +80,34 @@ GoRouter createRouter({
     ),
   ];
 
+  String? news(String path) => switch (path) {
+    '/classes' when unseenClass(course, progress) => 'Ada kelas baru',
+    '/rewards' when rewardWaits(course, progress) => 'Ada yang siap dibuka',
+    _ => null,
+  };
+
+  Widget frame(GoRouterState state, Widget child) {
+    if (state.uri.path == '/classes') {
+      // Not during a build: the badge listens to the store.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => progress.sawClasses(course.added.map((c) => c.id)),
+      );
+    }
+    return AppShell(
+      location: state.uri.path,
+      progress: progress,
+      news: news,
+      child: child,
+    );
+  }
+
   return GoRouter(
     initialLocation: initialLocation,
     errorBuilder: (context, state) => const NotFoundScreen(),
     routes: [
       if (swipeTabs)
         StatefulShellRoute(
-          builder: (context, state, shell) => AppShell(
-            location: state.uri.path,
-            progress: progress,
-            rewardWaits: () => rewardWaits(course, progress),
-            child: shell,
-          ),
+          builder: (context, state, shell) => frame(state, shell),
           navigatorContainerBuilder: (context, shell, children) =>
               SwipeTabs(shell: shell, children: children),
           branches: [
@@ -101,12 +117,7 @@ GoRouter createRouter({
         )
       else
         ShellRoute(
-          builder: (context, state, child) => AppShell(
-            location: state.uri.path,
-            progress: progress,
-            rewardWaits: () => rewardWaits(course, progress),
-            child: child,
-          ),
+          builder: (context, state, child) => frame(state, child),
           routes: tabs,
         ),
       GoRoute(

@@ -160,8 +160,9 @@ class _LessonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    return PressScale(
-      builder: (context, onPress) => Material(
+    return Pressable(
+      enabled: onTap != null,
+      child: Material(
         color: p.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -180,7 +181,6 @@ class _LessonCard extends StatelessWidget {
             ].join(', '),
             expanded: expanded,
             onTap: onTap,
-            onPress: onPress,
             child: Row(
               children: [
                 Icon(

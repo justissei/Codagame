@@ -54,6 +54,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       final name = tester.getRect(find.text('Pengaturan'));
+      final pill = tester.getRect(
+        find.descendant(
+          of: find.byType(FractionallySizedBox),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      expect(name.left - pill.left, greaterThanOrEqualTo(3));
+      expect(pill.right - name.right, greaterThanOrEqualTo(3));
+      expect(pill.bottom - name.bottom, greaterThanOrEqualTo(3));
       expect(360 - name.right, greaterThanOrEqualTo(3));
       expect(name.height, lessThan(24), reason: 'one line');
     });

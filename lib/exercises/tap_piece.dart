@@ -44,14 +44,14 @@ class TapPiece extends StatelessWidget {
       button: true,
       selected: selected,
       excludeSemantics: true,
-      child: PressScale(
-        builder: (context, onPress) => Material(
+      child: Pressable(
+        enabled: onTap != null,
+        child: Material(
           color: p.surface,
           shape: shape,
           child: InkWell(
             customBorder: shape,
             onTap: onTap,
-            onHighlightChanged: onPress,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
               child: Padding(

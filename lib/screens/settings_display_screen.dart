@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/motion.dart';
 import '../logic/rewards.dart';
 import '../store/app_theme_store.dart';
 import '../store/progress_store.dart';
@@ -51,11 +52,16 @@ class _AppThemePanel extends StatelessWidget {
               child: Column(
                 children: [
                   for (final mode in ThemeMode.values)
-                    RadioListTile<ThemeMode>(
-                      value: mode,
-                      contentPadding: EdgeInsets.zero,
-                      horizontalTitleGap: 8,
-                      title: Text(themeModeName(mode), style: text.bodyMedium),
+                    Pressable(
+                      child: RadioListTile<ThemeMode>(
+                        value: mode,
+                        contentPadding: EdgeInsets.zero,
+                        horizontalTitleGap: 8,
+                        title: Text(
+                          themeModeName(mode),
+                          style: text.bodyMedium,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -79,17 +85,18 @@ class _EditorThemePanel extends StatelessWidget {
       (r) => progress.openedBoxes.contains(r.chapterId),
     );
     // A radio's value can't be null, so the standard theme is ''.
-    Widget option(String id, String name, Reward? reward) =>
-        RadioListTile<String>(
-          value: id,
-          contentPadding: EdgeInsets.zero,
-          horizontalTitleGap: 8,
-          title: Text(name, style: text.bodyMedium),
-          // Large text needs the room for the name.
-          secondary: MediaQuery.withNoTextScaling(
-            child: EditorSample('<h1>', reward: reward),
-          ),
-        );
+    Widget option(String id, String name, Reward? reward) => Pressable(
+      child: RadioListTile<String>(
+        value: id,
+        contentPadding: EdgeInsets.zero,
+        horizontalTitleGap: 8,
+        title: Text(name, style: text.bodyMedium),
+        // Large text needs the room for the name.
+        secondary: MediaQuery.withNoTextScaling(
+          child: EditorSample('<h1>', reward: reward),
+        ),
+      ),
+    );
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

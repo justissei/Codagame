@@ -43,6 +43,7 @@ typedef _Data = ({
   bool photoSent,
   String? roadmap,
   List<String> recent,
+  Set<String> seenClasses,
   String name,
   bool nameSent,
   int? reminder,
@@ -65,6 +66,7 @@ class ProgressStore extends ChangeNotifier {
       _photoSent = data?.photoSent ?? true,
       _roadmap = data?.roadmap,
       _recent = data?.recent ?? [],
+      _seenClasses = data?.seenClasses ?? {},
       _name = data?.name ?? '',
       _nameSent = data?.nameSent ?? true,
       _reminder = data?.reminder,
@@ -131,6 +133,7 @@ class ProgressStore extends ChangeNotifier {
           photoSent: true,
           roadmap: null,
           recent: [],
+          seenClasses: {},
           name: '',
           nameSent: true,
           reminder: null,
@@ -170,16 +173,8 @@ class ProgressStore extends ChangeNotifier {
             final String roadmap => roadmap,
             _ => throw const FormatException('bad roadmap'),
           },
-          recent: switch (json['recent']) {
-            null => [],
-            final List<Object?> recent => [
-              for (final place in recent)
-                place is String
-                    ? place
-                    : throw const FormatException('bad recent'),
-            ],
-            _ => throw const FormatException('bad recent'),
-          },
+          recent: _parseStrings(json['recent'], 'recent'),
+          seenClasses: _parseStrings(json['seenClasses'], 'seen').toSet(),
           // Missing in files from before there were names and reminders.
           name: switch (json['name'] ?? '') {
             final String name => name,
@@ -200,6 +195,17 @@ class ProgressStore extends ChangeNotifier {
     }
     throw const FormatException('bad progress file');
   }
+
+  /// Empty when it is missing, as in older files.
+  static List<String> _parseStrings(Object? json, String what) =>
+      switch (json) {
+        null => [],
+        final List<Object?> all => [
+          for (final one in all)
+            one is String ? one : throw FormatException('bad $what'),
+        ],
+        _ => throw FormatException('bad $what'),
+      };
 
   static MapEntry<(DateTime, String), ({int goal, bool sent})> _parseActivity(
     Object? row,
@@ -260,6 +266,7 @@ class ProgressStore extends ChangeNotifier {
   bool _photoSent;
   String? _roadmap;
   List<String> _recent;
+  Set<String> _seenClasses;
   String _name;
   bool _nameSent;
   int? _reminder;
@@ -509,6 +516,15 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  /// The new classes that were on screen in Kelas. On this device only.
+  Set<String> get seenClasses => Set.unmodifiable(_seenClasses);
+
+  Future<void> sawClasses(Iterable<String> ids) async {
+    if (_seenClasses.containsAll(ids)) return;
+    _seenClasses = {..._seenClasses, ...ids};
+    await _changed();
+  }
+
   /// The name of the sticker used as profile photo; null for none.
   String? get photo => _photo;
 
@@ -588,6 +604,7 @@ class ProgressStore extends ChangeNotifier {
     _photoSent = true;
     _roadmap = null;
     _recent = [];
+    _seenClasses = {};
     _name = '';
     _nameSent = true;
     _reminder = null;
@@ -642,6 +659,7 @@ class ProgressStore extends ChangeNotifier {
       'photoSent': _photoSent,
       'roadmap': _roadmap,
       'recent': _recent,
+      'seenClasses': [..._seenClasses],
       'name': _name,
       'nameSent': _nameSent,
       'reminder': _reminder,

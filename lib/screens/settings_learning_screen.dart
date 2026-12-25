@@ -173,17 +173,19 @@ class _ReminderPanelState extends State<_ReminderPanel> {
           // The ripple needs a Material of its own inside the panel.
           Material(
             type: MaterialType.transparency,
-            child: SwitchListTile(
-              value: reminder != null,
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                reminder == null
-                    ? 'Ingatkan aku'
-                    : 'Sekitar jam ${clock(reminder)}',
-                style: text.bodyMedium,
+            child: Pressable(
+              child: SwitchListTile(
+                value: reminder != null,
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  reminder == null
+                      ? 'Ingatkan aku'
+                      : 'Sekitar jam ${clock(reminder)}',
+                  style: text.bodyMedium,
+                ),
+                onChanged: (on) =>
+                    on ? _turnOn() : widget.progress.setReminder(null),
               ),
-              onChanged: (on) =>
-                  on ? _turnOn() : widget.progress.setReminder(null),
             ),
           ),
           if (reminder != null)
