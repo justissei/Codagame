@@ -124,6 +124,20 @@ void main() {
     expect(controller.text, names.values.join());
   });
 
+  testWidgets('a symbol closes the menu over the selected word', (
+    tester,
+  ) async {
+    controller.text = 'halo';
+    await pump(tester);
+    await tester.longPressAt(caret(tester, 2).center);
+    await tester.pumpAndSettle();
+    expect(find.byType(AdaptiveTextSelectionToolbar), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('kurang dari'));
+    await tester.pumpAndSettle();
+    expect(controller.text, '<');
+    expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
+  });
+
   testWidgets('the row shows that more symbols are hidden', (tester) async {
     tester.view.physicalSize = const Size(384, 800);
     tester.view.devicePixelRatio = 1;

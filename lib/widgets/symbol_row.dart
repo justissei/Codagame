@@ -33,6 +33,8 @@ void insertAtCursor(TextEditingController c, String s) {
   final field = FocusManager.instance.primaryFocus?.context
       ?.findAncestorStateOfType<EditableTextState>();
   if (field != null && field.widget.controller == c) {
+    // The menu over a selected word would stay on top of the new code.
+    field.hideToolbar();
     // Counts as typing, so the field also scrolls to the cursor.
     field.userUpdateTextEditingValue(value, SelectionChangedCause.keyboard);
   } else {
