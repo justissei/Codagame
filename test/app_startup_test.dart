@@ -28,6 +28,8 @@ void main() {
       KodelimaApp(theme: AppTheme(), load: () => done.future),
     );
     expect(find.bySemanticsLabel('Memuat pelajaran'), findsOneWidget);
+    final loading = find.byType(CircularProgressIndicator);
+    expect(Localizations.localeOf(tester.element(loading)), const Locale('id'));
 
     done.complete(await _loaded());
     await tester.pumpAndSettle();
@@ -42,7 +44,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Pelajaran gagal dimuat'), findsOneWidget);
+    final failed = find.text('Pelajaran gagal dimuat');
+    expect(failed, findsOneWidget);
+    expect(Localizations.localeOf(tester.element(failed)), const Locale('id'));
   });
 
   testWidgets('opens the address the app was started with', (tester) async {
