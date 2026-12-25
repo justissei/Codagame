@@ -10,36 +10,45 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   setUpAll(() async {
     // The test font is much wider than the real one.
-    final bytes = File('assets/fonts/Lexend-Medium.ttf').readAsBytesSync();
-    final font = FontLoader('LexendForShell')
-      ..addFont(Future.value(ByteData.sublistView(bytes)));
+    final font = FontLoader('LexendForShell');
+    for (final weight in ['Medium', 'SemiBold']) {
+      final bytes = File('assets/fonts/Lexend-$weight.ttf').readAsBytesSync();
+      font.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
     await font.load();
   });
 
-  testWidgets('"Pengaturan" fits a 360 phone and stays off its edge', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final theme = buildTheme(Palette.light, Brightness.light);
-    final nav = theme.navigationBarTheme;
-    final label = nav.labelTextStyle!.resolve({WidgetState.selected})!;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: theme.copyWith(
-          navigationBarTheme: nav.copyWith(
-            labelTextStyle: WidgetStatePropertyAll(
-              label.copyWith(fontFamily: 'LexendForShell'),
+  for (final bold in [false, true]) {
+    testWidgets('"Pengaturan" fits a 360 phone, bold text: $bold', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(boldText: bold);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      addTearDown(tester.view.reset);
+      final theme = buildTheme(Palette.light, Brightness.light);
+      final nav = theme.navigationBarTheme;
+      final label = nav.labelTextStyle!.resolve({WidgetState.selected})!;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme.copyWith(
+            navigationBarTheme: nav.copyWith(
+              labelTextStyle: WidgetStatePropertyAll(
+                label.copyWith(fontFamily: 'LexendForShell'),
+              ),
             ),
           ),
+          home: const AppShell(location: '/settings', child: SizedBox()),
         ),
-        home: const AppShell(location: '/settings', child: SizedBox()),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final name = tester.getRect(find.text('Pengaturan'));
-    expect(360 - name.right, greaterThanOrEqualTo(4));
-    expect(name.height, lessThan(24), reason: 'one line');
-  });
+      );
+      await tester.pumpAndSettle();
+      final name = tester.getRect(find.text('Pengaturan'));
+      expect(360 - name.right, greaterThanOrEqualTo(3));
+      expect(name.height, lessThan(24), reason: 'one line');
+    });
+  }
 }

@@ -22,12 +22,12 @@ class AppShell extends StatelessWidget {
     final index = _tabs.indexWhere((t) => t.path == location);
     return Scaffold(
       body: child,
-      // "Pengaturan" just fits a fifth of 360; larger or narrower, it breaks.
+      // "Pengaturan" just fits a fifth of 360, even in bold; scaled up, it breaks.
       // The padding keeps it off the edge of the screen.
       bottomNavigationBar: ColoredBox(
         color: NavigationBarTheme.of(context).backgroundColor!,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 3),
           child: MediaQuery.withNoTextScaling(
             child: NavigationBar(
               labelBehavior: MediaQuery.sizeOf(context).width < 360
