@@ -132,7 +132,7 @@ void main() {
 
   const messages = {
     BackendError.offline: 'Nggak ada internet. Coba lagi nanti',
-    BackendError.tooMany: 'Terlalu sering minta kode. Tunggu sebentar ya',
+    BackendError.tooMany: 'Terlalu sering mencoba. Tunggu sebentar ya',
     BackendError.badEmail: 'Emailnya nggak bisa dipakai. Cek lagi ya',
     BackendError.other: 'Ada yang salah. Coba lagi',
   };
@@ -270,6 +270,81 @@ void main() {
     expect(field(tester).controller!.text, 'nama@email.com');
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey('sign_in_email'), isFalse);
+  });
+
+  group('with a password', () {
+    Future<void> fill(WidgetTester tester, String email, String pass) async {
+      await tester.enterText(find.widgetWithText(TextField, 'Email'), email);
+      await tester.enterText(find.widgetWithText(TextField, 'Password'), pass);
+      await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+      await tester.pumpAndSettle();
+    }
+
+    String? errorOf(WidgetTester tester, String label) => tester
+        .widget<TextField>(find.widgetWithText(TextField, label))
+        .decoration!
+        .errorText;
+
+    testWidgets('signs in and brings progress along', (tester) async {
+      await setUpAccount();
+      backend.passwords['nama@email.com'] = 'rahasia 12';
+      await open(tester);
+      await tester.tap(find.text('Pakai password'));
+      await tester.pumpAndSettle();
+      await fill(tester, ' Nama@Email.com', 'rahasia 12');
+      expect(find.byType(AuthScreen), findsNothing);
+      expect(account.signedIn, isTrue);
+      expect(backend.rows['nama']!.keys, {'a/01-one'});
+      expect(backend.codesSentTo, isEmpty);
+    });
+
+    testWidgets('each mistake shows under its own field', (tester) async {
+      await setUpAccount();
+      await open(tester);
+      await tester.tap(find.text('Pakai password'));
+      await tester.pumpAndSettle();
+      await fill(tester, 'nama', 'x');
+      expect(errorOf(tester, 'Email'), 'Emailnya belum lengkap');
+      expect(errorOf(tester, 'Password'), isNull);
+      await fill(tester, 'nama@email.com', '');
+      expect(errorOf(tester, 'Email'), isNull);
+      expect(errorOf(tester, 'Password'), 'Passwordnya belum diisi');
+      await fill(tester, 'nama@email.com', 'salah');
+      expect(errorOf(tester, 'Password'), startsWith('Email atau password'));
+
+      // Forgotten: the code still works, with the address kept.
+      await tester.tap(find.text('Lupa password? Pakai kode'));
+      await tester.pumpAndSettle();
+      expect(field(tester).controller!.text, 'nama@email.com');
+      expect(field(tester).decoration!.errorText, isNull);
+      expect(find.text('Kirim kode'), findsOneWidget);
+    });
+
+    testWidgets('it is hidden until asked', (tester) async {
+      await setUpAccount();
+      await open(tester);
+      await tester.tap(find.text('Pakai password'));
+      await tester.pumpAndSettle();
+      bool hidden() => tester
+          .widget<TextField>(find.widgetWithText(TextField, 'Password'))
+          .obscureText;
+      expect(hidden(), isTrue);
+      await tester.tap(find.byTooltip('Lihat password'));
+      await tester.pump();
+      expect(hidden(), isFalse);
+      await tester.tap(find.byTooltip('Sembunyikan password'));
+      await tester.pump();
+      expect(hidden(), isTrue);
+    });
+
+    testWidgets('fits a small screen with large text', (tester) async {
+      await setUpAccount();
+      await open(tester, size: const Size(320, 480), textScale: 2);
+      await tester.ensureVisible(find.text('Pakai password'));
+      await tester.tap(find.text('Pakai password'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('where it goes afterwards', () {

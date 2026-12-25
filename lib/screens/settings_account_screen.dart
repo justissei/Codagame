@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
+import '../theme/app_theme.dart';
+import '../theme/palette.dart';
 import '../widgets/panel.dart';
 import '../widgets/settings_page.dart';
 import '../widgets/unsent_dialog.dart';
 
-/// Akun: the email and its sync, the name, and signing out.
+/// Akun: the name, the email and its sync, the password, and signing out.
 class AccountSettingsScreen extends StatelessWidget {
   const AccountSettingsScreen({
     super.key,
@@ -25,9 +27,12 @@ class AccountSettingsScreen extends StatelessWidget {
     builder: (context, _) => SettingsPage(
       title: 'Akun',
       children: [
-        if (account.available) _AccountPanel(account),
-        if (account.signedIn) const _PhonePanel(),
         _NamePanel(progress.name, progress),
+        if (account.available) _AccountPanel(account),
+        if (account.signedIn) ...const [
+          _SoonPanel('Verifikasi dua langkah (2FA)'),
+          _SoonPanel('Nomor HP'),
+        ],
         if (account.signedIn) _SignOutButton(account),
       ],
     ),
@@ -82,9 +87,20 @@ class _AccountPanel extends StatelessWidget {
             ),
           ] else ...[
             const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => context.push('/settings/email'),
-              child: const Text('Ganti email'),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  style: smallButton,
+                  onPressed: () => context.push('/settings/email'),
+                  child: const Text('Ganti email'),
+                ),
+                FilledButton(
+                  style: smallButton,
+                  onPressed: () => context.push('/settings/password'),
+                  child: const Text('Atur password'),
+                ),
+              ],
             ),
           ],
         ],
@@ -93,8 +109,11 @@ class _AccountPanel extends StatelessWidget {
   }
 }
 
-class _PhonePanel extends StatelessWidget {
-  const _PhonePanel();
+/// Something the account will offer later.
+class _SoonPanel extends StatelessWidget {
+  const _SoonPanel(this.title);
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +122,7 @@ class _PhonePanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Nomor HP', style: text.titleMedium),
+          Text(title, style: text.titleMedium),
           const SizedBox(height: 4),
           Text('Segera hadir', style: text.bodyMedium),
         ],
@@ -140,10 +159,17 @@ class _SignOutButtonState extends State<_SignOutButton> {
   }
 
   @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: _leaving ? null : _signOut,
-    child: Text(_leaving ? 'Sebentar...' : 'Keluar'),
-  );
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: p.danger,
+        foregroundColor: p.onDanger,
+      ),
+      onPressed: _leaving ? null : _signOut,
+      child: Text(_leaving ? 'Sebentar...' : 'Keluar'),
+    );
+  }
 }
 
 class _NamePanel extends StatefulWidget {
@@ -188,7 +214,7 @@ class _NamePanelState extends State<_NamePanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Nama', style: text.titleMedium),
+          Text('Nama pengguna', style: text.titleMedium),
           const SizedBox(height: 4),
           Text(
             'Dipakai untuk menyapamu di Beranda, boleh dikosongkan.',
@@ -202,7 +228,7 @@ class _NamePanelState extends State<_NamePanel> {
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
             inputFormatters: [LengthLimitingTextInputFormatter(50)],
-            decoration: const InputDecoration(labelText: 'Nama panggilan'),
+            decoration: const InputDecoration(labelText: 'Namamu'),
             onSubmitted: (_) => _save(),
           ),
           const SizedBox(height: 12),

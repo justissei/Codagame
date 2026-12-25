@@ -151,8 +151,22 @@ class AccountSync extends ChangeNotifier {
     String code, {
     required Future<bool> Function(int unsent) confirmDiscard,
   }) async {
+    await _backend!.verifyCode(email, code);
+    return _enter(confirmDiscard);
+  }
+
+  /// Like [verifyCode], with the account's password.
+  Future<bool> signInWithPassword(
+    String email,
+    String password, {
+    required Future<bool> Function(int unsent) confirmDiscard,
+  }) async {
+    await _backend!.signInWithPassword(email, password);
+    return _enter(confirmDiscard);
+  }
+
+  Future<bool> _enter(Future<bool> Function(int unsent) confirmDiscard) async {
     final backend = _backend!;
-    await backend.verifyCode(email, code);
     final user = backend.userId!;
     final switching = _progress.owner != null && _progress.owner != user;
     if (switching && unsent > 0 && !await confirmDiscard(unsent)) {
@@ -163,6 +177,8 @@ class AccountSync extends ChangeNotifier {
     unawaited(sync());
     return true;
   }
+
+  Future<void> setPassword(String password) => _backend!.setPassword(password);
 
   Future<void> changeEmail(String newEmail) => _backend!.changeEmail(newEmail);
 

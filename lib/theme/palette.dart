@@ -16,6 +16,8 @@ class Palette extends ThemeExtension<Palette> {
     required this.onAction,
     required this.success,
     required this.error,
+    required this.danger,
+    required this.onDanger,
   });
 
   final Color ground;
@@ -31,6 +33,10 @@ class Palette extends ThemeExtension<Palette> {
   final Color success;
   final Color error;
 
+  /// Fill of a button that takes something away, and its text.
+  final Color danger;
+  final Color onDanger;
+
   static const light = Palette(
     ground: Color(0xFFE8ECE4),
     surface: Color(0xFFF6F7F2),
@@ -44,6 +50,8 @@ class Palette extends ThemeExtension<Palette> {
     onAction: Color(0xFFFFFFFF),
     success: Color(0xFF3D6B4A),
     error: Color(0xFFA23E2C),
+    danger: Color(0xFFB3261E),
+    onDanger: Color(0xFFFFFFFF),
   );
 
   static const dark = Palette(
@@ -59,6 +67,8 @@ class Palette extends ThemeExtension<Palette> {
     onAction: Color(0xFF1C2420),
     success: Color(0xFF9CC9A7),
     error: Color(0xFFEE9A85),
+    danger: Color(0xFFC62828),
+    onDanger: Color(0xFFFFFFFF),
   );
 
   @override
@@ -75,6 +85,8 @@ class Palette extends ThemeExtension<Palette> {
     Color? onAction,
     Color? success,
     Color? error,
+    Color? danger,
+    Color? onDanger,
   }) => Palette(
     ground: ground ?? this.ground,
     surface: surface ?? this.surface,
@@ -88,6 +100,8 @@ class Palette extends ThemeExtension<Palette> {
     onAction: onAction ?? this.onAction,
     success: success ?? this.success,
     error: error ?? this.error,
+    danger: danger ?? this.danger,
+    onDanger: onDanger ?? this.onDanger,
   );
 
   // No themed colour animation is needed, so switch at the midpoint.

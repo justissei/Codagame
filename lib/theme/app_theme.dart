@@ -5,6 +5,18 @@ import 'palette.dart';
 /// For everything the learner reads or types as code.
 const codeFont = 'Atkinson Hyperlegible Mono';
 
+/// For a [FilledButton] beside other text: smaller, still 48 to the touch.
+final smallButton = FilledButton.styleFrom(
+  minimumSize: const Size(48, 36),
+  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+  tapTargetSize: MaterialTapTargetSize.padded,
+  textStyle: const TextStyle(
+    fontFamily: 'Lexend',
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+  ),
+);
+
 /// Material 3 theme for one Lantai tegel palette: flat, no elevation.
 ThemeData buildTheme(Palette p, Brightness b) {
   TextStyle style(double size, FontWeight weight, Color color) => TextStyle(

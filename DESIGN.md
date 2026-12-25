@@ -27,6 +27,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 | onAction | `#FFFFFF` | `#1C2420` | primary button text |
 | success | `#3D6B4A` | `#9CC9A7` | right-answer feedback text and icon; "Selesai" in Jalur |
 | error | `#A23E2C` | `#EE9A85` | wrong-answer feedback text and icon |
+| danger, onDanger | `#B3261E`, `#FFFFFF` | `#C62828`, `#FFFFFF` | fill and text of "Keluar", nothing else |
 
 Theme follows the phone's setting until the learner picks light or dark in Pengaturan > Tampilan; the status bar icons follow the theme shown. Every text pair is AA, enforced by `test/theme/contrast_test.dart`. Widgets never use raw hex. Feedback is always text plus icon, never colour alone.
 
@@ -65,9 +66,9 @@ Press ripple (`InkRipple`, not the Android sparkle), default route transitions a
 - Report sheet (`lib/widgets/report_sheet.dart`): bottom sheet on surface, radius 6 on the top corners, no elevation, max 720 wide, above the keyboard. Title and close button, four radio rows, one optional text field, one full-width button. What went wrong shows in the error colour right above the button; the thanks replaces the form.
 - Text buttons: radius 6, min 48, action colour (ink in dark).
 - Text fields: surface fill, radius 6, visible label, 1 px inkMuted border, 2 px action border while focused. Errors sit under the field in error colour and turn the border the same colour.
-- Sign-in (`lib/screens/auth_screen.dart`): full screen with a close button; one field and one full-width button per step (address, then code). While a request runs the button is disabled and its label says so. "Kirim ulang" shows the seconds left before it can be used.
+- Sign-in (`lib/screens/auth_screen.dart`): full screen with a close button; one field and one full-width button per step (address, then code). While a request runs the button is disabled and its label says so. "Kirim ulang" shows the seconds left before it can be used. A text button switches between the code and a password; the password can be shown (`PasswordField`). One muted line says Google and others come later.
 - Pengaturan (`lib/screens/settings_screen.dart`): one surface row per category (icon, name, summary of what is set, chevron), 12 apart. Each opens a full-screen `SettingsPage` with a back arrow beside its title. Controls sit on that page; there is no third layer. At most one explaining sentence per setting.
-- Account panel (Akun): title, one status sentence, then the sign-in button. "Keluar" is a text button at the bottom of the page. Sync status is plain text, with no icon or colour.
+- Akun, top to bottom: name, email (title, one status sentence, then the sign-in button, or two small buttons "Ganti email" and "Atur password"), "Verifikasi dua langkah (2FA)" and "Nomor HP" as panels reading "Segera hadir", then "Keluar" as a full-width danger button. Small buttons (`smallButton`): text 13, 36 high, 48 to the touch. Sync status is plain text, with no icon or colour.
 - Beranda header: "Kodelima", or "Halo, Rani" once a name is set (at most two lines). The first box has one muted goal line, "Target hari ini: 0 dari 1 pelajaran" or "Target hari ini tercapai".
 - Beranda order: the next lesson, a row for a double XP that can be started (leads to Hadiah), "Minggu ini", the current class with its `TileFloor`. Other classes live in Kelas and Jalur.
 - `WeekTiles` (`lib/widgets/week_tiles.dart`): seven tiles, Monday first, gap 4, max 360 wide, short day names above (today's in ink, weight 600; they don't grow with the text size). Reached: the finished tile. Today still open: the next outline. Covered by a streak freeze: an empty tile with an inkMuted shield and a sentence below. Missed and coming days look the same, so nothing scolds.

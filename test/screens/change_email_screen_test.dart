@@ -243,7 +243,8 @@ void main() {
     await signIn();
     await open(tester);
     expect(find.text('Ganti email'), findsOneWidget);
-    expect(find.text('Segera hadir'), findsOneWidget);
+    // Two-step verification and the phone number.
+    expect(find.text('Segera hadir'), findsNWidgets(2));
     backend.endSession();
     await tester.pumpAndSettle();
     expect(find.text('Ganti email'), findsNothing);

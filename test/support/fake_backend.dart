@@ -25,6 +25,7 @@ class FakeBackend implements Backend {
   final Map<String, Map<String, DateTime>> rewards = {};
   final Map<String, int> xp = {};
   final List<Report> reports = [];
+  final Map<String, String> passwords = {};
   final List<String> codesSentTo = [];
   final List<String> changesSentTo = [];
   final Set<String> _confirmed = {};
@@ -81,6 +82,22 @@ class FakeBackend implements Backend {
     if (code != '123456') throw const BackendException(BackendError.wrongCode);
     userId = email.split('@').first;
     _changes.add(null);
+  }
+
+  @override
+  Future<void> signInWithPassword(String email, String password) async {
+    _network();
+    if (passwords[email] != password) {
+      throw const BackendException(BackendError.wrongPassword);
+    }
+    userId = email.split('@').first;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> setPassword(String password) async {
+    _network();
+    passwords[email!] = password;
   }
 
   @override

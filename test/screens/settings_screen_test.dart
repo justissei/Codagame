@@ -4,6 +4,7 @@ import 'package:kodelima/screens/settings_screen.dart';
 import 'package:kodelima/store/app_theme_store.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
+import 'package:kodelima/theme/palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,12 +100,12 @@ void main() {
         available: false,
         reminders: false,
       );
-      expect(find.text('Nama panggilan'), findsOneWidget);
+      expect(find.text('Nama pengguna'), findsOneWidget);
       expect(find.text('Target 1 pelajaran'), findsOneWidget);
     });
 
     for (final (row, inside) in [
-      ('Akun', 'Nama panggilan'),
+      ('Akun', 'Nama pengguna'),
       ('Belajar', 'Target harian'),
       ('Tampilan', 'Tema aplikasi'),
     ]) {
@@ -153,6 +154,7 @@ void main() {
   for (final url in [
     '/settings',
     '/settings/account',
+    '/settings/password',
     '/settings/learning',
     '/settings/display',
   ]) {
@@ -228,6 +230,8 @@ void main() {
   ) async {
     await open(tester, '/settings/account');
     await finishOffline(tester);
+    await tester.ensureVisible(find.text('Keluar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -236,6 +240,8 @@ void main() {
     expect(account.signedIn, isTrue);
     expect(progress.done, {'a/01-one'});
 
+    await tester.ensureVisible(find.text('Keluar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tetap keluar'));
@@ -248,9 +254,66 @@ void main() {
     tester,
   ) async {
     await open(tester, '/settings/account', signedIn: false, available: false);
-    expect(find.text('Nama'), findsOneWidget);
+    expect(find.text('Nama pengguna'), findsOneWidget);
     expect(find.text('Masuk'), findsNothing);
     expect(find.text('Keluar'), findsNothing);
+  });
+
+  testWidgets('Akun runs from the name to the red way out', (tester) async {
+    await open(tester, '/settings/account');
+    final order = [
+      for (final t in [
+        'Nama pengguna',
+        'nama@example.com',
+        'Ganti email',
+        'Verifikasi dua langkah (2FA)',
+        'Nomor HP',
+        'Keluar',
+      ])
+        tester.getTopLeft(find.text(t)).dy,
+    ];
+    expect(order, [...order]..sort());
+    Color? fill(String label) => tester
+        .widget<FilledButton>(find.widgetWithText(FilledButton, label))
+        .style
+        ?.backgroundColor
+        ?.resolve({});
+    expect(fill('Keluar'), Palette.light.danger);
+    expect(fill('Ganti email'), isNull, reason: 'the usual brick colour');
+  });
+
+  testWidgets('a password can be set, and says what is wrong first', (
+    tester,
+  ) async {
+    await open(tester, '/settings/account');
+    await tester.tap(find.text('Atur password'));
+    await tester.pumpAndSettle();
+    Future<void> save(String password) async {
+      await tester.enterText(find.byType(TextField), password);
+      await tester.tap(find.text('Simpan password'));
+      await tester.pumpAndSettle();
+    }
+
+    await save('1234567');
+    expect(find.text('Passwordnya minimal 8 karakter'), findsOneWidget);
+    await save('é' * 37);
+    expect(find.text('Passwordnya kepanjangan'), findsOneWidget);
+    backend.failWith = BackendError.weakPassword;
+    await save('12345678');
+    expect(find.textContaining('gampang ditebak'), findsOneWidget);
+    expect(backend.passwords, isEmpty);
+
+    backend.failWith = null;
+    await save(' kopi susu ');
+    expect(backend.passwords, {'nama@example.com': ' kopi susu '});
+    await tester.tap(find.text('Balik ke Akun'));
+    await tester.pumpAndSettle();
+    expect(find.text('Atur password'), findsOneWidget);
+  });
+
+  testWidgets('a guest cannot open the password page', (tester) async {
+    await open(tester, '/settings/password', signedIn: false);
+    expect(find.text('Belum masuk'), findsOneWidget);
   });
 
   testWidgets('the daily goal can be changed and reaches the account', (
@@ -283,7 +346,8 @@ void main() {
     tester,
   ) async {
     await open(tester, '/settings/account');
-    FilledButton save() => tester.widget(find.byType(FilledButton));
+    // The name comes first on the page.
+    FilledButton save() => tester.widget(find.byType(FilledButton).first);
     expect(save().onPressed, isNull);
     await tester.enterText(find.byType(TextField), '  Rani ');
     await tester.pump();

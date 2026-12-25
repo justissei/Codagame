@@ -7,9 +7,11 @@ import '../logic/sync.dart';
 import '../store/pending_sign_in.dart';
 import '../supabase/backend.dart';
 import '../widgets/email_code_form.dart';
+import '../widgets/password_field.dart';
 import '../widgets/unsent_dialog.dart';
 
-/// Signing in with a code by email: first the address, then the code.
+/// Signing in with a code by email (first the address, then the code) or with
+/// a password. A new account always starts with a code.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.account, this.next});
 
@@ -24,8 +26,14 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
   final _email = TextEditingController();
+  final _password = TextEditingController();
   final _code = TextEditingController();
   final _codeFocus = FocusNode();
+
+  bool _withPassword = false;
+
+  /// Whether [error] is about the address, not the password under it.
+  bool _badAddress = false;
 
   /// The address waiting for its code; null while asking for the address.
   String? _sentTo;
@@ -46,6 +54,7 @@ class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
   @override
   void dispose() {
     _email.dispose();
+    _password.dispose();
     _code.dispose();
     _codeFocus.dispose();
     super.dispose();
@@ -84,6 +93,35 @@ class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
     });
   }
 
+  Future<void> _signIn() async {
+    final email = readEmail(_email);
+    _badAddress = email == null;
+    if (email == null) return;
+    if (_password.text.isEmpty) {
+      return setState(() => error = 'Passwordnya belum diisi');
+    }
+    await request(() async {
+      final signedIn = await widget.account.signInWithPassword(
+        email,
+        _password.text,
+        confirmDiscard: _confirmDiscard,
+      );
+      if (mounted && signedIn) _leave();
+    }, slow: 'Internetnya lambat. Coba lagi');
+  }
+
+  Future<bool> _confirmDiscard(int unsent) async =>
+      mounted &&
+      await confirmDiscardUnsent(context, unsent, confirm: 'Tetap masuk');
+
+  void _switchWay() {
+    _password.clear();
+    setState(() {
+      _withPassword = !_withPassword;
+      error = null;
+    });
+  }
+
   Future<void> _verify() async {
     final code = readCode(_code);
     if (code == null) return;
@@ -91,9 +129,7 @@ class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
       final signedIn = await widget.account.verifyCode(
         _sentTo!,
         code,
-        confirmDiscard: (unsent) async =>
-            mounted &&
-            await confirmDiscardUnsent(context, unsent, confirm: 'Tetap masuk'),
+        confirmDiscard: _confirmDiscard,
       );
       // The code is used up either way.
       await clearPendingSignIn();
@@ -150,84 +186,128 @@ class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            sentTo == null ? 'Masuk' : 'Cek emailmu',
-                            style: text.headlineSmall,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          sentTo == null
-                              ? 'Biar progresmu ikut ke HP lain. '
-                                    'Nggak perlu password, kodenya dikirim ke '
-                                    'emailmu.'
-                              : 'Kodenya dikirim ke $sentTo. Kalau belum '
-                                    'kelihatan, cek folder spam.',
-                          style: text.bodyMedium,
-                        ),
-                        const SizedBox(height: 24),
-                        if (sentTo == null)
-                          TextField(
-                            key: const ValueKey('email'),
-                            controller: _email,
-                            autofocus: true,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.email],
-                            autocorrect: false,
-                            onSubmitted: (_) => _send(),
-                            decoration: InputDecoration(
-                              labelText: 'Email',
-                              errorText: error,
-                            ),
-                          )
-                        else
-                          TextField(
-                            key: const ValueKey('code'),
-                            controller: _code,
-                            focusNode: _codeFocus,
-                            keyboardType: TextInputType.number,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.oneTimeCode],
-                            onSubmitted: (_) => _verify(),
-                            decoration: InputDecoration(
-                              labelText: 'Kode dari email',
-                              errorText: error,
-                            ),
-                          ),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: busy
-                              ? null
-                              : (sentTo == null ? _send : _verify),
-                          child: Text(switch ((busy, sentTo)) {
-                            (true, null) => 'Mengirim...',
-                            (false, null) => 'Kirim kode',
-                            (true, _) => 'Sebentar...',
-                            (false, _) => 'Masuk',
-                          }),
-                        ),
-                        if (sentTo != null) ...[
-                          const SizedBox(height: 8),
-                          TextButton(
-                            onPressed: busy || wait > 0 ? null : _send,
+                    child: AutofillGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Semantics(
+                            header: true,
                             child: Text(
-                              wait > 0
-                                  ? 'Kirim ulang ($wait detik lagi)'
-                                  : 'Kirim ulang',
+                              sentTo == null ? 'Masuk' : 'Cek emailmu',
+                              style: text.headlineSmall,
                             ),
                           ),
-                          TextButton(
-                            onPressed: busy ? null : _changeEmail,
-                            child: const Text('Ganti email'),
+                          const SizedBox(height: 8),
+                          Text(
+                            sentTo == null
+                                ? _withPassword
+                                      ? 'Belum punya password? Masuk pakai kode '
+                                            'dulu, lalu buat di Pengaturan, '
+                                            'bagian Akun.'
+                                      : 'Biar progresmu ikut ke HP lain. '
+                                            'Kodenya dikirim ke emailmu.'
+                                : 'Kodenya dikirim ke $sentTo. Kalau belum '
+                                      'kelihatan, cek folder spam.',
+                            style: text.bodyMedium,
                           ),
+                          const SizedBox(height: 24),
+                          if (sentTo == null)
+                            TextField(
+                              key: const ValueKey('email'),
+                              controller: _email,
+                              autofocus: true,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: _withPassword
+                                  ? TextInputAction.next
+                                  : TextInputAction.done,
+                              autofillHints: const [AutofillHints.email],
+                              autocorrect: false,
+                              onSubmitted: _withPassword
+                                  ? null
+                                  : (_) => _send(),
+                              decoration: InputDecoration(
+                                labelText: 'Email',
+                                errorText: _withPassword && !_badAddress
+                                    ? null
+                                    : error,
+                              ),
+                            )
+                          else
+                            TextField(
+                              key: const ValueKey('code'),
+                              controller: _code,
+                              focusNode: _codeFocus,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.oneTimeCode],
+                              onSubmitted: (_) => _verify(),
+                              decoration: InputDecoration(
+                                labelText: 'Kode dari email',
+                                errorText: error,
+                              ),
+                            ),
+                          if (sentTo == null && _withPassword) ...[
+                            const SizedBox(height: 16),
+                            PasswordField(
+                              controller: _password,
+                              label: 'Password',
+                              autofillHint: AutofillHints.password,
+                              error: _badAddress ? null : error,
+                              onSubmitted: _signIn,
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: busy
+                                ? null
+                                : sentTo != null
+                                ? _verify
+                                : _withPassword
+                                ? _signIn
+                                : _send,
+                            child: Text(switch ((busy, sentTo)) {
+                              (true, null) when _withPassword => 'Sebentar...',
+                              (false, null) when _withPassword => 'Masuk',
+                              (true, null) => 'Mengirim...',
+                              (false, null) => 'Kirim kode',
+                              (true, _) => 'Sebentar...',
+                              (false, _) => 'Masuk',
+                            }),
+                          ),
+                          if (sentTo == null) ...[
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: busy ? null : _switchWay,
+                              child: Text(
+                                _withPassword
+                                    ? 'Lupa password? Pakai kode'
+                                    : 'Pakai password',
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Masuk pakai Google dan lainnya: segera hadir.',
+                              style: text.bodySmall,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                          if (sentTo != null) ...[
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: busy || wait > 0 ? null : _send,
+                              child: Text(
+                                wait > 0
+                                    ? 'Kirim ulang ($wait detik lagi)'
+                                    : 'Kirim ulang',
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: busy ? null : _changeEmail,
+                              child: const Text('Ganti email'),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

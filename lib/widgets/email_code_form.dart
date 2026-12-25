@@ -7,8 +7,8 @@ import '../supabase/backend.dart';
 const resendWait = Duration(seconds: 60);
 final _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-/// What the screens that email a code share: one request at a time, what went
-/// wrong, and the wait before another code.
+/// What the screens that sign in or change the account share: one request at a
+/// time, what went wrong, and the wait before another code.
 mixin EmailCodeForm<T extends StatefulWidget> on State<T> {
   String? error;
   bool busy = false;
@@ -48,7 +48,10 @@ mixin EmailCodeForm<T extends StatefulWidget> on State<T> {
   }
 
   /// Runs one request at a time and keeps what went wrong for the field.
-  Future<void> request(Future<void> Function() send) async {
+  Future<void> request(
+    Future<void> Function() send, {
+    String slow = 'Internetnya lambat. Kalau kodenya sudah ada, coba lagi',
+  }) async {
     if (busy) return;
     setState(() {
       busy = true;
@@ -58,15 +61,20 @@ mixin EmailCodeForm<T extends StatefulWidget> on State<T> {
     try {
       await send();
     } on BackendException catch (e) {
-      debugPrint('Email code: $e');
+      debugPrint('Account: $e');
       problem = switch (e.error) {
         BackendError.offline => 'Nggak ada internet. Coba lagi nanti',
-        BackendError.slow =>
-          'Internetnya lambat. Kalau kodenya sudah ada, coba lagi',
+        BackendError.slow => slow,
         BackendError.wrongCode => 'Kodenya salah atau sudah kedaluwarsa',
+        BackendError.wrongPassword =>
+          'Email atau passwordnya salah. Belum punya password? Pakai kode',
+        BackendError.weakPassword =>
+          'Password itu gampang ditebak. Coba yang lain',
+        BackendError.oldSession =>
+          'Kamu sudah lama masuk. Keluar dulu, masuk lagi, lalu coba lagi',
         BackendError.badEmail => 'Emailnya nggak bisa dipakai. Cek lagi ya',
         BackendError.emailTaken => 'Email itu sudah dipakai akun lain',
-        BackendError.tooMany => 'Terlalu sering minta kode. Tunggu sebentar ya',
+        BackendError.tooMany => 'Terlalu sering mencoba. Tunggu sebentar ya',
         BackendError.other => 'Ada yang salah. Coba lagi',
       };
     }

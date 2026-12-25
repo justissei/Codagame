@@ -70,6 +70,26 @@ class SupabaseBackend implements Backend {
   }
 
   @override
+  Future<void> signInWithPassword(String email, String password) => _call(
+    () => _client.auth.signInWithPassword(email: email, password: password),
+    limit: _signInLimit,
+  );
+
+  @override
+  Future<void> setPassword(String password) async {
+    try {
+      await _call(
+        () => _client.auth.updateUser(UserAttributes(password: password)),
+        limit: _signInLimit,
+      );
+    } on BackendException catch (e) {
+      // Already set, perhaps by an earlier try whose answer got lost.
+      if (e.cause case AuthException(code: 'same_password')) return;
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> changeEmail(String newEmail) => _call(
     () => _client.auth.updateUser(UserAttributes(email: newEmail)),
     limit: _signInLimit,
@@ -303,6 +323,9 @@ EarnedReward parseRewardRow(Map<String, Object?> row) => switch (row) {
 BackendException toBackendException(Object cause) =>
     BackendException(switch (cause) {
       AuthException(code: 'otp_expired') => BackendError.wrongCode,
+      AuthException(code: 'invalid_credentials') => BackendError.wrongPassword,
+      AuthException(code: 'weak_password') => BackendError.weakPassword,
+      AuthException(code: 'reauthentication_needed') => BackendError.oldSession,
       AuthException(code: 'email_address_invalid') => BackendError.badEmail,
       AuthException(code: 'email_exists') => BackendError.emailTaken,
       AuthException(statusCode: '429') ||

@@ -12,6 +12,15 @@ void main() {
   final errors = <Object, BackendError>{
     const AuthApiException('x', statusCode: '403', code: 'otp_expired'):
         BackendError.wrongCode,
+    const AuthApiException('x', statusCode: '400', code: 'invalid_credentials'):
+        BackendError.wrongPassword,
+    AuthWeakPasswordException(message: 'x', statusCode: '422', reasons: []):
+        BackendError.weakPassword,
+    const AuthApiException(
+      'x',
+      statusCode: '400',
+      code: 'reauthentication_needed',
+    ): BackendError.oldSession,
     const AuthApiException('x', statusCode: '429'): BackendError.tooMany,
     const AuthApiException('x', statusCode: '422', code: 'email_exists'):
         BackendError.emailTaken,
@@ -120,6 +129,19 @@ void main() {
       expect(done, isTrue);
       expect(backend.userId, 'A');
     });
+
+    test(
+      'a password signs in, and setting the same one again is fine',
+      () async {
+        await backend.signInWithPassword('a@email.com', 'rahasia 12');
+        expect(backend.userId, 'A');
+        expect(requests.single.url.queryParameters['grant_type'], 'password');
+        answer = (_) async =>
+            json({'error_code': 'same_password', 'msg': 'same'}, 422);
+        await backend.setPassword('rahasia 12');
+        expect(jsonDecode(requests.last.body), {'password': 'rahasia 12'});
+      },
+    );
 
     test('a used code is fine when it already signed this email in', () async {
       await backend.verifyCode('a@email.com', '123456');

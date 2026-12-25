@@ -5,6 +5,9 @@ enum BackendError {
   offline,
   slow,
   wrongCode,
+  wrongPassword,
+  weakPassword,
+  oldSession,
   badEmail,
   emailTaken,
   tooMany,
@@ -46,6 +49,11 @@ abstract interface class Backend {
 
   Future<void> sendCode(String email);
   Future<void> verifyCode(String email, String code);
+
+  Future<void> signInWithPassword(String email, String password);
+
+  /// Gives the signed-in account a password, or another one.
+  Future<void> setPassword(String password);
 
   /// Sends one code to the account's address and another to [newEmail]. Both
   /// must be confirmed before the address changes, the old one first.

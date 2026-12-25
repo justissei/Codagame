@@ -7,6 +7,7 @@ import '../logic/rewards.dart';
 import '../logic/sync.dart';
 import '../screens/home_logic.dart';
 import '../store/progress_store.dart';
+import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import 'ends.dart';
 import 'reward_box.dart';
@@ -204,7 +205,7 @@ class _ClassListState extends State<ClassList> {
       actions: [
         FilledButton(
           onPressed: start,
-          style: _smallButton,
+          style: smallButton,
           child: const Text('Pelajari ulang'),
         ),
       ],
@@ -217,18 +218,6 @@ const _finished = 'Selesai';
 /// The green alone is close to the muted grey beside it, so it is bolder too.
 TextStyle _finishedStyle(Palette p) =>
     TextStyle(color: p.success, fontWeight: FontWeight.w600);
-
-/// Quieter than the lesson title above it; still 48 to the touch.
-final _smallButton = FilledButton.styleFrom(
-  minimumSize: const Size(48, 36),
-  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-  tapTargetSize: MaterialTapTargetSize.padded,
-  textStyle: const TextStyle(
-    fontFamily: 'Lexend',
-    fontSize: 13,
-    fontWeight: FontWeight.w500,
-  ),
-);
 
 class _LessonRow extends StatelessWidget {
   const _LessonRow({

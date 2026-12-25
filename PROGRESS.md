@@ -202,11 +202,19 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka satu soal, ketuk "Lapor", pilih alasannya, lalu "Kirim laporan". Laporannya muncul di dashboard Supabase, menu Table Editor, tabel `error_reports`.
 
+## Halaman Akun dan password (selesai)
+
+**Sudah:** urutan nama, email, 2FA, nomor HP, lalu "Keluar" yang merah. "Ganti email" kecil dan berwarna bata. Password dipasang lewat "Atur password" di Akun, lalu bisa dipakai di layar Masuk. Kode email tetap bisa dipakai.
+
+**Belum:** masuk dengan password sungguhan ke server belum dicoba di HP, karena butuh akun pemilik.
+
+**Cara coba:** Pengaturan > Akun > Atur password. Keluar, buka Masuk, ketuk "Pakai password".
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
 
-1. **Halaman Akun:** urutan nama, email, nomor HP; label "Nama pengguna"; "Ganti email" kecil warna bata; "Keluar" merah; masuk dengan kode atau password; Google dan 2FA "Segera hadir".
+1. **(selesai) Halaman Akun:** urutan nama, email, nomor HP; label "Nama pengguna"; "Ganti email" kecil warna bata; "Keluar" merah; masuk dengan kode atau password; Google dan 2FA "Segera hadir".
 2. **Kelas dan Jalur:** ikon untuk tiap kelas dan pelajaran, menggantikan ubin kosong dan stiker di daftar; pelajaran jadi kartu di dua halaman itu.
 3. **Beranda:** bar kemajuan roadmap paling atas dengan ikon api atau es, menyatu dengan tombol lanjut belajar.
 4. **Kalender streak di Hadiah:** tanggal yang ada kegiatannya bisa diketuk untuk melihat pelajarannya.
@@ -252,9 +260,11 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 - Web cuma landing page dengan tombol download APK (keputusan pemilik, 2026-12-24). Buat dengan HTML dan CSS biasa; pemilik bisa ikut membuat sebagian buat latihan.
 - Google mulai mewajibkan verifikasi developer. APK yang di-download langsung belum kena sekarang, tapi [aturannya meluas ke seluruh dunia pada 2027](https://developer.android.com/developer-verification/guides/faq.md.txt). Akun terbatas gratis tanpa KTP untuk maksimal 50 perangkat; akun penuh US$25 dengan verifikasi identitas. Membuat akunnya langkah pemilik.
+- Cek sebelum rilis: orang lain mendaftarkan email korban dengan password lewat API, lalu korban masuk pakai kode. Pastikan password buatan orang itu tidak ikut berlaku.
 
 ## Butuh dari pemilik
 
+- Coba pasang password lalu masuk dengannya di HP.
 - Aturan toko (sebelum bagian 8): boleh atau tidak menjual kelas, dan apakah belanja memotong XP. Aturan main nomor 3 mewajibkan HTML, CSS, dan JavaScript dasar gratis penuh.
 - Tempat fitur baru (sebelum bagian 6): usulnya semua masuk tab Hadiah, tanpa tab keenam.
 - Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.

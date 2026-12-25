@@ -24,7 +24,7 @@ class SettingsScreen extends StatelessWidget {
   final bool canRemind;
 
   String get _account => switch (account) {
-    AccountSync(available: false) => 'Nama panggilan',
+    AccountSync(available: false) => 'Nama pengguna',
     AccountSync(signedIn: false) => 'Belum masuk',
     AccountSync(sessionEnded: true) => 'Sesimu habis',
     AccountSync(:final unsent) when unsent > 0 =>

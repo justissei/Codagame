@@ -13,6 +13,7 @@ import 'screens/home_screen.dart';
 import 'screens/lesson_done_screen.dart';
 import 'screens/lesson_screen.dart';
 import 'screens/not_found_screen.dart';
+import 'screens/password_screen.dart';
 import 'screens/path_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/reward_screen.dart';
@@ -110,6 +111,13 @@ GoRouter createRouter({
             ? null
             : '/settings/account',
         builder: (context, state) => ChangeEmailScreen(account: account),
+      ),
+      GoRoute(
+        path: '/settings/password',
+        redirect: (context, state) => account.signedIn && !account.sessionEnded
+            ? null
+            : '/settings/account',
+        builder: (context, state) => PasswordScreen(account: account),
       ),
       GoRoute(
         path: '/settings/learning',
