@@ -179,9 +179,27 @@ Sudah dilihat di HP dalam mode gelap.
   - Kata bawaan Flutter masih bahasa Inggris, misalnya "Copy" di menu saat teks ditahan, dan pembaca layar diberi tahu bahwa teks aplikasinya bahasa Inggris.
 - 587 tes lolos.
 
-**Belum:** dicoba pemilik di HP.
+**Belum:**
+- Dicoba pemilik di HP.
+- Review lima perbaikan tadi tidak menemukan bug besar. Empat hal kecil belum dikerjakan:
+  - `app_shell.dart:30`: kalau "teks tebal" di HP dinyalakan, "Pengaturan" masih turun ke dua baris di layar 360. Padding 3 seharusnya cukup.
+  - `symbol_row.dart:36`: tahan sebuah kata lalu ketuk tombol simbol, dan menu Potong/Salin/Tempel tetap terbuka di atas kode.
+  - `main.dart:169`: bahasa Indonesia di layar memuat dan layar gagal belum punya tes.
+  - `app_shell.dart:25`: angka di komentarnya sudah tidak cocok (355, bukan 360).
+- Masih dugaan: di Android 15 ke atas dengan tema terang, tombol navigasi HP mungkin kurang jelas saat ada dialog terbuka.
 
 **Cara coba:** buka Beranda dan lihat "Minggu ini". Selesaikan satu pelajaran, lalu balik: ubin hari ini terisi.
+
+## M6: lapor salah dan baris simbol (rancangan disetujui, belum dibangun)
+
+**Yang disetujui pemilik** (2026-12-25):
+- Tombol "Lapor" di kanan atas tiap soal. Panelnya berisi empat pilihan (Jawabanku harusnya benar, Soalnya membingungkan, Ada salah ketik, Lainnya), kolom cerita yang boleh kosong, dan tombol "Kirim laporan".
+- Laporan masuk ke tabel `error_reports` di Supabase dan dibaca pemilik dari dashboard. Pengguna cuma bisa mengirim, juga tanpa login, dengan batas jumlah per hari di server.
+- Jawaban terakhir pengguna ikut dikirim. Ini tambahan di luar brief, supaya "Jawabanku harusnya benar" bisa dicek.
+- Laporan langsung dikirim. Kalau internet putus, isinya tetap di layar dan bisa dicoba lagi.
+- Urutan baris simbol mengikuti bahasa soalnya. Untuk HTML mulai dari `< > / = " ' :`.
+
+**Langkah berikutnya:** buat branch `m6-report` dari `home-dashboard`, tulis dokumen desain pendek dan rencananya, lalu bangun dengan tes lebih dulu.
 
 ## Cara coba di HP
 
