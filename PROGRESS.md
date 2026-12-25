@@ -301,6 +301,26 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Kelas, ketuk "CSS dasar", buka satu pelajaran lalu keluar. Di Beranda, kartu "CSS dasar" ada di "Terakhir dipelajari".
 
+## Berhenti di sini (2026-12-25)
+
+Pemilik minta jeda. Semua kode yang jadi sudah di `main`. Yang di bawah ini belum dikerjakan sama sekali.
+
+**Keputusan pemilik:**
+- Ujian lompat kelas (khusus roadmap): 10 soal dari kelas itu, lolos kalau benar minimal 8, boleh diulang, tanpa XP dan keping. Pelajaran terbuka satu per satu, dan yang sudah selesai tetap terbuka.
+- Kelas berbayar pertama UI/UX, dibeli pakai keping dulu. Usul harganya 300.
+- Iklan tetap ada. Ini mengubah aturan main nomor 1 dan bagian 14 di `CLAUDE.md`, jadi teksnya perlu disesuaikan dengan persetujuan pemilik. Batas yang dia sebut: 5 atau 10 keping per iklan, dan keping tidak dijual pakai uang asli. AdMob membatasi iklan untuk aplikasi yang belum ada di toko aplikasi, jadi baru berguna setelah rilis di Play Store.
+- Forum ada di dalam aplikasi, bukan grup luar. Sebelumnya ditunda karena butuh moderasi, tombol lapor dan blokir, serta orang yang mengawasi. Itu perlu dirancang sendiri.
+
+**Isi roadmap Fullstack yang dia mau, kurang lebih:**
+1. Pengenalan pemrograman: mengenal pemrograman, algoritma dasar.
+2. Dasar front end: HTML, CSS, JavaScript, Bootstrap, OOP, asinkron, dan DOM di JavaScript.
+3. Front end lanjutan: Tailwind, Vue, fetch API di Vue, React dasar, React lanjutan, proyek aplikasi React, Alpine.js.
+4. Dasar back end: belum dia isi.
+
+Judul dan urutannya ditulis ulang sendiri waktu dipasang, supaya tidak sama dengan silabus kelas lain. Kelas yang belum ada isinya tampil "Segera hadir". `sections` di `content/path.json` sekarang menolak bagian tanpa kelas, jadi itu perlu diubah dulu.
+
+**Langkah berikutnya:** pasang isi roadmap, lalu tulis rancangan kunci dan ujian, lalu rancangan Koleksi, keping, dan toko. Dua rancangan itu disetujui pemilik dulu sebelum koding. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
@@ -312,8 +332,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 5. **(selesai) M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
 6. **(selesai) Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
 7. **(selesai) M7 bagian CSS dan JavaScript.**
-8. **Toko dan hadiah baru.** Sedang dibahas dengan pemilik. Yang sudah dia pilih (2026-12-25): jual stiker, tema editor, dan nanti kelas berbayar; ada mata uang sendiri yang didapat dari menyelesaikan pelajaran, jadi XP dan level tidak berkurang; tabnya ganti nama jadi Koleksi dan "Hadiah" jadi satu kategori di dalamnya; mata uangnya Keping dan tidak bisa dibeli pakai uang asli; hadiahnya acak; harga dan jumlah dasarnya disetujui (10 per pelajaran, 30 per proyek, stiker 50 sampai 150, tema 150); border foto profil ikut dijual; kelas berbayar tetap dibuat, contohnya UI/UX.
-   Permintaan lain yang menunggu rancangan: pelajaran terkunci sampai yang sebelumnya selesai, dengan ujian untuk melompati kelas di roadmap; keping dari menonton iklan (bentrok dengan aturan main nomor 1); info komunitas di Beranda.
+8. **Toko dan hadiah baru.** Sedang dibahas dengan pemilik. Yang sudah dia pilih (2026-12-25): jual stiker, tema editor, dan nanti kelas berbayar; ada mata uang sendiri yang didapat dari menyelesaikan pelajaran, jadi XP dan level tidak berkurang; tabnya ganti nama jadi Koleksi dan "Hadiah" jadi satu kategori di dalamnya; mata uangnya Keping dan tidak bisa dibeli pakai uang asli; hadiahnya acak; harga dan jumlah dasarnya disetujui (10 per pelajaran, 30 per proyek, stiker 50 sampai 150, tema 150); border foto profil ikut dijual; kelas berbayar tetap dibuat, contohnya UI/UX. Rinciannya di "Berhenti di sini".
 9. **M8:** pengingat di Infinix, APK, landing page.
 
 **Ditunda, tetap dicatat:**
@@ -344,7 +363,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
 - Izin menghapus `lib/screens/placeholder_screen.dart`. Isinya layar "belum tersedia" untuk mini proyek, dan sekarang tidak dipakai lagi.
 - Coba pasang password lalu masuk dengannya di HP.
-- Keputusan soal iklan, cara bayar kelas berbayar, komunitas, aturan ujian, dan isi bagian lain di roadmap Fullstack. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
+- Persetujuan rancangan ujian dan toko, setelah ditulis. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
 - Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
