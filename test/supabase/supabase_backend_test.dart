@@ -270,7 +270,7 @@ void main() {
         lessonId: 'a/01',
         exerciseId: 'q1',
         reason: ReportReason.other,
-        message: 'x' * 1001,
+        message: '\u0000${'x' * 1001}',
         answer: 'x' * 4001,
       ));
       expect(requests.map((r) => r.url.path), [
@@ -279,7 +279,7 @@ void main() {
       ]);
       final row = jsonDecode(requests.last.body) as Map<String, Object?>;
       expect(row['user_id'], 'A');
-      expect(row['message'], hasLength(1000));
+      expect(row['message'], 'x' * 1000);
       expect(row['answer'], hasLength(4000));
     });
 

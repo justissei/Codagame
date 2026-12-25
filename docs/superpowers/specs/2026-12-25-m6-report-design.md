@@ -14,7 +14,7 @@ Soal bisa salah, dan pemula yang jawabannya benar tapi ditolak gampang menyerah.
 ## Layar
 
 - "Lapor" di kanan atas tiap soal, tidak di langkah penjelasan. Tanpa kunci Supabase di `.env` tombolnya tidak ada.
-- Tombol itu membuka panel dari bawah: "Ada yang salah di soal ini?", empat pilihan, kolom "Ceritakan sedikit (boleh kosong)", kalimat "Jawaban terakhirmu ikut dikirim.", lalu "Kirim laporan".
+- Tombol itu membuka panel dari bawah: "Ada yang salah di soal ini?", empat pilihan, kolom "Catatan (di bawahnya: Boleh kosong)", kalimat "Jawaban terakhirmu ikut dikirim.", lalu "Kirim laporan".
 - Pilihan: Jawabanku harusnya benar, Soalnya membingungkan, Ada salah ketik, Lainnya. Salah satunya wajib. Kalau belum ada yang dipilih, tombolnya tetap bisa diketuk dan panelnya memberi tahu.
 - Kalimat soal jawaban hanya muncul kalau memang ada jawaban yang dikirim.
 - Setelah terkirim, isi panel diganti ucapan terima kasih dan tombol "Balik ke soal".
@@ -32,7 +32,7 @@ Tabel `error_reports` dari `CLAUDE.md` bagian 10, ditambah `answer` (disetujui) 
 - Tidak ada yang bisa membaca, mengubah, atau menghapus lewat aplikasi.
 - Waktu laporan diisi server, supaya batas hariannya tidak bisa diakali.
 - Batas (pilihan Claude): 20 laporan per akun dan 200 untuk semua tamu, dihitung dalam 24 jam terakhir. Trigger menolak dengan kode `PT429`, yang oleh PostgREST dijadikan status 429.
-- Panjang: cerita 1000 karakter, jawaban 4000. Aplikasi memotong yang lebih panjang.
+- Panjang di tabel: cerita 1000 karakter, jawaban 4000. Kolom cerita di aplikasi berhenti di 500, dan jawaban yang lebih panjang dipotong.
 
 ## Baris simbol
 

@@ -2,6 +2,9 @@
 -- back, so it leaves no rows behind. A failing case raises and stops the run.
 begin;
 
+-- Real guest reports of today would use up the limit tested below.
+delete from public.error_reports where user_id is null;
+
 insert into auth.users (id, aud, role, email) values
   ('00000000-0000-4000-8000-00000000000a', 'authenticated', 'authenticated', 'rls-a@example.com'),
   ('00000000-0000-4000-8000-00000000000b', 'authenticated', 'authenticated', 'rls-b@example.com');
@@ -119,6 +122,11 @@ select public.expect_error($$insert into public.error_reports (user_id, lesson_i
 select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) select '00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo' from generate_series(1, 20)$$, 'PT429');
 select public.expect_rows($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) select '00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo' from generate_series(1, 19)$$, 19);
 select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo')$$, 'PT429');
+-- A day later there is room again.
+reset role;
+update public.error_reports set created_at = now() - interval '25 hours' where user_id = '00000000-0000-4000-8000-00000000000a';
+set local role authenticated;
+select public.expect_rows($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo')$$, 1);
 
 -- Without signing in there is no access, except to send a report.
 set local role anon;

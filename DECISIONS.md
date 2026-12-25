@@ -146,7 +146,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 ## M6
 
 - **Tabel `error_reports` punya kolom tambahan `reason` dan `answer`** di luar rancangan awal di `CLAUDE.md`. `reason` menyimpan pilihan yang diketuk pelapor, `answer` menyimpan jawabannya sebagai teks biasa, supaya laporan "jawabanku harusnya benar" bisa langsung dicek.
-- **Siapa saja boleh melapor, juga tanpa login, tapi ada batasnya di server:** 20 laporan per akun dan 200 untuk semua tamu digabung, dalam 24 jam terakhir. Risikonya, satu orang iseng bisa menghabiskan jatah tamu hari itu. Yang masuk dengan akun tidak terpengaruh.
+- **Siapa saja boleh melapor, juga tanpa login, tapi ada batasnya di server:** 20 laporan per akun dan 200 untuk semua tamu digabung, dalam 24 jam terakhir. Risikonya, satu orang iseng bisa menghabiskan jatah tamu hari itu. Yang masuk dengan akun tidak terpengaruh. Laporan yang dikirim di detik yang sama persis bisa sedikit melewati batas, karena tabelnya tidak dikunci saat menghitung.
 - **Waktu laporan dicatat server dan tidak bisa dikirim dari aplikasi.** Kalau bisa, waktu palsu dipakai untuk melewati batas harian.
 - **Yang ikut dikirim adalah jawaban yang terakhir dicek.** Kalau belum pernah dicek, yang dikirim adalah jawaban yang sedang ada di layar. Panelnya memberi tahu kalau jawaban ikut dikirim.
 - **Laporan tidak diantre saat internet putus.** Isinya tetap di panel dan bisa dikirim ulang, tapi hilang kalau panelnya ditutup. Kalau balasan server telat lebih dari 15 detik lalu dikirim ulang, laporannya bisa masuk dua kali.

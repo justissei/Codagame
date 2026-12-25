@@ -225,9 +225,9 @@ class SupabaseBackend implements Backend {
     });
   });
 
-  /// The table refuses longer text. Runes, so an emoji is never cut in half.
+  /// The table refuses longer text and NUL. Runes keep an emoji whole.
   static String _clip(String s, int max) =>
-      String.fromCharCodes(s.runes.take(max));
+      String.fromCharCodes(s.replaceAll('\u0000', '').runes.take(max));
 
   Future<void> _ensureProfile(String userId) =>
       _client.from('profiles').upsert({'id': userId}, ignoreDuplicates: true);

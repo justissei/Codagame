@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/sync.dart';
@@ -184,9 +183,10 @@ class _ReportSheetState extends State<_ReportSheet> {
         minLines: 1,
         maxLines: 4,
         textCapitalization: TextCapitalization.sentences,
-        inputFormatters: [LengthLimitingTextInputFormatter(500)],
+        maxLength: 500,
         decoration: const InputDecoration(
-          labelText: 'Ceritakan sedikit (boleh kosong)',
+          labelText: 'Catatan',
+          helperText: 'Boleh kosong',
         ),
       ),
       if (widget.answer != null) ...[

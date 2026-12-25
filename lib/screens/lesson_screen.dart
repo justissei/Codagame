@@ -149,7 +149,7 @@ class _LessonScreenState extends State<LessonScreen> {
   });
 
   void _reportProblem(Exercise q) {
-    final answer = _judged ?? _answer;
+    final answer = _checking ? _answer : _judged ?? _answer;
     showReportSheet(
       context,
       account: widget.account,

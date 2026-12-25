@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/sync.dart';
@@ -42,6 +43,45 @@ void main() {
     );
     expect(find.text('Lapor'), findsNothing, reason: 'nothing to answer yet');
     await tapText(tester, 'Lanjut');
+  }
+
+  /// A lesson with one code_edit step, the keyboard open.
+  Future<void> openCode(WidgetTester tester) async {
+    final store = await testStore();
+    await pumpApp(
+      tester,
+      '/lesson/a/01',
+      course: courseOf(const [
+        Chapter(
+          id: 'a',
+          title: 'Bab A',
+          description: 'Desc',
+          miniProject: 'Proyek',
+          lessons: [
+            Lesson(
+              id: 'a/01',
+              title: 'Satu',
+              minutes: 3,
+              xp: 10,
+              steps: [
+                CodeEditStep(
+                  id: 'c1',
+                  prompt: 'Warnai?',
+                  hints: ['Petunjuk'],
+                  language: 'css',
+                  starter: 'p {}',
+                  solution: 'p { color: red }',
+                  checks: [Check(kind: 'noErrors', label: 'a', message: 'b')],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ]),
+      progress: store,
+      account: AccountSync(store, backend: backend, xpOf: (_) => 10),
+      keyboard: 250,
+    );
   }
 
   testWidgets('a report carries the reason, the story and the answer', (
@@ -150,41 +190,7 @@ void main() {
     tester,
   ) async {
     FakeSandbox.install();
-    final store = await testStore();
-    await pumpApp(
-      tester,
-      '/lesson/a/01',
-      course: courseOf(const [
-        Chapter(
-          id: 'a',
-          title: 'Bab A',
-          description: 'Desc',
-          miniProject: 'Proyek',
-          lessons: [
-            Lesson(
-              id: 'a/01',
-              title: 'Satu',
-              minutes: 3,
-              xp: 10,
-              steps: [
-                CodeEditStep(
-                  id: 'c1',
-                  prompt: 'Warnai?',
-                  hints: ['Petunjuk'],
-                  language: 'css',
-                  starter: 'p {}',
-                  solution: 'p { color: red }',
-                  checks: [Check(kind: 'noErrors', label: 'a', message: 'b')],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ]),
-      progress: store,
-      account: AccountSync(store, backend: backend, xpOf: (_) => 10),
-      keyboard: 250,
-    );
+    await openCode(tester);
     final editor = find.byType(EditableText);
     await tester.showKeyboard(editor);
     await tester.pumpAndSettle();
@@ -196,6 +202,30 @@ void main() {
     expect(backend.reports.single.answer, 'p {}');
     await tapText(tester, 'Balik ke soal');
     expect(tester.widget<EditableText>(editor).focusNode.hasFocus, isFalse);
+  });
+
+  testWidgets('a report during a check is about the code being checked', (
+    tester,
+  ) async {
+    final made = FakeSandbox.install();
+    await openCode(tester);
+    await tapText(tester, 'Cek jawaban');
+    made.single
+      ..ready()
+      ..report([false]);
+    await tester.pumpAndSettle();
+
+    await tapText(tester, 'Kode');
+    await tester.enterText(find.byType(EditableText), 'p { color: red }');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cek jawaban'));
+    await tester.pump();
+    expect(find.text('Mengecek...'), findsOneWidget);
+    await tapText(tester, 'Lapor');
+    await tapText(tester, 'Lainnya');
+    await tapText(tester, 'Kirim laporan');
+    expect(backend.reports.single.answer, 'p { color: red }');
   });
 
   testWidgets('no account server, no button', (tester) async {
@@ -215,6 +245,8 @@ void main() {
       keyboard: 250,
     );
     await tapText(tester, 'Lapor');
+    final label = tester.renderObject<RenderParagraph>(find.text('Catatan'));
+    expect(label.didExceedMaxLines, isFalse);
     await tapText(tester, 'Lainnya');
     await tester.enterText(find.byType(TextField), 'x');
     await tester.ensureVisible(find.text('Kirim laporan'));
