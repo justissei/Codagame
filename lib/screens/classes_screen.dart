@@ -38,9 +38,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
   void _clear() => setState(_search.clear);
 
   /// The classes that hold all of [query], else those with most of its words.
-  (List<Chapter>, List<({String title, String description})>) _find(
-    String query,
-  ) {
+  (List<Chapter>, List<({String title, IconData icon, String description})>)
+  _find(String query) {
     final words = query.split(RegExp(r'\s+')).toSet();
     int score(List<String> texts) {
       final all = texts.join('\n').toLowerCase();
@@ -132,9 +131,17 @@ class _ClassesScreenState extends State<ClassesScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Ends(
-                              Text(c.title, style: text.titleMedium),
-                              Text('Segera hadir', style: text.bodySmall),
+                            Row(
+                              children: [
+                                ClassIcon(c.icon),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Ends(
+                                    Text(c.title, style: text.titleMedium),
+                                    Text('Segera hadir', style: text.bodySmall),
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 8),
                             Text(c.description, style: text.bodySmall),

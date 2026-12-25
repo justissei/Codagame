@@ -38,6 +38,7 @@
   "soon": [
     {
       "title": "React",
+      "icon": "widgets",
       "description": "Susun tampilan web dari komponen kecil yang bisa dipakai ulang."
     }
   ]

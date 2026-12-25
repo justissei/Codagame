@@ -10,12 +10,23 @@ import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import 'ends.dart';
-import 'reward_box.dart';
 import 'tap_row.dart';
 import 'tile_floor.dart';
 import 'unfold.dart';
 
-/// One box per class, unfolding into its lessons to jump ahead or repeat.
+/// A class's own icon, left of its title.
+class ClassIcon extends StatelessWidget {
+  const ClassIcon(this.icon, {super.key});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(icon, size: 32, color: Theme.of(context).extension<Palette>()!.ink);
+}
+
+/// One box per class, unfolding into a card per lesson to jump ahead or
+/// repeat.
 class ClassList extends StatefulWidget {
   const ClassList({
     super.key,
@@ -91,26 +102,21 @@ class _ClassListState extends State<ClassList> {
         ? '${chapter.lessons.length} pelajaran'
         : chapterStatus(chapter, done);
     final box = boxStateOf(chapter, widget.progress);
-    return Material(
-      color: p.surface,
-      borderRadius: BorderRadius.circular(6),
-      clipBehavior: Clip.antiAlias,
-      child: Unfold(
-        open: open,
-        header: TapRow(
+    return Unfold(
+      open: open,
+      header: Material(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(6),
+        clipBehavior: Clip.antiAlias,
+        child: TapRow(
           label: '${chapter.title}, $status',
           isHeader: true,
           expanded: open,
           onTap: () => setState(() => _chapterOpen[chapter.id] = !open),
           child: Row(
             children: [
-              if (box == BoxState.opened) ...[
-                CustomPaint(
-                  size: const Size.square(32),
-                  painter: StickerPainter(Reward.of(chapter.id)!, p),
-                ),
-                const SizedBox(width: 12),
-              ],
+              ClassIcon(chapter.icon),
+              const SizedBox(width: 12),
               Expanded(
                 child: Padding(
                   // With the row's own 8 this is the 16 of a Panel.
@@ -135,22 +141,26 @@ class _ClassListState extends State<ClassList> {
             ],
           ),
         ),
+      ),
+      // Set in from the class box, so its cards read as part of it.
+      child: Padding(
+        padding: const EdgeInsets.only(left: 16, top: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(chapter.description, style: text.bodySmall),
-            ),
+            Text(chapter.description, style: text.bodySmall),
             for (final lesson in chapter.lessons)
               _lesson(context, lesson, done, isNext: lesson == next),
-            _LessonRow(
+            _LessonCard(
+              icon: Icons.handyman_outlined,
               title: 'Mini proyek: ${chapter.miniProject}',
               note: const ['Segera hadir'],
-              tile: TileState.empty,
+              state: TileState.empty,
             ),
             if (box != null)
-              _LessonRow(
+              _LessonCard(
+                icon: Icons.card_giftcard,
                 title: 'Kotak hadiah',
                 note: [
                   switch (box) {
@@ -160,14 +170,13 @@ class _ClassListState extends State<ClassList> {
                     BoxState.opened => 'Sudah dibuka',
                   },
                 ],
-                tile: switch (box) {
+                state: switch (box) {
                   BoxState.locked => TileState.empty,
                   BoxState.ready => TileState.next,
                   BoxState.opened => TileState.finished,
                 },
                 onTap: () => context.push('/reward/${chapter.id}'),
               ),
-            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -182,7 +191,8 @@ class _ClassListState extends State<ClassList> {
   }) {
     final finished = done.contains(lesson.id);
     void start() => context.push('/lesson/${lesson.id}');
-    return _LessonRow(
+    return _LessonCard(
+      icon: lesson.icon,
       title: lesson.title,
       note: [
         if (finished) _finished,
@@ -191,7 +201,7 @@ class _ClassListState extends State<ClassList> {
         else
           '${lesson.minutes} menit',
       ],
-      tile: finished
+      state: finished
           ? TileState.finished
           : isNext
           ? TileState.next
@@ -219,19 +229,21 @@ const _finished = 'Selesai';
 TextStyle _finishedStyle(Palette p) =>
     TextStyle(color: p.success, fontWeight: FontWeight.w600);
 
-class _LessonRow extends StatelessWidget {
-  const _LessonRow({
+class _LessonCard extends StatelessWidget {
+  const _LessonCard({
+    required this.icon,
     required this.title,
     required this.note,
-    required this.tile,
+    required this.state,
     this.onTap,
     this.expanded,
     this.actions = const [],
   });
 
+  final IconData icon;
   final String title;
   final List<String> note;
-  final TileState tile;
+  final TileState state;
 
   /// Null for something that cannot be opened yet.
   final VoidCallback? onTap;
@@ -244,57 +256,73 @@ class _LessonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    return Unfold(
-      open: expanded ?? false,
-      header: TapRow(
-        label: [
-          title,
-          ...note,
-          if (tile == TileState.next) 'berikutnya',
-        ].join(', '),
-        expanded: expanded,
-        onTap: onTap,
-        child: Row(
-          children: [
-            CustomPaint(
-              size: const Size.square(32),
-              painter: TilePainter(tile, p),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: onTap != null
-                        ? text.bodyMedium
-                        : text.bodyMedium!.copyWith(color: p.inkMuted),
-                  ),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        for (final (i, part) in note.indexed) ...[
-                          if (i > 0) const TextSpan(text: ' · '),
-                          TextSpan(
-                            text: part,
-                            style: part == _finished ? _finishedStyle(p) : null,
-                          ),
-                        ],
-                      ],
-                    ),
-                    style: text.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+    return Material(
+      color: p.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: state == TileState.next
+            ? BorderSide(color: p.terracotta, width: 2)
+            : BorderSide.none,
       ),
-      child: Padding(
-        // Lines up with the title, past the tile.
-        padding: const EdgeInsets.fromLTRB(60, 0, 16, 8),
-        child: Wrap(spacing: 8, children: actions),
+      clipBehavior: Clip.antiAlias,
+      child: Unfold(
+        open: expanded ?? false,
+        header: TapRow(
+          label: [
+            title,
+            ...note,
+            if (state == TileState.next) 'berikutnya',
+          ].join(', '),
+          expanded: expanded,
+          onTap: onTap,
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                color: switch (state) {
+                  TileState.finished => p.success,
+                  TileState.next => p.terracotta,
+                  TileState.empty => p.inkMuted,
+                },
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: onTap != null
+                          ? text.bodyMedium
+                          : text.bodyMedium!.copyWith(color: p.inkMuted),
+                    ),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          for (final (i, part) in note.indexed) ...[
+                            if (i > 0) const TextSpan(text: ' · '),
+                            TextSpan(
+                              text: part,
+                              style: part == _finished
+                                  ? _finishedStyle(p)
+                                  : null,
+                            ),
+                          ],
+                        ],
+                      ),
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        child: Padding(
+          // Lines up with the title, past the icon.
+          padding: const EdgeInsets.fromLTRB(52, 0, 16, 8),
+          child: Wrap(spacing: 8, children: actions),
+        ),
       ),
     );
   }

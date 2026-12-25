@@ -123,7 +123,7 @@ void main() {
     });
   }
 
-  testWidgets('Jalur shows the box, and the sticker once opened', (
+  testWidgets('Jalur shows the box, and Hadiah the sticker once opened', (
     tester,
   ) async {
     await open(tester, '/path');
@@ -141,6 +141,9 @@ void main() {
     await tester.tap(find.byTooltip('Tutup'));
     await tester.pumpAndSettle();
     expect(find.text('Sudah dibuka'), findsOneWidget);
+    expect(stickers, findsNothing, reason: 'Jalur has icons');
+    await tester.tap(navTab('Hadiah'));
+    await tester.pumpAndSettle();
     expect(stickers, findsOneWidget);
   });
 
@@ -224,12 +227,14 @@ void main() {
         Chapter(
           id: 'a',
           title: 'Bab A',
+          icon: Icons.code,
           description: 'Desc',
           miniProject: 'Proyek',
           lessons: [
             Lesson(
               id: 'a/01',
               title: 'Satu',
+              icon: Icons.code,
               minutes: 3,
               xp: 10,
               steps: [

@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 Lesson _lesson(String id, String title, {String? questionCode}) => Lesson(
   id: id,
   title: title,
+  icon: Icons.code,
   minutes: 3,
   xp: 10,
   steps: [
@@ -36,13 +37,16 @@ Course courseOf(List<Chapter> chapters) => Course(
     Roadmap(title: 'Fullstack', description: 'Web utuh', chapters: chapters),
     const Roadmap(title: 'Frontend', description: 'Tampilan', chapters: []),
   ],
-  soon: const [(title: 'React', description: 'Komponen')],
+  soon: const [
+    (title: 'React', icon: Icons.widgets_outlined, description: 'Komponen'),
+  ],
 );
 
 Course testCourse({bool secondChapter = false}) => courseOf([
   Chapter(
     id: 'a',
     title: 'Bab A',
+    icon: Icons.code,
     description: 'Desc',
     miniProject: 'Proyek',
     lessons: [
@@ -51,6 +55,7 @@ Course testCourse({bool secondChapter = false}) => courseOf([
       const Lesson(
         id: 'a/03-three',
         title: 'Pelajaran tiga',
+        icon: Icons.code,
         minutes: 3,
         xp: 10,
         steps: [
@@ -86,6 +91,7 @@ Course testCourse({bool secondChapter = false}) => courseOf([
   Chapter(
     id: 'b',
     title: 'Bab B',
+    icon: Icons.code,
     description: 'Desc',
     miniProject: 'Proyek',
     lessons: [if (secondChapter) _lesson('b/01-next', 'Bab dua, satu')],
@@ -99,6 +105,7 @@ Course rewardCourse() {
     Chapter(
       id: 'html-basics',
       title: 'HTML dasar',
+      icon: Icons.code,
       description: 'Desc',
       miniProject: 'Proyek',
       lessons: course.chapters.first.lessons,

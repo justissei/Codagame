@@ -1,5 +1,6 @@
 {
   "title": "HTML dasar",
+  "icon": "html",
   "description": "Kenali tag, elemen, judul, dan paragraf sampai bisa bikin halaman sederhana.",
   "miniProject": "Halaman profil",
   "lessons": [

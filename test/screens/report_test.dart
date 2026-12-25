@@ -55,12 +55,14 @@ void main() {
         Chapter(
           id: 'a',
           title: 'Bab A',
+          icon: Icons.code,
           description: 'Desc',
           miniProject: 'Proyek',
           lessons: [
             Lesson(
               id: 'a/01',
               title: 'Satu',
+              icon: Icons.code,
               minutes: 3,
               xp: 10,
               steps: [

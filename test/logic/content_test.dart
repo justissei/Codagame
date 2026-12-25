@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, Object?> validLesson({String id = 'c/01-x'}) => {
   'id': id,
   'title': 'Judul',
+  'icon': 'code',
   'minutes': 3,
   'xp': 10,
   'steps': [
@@ -118,11 +119,12 @@ void main() {
         {'title': 'Dua', 'description': 'Desc', 'chapters': <String>[]},
       ],
       'soon': [
-        {'title': 'React', 'description': 'Desc'},
+        {'title': 'React', 'icon': 'code', 'description': 'Desc'},
       ],
     },
     'content/c/chapter.json': {
       'title': 'Bab C',
+      'icon': 'code',
       'description': 'Desc',
       'miniProject': 'Proyek',
       'lessons': ['01-x', '02-y'],
@@ -131,6 +133,7 @@ void main() {
     'content/c/02-y.json': validLesson(id: 'c/02-y'),
     'content/d/chapter.json': {
       'title': 'Bab D',
+      'icon': 'code',
       'description': 'Desc',
       'miniProject': 'Proyek',
       'lessons': <String>[],
@@ -206,10 +209,30 @@ void main() {
     });
   }
 
+  for (final (name, icon) in [('missing', null), ('unknown', 'zz')]) {
+    test('$name icon throws', () {
+      expectBad(validLesson()..['icon'] = icon, 'icon');
+      for (final file in ['content/c/chapter.json', 'content/path.json']) {
+        final bad = Map.of(files);
+        final m = {...bad[file]! as Map<String, Object?>};
+        bad[file] = file.endsWith('path.json')
+            ? {
+                ...m,
+                'soon': [
+                  {'title': 'React', 'description': 'Desc', 'icon': icon},
+                ],
+              }
+            : {...m, 'icon': icon};
+        expect(loadCourse(reader(bad)), throwsFormatException);
+      }
+    });
+  }
+
   test('duplicate lesson id across path throws', () async {
     final dup = Map.of(files)
       ..['content/c/chapter.json'] = {
         'title': 'Bab C',
+        'icon': 'code',
         'description': 'Desc',
         'miniProject': 'Proyek',
         'lessons': ['01-x', '01-x'],

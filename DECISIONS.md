@@ -165,3 +165,5 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Tiap bagian boleh digabung ke `main` tanpa bertanya lagi,** asal semua tes lolos.
 - **Akun baru selalu mulai dari kode email, password dipasang belakangan di Akun.** Jadi emailnya pasti milik orang itu, dan tidak perlu layar daftar atau layar lupa password: yang lupa tinggal masuk pakai kode lalu mengganti passwordnya.
 - **Password minimal 8 karakter dan paling panjang 72 byte** (batas Supabase). Mengganti password tidak meminta password lama, jadi orang yang memegang HP yang sudah masuk bisa menggantinya. Ganti email tetap butuh dua kode.
+- **Nama ikon ditulis di file pelajaran dan kelas** (`icon`), dan wajib ada di daftar yang dikenal aplikasi. Pelajaran tanpa ikon atau dengan nama yang salah bikin tes gagal, jadi tidak ada kartu kosong. Ikonnya dari Material Icons yang sudah terpasang.
+- **Kartu pelajaran berada di bawah kotak kelasnya, bukan di dalamnya,** supaya tidak ada kotak di dalam kotak.

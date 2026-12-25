@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:material_ui/material_ui.dart' show IconData, Icons;
+
 /// Lesson content models. Every `fromJson` rejects malformed data with a
 /// [FormatException] whose message starts with the field path.
 
@@ -30,6 +32,22 @@ List<String> _strings(Map<String, Object?> m, String key, String path) => [
   for (final (i, v) in _list(m, key, path).indexed)
     v is String ? v : _fail('$path$key[$i]', 'must be a string'),
 ];
+
+/// The names content may use. Listed here so unused icons stay out of the app.
+const _icons = <String, IconData>{
+  'code': Icons.code,
+  'css': Icons.css_outlined,
+  'html': Icons.html_outlined,
+  'javascript': Icons.javascript_outlined,
+  'title': Icons.title,
+  'web': Icons.web,
+  'widgets': Icons.widgets_outlined,
+};
+
+IconData _icon(Map<String, Object?> m, String path) {
+  final name = _str(m, 'icon', path);
+  return _icons[name] ?? _fail('${path}icon', 'unknown icon "$name"');
+}
 
 class Choice {
   const Choice(this.id, this.text);
@@ -492,6 +510,7 @@ class Lesson {
   const Lesson({
     required this.id,
     required this.title,
+    required this.icon,
     required this.minutes,
     required this.xp,
     required this.steps,
@@ -513,6 +532,7 @@ class Lesson {
     return Lesson(
       id: id,
       title: _str(m, 'title', ''),
+      icon: _icon(m, ''),
       minutes: minutes,
       xp: xp,
       steps: steps,
@@ -521,6 +541,7 @@ class Lesson {
 
   final String id;
   final String title;
+  final IconData icon;
   final int minutes;
   final int xp;
   final List<LessonStep> steps;
@@ -530,6 +551,7 @@ class Chapter {
   const Chapter({
     required this.id,
     required this.title,
+    required this.icon,
     required this.description,
     required this.miniProject,
     required this.lessons,
@@ -544,6 +566,7 @@ class Chapter {
     return Chapter(
       id: id,
       title: _str(m, 'title', ''),
+      icon: _icon(m, ''),
       description: _str(m, 'description', ''),
       miniProject: _str(m, 'miniProject', ''),
       lessons: lessons,
@@ -552,6 +575,7 @@ class Chapter {
 
   final String id;
   final String title;
+  final IconData icon;
   final String description;
   final String miniProject;
   final List<Lesson> lessons;
@@ -582,7 +606,7 @@ class Course {
   final List<Roadmap> roadmaps;
 
   /// Classes announced before anything of them is written.
-  final List<({String title, String description})> soon;
+  final List<({String title, IconData icon, String description})> soon;
 
   late final List<Lesson> lessons = [for (final c in chapters) ...c.lessons];
 
@@ -662,6 +686,7 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
             'title',
             'path.json.soon[$i].',
           ),
+          icon: _icon(_map(c, 'path.json.soon[$i]'), 'path.json.soon[$i].'),
           description: _str(
             _map(c, 'path.json.soon[$i]'),
             'description',

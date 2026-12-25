@@ -6,7 +6,6 @@ import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/auth_screen.dart';
 import 'package:kodelima/theme/palette.dart';
-import 'package:kodelima/widgets/tile_floor.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_backend.dart';
@@ -14,10 +13,18 @@ import '../support/fixtures.dart';
 
 const _firstChapter = {'a/01-one', 'a/02-two', 'a/03-three'};
 
-List<TileState> _tiles(WidgetTester tester) => [
-  for (final paint in tester.widgetList<CustomPaint>(find.byType(CustomPaint)))
-    if (paint.painter case final TilePainter t) t.state,
+/// The lessons whose card has the outline of the next one.
+List<String> _outlined(WidgetTester tester) => [
+  for (final title in ['Pelajaran satu', 'Pelajaran dua', 'Pelajaran tiga'])
+    if (_card(tester, title).shape case RoundedRectangleBorder(
+      side: BorderSide(style: BorderStyle.solid),
+    ))
+      title,
 ];
+
+Material _card(WidgetTester tester, String title) => tester.widget<Material>(
+  find.ancestor(of: find.text(title), matching: find.byType(Material)).first,
+);
 
 void main() {
   testWidgets('lists every chapter, lesson and mini project', (tester) async {
@@ -32,13 +39,30 @@ void main() {
     expect(find.text('3 menit'), findsNWidgets(2));
     expect(find.text('Bab B'), findsOneWidget);
     expect(find.text('Mini proyek: Proyek'), findsNWidgets(2));
-    expect(_tiles(tester), [
-      TileState.finished,
-      TileState.next,
-      TileState.empty,
-      TileState.empty,
-      TileState.empty,
-    ]);
+    expect(_outlined(tester), ['Pelajaran dua']);
+  });
+
+  testWidgets('every class and lesson has its icon, each lesson a card', (
+    tester,
+  ) async {
+    final course = await tester.runAsync(
+      () => loadCourse((p) => File(p).readAsString()),
+    );
+    await pumpApp(tester, '/path', course: course);
+    for (final icon in [
+      Icons.html_outlined,
+      Icons.css_outlined,
+      Icons.javascript_outlined,
+      Icons.web,
+      Icons.code,
+      Icons.title,
+    ]) {
+      expect(find.byIcon(icon), findsOneWidget);
+    }
+    final first = _card(tester, 'Apa itu HTML');
+    final second = _card(tester, 'Tag dan elemen');
+    expect(first, isNot(same(second)));
+    expect(second.color, Palette.light.surface);
   });
 
   testWidgets('the title stays at the top when a class closes', (tester) async {
@@ -123,11 +147,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, '/path', progress: await testStore({'a/02-two'}));
-    expect(_tiles(tester).take(3), [
-      TileState.next,
-      TileState.finished,
-      TileState.empty,
-    ]);
+    expect(_outlined(tester), ['Pelajaran satu']);
   });
 
   testWidgets('a later lesson opens, and closing returns to Jalur', (

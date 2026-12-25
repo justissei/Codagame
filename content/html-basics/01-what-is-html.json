@@ -1,6 +1,7 @@
 {
   "id": "html-basics/01-what-is-html",
   "title": "Apa itu HTML",
+  "icon": "web",
   "minutes": 3,
   "xp": 10,
   "steps": [

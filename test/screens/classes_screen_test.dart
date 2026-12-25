@@ -23,6 +23,7 @@ void main() {
     expect(find.text('Bab B'), findsOneWidget);
     expect(find.text('React'), findsOneWidget);
     expect(find.text('Segera hadir'), findsNWidgets(2));
+    expect(find.byIcon(Icons.widgets_outlined), findsOneWidget);
     expect(find.text('Pelajaran satu'), findsNothing);
   });
 

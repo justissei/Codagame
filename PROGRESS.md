@@ -210,12 +210,20 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** Pengaturan > Akun > Atur password. Keluar, buka Masuk, ketuk "Pakai password".
 
+## Ikon dan kartu pelajaran (selesai)
+
+**Sudah:** tiap kelas dan pelajaran punya ikon sendiri, ditulis di file isinya. Di Kelas dan Jalur, pelajaran tampil sebagai kartu di bawah kotak kelasnya. Pelajaran berikutnya diberi garis tepi warna bata, dan ikon pelajaran yang selesai jadi hijau. Ubin dan stiker tidak lagi ada di dua halaman itu; stikernya tetap di Hadiah.
+
+**Belum:** dicek di HP. Tampilannya baru dilihat lewat gambar dari tes (terang, gelap, huruf besar).
+
+**Cara coba:** buka Jalur, lalu ketuk pelajaran yang sudah selesai. Buka juga Kelas dan ketuk "HTML dasar".
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
 
 1. **(selesai) Halaman Akun:** urutan nama, email, nomor HP; label "Nama pengguna"; "Ganti email" kecil warna bata; "Keluar" merah; masuk dengan kode atau password; Google dan 2FA "Segera hadir".
-2. **Kelas dan Jalur:** ikon untuk tiap kelas dan pelajaran, menggantikan ubin kosong dan stiker di daftar; pelajaran jadi kartu di dua halaman itu.
+2. **(selesai) Kelas dan Jalur:** ikon untuk tiap kelas dan pelajaran, menggantikan ubin kosong dan stiker di daftar; pelajaran jadi kartu di dua halaman itu.
 3. **Beranda:** bar kemajuan roadmap paling atas dengan ikon api atau es, menyatu dengan tombol lanjut belajar.
 4. **Kalender streak di Hadiah:** tanggal yang ada kegiatannya bisa diketuk untuk melihat pelajarannya.
 5. **M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
