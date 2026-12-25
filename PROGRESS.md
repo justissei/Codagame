@@ -289,6 +289,18 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka satu pelajaran lalu ketuk tombol tutup. Lalu di Beranda, tekan tombol kembali HP.
 
+## Kelas, roadmap, dan Beranda baru (selesai)
+
+**Sudah:**
+- Kelas tampil sebagai kartu, dua per baris. Ketuk satu kartu untuk membuka halaman kelasnya.
+- Jalur meminta memilih roadmap dulu waktu pertama dibuka, lewat kartu. Setelah itu ada "Ganti roadmap" di kanan judulnya, dan isinya dibagi jadi bagian bernomor ("1. Dasar web").
+- Beranda punya "Terakhir dipelajari" dan "Kelas baru". Belajar dari roadmap memunculkan roadmapnya, belajar dari Kelas memunculkan kelasnya.
+- Foto profil bulat, dan di Beranda pindah ke kanan.
+
+**Belum:** foto bulatnya belum dilihat di HP, karena di akun pemilik belum ada foto yang dipilih.
+
+**Cara coba:** buka Kelas, ketuk "CSS dasar", buka satu pelajaran lalu keluar. Di Beranda, kartu "CSS dasar" ada di "Terakhir dipelajari".
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
@@ -300,7 +312,8 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 5. **(selesai) M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
 6. **(selesai) Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
 7. **(selesai) M7 bagian CSS dan JavaScript.**
-8. **Toko dan hadiah baru.** Sedang dibahas dengan pemilik. Yang sudah dia pilih (2026-12-25): jual stiker, tema editor, dan nanti kelas berbayar; ada mata uang sendiri yang didapat dari menyelesaikan pelajaran, jadi XP dan level tidak berkurang; toko digabung ke tab Hadiah, tabnya ganti nama, dan "Hadiah" jadi satu kategori di dalamnya.
+8. **Toko dan hadiah baru.** Sedang dibahas dengan pemilik. Yang sudah dia pilih (2026-12-25): jual stiker, tema editor, dan nanti kelas berbayar; ada mata uang sendiri yang didapat dari menyelesaikan pelajaran, jadi XP dan level tidak berkurang; tabnya ganti nama jadi Koleksi dan "Hadiah" jadi satu kategori di dalamnya; mata uangnya Keping dan tidak bisa dibeli pakai uang asli; hadiahnya acak; harga dan jumlah dasarnya disetujui (10 per pelajaran, 30 per proyek, stiker 50 sampai 150, tema 150); border foto profil ikut dijual; kelas berbayar tetap dibuat, contohnya UI/UX.
+   Permintaan lain yang menunggu rancangan: pelajaran terkunci sampai yang sebelumnya selesai, dengan ujian untuk melompati kelas di roadmap; keping dari menonton iklan (bentrok dengan aturan main nomor 1); info komunitas di Beranda.
 9. **M8:** pengingat di Infinix, APK, landing page.
 
 **Ditunda, tetap dicatat:**
@@ -331,7 +344,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
 - Izin menghapus `lib/screens/placeholder_screen.dart`. Isinya layar "belum tersedia" untuk mini proyek, dan sekarang tidak dipakai lagi.
 - Coba pasang password lalu masuk dengannya di HP.
-- Sisa aturan toko: nama tab, nama mata uang, hadiah tetap atau acak, dan kapan kelas berbayar dikerjakan. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
+- Keputusan soal iklan, cara bayar kelas berbayar, komunitas, aturan ujian, dan isi bagian lain di roadmap Fullstack. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
 - Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

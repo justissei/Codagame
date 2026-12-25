@@ -668,19 +668,26 @@ class Roadmap {
   const Roadmap({
     required this.title,
     required this.description,
-    required this.chapters,
+    required this.sections,
   });
 
   final String title;
   final String description;
 
   /// Empty while the roadmap is still to come.
-  final List<Chapter> chapters;
+  final List<({String title, List<Chapter> chapters})> sections;
+
+  List<Chapter> get chapters => [for (final s in sections) ...s.chapters];
 }
 
 /// Every class ([chapters]) and the [roadmaps] made of them.
 class Course {
-  Course(this.chapters, {required this.roadmaps, this.soon = const []});
+  Course(
+    this.chapters, {
+    required this.roadmaps,
+    this.soon = const [],
+    this.added = const [],
+  });
 
   final List<Chapter> chapters;
 
@@ -689,6 +696,9 @@ class Course {
 
   /// Classes announced before anything of them is written.
   final List<({String title, IconData icon, String description})> soon;
+
+  /// The classes to show as new on Beranda.
+  final List<Chapter> added;
 
   late final List<Lesson> lessons = [for (final c in chapters) ...c.lessons];
 
@@ -737,22 +747,31 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
   }
   final byId = {for (final c in chapters) c.id: c};
   if (byId.length != chapters.length) _fail('chapters', 'listed twice');
+  List<Chapter> classes(Map<String, Object?> m, String key, String at) => [
+    for (final id in _strings(m, key, at))
+      byId[id] ?? _fail('$at$key', '"$id" is not a chapter'),
+  ];
   final roadmaps = <Roadmap>[];
   for (final (i, r) in _list(path, 'roadmaps', 'path.json.').indexed) {
     final at = 'path.json.roadmaps[$i].';
     final m = _map(r, 'path.json.roadmaps[$i]');
-    final ids = _strings(m, 'chapters', at);
-    if (ids.toSet().length != ids.length) _fail('${at}chapters', 'repeats');
-    roadmaps.add(
-      Roadmap(
-        title: _str(m, 'title', at),
-        description: _str(m, 'description', at),
-        chapters: [
-          for (final id in ids)
-            byId[id] ?? _fail('${at}chapters', '"$id" is not a chapter'),
-        ],
-      ),
+    final roadmap = Roadmap(
+      title: _str(m, 'title', at),
+      description: _str(m, 'description', at),
+      sections: [
+        for (final (j, s) in _list(m, 'sections', at).indexed)
+          (
+            title: _str(_map(s, '${at}sections[$j]'), 'title', at),
+            chapters: classes(_map(s, '${at}sections[$j]'), 'chapters', at),
+          ),
+      ],
     );
+    final all = roadmap.chapters;
+    if (all.toSet().length != all.length) _fail('${at}sections', 'repeats');
+    if (roadmap.sections.any((s) => s.chapters.isEmpty)) {
+      _fail('${at}sections', 'one is empty');
+    }
+    roadmaps.add(roadmap);
   }
   if (roadmaps.isEmpty || roadmaps.first.chapters.isEmpty) {
     _fail('path.json.roadmaps', 'the first must have chapters');
@@ -760,6 +779,7 @@ Future<Course> loadCourse(Future<String> Function(String path) read) async {
   return Course(
     chapters,
     roadmaps: roadmaps,
+    added: classes(path, 'new', 'path.json.'),
     soon: [
       for (final (i, c) in _list(path, 'soon', 'path.json.').indexed)
         (

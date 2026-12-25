@@ -41,6 +41,8 @@ typedef _Data = ({
   String? editorTheme,
   String? photo,
   bool photoSent,
+  String? roadmap,
+  List<String> recent,
   String name,
   bool nameSent,
   int? reminder,
@@ -61,6 +63,8 @@ class ProgressStore extends ChangeNotifier {
       _editorTheme = data?.editorTheme,
       _photo = data?.photo,
       _photoSent = data?.photoSent ?? true,
+      _roadmap = data?.roadmap,
+      _recent = data?.recent ?? [],
       _name = data?.name ?? '',
       _nameSent = data?.nameSent ?? true,
       _reminder = data?.reminder,
@@ -125,6 +129,8 @@ class ProgressStore extends ChangeNotifier {
           editorTheme: null,
           photo: null,
           photoSent: true,
+          roadmap: null,
+          recent: [],
           name: '',
           nameSent: true,
           reminder: null,
@@ -157,6 +163,22 @@ class ProgressStore extends ChangeNotifier {
           photoSent: switch (json['photoSent']) {
             final bool sent => sent,
             _ => json['photo'] == null,
+          },
+          // Missing in files from before a roadmap was chosen.
+          roadmap: switch (json['roadmap']) {
+            null => null,
+            final String roadmap => roadmap,
+            _ => throw const FormatException('bad roadmap'),
+          },
+          recent: switch (json['recent']) {
+            null => [],
+            final List<Object?> recent => [
+              for (final place in recent)
+                place is String
+                    ? place
+                    : throw const FormatException('bad recent'),
+            ],
+            _ => throw const FormatException('bad recent'),
           },
           // Missing in files from before there were names and reminders.
           name: switch (json['name'] ?? '') {
@@ -236,6 +258,8 @@ class ProgressStore extends ChangeNotifier {
   String? _editorTheme;
   String? _photo;
   bool _photoSent;
+  String? _roadmap;
+  List<String> _recent;
   String _name;
   bool _nameSent;
   int? _reminder;
@@ -466,6 +490,25 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  /// The title of the chosen roadmap; null before the first choice. Kept on
+  /// this device only, like [recent].
+  String? get roadmap => _roadmap;
+
+  Future<void> setRoadmap(String title) async {
+    if (title == _roadmap) return;
+    _roadmap = title;
+    await _changed();
+  }
+
+  /// Where lessons were opened from, the last one first.
+  List<String> get recent => List.unmodifiable(_recent);
+
+  Future<void> visited(String place) async {
+    if (_recent.firstOrNull == place) return;
+    _recent = [place, ..._recent.where((p) => p != place)].take(4).toList();
+    await _changed();
+  }
+
   /// The name of the sticker used as profile photo; null for none.
   String? get photo => _photo;
 
@@ -543,6 +586,8 @@ class ProgressStore extends ChangeNotifier {
     _editorTheme = null;
     _photo = null;
     _photoSent = true;
+    _roadmap = null;
+    _recent = [];
     _name = '';
     _nameSent = true;
     _reminder = null;
@@ -595,6 +640,8 @@ class ProgressStore extends ChangeNotifier {
       'editorTheme': _editorTheme,
       'photo': _photo,
       'photoSent': _photoSent,
+      'roadmap': _roadmap,
+      'recent': _recent,
       'name': _name,
       'nameSent': _nameSent,
       'reminder': _reminder,

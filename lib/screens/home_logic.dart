@@ -11,6 +11,12 @@ String chapterStatus(Chapter c, Set<String> done) {
   return '$n dari ${c.lessons.length} selesai';
 }
 
+/// Like [chapterStatus], but a class to pick tells its size before it starts.
+String classStatus(Chapter c, Set<String> done) =>
+    c.lessons.isEmpty || c.lessons.any((l) => done.contains(l.id))
+    ? chapterStatus(c, done)
+    : '${c.lessons.length} pelajaran';
+
 /// The first lesson not done yet, null when all are.
 Lesson? nextLesson(Course c, Set<String> done) =>
     c.lessons.where((l) => !done.contains(l.id)).firstOrNull;
@@ -42,3 +48,42 @@ String? nextBoost(ProgressStore progress) => StreakSticker.values
     .map((s) => readyBoost(s, progress))
     .nonNulls
     .firstOrNull;
+
+/// The roadmap picked in Jalur, null before that or when it is gone.
+Roadmap? chosenRoadmap(Course c, ProgressStore progress) => c.roadmaps
+    .where((r) => r.title == progress.roadmap && r.chapters.isNotEmpty)
+    .firstOrNull;
+
+/// The roadmap to follow; the first one until the learner picks.
+Roadmap roadmapOf(Course c, ProgressStore progress) =>
+    chosenRoadmap(c, progress) ?? c.roadmaps.first;
+
+/// The address of a lesson. [byClass] when it was opened from its class
+/// instead of the roadmap, which decides what "Terakhir dipelajari" shows.
+String lessonUrl(
+  String id, {
+  bool byClass = false,
+  bool done = false,
+  bool repeat = false,
+}) {
+  final query = [if (repeat) 'repeat=1', if (byClass) 'from=class'].join('&');
+  return '/lesson/$id${done ? '/done' : ''}${query.isEmpty ? '' : '?$query'}';
+}
+
+/// What [ProgressStore.visited] remembers for a lesson of class [chapterId].
+String placeOf(
+  Course c,
+  ProgressStore progress,
+  String chapterId, {
+  required bool byClass,
+}) => byClass ? 'class/$chapterId' : 'roadmap/${roadmapOf(c, progress).title}';
+
+/// The roadmaps and classes studied last. Someone with progress from before
+/// this was remembered starts with their roadmap.
+List<Object> recentPlaces(Course c, ProgressStore progress) => [
+  for (final place in progress.recent)
+    ?c.roadmaps.where((r) => place == 'roadmap/${r.title}').firstOrNull ??
+        c.chapters.where((ch) => place == 'class/${ch.id}').firstOrNull,
+  if (progress.recent.isEmpty && progress.done.isNotEmpty)
+    roadmapOf(c, progress),
+];

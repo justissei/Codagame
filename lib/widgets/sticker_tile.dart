@@ -37,6 +37,19 @@ class StickerTile extends StatelessWidget {
   }
 }
 
+/// The sticker chosen as profile photo, cut to a circle; a person when null.
+class ProfilePhoto extends StatelessWidget {
+  const ProfilePhoto(this.sticker, {super.key, this.size = 48});
+
+  final Sticker? sticker;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipOval(
+    child: StickerTile(sticker, icon: Icons.person_outline, size: size),
+  );
+}
+
 CustomPainter painterOf(Sticker sticker, Palette p) => switch (sticker) {
   Sticker(:final box?) => StickerPainter(box, p),
   Sticker(:final streak?) => StreakStickerPainter(streak, p),

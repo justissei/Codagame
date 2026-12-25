@@ -67,7 +67,7 @@ void main() {
 
   testWidgets('the title stays at the top when a class closes', (tester) async {
     await pumpApp(tester, '/path');
-    double top() => tester.getTopLeft(find.text('Peta jalur')).dy;
+    double top() => tester.getTopLeft(find.text('Fullstack')).dy;
     expect(top(), 20);
     await tester.tap(find.text('Bab A'));
     await tester.pumpAndSettle();
@@ -118,31 +118,6 @@ void main() {
     });
   }
 
-  testWidgets('a closed class stays closed after looking at the roadmaps', (
-    tester,
-  ) async {
-    final course = await tester.runAsync(
-      () => loadCourse((p) => File(p).readAsString()),
-    );
-    await pumpApp(
-      tester,
-      '/path',
-      course: course,
-      size: const Size(360, 640),
-      textScale: 2,
-    );
-    await tester.tap(find.text('HTML dasar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Apa itu HTML'), findsNothing);
-    final roadmap = find.textContaining('Roadmap: ');
-    await tester.tap(roadmap);
-    await tester.pumpAndSettle();
-    await tester.tap(roadmap);
-    await tester.pumpAndSettle();
-    expect(find.text('HTML dasar'), findsOneWidget);
-    expect(find.text('Apa itu HTML'), findsNothing);
-  });
-
   testWidgets('a lesson done out of order leaves the first gap as next', (
     tester,
   ) async {
@@ -158,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Penjelasan singkat.'), findsOneWidget);
     await leaveLesson(tester);
-    expect(find.text('Peta jalur'), findsOneWidget);
+    expect(find.text('Fullstack'), findsOneWidget);
   });
 
   testWidgets('repeating a lesson does not promise XP again', (tester) async {
@@ -218,6 +193,8 @@ void main() {
       progress: await testStore(_firstChapter),
       size: const Size(390, 492),
     );
+    await tester.ensureVisible(find.text('Pelajaran tiga'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pelajaran tiga'));
     await tester.pumpAndSettle();
     expect(
@@ -417,24 +394,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the roadmap box lists all roadmaps; only one can be taken', (
-    tester,
-  ) async {
+  testWidgets('the first visit chooses a roadmap from cards', (tester) async {
     final semantics = tester.ensureSemantics();
-    await pumpApp(tester, '/path');
-    expect(find.text('Frontend'), findsNothing);
-    await tester.tap(find.text('Roadmap: Fullstack'));
-    await tester.pumpAndSettle();
+    final store = await testStore();
+    await pumpApp(tester, '/path', progress: store, roadmapChosen: false);
+    expect(find.text('Pilih roadmap'), findsOneWidget);
+    expect(find.text('Ganti roadmap'), findsNothing);
+    expect(find.text('Bab A'), findsNothing);
     expect(
       tester.getSemantics(find.bySemanticsLabel(RegExp('^Frontend'))),
       isSemantics(label: 'Frontend, Segera hadir, Tampilan', isButton: false),
     );
     await tester.tap(find.text('Frontend'));
     await tester.pumpAndSettle();
-    expect(find.text('Roadmap: Fullstack'), findsOneWidget);
-    await tester.tap(find.text('Dipilih'));
+    expect(find.text('Pilih roadmap'), findsOneWidget);
+    await tester.tap(find.text('Fullstack'));
     await tester.pumpAndSettle();
-    expect(find.text('Frontend'), findsNothing, reason: 'closed again');
+    expect(store.roadmap, 'Fullstack');
+    expect(find.text('1. Dasar web'), findsOneWidget);
+    expect(find.text('Bab A'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('the roadmap can be changed, or kept with Batal', (tester) async {
+    await pumpApp(tester, '/path');
+    await tester.tap(find.text('Ganti roadmap'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dipilih'), findsOneWidget);
+    expect(find.text('Bab A'), findsNothing);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bab A'), findsOneWidget);
+  });
+
+  testWidgets('a chosen roadmap that is gone asks again', (tester) async {
+    final store = await testStore();
+    await store.setRoadmap('Frontend');
+    await pumpApp(tester, '/path', progress: store, roadmapChosen: false);
+    expect(find.text('Pilih roadmap'), findsOneWidget);
+  });
+
+  testWidgets('choosing fits a small screen with large text', (tester) async {
+    await pumpApp(
+      tester,
+      '/path',
+      size: const Size(320, 480),
+      textScale: 2,
+      roadmapChosen: false,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

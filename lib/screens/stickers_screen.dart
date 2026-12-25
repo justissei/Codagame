@@ -35,7 +35,7 @@ class StickersScreen extends StatelessWidget {
           Panel(
             child: Row(
               children: [
-                StickerTile(photo, icon: Icons.person_outline, size: 64),
+                ProfilePhoto(photo, size: 64),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(

@@ -4,87 +4,69 @@ import '../logic/content.dart';
 import '../theme/palette.dart';
 import 'ends.dart';
 import 'tap_row.dart';
-import 'unfold.dart';
 
-/// The roadmap being followed, unfolding into all of them.
-class RoadmapPicker extends StatefulWidget {
+/// A card per roadmap to choose the one to follow.
+class RoadmapPicker extends StatelessWidget {
   const RoadmapPicker({
     super.key,
     required this.roadmaps,
     required this.selected,
+    required this.onPick,
   });
 
   final List<Roadmap> roadmaps;
-  final Roadmap selected;
+
+  /// Null before the first choice.
+  final Roadmap? selected;
+  final ValueChanged<Roadmap> onPick;
 
   @override
-  State<RoadmapPicker> createState() => _RoadmapPickerState();
-}
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [for (final r in roadmaps) _card(context, r)],
+  );
 
-class _RoadmapPickerState extends State<RoadmapPicker> {
-  bool _open = false;
-
-  void _toggle() => setState(() => _open = !_open);
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _card(BuildContext context, Roadmap roadmap) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    final title = 'Roadmap: ${widget.selected.title}';
+    final open = roadmap.chapters.isNotEmpty;
+    final status = !open
+        ? 'Segera hadir'
+        : roadmap == selected
+        ? 'Dipilih'
+        : '${roadmap.chapters.length} kelas';
     return Material(
       color: p.surface,
-      borderRadius: BorderRadius.circular(6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: roadmap == selected
+            ? BorderSide(color: p.terracotta, width: 2)
+            : BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
-      child: Unfold(
-        open: _open,
-        header: TapRow(
-          label: title,
-          expanded: _open,
-          onTap: _toggle,
-          child: Row(
+      child: TapRow(
+        label: '${roadmap.title}, $status, ${roadmap.description}',
+        onTap: open ? () => onPick(roadmap) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(title, style: text.titleMedium)),
-              const SizedBox(width: 4),
-              AnimatedRotation(
-                turns: _open ? 0.5 : 0,
-                duration: unfoldDuration(context),
-                child: Icon(Icons.expand_more, color: p.inkMuted),
+              Ends(
+                Text(
+                  roadmap.title,
+                  style: text.titleMedium!.copyWith(
+                    color: open ? null : p.inkMuted,
+                  ),
+                ),
+                Text(status, style: text.bodySmall),
               ),
+              const SizedBox(height: 4),
+              Text(roadmap.description, style: text.bodySmall),
             ],
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final roadmap in widget.roadmaps)
-              _row(roadmap, roadmap == widget.selected, p, text),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(Roadmap roadmap, bool selected, Palette p, TextTheme text) {
-    final status = selected ? 'Dipilih' : 'Segera hadir';
-    return TapRow(
-      label: '${roadmap.title}, $status, ${roadmap.description}',
-      onTap: selected ? _toggle : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Ends(
-            Text(
-              roadmap.title,
-              style: text.bodyMedium!.copyWith(
-                color: selected ? null : p.inkMuted,
-                fontWeight: selected ? FontWeight.w600 : null,
-              ),
-            ),
-            Text(status, style: text.bodySmall),
-          ),
-          Text(roadmap.description, style: text.bodySmall),
-        ],
       ),
     );
   }

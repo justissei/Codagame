@@ -67,7 +67,7 @@ class _PhotoRow extends StatelessWidget {
         onTap: () => context.push('/stickers'),
         child: Row(
           children: [
-            StickerTile(photo, icon: Icons.person_outline),
+            ProfilePhoto(photo),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

@@ -4,10 +4,13 @@ import '../logic/content.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../widgets/class_list.dart';
+import '../widgets/ends.dart';
 import '../widgets/roadmap_picker.dart';
+import 'home_logic.dart';
 
-/// Jalur: the classes of a roadmap in order.
-class PathScreen extends StatelessWidget {
+/// Jalur: the classes of the chosen roadmap in numbered parts, or the cards to
+/// choose one from.
+class PathScreen extends StatefulWidget {
   const PathScreen({
     super.key,
     required this.course,
@@ -20,43 +23,97 @@ class PathScreen extends StatelessWidget {
   final AccountSync account;
 
   @override
-  Widget build(BuildContext context) {
-    // shortcut: always the first roadmap, remember a choice once two can open
-    final roadmap = course.roadmaps.first;
-    return Scaffold(
-      body: SafeArea(
-        // Not a Center: a short list would hang halfway down the screen.
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            // Not a ListView: that drops the opened boxes once they are far off.
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'Peta jalur',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  RoadmapPicker(roadmaps: course.roadmaps, selected: roadmap),
-                  const SizedBox(height: 24),
-                  ClassList(
-                    course: course,
-                    chapters: roadmap.chapters,
-                    progress: progress,
-                    account: account,
-                  ),
-                ],
-              ),
-            ),
+  State<PathScreen> createState() => _PathScreenState();
+}
+
+class _PathScreenState extends State<PathScreen> {
+  /// Looking at the other roadmaps, with one chosen already.
+  bool _changing = false;
+
+  void _pick(Roadmap roadmap) {
+    widget.progress.setRoadmap(roadmap.title);
+    setState(() => _changing = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      // Not a Center: a short list would hang halfway down the screen.
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListenableBuilder(
+            listenable: widget.progress,
+            builder: (context, _) => _content(context),
           ),
         ),
+      ),
+    ),
+  );
+
+  Widget _content(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final chosen = chosenRoadmap(widget.course, widget.progress);
+    final picking = chosen == null || _changing;
+    // Not a ListView: that drops the opened boxes once they are far off.
+    return SingleChildScrollView(
+      // Choosing and following each start at the top.
+      key: ValueKey(picking),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Ends(
+            Semantics(
+              header: true,
+              child: Text(
+                picking ? 'Pilih roadmap' : chosen.title,
+                style: text.headlineSmall,
+              ),
+            ),
+            chosen == null
+                ? const SizedBox()
+                : TextButton(
+                    onPressed: () => setState(() => _changing = !_changing),
+                    child: Text(_changing ? 'Batal' : 'Ganti roadmap'),
+                  ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            picking
+                ? 'Roadmap menentukan urutan belajarmu. Progresmu tetap ada '
+                      'kalau nanti kamu ganti.'
+                : chosen.description,
+            style: text.bodySmall,
+          ),
+          if (picking) ...[
+            const SizedBox(height: 16),
+            RoadmapPicker(
+              roadmaps: widget.course.roadmaps,
+              selected: chosen,
+              onPick: _pick,
+            ),
+          ] else
+            for (final (i, section) in chosen.sections.indexed) ...[
+              const SizedBox(height: 24),
+              Semantics(
+                header: true,
+                child: Text(
+                  '${i + 1}. ${section.title}',
+                  style: text.titleMedium,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ClassList(
+                key: ValueKey(section.title),
+                course: widget.course,
+                chapters: section.chapters,
+                progress: widget.progress,
+                account: widget.account,
+              ),
+            ],
+        ],
       ),
     );
   }

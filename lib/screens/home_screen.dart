@@ -10,16 +10,16 @@ import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
+import '../widgets/class_card.dart';
 import '../widgets/ends.dart';
 import '../widgets/panel.dart';
 import '../widgets/sticker_tile.dart';
 import '../widgets/tap_row.dart';
-import '../widgets/tile_floor.dart';
 import '../widgets/week_tiles.dart';
 import 'home_logic.dart';
 
-/// Beranda: one thing to do (continue the next lesson), then this week and
-/// the current chapter's tile floor.
+/// Beranda: one thing to do (continue the next lesson), then this week, what
+/// was studied last and the new classes.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -52,7 +52,10 @@ class HomeScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final next = nextLesson(course, done);
     final current = currentChapter(course, done);
-    final currentDone = current.lessons.where((l) => done.contains(l.id));
+    final recent = recentPlaces(course, progress);
+    final added = course.added.where(
+      (c) => !recent.contains(c) && !c.lessons.any((l) => done.contains(l.id)),
+    );
     final xp = totalXp(course, progress);
     final level = levelOf(xp);
     final photo = photoOf(course, progress);
@@ -69,10 +72,6 @@ class HomeScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            if (photo != null) ...[
-              ExcludeSemantics(child: StickerTile(photo, size: 40)),
-              const SizedBox(width: 12),
-            ],
             Expanded(
               child: Semantics(
                 header: true,
@@ -84,6 +83,10 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+            if (photo != null) ...[
+              const SizedBox(width: 12),
+              ExcludeSemantics(child: ProfilePhoto(photo)),
+            ],
           ],
         ),
         const SizedBox(height: 24),
@@ -92,7 +95,7 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _RoadmapProgress(
-                roadmap: course.roadmaps.first,
+                roadmap: roadmapOf(course, progress),
                 progress: progress,
               ),
               const SizedBox(height: 16),
@@ -136,7 +139,7 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         FilledButton(
                           style: smallButton,
-                          onPressed: () => context.push('/lesson/${next.id}'),
+                          onPressed: () => context.push(lessonUrl(next.id)),
                           child: Text(
                             needsLogin(course, next.id, account)
                                 ? 'Masuk untuk lanjut'
@@ -210,35 +213,51 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Ends(
-                Text(current.title, style: text.titleMedium),
-                Text(
-                  '${currentDone.length} dari ${current.lessons.length} selesai',
-                  style: text.bodySmall,
+        if (recent.isNotEmpty)
+          ..._cards(context, 'Terakhir dipelajari', [
+            for (final place in recent)
+              switch (place) {
+                final Roadmap r => ClassCard(
+                  icon: Icons.route_outlined,
+                  title: r.title,
+                  status: _lessonCount(r, progress),
+                  onTap: () => context.go('/path'),
                 ),
-              ),
-              const SizedBox(height: 12),
-              // Keeps the floor from outweighing the continue button on wide
-              // screens.
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: TileFloor(
-                  label: current.title,
-                  done: currentDone.length,
-                  total: current.lessons.length,
-                ),
-              ),
-            ],
-          ),
-        ),
+                final Chapter c => _classCard(context, c),
+                _ => const SizedBox(),
+              },
+          ]),
+        if (added.isNotEmpty)
+          ..._cards(context, 'Kelas baru', [
+            for (final c in added) _classCard(context, c),
+          ]),
       ],
     );
   }
+
+  List<Widget> _cards(BuildContext context, String title, List<Widget> cards) =>
+      [
+        const SizedBox(height: 24),
+        Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
+        const SizedBox(height: 12),
+        CardGrid(cards: cards),
+      ];
+
+  Widget _classCard(BuildContext context, Chapter c) => ClassCard(
+    icon: c.icon,
+    title: c.title,
+    status: classStatus(c, progress.done),
+    onTap: () => context.push('/class/${c.id}'),
+  );
+}
+
+String _lessonCount(Roadmap roadmap, ProgressStore progress) {
+  final lessons = [for (final c in roadmap.chapters) ...c.lessons];
+  final done = lessons.where((l) => progress.isDone(l.id)).length;
+  return '$done dari ${lessons.length} pelajaran';
 }
 
 /// How far along the roadmap the learner is, with the state of the streak.
@@ -279,10 +298,7 @@ class _RoadmapProgress extends StatelessWidget {
               children: [
                 Ends(
                   Text(roadmap.title, style: text.titleMedium),
-                  Text(
-                    '$done dari ${lessons.length} pelajaran',
-                    style: text.bodySmall,
-                  ),
+                  Text(_lessonCount(roadmap, progress), style: text.bodySmall),
                 ),
                 const SizedBox(height: 8),
                 // The line above says the same in words.

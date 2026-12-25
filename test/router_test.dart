@@ -75,7 +75,7 @@ void main() {
     await pumpApp(tester, '/');
     await tester.tap(navTab('Jalur'));
     await tester.pumpAndSettle();
-    expect(find.text('Peta jalur'), findsOneWidget);
+    expect(find.text('Fullstack'), findsOneWidget);
 
     await tester.tap(navTab('Pengaturan'));
     await tester.pumpAndSettle();

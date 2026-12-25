@@ -19,6 +19,7 @@ class LessonDoneScreen extends StatelessWidget {
     required this.lesson,
     required this.chapter,
     this.next,
+    this.byClass = false,
     this.repeat = false,
     required this.progress,
     required this.account,
@@ -28,6 +29,9 @@ class LessonDoneScreen extends StatelessWidget {
   final Lesson lesson;
   final Chapter chapter;
   final Lesson? next;
+
+  /// Opened from its class, not from the roadmap.
+  final bool byClass;
 
   /// Finished before, so this time earned no XP.
   final bool repeat;
@@ -63,8 +67,10 @@ class LessonDoneScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final goalMet = progress.goalMet;
     final home = ('Balik ke beranda', () => context.go('/'));
-    (String, VoidCallback) onward(String label) =>
-        (label, () => context.pushReplacement('/lesson/${next!.id}'));
+    (String, VoidCallback) onward(String label) => (
+      label,
+      () => context.pushReplacement(lessonUrl(next!.id, byClass: byClass)),
+    );
     // The first is the main button.
     final actions = [
       if (boxStateOf(chapter, progress) == BoxState.ready)

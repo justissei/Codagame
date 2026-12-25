@@ -1,13 +1,12 @@
 import 'dart:math';
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
-import '../logic/sync.dart';
 import '../store/progress_store.dart';
-import '../widgets/class_list.dart';
-import '../widgets/ends.dart';
-import '../widgets/panel.dart';
+import '../widgets/class_card.dart';
+import 'home_logic.dart';
 
 /// Kelas: every class, to search and start without following a roadmap.
 class ClassesScreen extends StatefulWidget {
@@ -15,12 +14,10 @@ class ClassesScreen extends StatefulWidget {
     super.key,
     required this.course,
     required this.progress,
-    required this.account,
   });
 
   final Course course;
   final ProgressStore progress;
-  final AccountSync account;
 
   @override
   State<ClassesScreen> createState() => _ClassesScreenState();
@@ -85,7 +82,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            // Not a ListView: that drops the opened boxes once they are far off.
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -117,39 +113,26 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  ClassList(
-                    course: widget.course,
-                    chapters: classes,
-                    progress: widget.progress,
-                    account: widget.account,
-                    catalog: true,
-                  ),
-                  for (final (i, c) in soon.indexed) ...[
-                    if (i > 0 || classes.isNotEmpty) const SizedBox(height: 12),
-                    MergeSemantics(
-                      child: Panel(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                ClassIcon(c.icon),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Ends(
-                                    Text(c.title, style: text.titleMedium),
-                                    Text('Segera hadir', style: text.bodySmall),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(c.description, style: text.bodySmall),
-                          ],
-                        ),
-                      ),
+                  ListenableBuilder(
+                    listenable: widget.progress,
+                    builder: (context, _) => CardGrid(
+                      cards: [
+                        for (final c in classes)
+                          ClassCard(
+                            icon: c.icon,
+                            title: c.title,
+                            status: classStatus(c, widget.progress.done),
+                            onTap: () => context.push('/class/${c.id}'),
+                          ),
+                        for (final c in soon)
+                          ClassCard(
+                            icon: c.icon,
+                            title: c.title,
+                            status: 'Segera hadir',
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
                   if (classes.isEmpty && soon.isEmpty) ...[
                     Semantics(
                       liveRegion: true,

@@ -193,3 +193,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Panel Lapor tidak bisa ditutup dengan menyeretnya ke bawah,** karena seretan itu melewati pertanyaan soal catatan yang belum terkirim.
 - **Kotak hasil cuma mengambil geseran jari kalau isinya bisa digulir.** Selain itu geserannya milik halaman pelajaran.
 - **Judul pelajaran di Beranda 16 px dan isinya 12 px,** lebih kecil dari skala biasa, atas permintaan pemilik supaya bar roadmap yang menonjol. Tombolnya setinggi 36 px tapi area ketuknya tetap 48.
+- **Tiap kelas punya halaman sendiri** (`/class/<id>`), karena kartu dua kolom tidak bisa dibuka di tempat. Dengan huruf besar kartunya jadi satu kolom.
+- **"Terakhir dipelajari" mengingat dari mana pelajaran dibuka,** paling banyak empat tempat. Ini dan roadmap yang dipilih disimpan di HP itu saja; setelah ganti HP, roadmapnya dipilih sekali lagi.
+- **Roadmap dibagi jadi bagian** (`sections` di `content/path.json`), dan nomornya dibuat aplikasi.
+- **"Kelas baru" diisi tangan** lewat `new` di `content/path.json`. Kelas hilang dari situ setelah dipelajari.

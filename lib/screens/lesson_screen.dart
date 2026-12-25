@@ -14,6 +14,7 @@ import '../exercises/fill_blank_exercise.dart';
 import '../exercises/multiple_choice_exercise.dart';
 import '../exercises/parsons_exercise.dart';
 import '../widgets/confirm_leave.dart';
+import 'home_logic.dart';
 import '../widgets/markdown_text.dart';
 import '../widgets/report_sheet.dart';
 import '../widgets/sandbox_preview.dart';
@@ -26,11 +27,19 @@ class LessonScreen extends StatefulWidget {
     required this.lesson,
     required this.progress,
     required this.account,
+    required this.place,
+    this.byClass = false,
   });
 
   final Lesson lesson;
   final ProgressStore progress;
   final AccountSync account;
+
+  /// What "Terakhir dipelajari" remembers, see [placeOf].
+  final String place;
+
+  /// Opened from its class, not from the roadmap.
+  final bool byClass;
 
   @override
   State<LessonScreen> createState() => _LessonScreenState();
@@ -62,6 +71,10 @@ class _LessonScreenState extends State<LessonScreen> {
     _code.addListener(_codeChanged);
     _codeFocus.addListener(() => setState(() {}));
     _openStep();
+    // Beranda listens and is being built around this.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => widget.progress.visited(widget.place),
+    );
   }
 
   @override
@@ -200,7 +213,12 @@ class _LessonScreenState extends State<LessonScreen> {
     await widget.progress.markDone(widget.lesson.id);
     if (!mounted) return;
     context.pushReplacement(
-      '/lesson/${widget.lesson.id}/done${repeat ? '?repeat=1' : ''}',
+      lessonUrl(
+        widget.lesson.id,
+        byClass: widget.byClass,
+        done: true,
+        repeat: repeat,
+      ),
     );
   }
 

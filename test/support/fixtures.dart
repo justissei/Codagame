@@ -31,16 +31,22 @@ Lesson _lesson(String id, String title, {String? questionCode}) => Lesson(
 );
 
 /// [chapters] in one roadmap, with another still to come.
-Course courseOf(List<Chapter> chapters) => Course(
-  chapters,
-  roadmaps: [
-    Roadmap(title: 'Fullstack', description: 'Web utuh', chapters: chapters),
-    const Roadmap(title: 'Frontend', description: 'Tampilan', chapters: []),
-  ],
-  soon: const [
-    (title: 'React', icon: Icons.widgets_outlined, description: 'Komponen'),
-  ],
-);
+Course courseOf(List<Chapter> chapters, {List<Chapter> added = const []}) =>
+    Course(
+      chapters,
+      added: added,
+      roadmaps: [
+        Roadmap(
+          title: 'Fullstack',
+          description: 'Web utuh',
+          sections: [(title: 'Dasar web', chapters: chapters)],
+        ),
+        const Roadmap(title: 'Frontend', description: 'Tampilan', sections: []),
+      ],
+      soon: const [
+        (title: 'React', icon: Icons.widgets_outlined, description: 'Komponen'),
+      ],
+    );
 
 Course testCourse({bool secondChapter = false}) => courseOf([
   Chapter(
@@ -174,11 +180,13 @@ Future<void> pumpApp(
   double keyboard = 0,
   bool reduceMotion = false,
   bool swipeTabs = true,
+  bool roadmapChosen = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final store = progress ?? await testStore();
+  if (roadmapChosen) await store.setRoadmap('Fullstack');
   await tester.pumpWidget(
     MediaQuery(
       data: MediaQueryData(

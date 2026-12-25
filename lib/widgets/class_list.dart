@@ -34,7 +34,7 @@ class ClassList extends StatefulWidget {
     required this.chapters,
     required this.progress,
     required this.account,
-    this.catalog = false,
+    this.single = false,
   });
 
   final Course course;
@@ -44,9 +44,9 @@ class ClassList extends StatefulWidget {
   final ProgressStore progress;
   final AccountSync account;
 
-  /// To pick from, not to follow: all start closed, and a class not started
-  /// tells how many lessons it has.
-  final bool catalog;
+  /// On the page of one class: just its lessons, whatever the roadmap says is
+  /// next.
+  final bool single;
 
   @override
   State<ClassList> createState() => _ClassListState();
@@ -65,9 +65,12 @@ class _ClassListState extends State<ClassList> {
     builder: (context, _) {
       final done = widget.progress.done;
       final next = nextLesson(widget.course, done);
-      final current = widget.catalog
-          ? null
-          : currentChapter(widget.course, done);
+      if (widget.single) {
+        final chapter = widget.chapters.single;
+        final next = chapter.lessons.where((l) => !done.contains(l.id));
+        return _lessons(context, chapter, done, next: next.firstOrNull);
+      }
+      final current = currentChapter(widget.course, done);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -97,11 +100,7 @@ class _ClassListState extends State<ClassList> {
   }) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    final started = chapter.lessons.any((l) => done.contains(l.id));
-    final status = widget.catalog && !started && chapter.lessons.isNotEmpty
-        ? '${chapter.lessons.length} pelajaran'
-        : chapterStatus(chapter, done);
-    final box = boxStateOf(chapter, widget.progress);
+    final status = chapterStatus(chapter, done);
     return Unfold(
       open: open,
       header: Material(
@@ -145,42 +144,52 @@ class _ClassListState extends State<ClassList> {
       // Set in from the class box, so its cards read as part of it.
       child: Padding(
         padding: const EdgeInsets.only(left: 16, top: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            Text(chapter.description, style: text.bodySmall),
-            for (final lesson in chapter.lessons)
-              _lesson(context, lesson, done, isNext: lesson == next),
-            if (!chapter.lessons.any((l) => l.isProject))
-              _LessonCard(
-                icon: Icons.handyman_outlined,
-                title: 'Mini proyek: ${chapter.miniProject}',
-                note: const ['Segera hadir'],
-                state: TileState.empty,
-              ),
-            if (box != null)
-              _LessonCard(
-                icon: Icons.card_giftcard,
-                title: 'Kotak hadiah',
-                note: [
-                  switch (box) {
-                    BoxState.locked =>
-                      'Terbuka setelah semua pelajaran selesai',
-                    BoxState.ready => 'Siap dibuka',
-                    BoxState.opened => 'Sudah dibuka',
-                  },
-                ],
-                state: switch (box) {
-                  BoxState.locked => TileState.empty,
-                  BoxState.ready => TileState.next,
-                  BoxState.opened => TileState.finished,
-                },
-                onTap: () => context.push('/reward/${chapter.id}'),
-              ),
-          ],
-        ),
+        child: _lessons(context, chapter, done, next: next),
       ),
+    );
+  }
+
+  Widget _lessons(
+    BuildContext context,
+    Chapter chapter,
+    Set<String> done, {
+    required Lesson? next,
+  }) {
+    final text = Theme.of(context).textTheme;
+    final box = boxStateOf(chapter, widget.progress);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(chapter.description, style: text.bodySmall),
+        for (final lesson in chapter.lessons)
+          _lesson(context, lesson, done, isNext: lesson == next),
+        if (!chapter.lessons.any((l) => l.isProject))
+          _LessonCard(
+            icon: Icons.handyman_outlined,
+            title: 'Mini proyek: ${chapter.miniProject}',
+            note: const ['Segera hadir'],
+            state: TileState.empty,
+          ),
+        if (box != null)
+          _LessonCard(
+            icon: Icons.card_giftcard,
+            title: 'Kotak hadiah',
+            note: [
+              switch (box) {
+                BoxState.locked => 'Terbuka setelah semua pelajaran selesai',
+                BoxState.ready => 'Siap dibuka',
+                BoxState.opened => 'Sudah dibuka',
+              },
+            ],
+            state: switch (box) {
+              BoxState.locked => TileState.empty,
+              BoxState.ready => TileState.next,
+              BoxState.opened => TileState.finished,
+            },
+            onTap: () => context.push('/reward/${chapter.id}'),
+          ),
+      ],
     );
   }
 
@@ -191,7 +200,7 @@ class _ClassListState extends State<ClassList> {
     required bool isNext,
   }) {
     final finished = done.contains(lesson.id);
-    void start() => context.push('/lesson/${lesson.id}');
+    void start() => context.push(lessonUrl(lesson.id, byClass: widget.single));
     return _LessonCard(
       icon: lesson.icon,
       title: lesson.title,

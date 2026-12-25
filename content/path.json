@@ -8,31 +8,36 @@
     {
       "title": "Fullstack",
       "description": "Bikin web utuh. Mulainya dari HTML, CSS, dan JavaScript.",
-      "chapters": [
-        "html-basics",
-        "css-basics",
-        "js-basics"
+      "sections": [
+        {
+          "title": "Dasar web",
+          "chapters": [
+            "html-basics",
+            "css-basics",
+            "js-basics"
+          ]
+        }
       ]
     },
     {
       "title": "Basic Programming",
       "description": "Dasar menulis program, sebelum memilih bidang.",
-      "chapters": []
+      "sections": []
     },
     {
       "title": "Frontend",
       "description": "Bikin bagian web yang dilihat dan diketuk orang.",
-      "chapters": []
+      "sections": []
     },
     {
       "title": "Database Administrator",
       "description": "Menyimpan, mencari, dan menjaga data.",
-      "chapters": []
+      "sections": []
     },
     {
       "title": "UI/UX",
       "description": "Merancang tampilan yang gampang dipakai.",
-      "chapters": []
+      "sections": []
     }
   ],
   "soon": [
@@ -41,5 +46,9 @@
       "icon": "widgets",
       "description": "Susun tampilan web dari komponen kecil yang bisa dipakai ulang."
     }
+  ],
+  "new": [
+    "css-basics",
+    "js-basics"
   ]
 }

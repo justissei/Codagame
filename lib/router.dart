@@ -8,7 +8,9 @@ import 'logic/rewards.dart';
 import 'logic/sync.dart';
 import 'screens/auth_screen.dart';
 import 'screens/change_email_screen.dart';
+import 'screens/class_screen.dart';
 import 'screens/classes_screen.dart';
+import 'screens/home_logic.dart';
 import 'screens/home_screen.dart';
 import 'screens/lesson_done_screen.dart';
 import 'screens/lesson_screen.dart';
@@ -41,6 +43,8 @@ GoRouter createRouter({
     '${s.pathParameters['chapterId']}/${s.pathParameters['lessonId']}',
   );
 
+  bool byClass(GoRouterState s) => s.uri.queryParameters['from'] == 'class';
+
   // In the order of the bottom navigation.
   final tabs = [
     GoRoute(
@@ -51,7 +55,7 @@ GoRouter createRouter({
     GoRoute(
       path: '/classes',
       builder: (context, state) =>
-          ClassesScreen(course: course, progress: progress, account: account),
+          ClassesScreen(course: course, progress: progress),
     ),
     GoRoute(
       path: '/path',
@@ -140,7 +144,9 @@ GoRouter createRouter({
           return lesson != null && needsLogin(course, lesson.id, account)
               ? Uri(
                   path: '/auth',
-                  queryParameters: {'next': '/lesson/${lesson.id}'},
+                  queryParameters: {
+                    'next': lessonUrl(lesson.id, byClass: byClass(state)),
+                  },
                 ).toString()
               : null;
         },
@@ -151,6 +157,13 @@ GoRouter createRouter({
               : LessonScreen(
                   key: ValueKey(lesson.id),
                   lesson: lesson,
+                  place: placeOf(
+                    course,
+                    progress,
+                    course.chapterOf(lesson).id,
+                    byClass: byClass(state),
+                  ),
+                  byClass: byClass(state),
                   progress: progress,
                   account: account,
                 );
@@ -167,6 +180,7 @@ GoRouter createRouter({
                       lesson: lesson,
                       chapter: course.chapterOf(lesson),
                       next: course.nextAfter(lesson.id),
+                      byClass: byClass(state),
                       repeat: state.uri.queryParameters['repeat'] == '1',
                       progress: progress,
                       account: account,
@@ -174,6 +188,22 @@ GoRouter createRouter({
             },
           ),
         ],
+      ),
+      GoRoute(
+        path: '/class/:chapterId',
+        builder: (context, state) {
+          final chapter = course.chapters
+              .where((c) => c.id == state.pathParameters['chapterId'])
+              .firstOrNull;
+          return chapter == null
+              ? const NotFoundScreen()
+              : ClassScreen(
+                  course: course,
+                  chapter: chapter,
+                  progress: progress,
+                  account: account,
+                );
+        },
       ),
       GoRoute(
         path: '/stickers',

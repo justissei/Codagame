@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/logic/content.dart';
+import 'package:kodelima/screens/class_screen.dart';
 import 'package:kodelima/screens/classes_screen.dart';
 import 'package:kodelima/screens/lesson_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +15,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('lists every class closed, with its size or progress', (
+  testWidgets('lists every class as a card, with its size or progress', (
     tester,
   ) async {
     await pumpApp(tester, '/classes');
@@ -32,7 +33,21 @@ void main() {
     expect(find.text('1 dari 3 selesai'), findsOneWidget);
   });
 
-  testWidgets('a class opens in place and a lesson starts from it', (
+  testWidgets('cards stand two by two, one by one with large text', (
+    tester,
+  ) async {
+    double top(String title) => tester.getTopLeft(find.text(title)).dy;
+    for (final (size, scale, sideBySide) in [
+      (const Size(320, 640), 1.0, true),
+      (const Size(390, 844), 1.0, true),
+      (const Size(390, 844), 2.0, false),
+    ]) {
+      await pumpApp(tester, '/classes', size: size, textScale: scale);
+      expect(top('Bab A') == top('Bab B'), sideBySide, reason: '$size $scale');
+    }
+  });
+
+  testWidgets('a class opens on its page and a lesson starts from it', (
     tester,
   ) async {
     await pumpApp(tester, '/classes');
@@ -42,6 +57,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LessonScreen), findsOneWidget);
     await leaveLesson(tester);
+    expect(find.byType(ClassScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
     expect(find.byType(ClassesScreen), findsOneWidget);
   });
 
@@ -122,19 +140,10 @@ void main() {
     await tester.tap(find.text('Pelajaran satu'));
     await tester.pumpAndSettle();
     await leaveLesson(tester);
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
     expect(find.byType(ClassesScreen), findsOneWidget);
     expect(tester.testTextInput.isVisible, isFalse);
-  });
-
-  testWidgets('an opened class stays open through a search', (tester) async {
-    await pumpApp(tester, '/classes');
-    await tester.tap(find.text('Bab A'));
-    await tester.pumpAndSettle();
-    await search(tester, 'react');
-    await tester.tap(find.byTooltip('Hapus pencarian'));
-    await tester.pumpAndSettle();
-    expect(find.text('Pelajaran satu'), findsOneWidget);
-    expect(find.byTooltip('Hapus pencarian'), findsNothing);
   });
 
   testWidgets('nothing found says so and offers all classes', (tester) async {

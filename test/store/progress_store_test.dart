@@ -202,6 +202,12 @@ void main() {
     'photo of the wrong type':
         '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
         '"photo":1}',
+    'roadmap of the wrong type':
+        '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
+        '"roadmap":1}',
+    'recent of the wrong type':
+        '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
+        '"recent":[1]}',
     'name of the wrong type':
         '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
         '"name":1}',
@@ -246,10 +252,26 @@ void main() {
       'editorTheme': null,
       'photo': null,
       'photoSent': true,
+      'roadmap': null,
+      'recent': <Object?>[],
       'name': '',
       'nameSent': true,
       'reminder': null,
     });
+  });
+
+  test('the last four places come back, newest first', () async {
+    final store = await _load();
+    await store.setRoadmap('Fullstack');
+    for (final place in ['a', 'b', 'c', 'a', 'd', 'e']) {
+      await store.visited(place);
+    }
+    final again = await _restart();
+    expect(again.recent, ['e', 'd', 'a', 'c']);
+    expect(again.roadmap, 'Fullstack');
+    await again.clear();
+    expect(again.recent, isEmpty);
+    expect(again.roadmap, isNull);
   });
 
   group('reward boxes', () {

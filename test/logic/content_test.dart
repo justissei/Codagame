@@ -114,10 +114,16 @@ void main() {
         {
           'title': 'Satu',
           'description': 'Desc',
-          'chapters': ['d', 'c'],
+          'sections': [
+            {
+              'title': 'Bagian',
+              'chapters': ['d', 'c'],
+            },
+          ],
         },
-        {'title': 'Dua', 'description': 'Desc', 'chapters': <String>[]},
+        {'title': 'Dua', 'description': 'Desc', 'sections': <Object?>[]},
       ],
+      'new': ['c'],
       'soon': [
         {'title': 'React', 'icon': 'code', 'description': 'Desc'},
       ],
@@ -157,6 +163,8 @@ void main() {
     expect(course.roadmaps.first.chapters.map((c) => c.id), ['d', 'c']);
     expect(course.roadmaps.first.chapters.last, same(course.chapters.first));
     expect(course.roadmaps.last.chapters, isEmpty);
+    expect(course.roadmaps.first.sections.single.title, 'Bagian');
+    expect(course.added.single.id, 'c');
     expect(course.soon.single.title, 'React');
   });
 
@@ -166,7 +174,7 @@ void main() {
     (
       'first without classes',
       [
-        {'title': 'A', 'description': 'D', 'chapters': <String>[]},
+        {'title': 'A', 'description': 'D', 'sections': <Object?>[]},
       ],
     ),
     (
@@ -175,7 +183,12 @@ void main() {
         {
           'title': 'A',
           'description': 'D',
-          'chapters': ['zz'],
+          'sections': [
+            {
+              'title': 'S',
+              'chapters': ['zz'],
+            },
+          ],
         },
       ],
     ),
@@ -185,7 +198,16 @@ void main() {
         {
           'title': 'A',
           'description': 'D',
-          'chapters': ['c', 'c'],
+          'sections': [
+            {
+              'title': 'S',
+              'chapters': ['c'],
+            },
+            {
+              'title': 'T',
+              'chapters': ['c'],
+            },
+          ],
         },
       ],
     ),
@@ -194,7 +216,28 @@ void main() {
       [
         {
           'description': 'D',
-          'chapters': ['c'],
+          'sections': [
+            {
+              'title': 'S',
+              'chapters': ['c'],
+            },
+          ],
+        },
+      ],
+    ),
+    (
+      'an empty part',
+      [
+        {
+          'title': 'A',
+          'description': 'D',
+          'sections': [
+            {
+              'title': 'S',
+              'chapters': ['c'],
+            },
+            {'title': 'T', 'chapters': <String>[]},
+          ],
         },
       ],
     ),
