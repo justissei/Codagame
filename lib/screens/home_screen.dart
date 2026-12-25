@@ -3,12 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/access.dart';
 import '../logic/content.dart';
+import '../logic/rewards.dart';
+import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
 import '../widgets/ends.dart';
 import '../widgets/panel.dart';
+import '../widgets/sticker_tile.dart';
 import '../widgets/tap_row.dart';
 import '../widgets/tile_floor.dart';
 import '../widgets/week_tiles.dart';
@@ -50,6 +53,8 @@ class HomeScreen extends StatelessWidget {
     final current = currentChapter(course, done);
     final currentDone = current.lessons.where((l) => done.contains(l.id));
     final xp = totalXp(course, progress);
+    final level = levelOf(xp);
+    final photo = photoOf(course, progress);
     final freezes = progress.streak.freezes;
     final week = progress.week;
     final boost = nextBoost(progress);
@@ -58,14 +63,24 @@ class HomeScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            progress.name.isEmpty ? 'Kodelima' : 'Halo, ${progress.name}',
-            style: text.headlineSmall,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+        Row(
+          children: [
+            if (photo != null) ...[
+              ExcludeSemantics(child: StickerTile(photo, size: 40)),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  progress.name.isEmpty ? 'Kodelima' : 'Halo, ${progress.name}',
+                  style: text.headlineSmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 24),
         Panel(
@@ -181,12 +196,11 @@ class HomeScreen extends StatelessWidget {
               if (xp > 0 || freezes > 0) ...[
                 const SizedBox(height: 12),
                 Text(
-                  [
-                    '$xp XP',
-                    if (freezes > 0) '$freezes pelindung streak',
-                  ].join(' · '),
+                  'Level $level, ${Tier.of(level).title} · $xp XP',
                   style: text.bodyMedium,
                 ),
+                if (freezes > 0)
+                  Text('$freezes pelindung streak', style: text.bodyMedium),
               ],
             ],
           ),

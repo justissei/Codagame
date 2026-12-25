@@ -21,6 +21,7 @@ import 'screens/settings_account_screen.dart';
 import 'screens/settings_display_screen.dart';
 import 'screens/settings_learning_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/stickers_screen.dart';
 import 'store/app_theme_store.dart';
 import 'store/progress_store.dart';
 import 'widgets/app_shell.dart';
@@ -96,8 +97,11 @@ GoRouter createRouter({
         ),
       GoRoute(
         path: '/settings/account',
-        builder: (context, state) =>
-            AccountSettingsScreen(progress: progress, account: account),
+        builder: (context, state) => AccountSettingsScreen(
+          course: course,
+          progress: progress,
+          account: account,
+        ),
       ),
       GoRoute(
         path: '/settings/email',
@@ -153,6 +157,7 @@ GoRouter createRouter({
               return lesson == null
                   ? const NotFoundScreen()
                   : LessonDoneScreen(
+                      course: course,
                       lesson: lesson,
                       chapter: course.chapterOf(lesson),
                       next: course.nextAfter(lesson.id),
@@ -163,6 +168,11 @@ GoRouter createRouter({
             },
           ),
         ],
+      ),
+      GoRoute(
+        path: '/stickers',
+        builder: (context, state) =>
+            StickersScreen(course: course, progress: progress),
       ),
       GoRoute(
         path: '/project/:chapterId',

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/logic/rewards.dart';
-import 'package:kodelima/screens/home_logic.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
 import '../logic/rewards.dart';
+import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
@@ -14,6 +15,7 @@ import 'home_logic.dart';
 class LessonDoneScreen extends StatelessWidget {
   const LessonDoneScreen({
     super.key,
+    required this.course,
     required this.lesson,
     required this.chapter,
     this.next,
@@ -22,6 +24,7 @@ class LessonDoneScreen extends StatelessWidget {
     required this.account,
   });
 
+  final Course course;
   final Lesson lesson;
   final Chapter chapter;
   final Lesson? next;
@@ -41,6 +44,20 @@ class LessonDoneScreen extends StatelessWidget {
   bool _earnedToday(StreakSticker s) =>
       progress.streakReachedOn(s.days) == dayOf(progress.now) &&
       s.lastDay(progress) != null;
+
+  /// What this lesson's XP did to the level; null when it stayed the same.
+  String? get _levelUp {
+    if (repeat || !progress.isDone(lesson.id)) return null;
+    final xp = totalXp(course, progress);
+    final before = levelOf(xp - xpFor(lesson, progress));
+    final level = levelOf(xp);
+    if (level == before) return null;
+    final tier = Tier.of(level);
+    return tier == Tier.of(before)
+        ? 'Naik ke level $level!'
+        : 'Naik ke level $level! Sekarang kamu ${tier.title}, dan stikernya '
+              'terbuka di Hadiah.';
+  }
 
   Widget _summary(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -101,6 +118,10 @@ class LessonDoneScreen extends StatelessWidget {
                             '${isDoubled(lesson.id, progress) ? ', dobel' : ''}',
                             style: text.titleMedium,
                           ),
+                        if (_levelUp case final news?) ...[
+                          const SizedBox(height: 4),
+                          Text(news, style: text.bodyMedium),
+                        ],
                         const SizedBox(height: 4),
                         if (goalMet)
                           Text(

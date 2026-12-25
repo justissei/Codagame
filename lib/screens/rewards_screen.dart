@@ -6,15 +6,17 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../logic/reminder.dart';
 import '../logic/rewards.dart';
+import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
 import '../widgets/reward_box.dart';
+import '../widgets/sticker_tile.dart';
 import '../widgets/study_calendar.dart';
 import 'home_logic.dart';
 
-/// Hadiah: the streak stickers with their double XP, and every chapter's
-/// reward box.
+/// Hadiah: the level, the streak stickers with their double XP, the calendar
+/// and every chapter's reward box.
 class RewardsScreen extends StatefulWidget {
   const RewardsScreen({
     super.key,
@@ -116,6 +118,8 @@ class _RewardsScreenState extends State<RewardsScreen> {
             child: Text('Hadiah', style: text.headlineSmall),
           ),
           const SizedBox(height: 24),
+          _level(context, p),
+          const SizedBox(height: 12),
           _Group(
             title: 'Streak',
             note: days > 0
@@ -151,6 +155,48 @@ class _RewardsScreenState extends State<RewardsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _level(BuildContext context, Palette p) {
+    final xp = totalXp(course, progress);
+    final level = levelOf(xp);
+    final start = xpForLevel(level);
+    final end = xpForLevel(level + 1);
+    final tier = Tier.of(level);
+    final nextTier = Tier.values.elementAtOrNull(tier.index + 1);
+    final open = [
+      for (final s in Sticker.values)
+        if (s.isOpen(course, progress)) s,
+    ];
+    return _Group(
+      title: 'Level $level, ${tier.title}',
+      note: '$xp XP, ${end - xp} lagi ke level ${level + 1}',
+      rows: [
+        // The note says the same in words.
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: LinearProgressIndicator(
+              value: (xp - start) / (end - start),
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(2),
+              color: p.tileSage,
+              backgroundColor: p.tileEmpty,
+            ),
+          ),
+        ),
+        _Row(
+          title: 'Stiker',
+          note: '${open.length} dari ${Sticker.values.length} terbuka',
+          sticker: open.isEmpty ? null : painterOf(open.last, p),
+          onTap: () => context.push('/stickers'),
+        ),
+      ],
+      footer: nextTier == null
+          ? null
+          : 'XP dari pelajaran menaikkan levelmu. Di level ${nextTier.level} '
+                'kamu jadi ${nextTier.title} dan dapat stikernya.',
     );
   }
 

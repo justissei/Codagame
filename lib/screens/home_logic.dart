@@ -23,10 +23,6 @@ Chapter currentChapter(Course c, Set<String> done) {
       : c.chapters.lastWhere((chapter) => chapter.lessons.isNotEmpty);
 }
 
-int totalXp(Course c, ProgressStore progress) => c.lessons
-    .where((l) => progress.isDone(l.id))
-    .fold(0, (sum, l) => sum + xpFor(l, progress));
-
 String goalStatus(ProgressStore progress) => progress.goalMet
     ? 'Target hari ini tercapai'
     : 'Target hari ini: ${progress.doneToday} dari ${progress.goal} pelajaran';

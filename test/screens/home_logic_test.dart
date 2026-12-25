@@ -1,3 +1,4 @@
+import 'package:kodelima/logic/rewards.dart';
 import 'package:kodelima/screens/home_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 

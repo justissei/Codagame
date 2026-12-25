@@ -247,6 +247,17 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Jalur dan mulai dari pelajaran 4. Pelajaran yang sudah selesai tetap tercatat, tapi 1 sampai 3 isinya baru, jadi layak diulang. Di mini proyek, ketik sedikit, tutup, lalu buka lagi: ketikannya masih ada.
 
+## Level, tingkatan, dan stiker (selesai)
+
+**Sudah:**
+- XP sekarang menaikkan level. Level punya nama tingkatan: Pemula, Perakit (level 3), Perajin (5), Pembangun (7), Arsitek (9). Levelnya tampil di Hadiah dan Beranda, dan ringkasan pelajaran memberi tahu waktu naik level.
+- Halaman Stiker di Hadiah: 11 stiker, dikelompokkan dari Common sampai Mythic, lengkap dengan cara membukanya. Yang belum terbuka bergambar gembok.
+- Foto profil dipilih dari stiker yang sudah terbuka, lalu tampil di Beranda dan Akun.
+
+**Belum:** dicek di HP. Tampilannya baru dilihat lewat gambar dari tes. Foto profil belum ikut ke HP lain.
+
+**Cara coba:** buka Hadiah, ketuk "Stiker", lalu ketuk satu stiker yang sudah terbuka. Balik ke Beranda: fotonya ada di samping judul.
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
@@ -256,7 +267,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 3. **(selesai) Beranda:** bar kemajuan roadmap paling atas dengan ikon api atau es, menyatu dengan tombol lanjut belajar.
 4. **(selesai) Kalender streak di Hadiah:** tanggal yang ada kegiatannya bisa diketuk untuk melihat pelajarannya.
 5. **(selesai) M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
-6. **Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
+6. **(selesai) Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
 7. **M7 bagian CSS dan JavaScript.**
 8. **Toko dan hadiah baru.** Aturannya dibahas dulu dengan pemilik, lihat "Butuh dari pemilik".
 9. **M8:** pengingat di Infinix, APK, landing page.
@@ -303,7 +314,8 @@ Dari review M3: sandbox selalu punya meta viewport sendiri, jadi `selectorExists
 - Izin menghapus `lib/screens/placeholder_screen.dart`. Isinya layar "belum tersedia" untuk mini proyek, dan sekarang tidak dipakai lagi.
 - Coba pasang password lalu masuk dengannya di HP.
 - Aturan toko (sebelum bagian 8): boleh atau tidak menjual kelas, dan apakah belanja memotong XP. Aturan main nomor 3 mewajibkan HTML, CSS, dan JavaScript dasar gratis penuh.
-- Tempat fitur baru (sebelum bagian 6): usulnya semua masuk tab Hadiah, tanpa tab keenam.
+- Tempat fitur baru: level dan stiker sekarang ada di tab Hadiah, dan usulnya toko nanti di situ juga, tanpa tab keenam. Bilang kalau maunya lain.
+- Ikut tidaknya foto profil ke akun. Itu butuh satu kolom baru di tabel `profiles`.
 - Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

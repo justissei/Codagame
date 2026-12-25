@@ -178,3 +178,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Check baru `textNotEmpty`** untuk "ada tulisannya", karena `:not(:empty)` menganggap spasi sebagai isi. `elementCount` juga menerima `min`, supaya orang boleh menulis lebih banyak dari yang diminta.
 - **Tiga gambar buatan sendiri ditanam di sandbox** (`kucing.svg`, `kopi.svg`, `profil.svg`). Sandbox tidak punya akses internet, jadi tanpa itu pelajaran gambar cuma menampilkan gambar rusak.
 - **Id tiga pelajaran HTML pertama tidak diubah** walau isinya ditulis ulang, supaya progres lama tetap terhitung.
+- **Naik level butuh 20 XP, lalu 30, 40, dan seterusnya.** Level 9 mulai di 440 XP, kira-kira jumlah XP dari tiga kelas dasar, jadi tingkatan tertinggi bisa dicapai tanpa XP dobel. Level dihitung dari total XP, tidak disimpan.
+- **Stiker terbuka dari belajar saja:** pelajaran pertama, kotak kelas, streak, atau tingkatan. Tidak ada yang acak dan tidak ada yang dijual.
+- **Nama kelangkaan tetap Common sampai Mythic** sesuai permintaan pemilik, karena istilahnya sudah umum di game.
+- **Foto profil disimpan di HP itu saja,** sama seperti tema editor. Supaya ikut ke akun, tabel `profiles` butuh kolom baru, dan itu menunggu izin pemilik.

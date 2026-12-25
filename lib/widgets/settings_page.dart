@@ -1,12 +1,21 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One category of Pengaturan: a way back, its name and its settings.
+/// A page opened from a tab, such as one category of Pengaturan: a way back,
+/// its name and its content.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.title, required this.children});
+  const SettingsPage({
+    super.key,
+    required this.title,
+    required this.children,
+    this.fallback = '/settings',
+  });
 
   final String title;
   final List<Widget> children;
+
+  /// Where the way back leads when nothing is under this page.
+  final String fallback;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -26,7 +35,7 @@ class SettingsPage extends StatelessWidget {
                       tooltip: 'Kembali',
                       onPressed: () => context.canPop()
                           ? context.pop()
-                          : context.go('/settings'),
+                          : context.go(fallback),
                     ),
                     const SizedBox(width: 4),
                     Expanded(

@@ -199,6 +199,9 @@ void main() {
     'editor theme of the wrong type':
         '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
         '"editorTheme":1}',
+    'photo of the wrong type':
+        '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
+        '"photo":1}',
     'name of the wrong type':
         '{"owner":null,"lessons":{},"activity":[],"goal":1,"goalSent":true,'
         '"name":1}',
@@ -241,6 +244,7 @@ void main() {
       'goalSent': true,
       'boxes': <String, Object?>{},
       'editorTheme': null,
+      'photo': null,
       'name': '',
       'nameSent': true,
       'reminder': null,
@@ -351,12 +355,15 @@ void main() {
       final store = await _load();
       await store.claim('html-basics');
       await store.setEditorTheme('html-basics');
+      await store.setPhoto('html');
       await store.adopt('A');
       expect(store.unsentRewards, [(id: 'html-basics', at: _t1)]);
       expect(store.editorTheme, 'html-basics');
+      expect((await _load()).photo, 'html');
       await store.adopt('B');
       expect(store.openedBoxes, isEmpty);
       expect(store.editorTheme, isNull);
+      expect(store.photo, isNull);
     });
   });
 

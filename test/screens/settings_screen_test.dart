@@ -216,6 +216,7 @@ void main() {
     await open(tester, '/settings/account');
     await progress.markDone('a/01-one');
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Keluar'));
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);

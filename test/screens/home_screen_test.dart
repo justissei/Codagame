@@ -55,7 +55,7 @@ void main() {
       closeTo(1 / 3, 0.001),
     );
     expect(find.text('Pelajaran dua'), findsOneWidget);
-    expect(find.text('10 XP'), findsOneWidget);
+    expect(find.text('Level 1, Pemula · 10 XP'), findsOneWidget);
     expect(find.text('1 dari 3 selesai'), findsOneWidget);
   });
 
@@ -104,7 +104,7 @@ void main() {
       Icons.local_fire_department,
       Palette.light.flame,
     ));
-    expect(find.text('20 XP'), findsOneWidget);
+    expect(find.text('Level 2, Pemula · 20 XP'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Kamis terisi, hari ini Jumat, belum terisi'),
       findsOneWidget,
@@ -154,7 +154,7 @@ void main() {
       await store.markDone('a/01-one');
     }
     await pumpApp(tester, '/', progress: store);
-    expect(find.text('10 XP · 1 pelindung streak'), findsOneWidget);
+    expect(find.text('1 pelindung streak'), findsOneWidget);
     expect(find.byIcon(Icons.shield_outlined), findsNothing);
 
     now = DateTime(2026, 1, 9, 8);
@@ -162,7 +162,7 @@ void main() {
     await tester.pump();
     expect(find.text('Streak 7 hari, dijaga pelindung'), findsOneWidget);
     expect(_streakIcon(tester), (Icons.ac_unit, Palette.light.ice));
-    expect(find.text('10 XP'), findsOneWidget);
+    expect(find.text('Level 1, Pemula · 10 XP'), findsOneWidget);
     expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
     expect(
       find.text('Hari bertanda perisai ditutup pelindung streak.'),
@@ -182,7 +182,7 @@ void main() {
       'Minggu ini',
       startsWith('Senin terisi'),
       'Hari bertanda perisai ditutup pelindung streak.',
-      '10 XP',
+      'Level 1, Pemula · 10 XP',
     ]);
   });
 

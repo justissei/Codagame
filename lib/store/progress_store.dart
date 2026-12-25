@@ -39,6 +39,7 @@ typedef _Data = ({
   bool goalSent,
   Map<String, _Saved> rewards,
   String? editorTheme,
+  String? photo,
   String name,
   bool nameSent,
   int? reminder,
@@ -57,6 +58,7 @@ class ProgressStore extends ChangeNotifier {
       _goalSent = data?.goalSent ?? true,
       _rewards = data?.rewards ?? {},
       _editorTheme = data?.editorTheme,
+      _photo = data?.photo,
       _name = data?.name ?? '',
       _nameSent = data?.nameSent ?? true,
       _reminder = data?.reminder,
@@ -119,6 +121,7 @@ class ProgressStore extends ChangeNotifier {
           goalSent: true,
           rewards: {},
           editorTheme: null,
+          photo: null,
           name: '',
           nameSent: true,
           reminder: null,
@@ -142,6 +145,10 @@ class ProgressStore extends ChangeNotifier {
           editorTheme: switch (json['editorTheme']) {
             final String? theme => theme,
             _ => throw const FormatException('bad editor theme'),
+          },
+          photo: switch (json['photo']) {
+            final String? photo => photo,
+            _ => throw const FormatException('bad photo'),
           },
           // Missing in files from before there were names and reminders.
           name: switch (json['name'] ?? '') {
@@ -219,6 +226,7 @@ class ProgressStore extends ChangeNotifier {
   /// Opened boxes by chapter id, and started double XP by its own id.
   final Map<String, _Saved> _rewards;
   String? _editorTheme;
+  String? _photo;
   String _name;
   bool _nameSent;
   int? _reminder;
@@ -449,6 +457,16 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  /// The name of the sticker used as profile photo; null for none. Kept on this
+  /// device only.
+  String? get photo => _photo;
+
+  Future<void> setPhoto(String? sticker) async {
+    if (sticker == _photo) return;
+    _photo = sticker;
+    await _changed();
+  }
+
   /// What to call the learner; empty when they gave no name.
   String get name => _name;
 
@@ -498,6 +516,7 @@ class ProgressStore extends ChangeNotifier {
     _goalSent = true;
     _rewards.clear();
     _editorTheme = null;
+    _photo = null;
     _name = '';
     _nameSent = true;
     _reminder = null;
@@ -548,6 +567,7 @@ class ProgressStore extends ChangeNotifier {
           key: {'at': value.at.toIso8601String(), 'sent': value.sent},
       },
       'editorTheme': _editorTheme,
+      'photo': _photo,
       'name': _name,
       'nameSent': _nameSent,
       'reminder': _reminder,

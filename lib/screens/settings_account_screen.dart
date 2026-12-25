@@ -2,22 +2,28 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/content.dart';
+import '../logic/stickers.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/panel.dart';
 import '../widgets/settings_page.dart';
+import '../widgets/sticker_tile.dart';
+import '../widgets/tap_row.dart';
 import '../widgets/unsent_dialog.dart';
 
-/// Akun: the name, the email and its sync, the password, and signing out.
+/// Akun: the profile photo, the name, the email and its sync, the password, and signing out.
 class AccountSettingsScreen extends StatelessWidget {
   const AccountSettingsScreen({
     super.key,
+    required this.course,
     required this.progress,
     required this.account,
   });
 
+  final Course course;
   final ProgressStore progress;
   final AccountSync account;
 
@@ -27,6 +33,7 @@ class AccountSettingsScreen extends StatelessWidget {
     builder: (context, _) => SettingsPage(
       title: 'Akun',
       children: [
+        _PhotoRow(photoOf(course, progress)),
         _NamePanel(progress.name, progress),
         if (account.available) _AccountPanel(account),
         if (account.signedIn) ...const [
@@ -37,6 +44,46 @@ class AccountSettingsScreen extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _PhotoRow extends StatelessWidget {
+  const _PhotoRow(this.photo);
+
+  final Sticker? photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    final text = Theme.of(context).textTheme;
+    final note = photo == null
+        ? 'Pilih dari stikermu'
+        : 'Stiker "${photo!.title}"';
+    return Material(
+      color: p.surface,
+      borderRadius: BorderRadius.circular(6),
+      clipBehavior: Clip.antiAlias,
+      child: TapRow(
+        label: 'Foto profil. $note',
+        onTap: () => context.push('/stickers'),
+        child: Row(
+          children: [
+            StickerTile(photo, icon: Icons.person_outline),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Foto profil', style: text.titleMedium),
+                  Text(note, style: text.bodySmall),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: p.inkMuted),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _AccountPanel extends StatelessWidget {

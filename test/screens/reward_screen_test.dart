@@ -144,7 +144,8 @@ void main() {
     expect(stickers, findsNothing, reason: 'Jalur has icons');
     await tester.tap(navTab('Hadiah'));
     await tester.pumpAndSettle();
-    expect(stickers, findsOneWidget);
+    // In its own row and as the newest one above.
+    expect(stickers, findsNWidgets(2));
   });
 
   testWidgets('a chapter without a reward shows no box in Jalur', (
