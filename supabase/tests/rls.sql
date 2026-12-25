@@ -101,7 +101,26 @@ select public.expect_error($$insert into public.lesson_progress values ('0000000
 select public.expect_error($$update public.profiles set daily_goal_lessons = 0$$, '23514');
 select public.expect_error($$update public.profiles set display_name = repeat('x', 51)$$, '23514');
 
--- Without signing in there is no access at all.
+-- Reports: A sends their own and nobody reads them back. The time is the
+-- server's, or the daily limit could be dodged.
+select public.expect_rows($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason, message, answer) values ('00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'answer', 'x', '<p>')$$, 1);
+select public.expect_error($$select 1 from public.error_reports$$, '42501');
+select public.expect_error($$update public.error_reports set message = 'y'$$, '42501');
+select public.expect_error($$delete from public.error_reports$$, '42501');
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000b', 'a/01', 'q1', 'typo')$$, '42501');
+select public.expect_error($$insert into public.error_reports (lesson_id, exercise_id, reason) values ('a/01', 'q1', 'typo')$$, '42501');
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason, created_at) values ('00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo', '2020-01-01')$$, '42501');
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'x', 'q1', 'typo')$$, '23514');
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'a/01', '', 'typo')$$, '23514');
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'x')$$, '23514');
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason, message) values ('00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo', repeat('x', 1001))$$, '23514');
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason, answer) values ('00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo', repeat('x', 4001))$$, '23514');
+-- 20 a day: 19 more fit, also when sent at once.
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) select '00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo' from generate_series(1, 20)$$, 'PT429');
+select public.expect_rows($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) select '00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo' from generate_series(1, 19)$$, 19);
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'a/01', 'q1', 'typo')$$, 'PT429');
+
+-- Without signing in there is no access, except to send a report.
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select public.expect_error($$select 1 from public.profiles$$, '42501');
@@ -110,5 +129,9 @@ select public.expect_error($$select 1 from public.lesson_activity$$, '42501');
 select public.expect_error($$select 1 from public.rewards$$, '42501');
 select public.expect_error($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000a')$$, '42501');
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), 10)$$, '42501');
+select public.expect_error($$select 1 from public.error_reports$$, '42501');
+select public.expect_rows($$insert into public.error_reports (lesson_id, exercise_id, reason) values ('a/01', 'q1', 'typo')$$, 1);
+select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000b', 'a/01', 'q1', 'typo')$$, '42501');
+select public.expect_error($$insert into public.error_reports (lesson_id, exercise_id, reason) select 'a/01', 'q1', 'typo' from generate_series(1, 200)$$, 'PT429');
 
 rollback;
