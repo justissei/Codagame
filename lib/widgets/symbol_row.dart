@@ -26,10 +26,18 @@ void insertAtCursor(TextEditingController c, String s) {
       ? c.selection
       : TextSelection.collapsed(offset: text.length);
   // A fresh value also ends the keyboard's half-typed word.
-  c.value = TextEditingValue(
+  final value = TextEditingValue(
     text: text.replaceRange(at.start, at.end, s),
     selection: TextSelection.collapsed(offset: at.start + s.length),
   );
+  final field = FocusManager.instance.primaryFocus?.context
+      ?.findAncestorStateOfType<EditableTextState>();
+  if (field != null && field.widget.controller == c) {
+    // Counts as typing, so the field also scrolls to the cursor.
+    field.userUpdateTextEditingValue(value, SelectionChangedCause.keyboard);
+  } else {
+    c.value = value;
+  }
 }
 
 /// Symbols that take several taps on a phone keyboard.
@@ -37,16 +45,6 @@ class SymbolRow extends StatelessWidget {
   const SymbolRow({super.key, required this.controller});
 
   final TextEditingController controller;
-
-  void _insert(String symbol) {
-    insertAtCursor(controller, symbol);
-    // Unlike typing, setting the text does not scroll to the cursor.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      FocusManager.instance.primaryFocus?.context
-          ?.findAncestorStateOfType<EditableTextState>()
-          ?.bringIntoView(controller.selection.extent);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,10 +62,10 @@ class SymbolRow extends StatelessWidget {
                   label: name,
                   button: true,
                   excludeSemantics: true,
-                  onTap: () => _insert(symbol),
+                  onTap: () => insertAtCursor(controller, symbol),
                   child: InkWell(
                     canRequestFocus: false,
-                    onTap: () => _insert(symbol),
+                    onTap: () => insertAtCursor(controller, symbol),
                     child: SizedBox.square(
                       dimension: 48,
                       child: Center(

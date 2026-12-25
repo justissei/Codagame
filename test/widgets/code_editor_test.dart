@@ -157,18 +157,55 @@ void main() {
     expect(tester.getTopLeft(find.bySemanticsLabel('kurang dari')), before);
   });
 
-  testWidgets('a symbol on a long line stays in view', (tester) async {
-    controller.text = 'x' * 200;
+  /// Where readable code ends: at the fade, or at the edge without one.
+  double codeEnd(WidgetTester tester) {
+    final editor = find.byType(CodeEditor);
+    final fade = find.descendant(
+      of: editor,
+      matching: find.byKey(const ValueKey('code-more-fade')),
+    );
+    return fade.evaluate().isEmpty
+        ? tester.getRect(editor).right
+        : tester.getRect(fade).left;
+  }
+
+  for (final (place, at) in [('middle', 100), ('end', 200)]) {
+    testWidgets('a symbol in the $place of a long line is not faded', (
+      tester,
+    ) async {
+      controller.text = 'x' * 200;
+      await pump(tester);
+      focus.requestFocus();
+      controller.selection = TextSelection.collapsed(offset: at);
+      await tester.pump();
+      for (var i = 0; i < 10; i++) {
+        await tester.tap(find.bySemanticsLabel('kurang dari'));
+        await tester.pumpAndSettle();
+      }
+      expect(controller.text.substring(at, at + 10), '<' * 10);
+      final cursor = caret(tester, at + 10);
+      expect(cursor.left, greaterThan(0));
+      expect(cursor.right, lessThanOrEqualTo(codeEnd(tester)));
+    });
+  }
+
+  testWidgets('Enter after a long last line shows the new line', (
+    tester,
+  ) async {
+    controller.text = '${'x\n' * 40}${'x' * 200}';
+    final end = controller.text.length;
     await pump(tester);
-    focus.requestFocus();
-    controller.selection = const TextSelection.collapsed(offset: 200);
-    await tester.pump();
-    for (var i = 0; i < 10; i++) {
-      await tester.tap(find.bySemanticsLabel('kurang dari'));
-      await tester.pumpAndSettle();
-    }
-    expect(controller.text, endsWith('x${'<' * 10}'));
-    expect(caret(tester, 210).left, inInclusiveRange(0, 800));
+    await tester.showKeyboard(find.byType(EditableText));
+    controller.selection = TextSelection.collapsed(offset: end);
+    tester
+        .state<EditableTextState>(find.byType(EditableText))
+        .bringIntoView(TextPosition(offset: end));
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.unspecified);
+    await tester.pumpAndSettle();
+    final cursor = caret(tester, end + 1);
+    expect(cursor.left, greaterThan(0));
+    expect(cursor.bottom, lessThan(600));
   });
 
   for (final scale in [1.0, 1.3, 2.0]) {
