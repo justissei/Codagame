@@ -48,6 +48,12 @@ class SandboxReady extends SandboxMessage {
   const SandboxReady();
 }
 
+/// Whether the page is larger than its box.
+class PageSize extends SandboxMessage {
+  const PageSize({required this.scrolls});
+  final bool scrolls;
+}
+
 class ConsoleLine extends SandboxMessage {
   const ConsoleLine(this.text, {this.isError = false});
   final String text;
@@ -92,6 +98,9 @@ SandboxMessage? decodeMessage(String raw, int run) {
       'text': final String text,
     } =>
       ConsoleLine(text, isError: level == 'error'),
+    {'type': 'size', 'run': _, 'scrolls': final bool scrolls} => PageSize(
+      scrolls: scrolls,
+    ),
     {
       'type': 'report',
       'run': _,

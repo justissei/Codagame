@@ -126,8 +126,7 @@ void main() {
     await tester.tap(find.text('Mengecek...'), warnIfMissed: false);
     await tester.pump();
     expect(made.single.documents, hasLength(1));
-    await tester.tap(find.byTooltip('Tutup'));
-    await tester.pumpAndSettle();
+    await leaveLesson(tester);
     expect(made.single.disposed, isTrue);
     made.single
       ..ready()

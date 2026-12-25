@@ -30,6 +30,9 @@ class FakeSandbox implements PlatformSandbox {
   final documents = <String>[];
   bool disposed = false;
 
+  @override
+  bool scrolls = true;
+
   /// The data of the last loaded document.
   Map<String, Object?> get job {
     final doc = documents.last;

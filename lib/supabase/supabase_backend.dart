@@ -191,6 +191,10 @@ class SupabaseBackend implements Backend {
   Future<void> saveName(String userId, String name) =>
       _saveProfile(userId, {'display_name': name.isEmpty ? null : name});
 
+  @override
+  Future<void> savePhoto(String userId, String? photo) =>
+      _saveProfile(userId, {'photo': photo});
+
   Future<void> _saveProfile(String userId, Map<String, Object?> change) =>
       _call(() async {
         await _ensureProfile(userId);
@@ -201,7 +205,7 @@ class SupabaseBackend implements Backend {
   Future<Profile?> fetchProfile(String userId) => _call(() async {
     final row = await _client
         .from('profiles')
-        .select('daily_goal_lessons, display_name')
+        .select('daily_goal_lessons, display_name, photo')
         .eq('id', userId)
         .maybeSingle();
     return row == null ? null : parseProfileRow(row);
@@ -304,9 +308,13 @@ Activity parseActivityRow(Map<String, Object?> row) => switch (row) {
 
 @visibleForTesting
 Profile parseProfileRow(Map<String, Object?> row) => switch (row) {
-  {'daily_goal_lessons': final int goal, 'display_name': final String? name}
+  {
+    'daily_goal_lessons': final int goal,
+    'display_name': final String? name,
+    'photo': final String? photo,
+  }
       when isGoal(goal) =>
-    (goal: goal, name: name ?? ''),
+    (goal: goal, name: name ?? '', photo: photo),
   _ => throw const FormatException('bad profiles row'),
 };
 

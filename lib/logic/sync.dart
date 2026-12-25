@@ -44,6 +44,7 @@ class AccountSync extends ChangeNotifier {
       unsent > 0 ||
       _progress.unsentGoal != null ||
       _progress.unsentName != null ||
+      !_progress.photoSent ||
       _progress.unsentRewards.isNotEmpty;
 
   void _progressChanged() {
@@ -107,6 +108,13 @@ class AccountSync extends ChangeNotifier {
         await _progress.markNameSent(name);
         if (_progress.owner != user) return true;
       }
+      if (!_progress.photoSent) {
+        final photo = _progress.photo;
+        await backend.savePhoto(user, photo);
+        if (_progress.owner != user) return true;
+        await _progress.markPhotoSent(photo);
+        if (_progress.owner != user) return true;
+      }
       final rewards = _progress.unsentRewards;
       if (rewards.isNotEmpty) {
         await backend.saveRewards(user, rewards);
@@ -122,6 +130,8 @@ class AccountSync extends ChangeNotifier {
         await _progress.mergeGoal(profile.goal);
         if (_progress.owner != user) return true;
         await _progress.mergeName(profile.name);
+        if (_progress.owner != user) return true;
+        await _progress.mergePhoto(profile.photo);
       }
       final remoteRewards = await backend.fetchRewards(user);
       if (_progress.owner != user) return true;
@@ -192,8 +202,8 @@ class AccountSync extends ChangeNotifier {
   Future<bool> signOut({bool discardUnsent = false}) async {
     if (!discardUnsent && _hasUnsent) {
       await sync();
-      // Only lessons are a reason to stay: a goal or name is quickly set
-      // again, a box opened again.
+      // Only lessons are a reason to stay: a goal, name or photo is quickly
+      // set again, a box opened again.
       if (unsent > 0) return false;
     }
     await _progress.clear();

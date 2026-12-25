@@ -138,8 +138,7 @@ void main() {
 
   testWidgets('close without history goes home', (tester) async {
     await pumpApp(tester, '/lesson/a/01-one');
-    await tester.tap(find.byTooltip('Tutup'));
-    await tester.pumpAndSettle();
+    await leaveLesson(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 

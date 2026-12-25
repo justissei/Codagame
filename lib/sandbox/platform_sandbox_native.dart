@@ -32,19 +32,37 @@ class _WebViewSandbox implements PlatformSandbox {
 
   final _controller = WebViewController();
 
+  /// True until the page says otherwise.
   @override
-  void load(String document) => _controller.loadHtmlString(document);
+  bool scrolls = true;
+
+  @override
+  void load(String document) {
+    scrolls = true;
+    _controller.loadHtmlString(document);
+  }
 
   @override
   Widget get view => WebViewWidget(
     controller: _controller,
     // Otherwise the lesson around it takes every swipe, and a page taller
     // than the preview could not be scrolled.
-    gestureRecognizers: const {Factory(EagerGestureRecognizer.new)},
+    gestureRecognizers: {Factory(() => _PageSwipes(() => scrolls))},
   );
 
   /// The controller has no dispose; an empty page stops running code. An empty
   /// string would be refused in debug builds.
   @override
   void dispose() => _controller.loadHtmlString('<!doctype html>');
+}
+
+/// Takes every touch for the page, but only while the page can scroll.
+class _PageSwipes extends EagerGestureRecognizer {
+  _PageSwipes(this._scrolls);
+
+  final ValueGetter<bool> _scrolls;
+
+  @override
+  bool isPointerAllowed(PointerDownEvent event) =>
+      _scrolls() && super.isPointerAllowed(event);
 }

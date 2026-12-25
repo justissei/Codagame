@@ -80,8 +80,11 @@ GoRouter createRouter({
     routes: [
       if (swipeTabs)
         StatefulShellRoute(
-          builder: (context, state, shell) =>
-              AppShell(location: state.uri.path, child: shell),
+          builder: (context, state, shell) => AppShell(
+            location: state.uri.path,
+            progress: progress,
+            child: shell,
+          ),
           navigatorContainerBuilder: (context, shell, children) =>
               SwipeTabs(shell: shell, children: children),
           branches: [
@@ -91,8 +94,11 @@ GoRouter createRouter({
         )
       else
         ShellRoute(
-          builder: (context, state, child) =>
-              AppShell(location: state.uri.path, child: child),
+          builder: (context, state, child) => AppShell(
+            location: state.uri.path,
+            progress: progress,
+            child: child,
+          ),
           routes: tabs,
         ),
       GoRoute(

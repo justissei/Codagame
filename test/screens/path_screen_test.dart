@@ -157,8 +157,7 @@ void main() {
     await tester.tap(find.text('Pelajaran dua'));
     await tester.pumpAndSettle();
     expect(find.text('Penjelasan singkat.'), findsOneWidget);
-    await tester.tap(find.byTooltip('Tutup'));
-    await tester.pumpAndSettle();
+    await leaveLesson(tester);
     expect(find.text('Peta jalur'), findsOneWidget);
   });
 

@@ -7,6 +7,8 @@ import 'package:kodelima/theme/palette.dart';
 import 'package:kodelima/widgets/app_shell.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fixtures.dart';
+
 void main() {
   setUpAll(() async {
     // The test font is much wider than the real one.
@@ -30,6 +32,7 @@ void main() {
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
       addTearDown(tester.view.reset);
+      final progress = await testStore();
       final theme = buildTheme(Palette.light, Brightness.light);
       final nav = theme.navigationBarTheme;
       final label = nav.labelTextStyle!.resolve({WidgetState.selected})!;
@@ -42,7 +45,11 @@ void main() {
               ),
             ),
           ),
-          home: const AppShell(location: '/settings', child: SizedBox()),
+          home: AppShell(
+            location: '/settings',
+            progress: progress,
+            child: const SizedBox(),
+          ),
         ),
       );
       await tester.pumpAndSettle();

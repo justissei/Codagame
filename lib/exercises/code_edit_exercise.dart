@@ -8,6 +8,7 @@ import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
 import '../theme/editor_theme.dart';
 import '../theme/palette.dart';
+import '../widgets/confirm.dart';
 import '../widgets/code_editor.dart';
 import '../widgets/sandbox_preview.dart';
 
@@ -68,25 +69,13 @@ class _CodeEditExerciseState extends State<CodeEditExercise>
   }
 
   Future<void> _reset() async {
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Kembalikan kode awal?'),
-        content: const Text('Kode yang sudah kamu tulis akan hilang.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ulang dari awal'),
-          ),
-        ],
-      ),
+    final sure = await confirm(
+      context,
+      title: 'Kembalikan kode awal?',
+      message: 'Kode yang sudah kamu tulis akan hilang.',
+      yes: 'Ulang dari awal',
     );
-    if (mounted && (sure ?? false)) {
+    if (mounted && sure) {
       widget.controller.text = widget.step.starter;
     }
   }

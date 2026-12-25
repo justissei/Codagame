@@ -41,8 +41,7 @@ void main() {
     await tester.tap(find.text('Pelajaran dua'));
     await tester.pumpAndSettle();
     expect(find.byType(LessonScreen), findsOneWidget);
-    await tester.tap(find.byTooltip('Tutup'));
-    await tester.pumpAndSettle();
+    await leaveLesson(tester);
     expect(find.byType(ClassesScreen), findsOneWidget);
   });
 
@@ -122,8 +121,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pelajaran satu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Tutup'));
-    await tester.pumpAndSettle();
+    await leaveLesson(tester);
     expect(find.byType(ClassesScreen), findsOneWidget);
     expect(tester.testTextInput.isVisible, isFalse);
   });

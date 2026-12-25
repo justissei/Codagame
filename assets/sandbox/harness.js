@@ -118,6 +118,24 @@
     window.addEventListener('submit', (e) => e.preventDefault());
   }
 
+  /// Tells the app when the page starts or stops being larger than its box, so
+  /// that swiping over a small page still scrolls the lesson around it.
+  /// shortcut: a scrolling box inside a small page is not counted; look at the
+  /// touched element if learners make those.
+  function watchSize() {
+    let last;
+    const look = () => {
+      const page = document.documentElement;
+      const scrolls =
+        page.scrollHeight > innerHeight || page.scrollWidth > innerWidth;
+      if (scrolls !== last) send({ type: 'size', scrolls: scrolls });
+      last = scrolls;
+    };
+    new ResizeObserver(look).observe(document.documentElement);
+    window.addEventListener('resize', look);
+    look();
+  }
+
   // ---- Loop guard ----
   //
   // An endless loop can freeze the whole app in some browsers, so no timer
@@ -623,6 +641,7 @@
     watchPictures();
     window.addEventListener('load', () =>
       later(() => {
+        watchSize();
         const passed = job.checks.map((c) => verdict(c, job));
         send({ type: 'report', passed: passed, timedOut: timedOut });
       }, 0),

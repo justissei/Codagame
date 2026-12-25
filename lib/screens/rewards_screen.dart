@@ -10,6 +10,7 @@ import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
+import '../widgets/confirm.dart';
 import '../widgets/reward_box.dart';
 import '../widgets/sticker_tile.dart';
 import '../widgets/study_calendar.dart';
@@ -47,30 +48,18 @@ class _RewardsScreenState extends State<RewardsScreen> {
 
   Future<void> _start(StreakSticker s) async {
     final nothingNew = nextLesson(course, progress.done) == null;
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text('Mulai ${s.boostName}?'),
-        content: Text(
+    final sure = await confirm(
+      context,
+      title: 'Mulai ${s.boostName}?',
+      message:
           'Waktunya langsung jalan dan tidak bisa dijeda. Pelajaran baru yang '
           'selesai sebelum waktunya habis dapat XP dua kali lipat.'
           '${nothingNew ? ' Semua pelajaran sudah kamu selesaikan, jadi '
                     'sekarang belum ada yang bisa didobelkan.' : ''}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Nanti saja'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Mulai'),
-          ),
-        ],
-      ),
+      no: 'Nanti saja',
+      yes: 'Mulai',
     );
-    if (!mounted || !(sure ?? false)) return;
+    if (!mounted || !sure) return;
     // It may have expired, or been started on another phone, meanwhile.
     s.lastDay(progress) != null && !_running
         ? await progress.claim(s.boostId)

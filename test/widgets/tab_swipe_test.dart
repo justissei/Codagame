@@ -163,8 +163,7 @@ void main() {
     await tester.tap(find.text('Pelajaran dua'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsNothing);
-    await tester.tap(find.byTooltip('Tutup'));
-    await tester.pumpAndSettle();
+    await leaveLesson(tester);
     expect(_tab(tester), 2);
     expect(find.byType(PathScreen), findsOneWidget);
   });

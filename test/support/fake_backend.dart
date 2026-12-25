@@ -22,6 +22,7 @@ class FakeBackend implements Backend {
   final Map<String, Map<(DateTime, String), int>> activity = {};
   final Map<String, int> goals = {};
   final Map<String, String> names = {};
+  final photos = <String, String?>{};
   final Map<String, Map<String, DateTime>> rewards = {};
   final Map<String, int> xp = {};
   final List<Report> reports = [];
@@ -188,12 +189,18 @@ class FakeBackend implements Backend {
   }
 
   @override
+  Future<void> savePhoto(String userId, String? photo) async {
+    _network();
+    photos[userId] = photo;
+  }
+
+  @override
   Future<Profile?> fetchProfile(String userId) async {
     _network();
     final goal = goals[userId], name = names[userId];
-    return goal == null && name == null
+    return goal == null && name == null && !photos.containsKey(userId)
         ? null
-        : (goal: goal ?? 1, name: name ?? '');
+        : (goal: goal ?? 1, name: name ?? '', photo: photos[userId]);
   }
 
   @override

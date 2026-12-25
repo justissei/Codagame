@@ -53,6 +53,10 @@ class _IframeSandbox implements PlatformSandbox {
     _frame?.srcdoc = document.toJS;
   }
 
+  // The browser already passes on what the page does not scroll.
+  @override
+  set scrolls(bool value) {}
+
   @override
   Widget get view => HtmlElementView.fromTagName(
     tagName: 'iframe',

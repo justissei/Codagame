@@ -230,6 +230,8 @@ void main() {
     await tester.pumpAndSettle();
     final handled = await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
     expect(handled, isTrue);
     expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
   });
@@ -271,7 +273,8 @@ void main() {
 
     await pumpHome(tester);
     expect(fontSize('Kodelima'), 24);
-    expect(fontSize('Pelajaran satu'), 18);
+    // Smaller, so that the roadmap bar above it leads.
+    expect(fontSize('Pelajaran satu'), 16);
     expect(fontSize('Bab A'), 18);
     expect(fontSize('Minggu ini'), 18);
 

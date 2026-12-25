@@ -383,6 +383,15 @@ void main() {
       expect(jsonDecode(requests.last.body), {'display_name': null});
     });
 
+    test('the photo changes only that column, and none clears it', () async {
+      answer = (_) async => http.Response('', 204);
+      await backend.savePhoto('A', 'html');
+      expect(requests.last.url.queryParameters['id'], 'eq.A');
+      expect(jsonDecode(requests.last.body), {'photo': 'html'});
+      await backend.savePhoto('A', null);
+      expect(jsonDecode(requests.last.body), {'photo': null});
+    });
+
     test('rewards are added without replacing older ones', () async {
       answer = (_) async => http.Response('', 201);
       await backend.saveRewards('A', [
@@ -419,13 +428,17 @@ void main() {
       answer = (_) async => json(<Object>[]);
       expect(await backend.fetchProfile('A'), isNull);
       answer = (_) async => json([
-        {'daily_goal_lessons': 4, 'display_name': null},
+        {'daily_goal_lessons': 4, 'display_name': null, 'photo': null},
       ]);
-      expect(await backend.fetchProfile('A'), (goal: 4, name: ''));
+      expect(await backend.fetchProfile('A'), (goal: 4, name: '', photo: null));
       answer = (_) async => json([
-        {'daily_goal_lessons': 1, 'display_name': 'Rani'},
+        {'daily_goal_lessons': 1, 'display_name': 'Rani', 'photo': 'html'},
       ]);
-      expect(await backend.fetchProfile('A'), (goal: 1, name: 'Rani'));
+      expect(await backend.fetchProfile('A'), (
+        goal: 1,
+        name: 'Rani',
+        photo: 'html',
+      ));
     });
   });
 
@@ -443,14 +456,19 @@ void main() {
     }
     for (final bad in [null, 0, 21, '1']) {
       expect(
-        () =>
-            parseProfileRow({'daily_goal_lessons': bad, 'display_name': null}),
+        () => parseProfileRow({
+          'daily_goal_lessons': bad,
+          'display_name': null,
+          'photo': null,
+        }),
         throwsFormatException,
       );
     }
     for (final bad in [
       {'daily_goal_lessons': 1},
-      {'daily_goal_lessons': 1, 'display_name': 7},
+      {'daily_goal_lessons': 1, 'display_name': 7, 'photo': null},
+      {'daily_goal_lessons': 1, 'display_name': null},
+      {'daily_goal_lessons': 1, 'display_name': null, 'photo': 7},
     ]) {
       expect(() => parseProfileRow(bad), throwsFormatException);
     }

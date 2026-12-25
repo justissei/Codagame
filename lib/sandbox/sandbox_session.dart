@@ -75,6 +75,8 @@ class SandboxSession extends ChangeNotifier {
       case final ConsoleLine line:
         _console.add(line);
         notifyListeners();
+      case PageSize(:final scrolls):
+        _platform.scrolls = scrolls;
       case final SandboxReport report:
         _finish(report);
       case null:

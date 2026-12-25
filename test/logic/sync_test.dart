@@ -528,6 +528,26 @@ void main() {
       },
     );
 
+    test('the photo comes along to another device', () async {
+      await start(server: FakeBackend()..photos['A'] = 'html');
+      await signIn('A');
+      await account.sync();
+      expect(progress.photo, 'html');
+      await progress.setPhoto('css');
+      await pumpEventQueue();
+      expect((backend.photos['A'], progress.photoSent), ('css', true));
+      await progress.setPhoto(null);
+      await pumpEventQueue();
+      expect(backend.photos, {'A': null});
+      expect(await account.signOut(), isTrue);
+
+      // The next account neither gets this photo nor loses its own.
+      backend.photos['B'] = 'week';
+      await signIn('B');
+      await account.sync();
+      expect((progress.photo, backend.photos['A']), ('week', null));
+    });
+
     test('a guest who gave a name keeps it after signing in', () async {
       await start(server: FakeBackend()..names['A'] = 'Rani');
       await progress.setName('Sari');

@@ -24,7 +24,7 @@ class BackendException implements Exception {
   String toString() => 'BackendException(${error.name}): $cause';
 }
 
-typedef Profile = ({int goal, String name});
+typedef Profile = ({int goal, String name, String? photo});
 
 enum ReportReason { answer, unclear, typo, other }
 
@@ -78,6 +78,9 @@ abstract interface class Backend {
 
   /// Empty for no name.
   Future<void> saveName(String userId, String name);
+
+  /// The name of a sticker; null for no photo.
+  Future<void> savePhoto(String userId, String? photo);
 
   /// Null when nothing was saved for this account yet.
   Future<Profile?> fetchProfile(String userId);

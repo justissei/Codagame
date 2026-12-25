@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/sync.dart';
+import '../widgets/confirm_leave.dart';
 import '../widgets/email_code_form.dart';
 import '../widgets/password_field.dart';
 import '../widgets/settings_page.dart';
@@ -22,6 +23,12 @@ class PasswordScreen extends StatefulWidget {
 class _PasswordScreenState extends State<PasswordScreen> with EmailCodeForm {
   final _password = TextEditingController();
   bool _saved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _password.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -54,40 +61,46 @@ class _PasswordScreenState extends State<PasswordScreen> with EmailCodeForm {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return SettingsPage(
-      title: 'Password',
-      children: [
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            _saved
-                ? 'Password tersimpan. Lain kali kamu bisa masuk pakai '
-                      'password atau kode dari email.'
-                : 'Dengan password, kamu bisa masuk tanpa menunggu kode dari '
-                      'email. Kalau sudah punya, password lamamu diganti.',
-            style: text.bodyMedium,
-          ),
-        ),
-        const SizedBox(height: 4),
-        if (_saved)
-          FilledButton(onPressed: _leave, child: const Text('Balik ke Akun'))
-        else ...[
-          PasswordField(
-            controller: _password,
-            label: 'Password baru',
-            autofillHint: AutofillHints.newPassword,
-            autofocus: true,
-            helper: 'Minimal 8 karakter',
-            error: error,
-            onSubmitted: _save,
+    return ConfirmLeave(
+      active: !_saved && _password.text.isNotEmpty,
+      title: 'Keluar tanpa menyimpan?',
+      message: () => 'Password yang kamu ketik belum disimpan dan akan hilang.',
+      onLeave: _leave,
+      child: SettingsPage(
+        title: 'Password',
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _saved
+                  ? 'Password tersimpan. Lain kali kamu bisa masuk pakai '
+                        'password atau kode dari email.'
+                  : 'Dengan password, kamu bisa masuk tanpa menunggu kode dari '
+                        'email. Kalau sudah punya, password lamamu diganti.',
+              style: text.bodyMedium,
+            ),
           ),
           const SizedBox(height: 4),
-          FilledButton(
-            onPressed: busy ? null : _save,
-            child: Text(busy ? 'Menyimpan...' : 'Simpan password'),
-          ),
+          if (_saved)
+            FilledButton(onPressed: _leave, child: const Text('Balik ke Akun'))
+          else ...[
+            PasswordField(
+              controller: _password,
+              label: 'Password baru',
+              autofillHint: AutofillHints.newPassword,
+              autofocus: true,
+              helper: 'Minimal 8 karakter',
+              error: error,
+              onSubmitted: _save,
+            ),
+            const SizedBox(height: 4),
+            FilledButton(
+              onPressed: busy ? null : _save,
+              child: Text(busy ? 'Menyimpan...' : 'Simpan password'),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

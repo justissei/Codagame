@@ -245,6 +245,7 @@ void main() {
       'boxes': <String, Object?>{},
       'editorTheme': null,
       'photo': null,
+      'photoSent': true,
       'name': '',
       'nameSent': true,
       'reminder': null,
@@ -554,6 +555,29 @@ void main() {
       await again.clear();
       expect((again.name, again.unsentName, again.reminder), ('', null, null));
       expect(again.reminderTimes, isEmpty);
+    });
+
+    test('a photo changed while the old one is sent stays unsent', () async {
+      await store.setPhoto('html');
+      await store.setPhoto(null);
+      await store.markPhotoSent('html');
+      await store.mergePhoto('html');
+      expect((store.photo, store.photoSent), (null, false));
+      await store.markPhotoSent(null);
+      await store.mergePhoto('css');
+      expect((store.photo, store.photoSent), ('css', true));
+    });
+
+    test('a photo from when it stayed on the device is still sent', () async {
+      for (final (photo, sent) in [('"html"', false), ('null', true)]) {
+        SharedPreferences.setMockInitialValues({
+          'progress_v2':
+              '{"owner":"A","lessons":{},"activity":[],"goal":1,'
+              '"goalSent":true,"photo":$photo}',
+        });
+        final old = await ProgressStore.load();
+        expect(old.photoSent, sent, reason: photo);
+      }
     });
 
     test('a name changed while the old one is sent stays unsent', () async {

@@ -7,5 +7,8 @@ export 'platform_sandbox_native.dart'
 abstract class PlatformSandbox {
   void load(String document);
   Widget get view;
+
+  /// Whether the page is larger than [view], and so needs the swipes over it.
+  set scrolls(bool value);
   void dispose();
 }

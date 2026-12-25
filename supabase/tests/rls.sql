@@ -69,6 +69,8 @@ select public.expect_error($$update public.profiles set id = '00000000-0000-4000
 
 -- A can change their own profile, but a finished lesson stays finished.
 select public.expect_rows($$update public.profiles set display_name = 'x'$$, 1);
+select public.expect_rows($$update public.profiles set photo = 'firstTile'$$, 1);
+select public.expect_rows($$update public.profiles set photo = 'x' where id = '00000000-0000-4000-8000-00000000000b'$$, 0);
 select public.expect_error($$update public.lesson_progress set xp = 1000$$, '42501');
 select public.expect_error($$delete from public.lesson_progress$$, '42501');
 select public.expect_error($$delete from public.profiles$$, '42501');
@@ -103,6 +105,8 @@ select public.expect_error($$insert into public.lesson_progress values ('0000000
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), -1)$$, '23514');
 select public.expect_error($$update public.profiles set daily_goal_lessons = 0$$, '23514');
 select public.expect_error($$update public.profiles set display_name = repeat('x', 51)$$, '23514');
+select public.expect_error($$update public.profiles set photo = repeat('x', 51)$$, '23514');
+select public.expect_error($$update public.profiles set photo = 'https://a.b/c.png'$$, '23514');
 
 -- Reports: A sends their own and nobody reads them back. The time is the
 -- server's, or the daily limit could be dodged.

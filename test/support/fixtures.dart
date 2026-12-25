@@ -211,6 +211,14 @@ Future<void> pumpApp(
 double fontSizeOf(WidgetTester tester, Finder text) =>
     tester.renderObject<RenderParagraph>(text).text.style!.fontSize!;
 
+/// Closes the open lesson, and says yes to the question that follows.
+Future<void> leaveLesson(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Tutup'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Keluar'));
+  await tester.pumpAndSettle();
+}
+
 /// A bottom menu button. Tapping its text misses: only the open tab shows it.
 Finder navTab(String label) =>
     find.widgetWithText(NavigationDestination, label);

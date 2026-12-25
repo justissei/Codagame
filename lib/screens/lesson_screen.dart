@@ -13,6 +13,7 @@ import '../exercises/code_edit_exercise.dart';
 import '../exercises/fill_blank_exercise.dart';
 import '../exercises/multiple_choice_exercise.dart';
 import '../exercises/parsons_exercise.dart';
+import '../widgets/confirm_leave.dart';
 import '../widgets/markdown_text.dart';
 import '../widgets/report_sheet.dart';
 import '../widgets/sandbox_preview.dart';
@@ -117,6 +118,17 @@ class _LessonScreenState extends State<LessonScreen> {
 
   void _close() => context.canPop() ? context.pop() : context.go('/');
 
+  String _whatLeavingDoes() {
+    final kept = widget.lesson.isProject
+        ? 'Kodemu tersimpan di HP ini dan bisa dilanjutkan nanti.'
+        : 'Kamu di langkah ${_index + 1} dari ${widget.lesson.steps.length}. '
+              'Langkahmu tidak tersimpan, jadi nanti mulai dari awal.';
+    final xp = widget.progress.isDone(widget.lesson.id)
+        ? 'XP yang sudah kamu dapat tetap ada.'
+        : 'XP-nya baru kamu dapat setelah selesai.';
+    return '$kept $xp';
+  }
+
   Future<void> _check(Exercise q) async {
     final answer = _answer!;
     final session = _session;
@@ -220,108 +232,116 @@ class _LessonScreenState extends State<LessonScreen> {
 
     final canReport = step is Exercise && widget.account.available;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(8, 8, canReport ? 8 : 20, 0),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Tutup',
-                        onPressed: _close,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: LinearProgressIndicator(
-                          value: (_index + 1) / widget.lesson.steps.length,
-                          minHeight: 4,
-                          borderRadius: BorderRadius.circular(2),
-                          color: p.tileSage,
-                          backgroundColor: p.tileEmpty,
-                        ),
-                      ),
-                      if (canReport)
-                        TextButton(
-                          onPressed: () => _reportProblem(step),
-                          child: const Text('Lapor'),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  // Builds every child (unlike ListView) so the end can be
-                  // scrolled into view; keyed so each step starts at the top.
-                  child: SingleChildScrollView(
-                    key: ValueKey(_index),
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ConfirmLeave(
+      title: widget.lesson.isProject
+          ? 'Keluar dari proyek ini?'
+          : 'Keluar dari pelajaran ini?',
+      message: _whatLeavingDoes,
+      stay: 'Lanjut belajar',
+      onLeave: _close,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(8, 8, canReport ? 8 : 20, 0),
+                    child: Row(
                       children: [
-                        if (_index == 0) ...[
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              widget.lesson.title,
-                              style: text.headlineSmall,
-                            ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          tooltip: 'Tutup',
+                          onPressed: () => Navigator.maybePop(context),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: LinearProgressIndicator(
+                            value: (_index + 1) / widget.lesson.steps.length,
+                            minHeight: 4,
+                            borderRadius: BorderRadius.circular(2),
+                            color: p.tileSage,
+                            backgroundColor: p.tileEmpty,
                           ),
-                          const SizedBox(height: 16),
-                        ],
-                        ...switch (step) {
-                          ExplainStep(
-                            :final markdown,
-                            :final code,
-                            :final program,
-                          ) =>
-                            [
-                              MarkdownText(markdown),
-                              if (code != null) ...[
-                                const SizedBox(height: 16),
-                                if (program
-                                    case CodeProgram(
-                                      :final html,
-                                      :final language,
-                                    )
-                                    when html.isNotEmpty) ...[
-                                  _NamedCode('HTML', html),
-                                  const SizedBox(height: 12),
-                                  _NamedCode(_languages[language]!, code),
-                                ] else
-                                  CodeBlock(code),
-                              ],
-                              if (_session case final session?) ...[
-                                const SizedBox(height: 16),
-                                if (program!.hasPage) ...[
-                                  Text('Hasilnya', style: text.bodySmall),
-                                  const SizedBox(height: 4),
-                                ],
-                                ProgramOutput(session, program, height: 200),
-                              ],
-                            ],
-                          Exercise() => _question(step, p, text),
-                        },
+                        ),
+                        if (canReport)
+                          TextButton(
+                            onPressed: () => _reportProblem(step),
+                            child: const Text('Lapor'),
+                          ),
                       ],
                     ),
                   ),
-                ),
-                if (step is CodeEditStep && typing)
-                  SymbolRow(controller: _code, language: step.language)
-                else
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                    child: FilledButton(
-                      onPressed: onPressed,
-                      child: Text(label),
+                  Expanded(
+                    // Builds every child (unlike ListView) so the end can be
+                    // scrolled into view; keyed so each step starts at the top.
+                    child: SingleChildScrollView(
+                      key: ValueKey(_index),
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_index == 0) ...[
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                widget.lesson.title,
+                                style: text.headlineSmall,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          ...switch (step) {
+                            ExplainStep(
+                              :final markdown,
+                              :final code,
+                              :final program,
+                            ) =>
+                              [
+                                MarkdownText(markdown),
+                                if (code != null) ...[
+                                  const SizedBox(height: 16),
+                                  if (program
+                                      case CodeProgram(
+                                        :final html,
+                                        :final language,
+                                      )
+                                      when html.isNotEmpty) ...[
+                                    _NamedCode('HTML', html),
+                                    const SizedBox(height: 12),
+                                    _NamedCode(_languages[language]!, code),
+                                  ] else
+                                    CodeBlock(code),
+                                ],
+                                if (_session case final session?) ...[
+                                  const SizedBox(height: 16),
+                                  if (program!.hasPage) ...[
+                                    Text('Hasilnya', style: text.bodySmall),
+                                    const SizedBox(height: 4),
+                                  ],
+                                  ProgramOutput(session, program, height: 200),
+                                ],
+                              ],
+                            Exercise() => _question(step, p, text),
+                          },
+                        ],
+                      ),
                     ),
                   ),
-              ],
+                  if (step is CodeEditStep && typing)
+                    SymbolRow(controller: _code, language: step.language)
+                  else
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      child: FilledButton(
+                        onPressed: onPressed,
+                        child: Text(label),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

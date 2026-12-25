@@ -181,7 +181,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Naik level butuh 20 XP, lalu 30, 40, dan seterusnya.** Level 9 mulai di 440 XP, kira-kira jumlah XP dari tiga kelas dasar, jadi tingkatan tertinggi bisa dicapai tanpa XP dobel. Level dihitung dari total XP, tidak disimpan.
 - **Stiker terbuka dari belajar saja:** pelajaran pertama, kotak kelas, streak, atau tingkatan. Tidak ada yang acak dan tidak ada yang dijual.
 - **Nama kelangkaan tetap Common sampai Mythic** sesuai permintaan pemilik, karena istilahnya sudah umum di game.
-- **Foto profil disimpan di HP itu saja,** sama seperti tema editor. Supaya ikut ke akun, tabel `profiles` butuh kolom baru, dan itu menunggu izin pemilik.
+- **Foto profil ikut ke akun** (keputusan pemilik, 2026-12-25), lewat kolom `photo` di `profiles`. Yang disimpan cuma nama stikernya. Kalau dua HP berbeda, pilihan yang belum terkirim di HP itu yang menang, sama seperti nama.
 - **JavaScript punya 11 pelajaran, bukan 10.** Membaca isian dan menambah elemen dipisah supaya tetap satu konsep per pelajaran. Totalnya 32 pelajaran, masih di kisaran "sekitar 30".
 - **Check bisa mengetik dan mengetuk dulu sebelum melihat hasilnya** (`act`), karena tombol dan daftar tugas tidak bisa dinilai kalau tidak dicoba. Ini jalan di halaman yang dilihat pengguna, jadi isinya ikut berubah setelah Cek jawaban.
 - **Check baru `computedStyleNot`** untuk soal yang warnanya bebas: yang dicek cuma bahwa nilainya sudah bukan bawaan.
@@ -189,3 +189,7 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Check baru `outputWith`** menjalankan ulang kode pengguna dengan isi variabel yang lain, misalnya suhu 20. Tanpa itu, `console.log("Panas");` saja sudah lolos di pelajaran `if`. Batasnya: variabelnya harus tetap ada dengan nama dari soal.
 - **Check baru `headHasNoContent`** membaca kode aslinya, karena browser diam-diam memindahkan isi `<head>` yang salah tempat ke `<body>`.
 - **Mini proyek JavaScript meminta tugas baru masuk di ujung bawah.** Tanpa urutan yang jelas, aplikasi tidak bisa memastikan yang hilang memang tugas yang diketuk.
+- **Keluar ditanya cuma kalau ada yang belum selesai.** Pelajaran selalu bertanya, karena langkahnya tidak disimpan. Aplikasi bertanya selama target hari ini belum tercapai; setelah itu keluar tanpa ditanya. Pesannya menyebut akibatnya apa adanya, tanpa membujuk. Tombol home dan daftar aplikasi terakhir tidak bisa ditanya; Android tidak mengizinkannya.
+- **Panel Lapor tidak bisa ditutup dengan menyeretnya ke bawah,** karena seretan itu melewati pertanyaan soal catatan yang belum terkirim.
+- **Kotak hasil cuma mengambil geseran jari kalau isinya bisa digulir.** Selain itu geserannya milik halaman pelajaran.
+- **Judul pelajaran di Beranda 16 px dan isinya 12 px,** lebih kecil dari skala biasa, atas permintaan pemilik supaya bar roadmap yang menonjol. Tombolnya setinggi 36 px tapi area ketuknya tetap 48.

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/sync.dart';
 import '../store/pending_email_change.dart';
 import '../supabase/backend.dart';
+import '../widgets/confirm_leave.dart';
 import '../widgets/email_code_form.dart';
 import '../widgets/settings_page.dart';
 
@@ -129,10 +130,12 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
     });
   }
 
+  void _leave() =>
+      context.canPop() ? context.pop() : context.go('/settings/account');
+
   Future<void> _finish() async {
     await clearPendingEmailChange();
-    if (!mounted) return;
-    context.canPop() ? context.pop() : context.go('/settings/account');
+    if (mounted) _leave();
   }
 
   void _otherAddress() {
@@ -148,86 +151,94 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen>
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final asking = _step == _Step.address;
-    return SettingsPage(
-      title: 'Ganti email',
-      children: [
-        Semantics(
-          liveRegion: true,
-          child: Text(switch (_step) {
-            _Step.address =>
-              'Emailmu sekarang $_from. Kami kirim kode ke email lama dan ke '
-                  'email baru. Progresmu tetap ikut.',
-            _Step.oldCode =>
-              'Langkah 1 dari 2. Buka email lamamu, $_from, lalu ketik kodenya '
-                  'di sini. Kalau belum kelihatan, cek folder spam.',
-            _Step.newCode =>
-              'Langkah 2 dari 2. Sekarang buka email barumu, $_to, dan ketik '
-                  'kode yang ada di sana. Kalau belum kelihatan, cek folder '
-                  'spam.',
-          }, style: text.bodyMedium),
-        ),
-        const SizedBox(height: 4),
-        if (asking)
-          TextField(
-            key: const ValueKey('email'),
-            controller: _email,
-            autofocus: true,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.done,
-            autocorrect: false,
-            onSubmitted: (_) => _send(),
-            decoration: InputDecoration(
-              labelText: 'Email baru',
-              errorText: error,
-            ),
-          )
-        else
-          TextField(
-            key: const ValueKey('code'),
-            controller: _code,
-            focusNode: _codeFocus,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.oneTimeCode],
-            onSubmitted: (_) => _confirm(),
-            decoration: InputDecoration(
-              labelText: _step == _Step.oldCode
-                  ? 'Kode dari email lama'
-                  : 'Kode dari email baru',
-              errorText: error,
-            ),
+    return ConfirmLeave(
+      active: !asking,
+      title: 'Keluar dari ganti email?',
+      message: () =>
+          'Emailmu belum berganti, masih $_from. Kamu bisa balik ke sini dan '
+          'melanjutkan selama kodenya masih berlaku.',
+      onLeave: _leave,
+      child: SettingsPage(
+        title: 'Ganti email',
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(switch (_step) {
+              _Step.address =>
+                'Emailmu sekarang $_from. Kami kirim kode ke email lama dan ke '
+                    'email baru. Progresmu tetap ikut.',
+              _Step.oldCode =>
+                'Langkah 1 dari 2. Buka email lamamu, $_from, lalu ketik kodenya '
+                    'di sini. Kalau belum kelihatan, cek folder spam.',
+              _Step.newCode =>
+                'Langkah 2 dari 2. Sekarang buka email barumu, $_to, dan ketik '
+                    'kode yang ada di sana. Kalau belum kelihatan, cek folder '
+                    'spam.',
+            }, style: text.bodyMedium),
           ),
-        const SizedBox(height: 4),
-        FilledButton(
-          onPressed: busy || (asking && wait > 0)
-              ? null
-              : (asking ? _send : _confirm),
-          child: Text(switch ((busy, _step)) {
-            (true, _Step.address) => 'Mengirim...',
-            (true, _) => 'Sebentar...',
-            (false, _Step.address) when wait > 0 =>
-              'Kirim kode ($wait detik lagi)',
-            (false, _Step.address) => 'Kirim kode',
-            (false, _Step.oldCode) => 'Lanjut',
-            (false, _Step.newCode) => 'Ganti email',
-          }),
-        ),
-        if (!asking) ...[
-          TextButton(
-            onPressed: busy || wait > 0 ? null : _send,
-            child: Text(
-              wait > 0
-                  ? 'Kirim ulang dua kode ($wait detik lagi)'
-                  : 'Kirim ulang dua kode',
-              textAlign: TextAlign.center,
+          const SizedBox(height: 4),
+          if (asking)
+            TextField(
+              key: const ValueKey('email'),
+              controller: _email,
+              autofocus: true,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.done,
+              autocorrect: false,
+              onSubmitted: (_) => _send(),
+              decoration: InputDecoration(
+                labelText: 'Email baru',
+                errorText: error,
+              ),
+            )
+          else
+            TextField(
+              key: const ValueKey('code'),
+              controller: _code,
+              focusNode: _codeFocus,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              onSubmitted: (_) => _confirm(),
+              decoration: InputDecoration(
+                labelText: _step == _Step.oldCode
+                    ? 'Kode dari email lama'
+                    : 'Kode dari email baru',
+                errorText: error,
+              ),
             ),
+          const SizedBox(height: 4),
+          FilledButton(
+            onPressed: busy || (asking && wait > 0)
+                ? null
+                : (asking ? _send : _confirm),
+            child: Text(switch ((busy, _step)) {
+              (true, _Step.address) => 'Mengirim...',
+              (true, _) => 'Sebentar...',
+              (false, _Step.address) when wait > 0 =>
+                'Kirim kode ($wait detik lagi)',
+              (false, _Step.address) => 'Kirim kode',
+              (false, _Step.oldCode) => 'Lanjut',
+              (false, _Step.newCode) => 'Ganti email',
+            }),
           ),
-          TextButton(
-            onPressed: busy ? null : _otherAddress,
-            child: const Text('Pakai alamat lain'),
-          ),
+          if (!asking) ...[
+            TextButton(
+              onPressed: busy || wait > 0 ? null : _send,
+              child: Text(
+                wait > 0
+                    ? 'Kirim ulang dua kode ($wait detik lagi)'
+                    : 'Kirim ulang dua kode',
+                textAlign: TextAlign.center,
+              ),
+            ),
+            TextButton(
+              onPressed: busy ? null : _otherAddress,
+              child: const Text('Pakai alamat lain'),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

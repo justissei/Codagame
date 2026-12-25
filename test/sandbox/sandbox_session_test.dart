@@ -57,6 +57,18 @@ void main() {
     expect(results.single!.allPassed, isTrue);
   });
 
+  testWidgets('the page tells whether it needs the swipes', (tester) async {
+    final made = FakeSandbox.install();
+    final s = SandboxSession(hidden: true);
+    addTearDown(s.dispose);
+    start(s);
+    await tester.pump();
+    made.single.send({'type': 'size', 'scrolls': 'x'});
+    expect(made.single.scrolls, isTrue);
+    made.single.send({'type': 'size', 'scrolls': false});
+    expect(made.single.scrolls, isFalse);
+  });
+
   testWidgets('a new run or dispose replaces the old one', (tester) async {
     FakeSandbox.install();
     final s = SandboxSession(hidden: true);

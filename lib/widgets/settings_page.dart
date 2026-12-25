@@ -33,9 +33,11 @@ class SettingsPage extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.arrow_back),
                       tooltip: 'Kembali',
-                      onPressed: () => context.canPop()
-                          ? context.pop()
-                          : context.go(fallback),
+                      onPressed: () async {
+                        // Unlike context.pop, this lets a page ask first.
+                        final handled = await Navigator.maybePop(context);
+                        if (!handled && context.mounted) context.go(fallback);
+                      },
                     ),
                     const SizedBox(width: 4),
                     Expanded(

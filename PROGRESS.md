@@ -214,7 +214,7 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Sudah:** tiap kelas dan pelajaran punya ikon sendiri, ditulis di file isinya. Di Kelas dan Jalur, pelajaran tampil sebagai kartu di bawah kotak kelasnya. Pelajaran berikutnya diberi garis tepi warna bata, dan ikon pelajaran yang selesai jadi hijau. Ubin dan stiker tidak lagi ada di dua halaman itu; stikernya tetap di Hadiah.
 
-**Belum:** dicek di HP. Tampilannya baru dilihat lewat gambar dari tes (terang, gelap, huruf besar).
+**Sudah dicek di HP** (mode gelap).
 
 **Cara coba:** buka Jalur, lalu ketuk pelajaran yang sudah selesai. Buka juga Kelas dan ketuk "HTML dasar".
 
@@ -222,7 +222,7 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Sudah:** kotak pertama di Beranda dibuka dengan bar kemajuan roadmap, lalu pelajaran berikutnya dan tombolnya. Ikon di sampingnya api kalau streaknya hidup, es kalau hari terakhirnya dijaga pelindung, dan api abu-abu kalau belum ada streak. Tulisan streak pindah ke situ dari "Minggu ini".
 
-**Belum:** dicek di HP. Ketiga ikonnya baru dilihat lewat gambar dari tes.
+**Belum:** ikon es dan api abu-abu baru dilihat lewat gambar dari tes. Api dan barnya sudah dicek di HP.
 
 **Cara coba:** buka Beranda, lalu selesaikan satu pelajaran. Barnya maju dan apinya menyala.
 
@@ -230,7 +230,7 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Sudah:** tab Hadiah punya kalender per bulan. Tanggal yang ada pelajarannya berwarna hijau, dan kalau diketuk muncul daftar pelajarannya. Hari lain polos. Tombol panahnya berhenti di bulan pertama yang ada isinya dan di bulan ini.
 
-**Belum:** dicek di HP. Tampilannya baru dilihat lewat gambar dari tes.
+**Sudah dicek di HP** (mode gelap).
 
 **Cara coba:** buka Hadiah, gulir ke kalender, lalu ketuk tanggal hijau.
 
@@ -243,7 +243,7 @@ Sudah dilihat di HP dalam mode gelap.
 - Tiga gambar bawaan (kucing, kopi, profil) untuk pelajaran gambar, karena kode pelajaran tidak bisa membuka internet.
 - Contoh jawaban tiap soal kode dijalankan di Chromium sungguhan dan lolos cek. 644 tes lolos.
 
-**Belum:** dicek di HP, dan belum dicoba pemula sungguhan. Lama 5 menit per pelajaran masih perkiraan.
+**Belum:** dicoba pemula sungguhan. Lama 5 menit per pelajaran masih perkiraan.
 
 **Cara coba:** buka Jalur dan mulai dari pelajaran 4. Pelajaran yang sudah selesai tetap tercatat, tapi 1 sampai 3 isinya baru, jadi layak diulang. Di mini proyek, ketik sedikit, tutup, lalu buka lagi: ketikannya masih ada.
 
@@ -254,7 +254,7 @@ Sudah dilihat di HP dalam mode gelap.
 - Halaman Stiker di Hadiah: 11 stiker, dikelompokkan dari Common sampai Mythic, lengkap dengan cara membukanya. Yang belum terbuka bergambar gembok.
 - Foto profil dipilih dari stiker yang sudah terbuka, lalu tampil di Beranda dan Akun.
 
-**Belum:** dicek di HP. Tampilannya baru dilihat lewat gambar dari tes. Foto profil belum ikut ke HP lain.
+**Sudah dicek di HP** (mode gelap): halaman Hadiah, Stiker, dan Akun. Foto profil sekarang ikut ke akun, lihat bagian di bawah.
 
 **Cara coba:** buka Hadiah, ketuk "Stiker", lalu ketuk satu stiker yang sudah terbuka. Balik ke Beranda: fotonya ada di samping judul.
 
@@ -270,11 +270,24 @@ Sudah dilihat di HP dalam mode gelap.
 - 670 tes lolos.
 
 **Belum:**
-- Dicek di HP, dan dicoba pemula sungguhan. Yang paling perlu dilihat di HP: mini proyek CSS, karena ketikannya paling banyak.
-- Di layar kecil, kotak hasil mungkin ikut menangkap geseran jari, jadi halaman susah digulir dari situ. Ini dugaan dari review, cek di HP.
+- Dicoba pemula sungguhan, terutama mini proyek CSS, karena ketikannya paling banyak. Di HP baru dilihat tampilannya, belum dikerjakan sampai selesai.
 - `lib/screens/placeholder_screen.dart` sudah tidak dipakai. Hapus kalau pemilik mengizinkan.
 
 **Cara coba:** buka Kelas, ketuk "CSS dasar" atau "JavaScript dasar". Kelas selain HTML butuh masuk akun.
+
+## Cek di HP, foto profil, dan konfirmasi keluar (selesai)
+
+**Sudah:**
+- Bagian 1 sampai 7 dilihat di HP pemilik, mode gelap.
+- Foto profil ikut ke akun, jadi tetap ada setelah ganti HP.
+- Geseran jari yang mulai dari kotak hasil sekarang menggulir pelajaran. Kotaknya baru ikut bergulir kalau isinya lebih panjang dari kotaknya.
+- Keluar sebelum selesai ditanya dulu, lengkap dengan akibatnya: pelajaran, mini proyek, aplikasi (selama target hari ini belum tercapai), ganti email, password, masuk akun, dan laporan yang belum dikirim.
+- Semua kotak konfirmasi muncul dengan animasi pop, dan langsung tampil kalau animasi dimatikan di HP.
+- Di Beranda, bar roadmap dibesarkan, sedangkan judul, isi, dan tombol pelajaran di bawahnya dikecilkan.
+
+**Belum:** foto profil dicoba di dua HP sungguhan. Yang sudah dites: aturan database dan sinkronnya lewat tes.
+
+**Cara coba:** buka satu pelajaran lalu ketuk tombol tutup. Lalu di Beranda, tekan tombol kembali HP.
 
 ## Daftar tugas berikutnya
 
@@ -287,7 +300,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 5. **(selesai) M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
 6. **(selesai) Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
 7. **(selesai) M7 bagian CSS dan JavaScript.**
-8. **Toko dan hadiah baru.** Aturannya dibahas dulu dengan pemilik, lihat "Butuh dari pemilik".
+8. **Toko dan hadiah baru.** Sedang dibahas dengan pemilik. Yang sudah dia pilih (2026-12-25): jual stiker, tema editor, dan nanti kelas berbayar; ada mata uang sendiri yang didapat dari menyelesaikan pelajaran, jadi XP dan level tidak berkurang; toko digabung ke tab Hadiah, tabnya ganti nama, dan "Hadiah" jadi satu kategori di dalamnya.
 9. **M8:** pengingat di Infinix, APK, landing page.
 
 **Ditunda, tetap dicatat:**
@@ -318,9 +331,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
 - Izin menghapus `lib/screens/placeholder_screen.dart`. Isinya layar "belum tersedia" untuk mini proyek, dan sekarang tidak dipakai lagi.
 - Coba pasang password lalu masuk dengannya di HP.
-- Aturan toko (sebelum bagian 8): boleh atau tidak menjual kelas, dan apakah belanja memotong XP. Aturan main nomor 3 mewajibkan HTML, CSS, dan JavaScript dasar gratis penuh.
-- Tempat fitur baru: level dan stiker sekarang ada di tab Hadiah, dan usulnya toko nanti di situ juga, tanpa tab keenam. Bilang kalau maunya lain.
-- Ikut tidaknya foto profil ke akun. Itu butuh satu kolom baru di tabel `profiles`.
+- Sisa aturan toko: nama tab, nama mata uang, hadiah tetap atau acak, dan kapan kelas berbayar dikerjakan. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
 - Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

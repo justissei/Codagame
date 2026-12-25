@@ -71,8 +71,7 @@ void main() {
     await signIn(tester);
     expect(find.text('Penjelasan singkat.'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Tutup'));
-    await tester.pumpAndSettle();
+    await leaveLesson(tester);
     expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
   });
 

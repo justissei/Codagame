@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/sync.dart';
 import '../supabase/backend.dart';
 import '../theme/palette.dart';
+import 'confirm_leave.dart';
 
 /// Lets the learner report what is wrong with one exercise. [answer] is what
 /// they last tried, as readable text.
@@ -18,6 +19,8 @@ Future<void> showReportSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    // Dragging it away would skip the question about an unsent note.
+    enableDrag: false,
     useSafeArea: true,
     backgroundColor: Theme.of(context).extension<Palette>()!.surface,
     elevation: 0,
@@ -54,6 +57,12 @@ class _ReportSheetState extends State<_ReportSheet> {
   String? _error;
   bool _busy = false;
   bool _sent = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _message.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -93,53 +102,60 @@ class _ReportSheetState extends State<_ReportSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 8, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    liveRegion: _sent,
-                    child: Text(
-                      _sent
-                          ? 'Makasih, laporanmu sudah terkirim.'
-                          : 'Ada yang salah di soal ini?',
-                      style: Theme.of(context).textTheme.titleMedium,
+  Widget build(BuildContext context) => ConfirmLeave(
+    active: !_sent && !_busy && _message.text.trim().isNotEmpty,
+    title: 'Buang laporan ini?',
+    message: () => 'Laporanmu belum terkirim, dan catatannya akan hilang.',
+    leave: 'Buang',
+    onLeave: () => Navigator.pop(context),
+    child: Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 8, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      liveRegion: _sent,
+                      child: Text(
+                        _sent
+                            ? 'Makasih, laporanmu sudah terkirim.'
+                            : 'Ada yang salah di soal ini?',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  tooltip: 'Tutup',
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _sent
-                    ? [
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('Balik ke soal'),
-                        ),
-                      ]
-                    : _form(),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Tutup',
+                    onPressed: () => Navigator.maybePop(context),
+                  ),
+                ],
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _sent
+                      ? [
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Balik ke soal'),
+                          ),
+                        ]
+                      : _form(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),

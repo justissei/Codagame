@@ -40,6 +40,7 @@ typedef _Data = ({
   Map<String, _Saved> rewards,
   String? editorTheme,
   String? photo,
+  bool photoSent,
   String name,
   bool nameSent,
   int? reminder,
@@ -59,6 +60,7 @@ class ProgressStore extends ChangeNotifier {
       _rewards = data?.rewards ?? {},
       _editorTheme = data?.editorTheme,
       _photo = data?.photo,
+      _photoSent = data?.photoSent ?? true,
       _name = data?.name ?? '',
       _nameSent = data?.nameSent ?? true,
       _reminder = data?.reminder,
@@ -122,6 +124,7 @@ class ProgressStore extends ChangeNotifier {
           rewards: {},
           editorTheme: null,
           photo: null,
+          photoSent: true,
           name: '',
           nameSent: true,
           reminder: null,
@@ -149,6 +152,11 @@ class ProgressStore extends ChangeNotifier {
           photo: switch (json['photo']) {
             final String? photo => photo,
             _ => throw const FormatException('bad photo'),
+          },
+          // Missing in files from when a photo stayed on the device.
+          photoSent: switch (json['photoSent']) {
+            final bool sent => sent,
+            _ => json['photo'] == null,
           },
           // Missing in files from before there were names and reminders.
           name: switch (json['name'] ?? '') {
@@ -227,6 +235,7 @@ class ProgressStore extends ChangeNotifier {
   final Map<String, _Saved> _rewards;
   String? _editorTheme;
   String? _photo;
+  bool _photoSent;
   String _name;
   bool _nameSent;
   int? _reminder;
@@ -457,12 +466,28 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
-  /// The name of the sticker used as profile photo; null for none. Kept on this
-  /// device only.
+  /// The name of the sticker used as profile photo; null for none.
   String? get photo => _photo;
+
+  /// Whether the account has [photo] too.
+  bool get photoSent => _photoSent;
 
   Future<void> setPhoto(String? sticker) async {
     if (sticker == _photo) return;
+    _photo = sticker;
+    _photoSent = false;
+    await _changed();
+  }
+
+  Future<void> markPhotoSent(String? sticker) async {
+    if (_photoSent || _photo != sticker) return;
+    _photoSent = true;
+    await _changed();
+  }
+
+  /// Takes over the account's photo, unless it was changed here since.
+  Future<void> mergePhoto(String? sticker) async {
+    if (!_photoSent || sticker == _photo) return;
     _photo = sticker;
     await _changed();
   }
@@ -517,6 +542,7 @@ class ProgressStore extends ChangeNotifier {
     _rewards.clear();
     _editorTheme = null;
     _photo = null;
+    _photoSent = true;
     _name = '';
     _nameSent = true;
     _reminder = null;
@@ -568,6 +594,7 @@ class ProgressStore extends ChangeNotifier {
       },
       'editorTheme': _editorTheme,
       'photo': _photo,
+      'photoSent': _photoSent,
       'name': _name,
       'nameSent': _nameSent,
       'reminder': _reminder,

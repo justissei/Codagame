@@ -33,7 +33,8 @@ class Chromium {
   late final Process _process;
   late final WebSocket _socket;
   final _connected = Completer<WebSocket>();
-  final _runs = <int, (Completer<SandboxReport>, List<ConsoleLine>)>{};
+  final _runs =
+      <int, (Completer<SandboxReport>, List<ConsoleLine>, List<bool>)>{};
   int _run = 0;
 
   /// Requests to /hit; code in the sandbox must never cause one.
@@ -49,14 +50,15 @@ class Chromium {
     final run = ++_run;
     final done = Completer<SandboxReport>();
     final console = <ConsoleLine>[];
-    _runs[run] = (done, console);
+    final sizes = <bool>[];
+    _runs[run] = (done, console, sizes);
     _socket.add(
       jsonEncode({'run': run, 'doc': sandboxDocument(_harness, job, run)}),
     );
     try {
       final report = await done.future.timeout(const Duration(seconds: 15));
       await Future<void>.delayed(linger);
-      return ChromiumResult(report, console);
+      return ChromiumResult(report, console, sizes);
     } finally {
       // Frames share a process, so a stuck one would hang the next test too.
       _socket.add(jsonEncode({'run': run}));
@@ -99,12 +101,14 @@ class Chromium {
     final m = jsonDecode(data! as String) as Map<String, Object?>;
     final run = m['run']! as int;
     final raw = m['data'];
-    final (done, console) = _runs[run]!;
+    final (done, console, sizes) = _runs[run]!;
     switch (raw is String ? decodeMessage(raw, run) : null) {
       case final SandboxReport report when !done.isCompleted:
         done.complete(report);
       case final ConsoleLine line:
         console.add(line);
+      case PageSize(:final scrolls):
+        sizes.add(scrolls);
       default:
     }
   }
@@ -150,9 +154,10 @@ onmessage = (e) => {
 }
 
 class ChromiumResult {
-  const ChromiumResult(this.report, this.console);
+  const ChromiumResult(this.report, this.console, this.sizes);
   final SandboxReport report;
   final List<ConsoleLine> console;
+  final List<bool> sizes;
 
   List<String> get texts => [for (final l in console) l.text];
 }

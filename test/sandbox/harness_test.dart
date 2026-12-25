@@ -604,6 +604,25 @@ document.querySelector('button').addEventListener('click', function () {
     }
   });
 
+  test('a page tells when it gets larger than its box', () async {
+    for (final (code, sizes) in [
+      ('<p>a</p>', [false]),
+      ('<p style="height: 900px">a</p>', [true]),
+      ('<p style="width: 3000px">a</p>', [true]),
+      (
+        '<p id="p">a</p><script>'
+            'setTimeout(() => (p.style.height = "900px"), 200)</script>',
+        [false, true],
+      ),
+    ]) {
+      final r = await chromium.run(
+        SandboxJob(CodeProgram(language: 'html', code: code)),
+        linger: const Duration(milliseconds: 600),
+      );
+      expect(r.sizes, sizes, reason: code);
+    }
+  });
+
   test('a link the learner handles does not scroll', () async {
     final r = await chromium.run(
       const SandboxJob(

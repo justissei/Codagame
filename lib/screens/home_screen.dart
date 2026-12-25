@@ -8,6 +8,7 @@ import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
+import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/ends.dart';
 import '../widgets/panel.dart';
@@ -58,7 +59,10 @@ class HomeScreen extends StatelessWidget {
     final freezes = progress.streak.freezes;
     final week = progress.week;
     final boost = nextBoost(progress);
-    final goal = Text(goalStatus(progress), style: text.bodySmall);
+    // Smaller than elsewhere, so that the roadmap bar above leads.
+    final title = text.titleMedium!.copyWith(fontSize: 16);
+    final small = text.bodySmall!.copyWith(fontSize: 12);
+    final goal = Text(goalStatus(progress), style: small);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
@@ -100,14 +104,14 @@ class HomeScreen extends StatelessWidget {
                           header: true,
                           child: Text(
                             'Semua pelajaran yang ada sudah selesai',
-                            style: text.titleMedium,
+                            style: title,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Pelajaran baru segera hadir. Mengulang pelajaran juga '
                           'dihitung untuk target harianmu.',
-                          style: text.bodySmall,
+                          style: small,
                         ),
                         const SizedBox(height: 4),
                         goal,
@@ -118,19 +122,20 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         Semantics(
                           header: true,
-                          child: Text(next.title, style: text.titleMedium),
+                          child: Text(next.title, style: title),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '${current.title} · Pelajaran '
                           '${current.lessons.indexOf(next) + 1} · '
                           '${next.minutes} menit',
-                          style: text.bodySmall,
+                          style: small,
                         ),
                         const SizedBox(height: 4),
                         goal,
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
                         FilledButton(
+                          style: smallButton,
                           onPressed: () => context.push('/lesson/${next.id}'),
                           child: Text(
                             needsLogin(course, next.id, account)
@@ -266,31 +271,31 @@ class _RoadmapProgress extends StatelessWidget {
     return MergeSemantics(
       child: Row(
         children: [
-          Icon(icon, size: 32, color: color),
+          Icon(icon, size: 44, color: color),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Ends(
-                  Text(roadmap.title, style: text.bodySmall),
+                  Text(roadmap.title, style: text.titleMedium),
                   Text(
                     '$done dari ${lessons.length} pelajaran',
                     style: text.bodySmall,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
                 // The line above says the same in words.
                 ExcludeSemantics(
                   child: LinearProgressIndicator(
                     value: done / lessons.length,
-                    minHeight: 8,
+                    minHeight: 16,
                     borderRadius: BorderRadius.circular(2),
                     color: p.tileSage,
                     backgroundColor: p.tileEmpty,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
                 Text(streak, style: text.bodySmall),
               ],
             ),
