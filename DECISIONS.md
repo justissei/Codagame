@@ -169,3 +169,4 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Kartu pelajaran berada di bawah kotak kelasnya, bukan di dalamnya,** supaya tidak ada kotak di dalam kotak.
 - **Bar roadmap menghitung pelajaran yang sudah ada isinya.** Selama CSS dan JavaScript masih kosong, barnya bisa penuh setelah HTML selesai, lalu turun lagi waktu pelajaran baru ditambahkan.
 - **Ikon es tampil sampai target hari ini tercapai,** lalu kembali jadi api. Streak yang putus dan yang belum pernah dimulai sama-sama tertulis "Belum ada streak".
+- **Kalender menandai hari yang ada pelajaran selesai, walau targetnya belum tercapai.** Hari yang ditutup pelindung tidak ditandai di sana; itu sudah terlihat di "Minggu ini" di Beranda.

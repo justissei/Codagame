@@ -222,6 +222,8 @@ void main() {
     final progress = await testStore({_ids.first});
     await open(tester, progress);
     expect(find.text('1 dari 3 selesai'), findsOneWidget);
+    await tester.ensureVisible(find.text('HTML dasar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('HTML dasar'));
     await tester.pumpAndSettle();
     expect(find.text('Kotak ini masih terkunci'), findsOneWidget);
@@ -242,6 +244,8 @@ void main() {
   testWidgets('a chapter without lessons cannot be tapped', (tester) async {
     await open(tester, await testStore());
     expect(find.text('Segera hadir'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bab B'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bab B'));
     await tester.pumpAndSettle();
     expect(find.byType(RewardScreen), findsNothing);
@@ -256,7 +260,7 @@ void main() {
       textScale: 1.5,
     );
     expect(tester.takeException(), isNull);
-    await tester.drag(find.byType(ListView).last, const Offset(0, -900));
+    await tester.drag(find.byType(RewardsScreen), const Offset(0, -900));
     await tester.pumpAndSettle();
     expect(find.text('Bab B'), findsOneWidget);
     expect(tester.takeException(), isNull);

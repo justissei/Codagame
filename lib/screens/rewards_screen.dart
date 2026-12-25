@@ -10,6 +10,7 @@ import '../logic/streak.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
 import '../widgets/reward_box.dart';
+import '../widgets/study_calendar.dart';
 import 'home_logic.dart';
 
 /// Hadiah: the streak stickers with their double XP, and every chapter's
@@ -104,46 +105,52 @@ class _RewardsScreenState extends State<RewardsScreen> {
       }
     }
 
-    return ListView(
+    // Not a ListView: that forgets the calendar's month once it is far off.
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-      children: [
-        Semantics(
-          header: true,
-          child: Text('Hadiah', style: text.headlineSmall),
-        ),
-        const SizedBox(height: 24),
-        _Group(
-          title: 'Streak',
-          note: days > 0
-              ? '$days hari berturut-turut'
-              : 'Belum ada streak. Penuhi target harianmu untuk memulai.',
-          rows: [
-            for (final s in StreakSticker.values)
-              _Row(
-                title: s.stickerName,
-                note: best >= s.days
-                    ? _boostNote(s)
-                    : '${s.days - days} hari lagi, ${s.boostName}',
-                sticker: best >= s.days ? StreakStickerPainter(s, p) : null,
-                action: s.lastDay(progress) == null
-                    ? null
-                    : FilledButton(
-                        onPressed: _running ? null : () => _start(s),
-                        child: const Text('Mulai XP dobel'),
-                      ),
-              ),
-          ],
-          footer: 'Pelindung streak: $freezes dari $maxFreezes',
-        ),
-        const SizedBox(height: 12),
-        _Group(
-          title: 'Kotak kelas',
-          note:
-              'Tiap kotak berisi satu tema editor, satu stiker, dan satu '
-              'pelindung streak.',
-          rows: [for (final c in course.chapters) _box(context, c, p)],
-        ),
-      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text('Hadiah', style: text.headlineSmall),
+          ),
+          const SizedBox(height: 24),
+          _Group(
+            title: 'Streak',
+            note: days > 0
+                ? '$days hari berturut-turut'
+                : 'Belum ada streak. Penuhi target harianmu untuk memulai.',
+            rows: [
+              for (final s in StreakSticker.values)
+                _Row(
+                  title: s.stickerName,
+                  note: best >= s.days
+                      ? _boostNote(s)
+                      : '${s.days - days} hari lagi, ${s.boostName}',
+                  sticker: best >= s.days ? StreakStickerPainter(s, p) : null,
+                  action: s.lastDay(progress) == null
+                      ? null
+                      : FilledButton(
+                          onPressed: _running ? null : () => _start(s),
+                          child: const Text('Mulai XP dobel'),
+                        ),
+                ),
+            ],
+            footer: 'Pelindung streak: $freezes dari $maxFreezes',
+          ),
+          const SizedBox(height: 12),
+          StudyCalendar(course: course, progress: progress),
+          const SizedBox(height: 12),
+          _Group(
+            title: 'Kotak kelas',
+            note:
+                'Tiap kotak berisi satu tema editor, satu stiker, dan satu '
+                'pelindung streak.',
+            rows: [for (final c in course.chapters) _box(context, c, p)],
+          ),
+        ],
+      ),
     );
   }
 

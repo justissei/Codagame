@@ -7,6 +7,16 @@ typedef Streak = ({int days, int freezes});
 /// A day on which the goal was met, or one a freeze covered.
 enum DayMark { reached, saved }
 
+const weekdays = [
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+  'Sabtu',
+  'Minggu',
+];
+
 const maxFreezes = 2;
 const activeDaysPerFreeze = 7;
 

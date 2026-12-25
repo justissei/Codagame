@@ -263,7 +263,8 @@ class ProgressStore extends ChangeNotifier {
 
   bool get goalMet => doneToday >= _goal;
 
-  Iterable<Activity> get _days => [
+  /// Every lesson finished on every day, repeats on other days included.
+  Iterable<Activity> get activity => [
     for (final MapEntry(key: (day, id), :value) in _activity.entries)
       (day: day, lessonId: id, goal: value.goal),
   ];
@@ -272,21 +273,21 @@ class ProgressStore extends ChangeNotifier {
     for (final id in openedBoxes) dayOf(_rewards[id]!.at),
   ];
 
-  Streak get streak => streakOf(_days, _today, _boxDays);
+  Streak get streak => streakOf(activity, _today, _boxDays);
 
-  DayMark? get streakMark => streakMarkOf(_days, _today, _boxDays);
+  DayMark? get streakMark => streakMarkOf(activity, _today, _boxDays);
 
   /// This week's days, Monday first.
-  List<DayMark?> get week => weekOf(_days, _today, _boxDays);
+  List<DayMark?> get week => weekOf(activity, _today, _boxDays);
 
   /// The longest streak ever, which never goes down on this device.
   int get bestStreak =>
-      max(_best, streakRecordDays(_days, _today, _boxDays).length);
+      max(_best, streakRecordDays(activity, _today, _boxDays).length);
 
   /// The day the longest streak first became [days]; null when the days known
   /// here don't add up to it.
   DateTime? streakReachedOn(int days) =>
-      streakRecordDays(_days, _today, _boxDays).elementAtOrNull(days - 1);
+      streakRecordDays(activity, _today, _boxDays).elementAtOrNull(days - 1);
 
   /// Rebuilds what depends on the date; the app may stay open past midnight.
   void refreshDay() => notifyListeners();

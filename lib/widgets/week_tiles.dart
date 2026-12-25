@@ -4,8 +4,6 @@ import '../logic/streak.dart';
 import '../theme/palette.dart';
 import 'tile_floor.dart';
 
-const _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-
 /// A tile per day of this week. A missed day looks like one still to come.
 class WeekTiles extends StatelessWidget {
   const WeekTiles({super.key, required this.week, required this.today});
@@ -25,8 +23,8 @@ class WeekTiles extends StatelessWidget {
       label: [
         for (var i = 0; i < today; i++)
           if (week[i] case final mark?)
-            '${_days[i]} ${mark == DayMark.saved ? 'ditutup pelindung streak' : 'terisi'}',
-        'hari ini ${_days[today]}',
+            '${weekdays[i]} ${mark == DayMark.saved ? 'ditutup pelindung streak' : 'terisi'}',
+        'hari ini ${weekdays[today]}',
         week[today] == DayMark.reached ? 'sudah terisi' : 'belum terisi',
       ].join(', '),
       excludeSemantics: true,
@@ -40,7 +38,7 @@ class WeekTiles extends StatelessWidget {
                   // Seven names share the width, and "Kam" already fills its
                   // tile on a 320 wide screen.
                   Text(
-                    _days[i].substring(0, 3),
+                    weekdays[i].substring(0, 3),
                     maxLines: 1,
                     softWrap: false,
                     textScaler: TextScaler.noScaling,
