@@ -7,8 +7,13 @@ import 'palette.dart';
 ThemeData editorTheme(ThemeData base, Reward? reward) {
   if (reward == null) return base;
   return base.copyWith(
-    // The cursor and the selection follow the primary colour.
-    colorScheme: base.colorScheme.copyWith(primary: reward.accent),
+    // Named one by one: MaterialApp has already set the first two from the
+    // app's primary colour, so changing that here only reaches the handles.
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: reward.accent,
+      selectionColor: reward.accent.withValues(alpha: 0.4),
+      selectionHandleColor: reward.accent,
+    ),
     extensions: [
       base.extension<Palette>()!.copyWith(
         surface: reward.surface,
