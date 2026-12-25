@@ -189,6 +189,8 @@ class _SystemBars extends StatelessWidget {
         statusBarBrightness: dark ? Brightness.dark : Brightness.light,
         systemNavigationBarColor: bar,
         systemNavigationBarIconBrightness: icons,
+        // Android's own layer there follows the phone's theme, not the app's.
+        systemNavigationBarContrastEnforced: false,
       ),
       child: child,
     );

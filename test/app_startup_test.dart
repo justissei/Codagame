@@ -150,4 +150,18 @@ void main() {
     await tester.pumpAndSettle();
     expect((shown(), icons()), (Brightness.dark, Brightness.light));
   });
+
+  testWidgets("the phone's theme does not tint its buttons under the app", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      KodelimaApp(
+        theme: AppTheme(ThemeMode.light),
+        load: () => Completer<Loaded>().future,
+      ),
+    );
+    final style = SystemChrome.latestStyle!;
+    expect(style.systemNavigationBarIconBrightness, Brightness.dark);
+    expect(style.systemNavigationBarContrastEnforced, isFalse);
+  });
 }
