@@ -6,49 +6,6 @@ import '../theme/palette.dart';
 
 enum TileState { empty, next, finished }
 
-TileState tileStateAt(int index, {required int done, required int total}) {
-  final d = done.clamp(0, total);
-  if (index < d) return TileState.finished;
-  return index == d ? TileState.next : TileState.empty;
-}
-
-/// One chapter's progress as a floor of tiles, five per row.
-class TileFloor extends StatelessWidget {
-  const TileFloor({
-    super.key,
-    required this.label,
-    required this.done,
-    required this.total,
-  });
-
-  final String label;
-  final int done;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
-    return Semantics(
-      label: '$label, ${done.clamp(0, total)} dari $total pelajaran selesai',
-      excludeSemantics: true,
-      child: GridView.count(
-        crossAxisCount: 5,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
-        shrinkWrap: true,
-        padding: EdgeInsets.zero,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          for (var i = 0; i < total; i++)
-            CustomPaint(
-              painter: TilePainter(tileStateAt(i, done: done, total: total), p),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Paints one tile: plain when empty, terracotta outline when next,
 /// the sage and ochre tegel motif when finished.
 class TilePainter extends CustomPainter {

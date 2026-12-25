@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:kodelima/main.dart';
 import 'package:kodelima/store/app_theme_store.dart';
 import 'package:kodelima/supabase/backend.dart';
+import 'package:kodelima/widgets/skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +31,12 @@ void main() {
     expect(find.bySemanticsLabel('Memuat pelajaran'), findsOneWidget);
     final loading = find.byType(Scaffold);
     expect(Localizations.localeOf(tester.element(loading)), const Locale('id'));
+
+    // The name is typed first; a skeleton follows when loading takes longer.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(HomeSkeleton), findsNothing);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(HomeSkeleton), findsOneWidget);
 
     done.complete(await _loaded());
     await tester.pumpAndSettle();

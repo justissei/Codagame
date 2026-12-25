@@ -198,3 +198,13 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Roadmap dibagi jadi bagian** (`sections` di `content/path.json`), dan nomornya dibuat aplikasi.
 - **"Kelas baru" diisi tangan** lewat `new` di `content/path.json`. Kelas hilang dari situ setelah dipelajari.
 - **Kelas "Segera hadir" di roadmap ditulis sekali** di `soon` paling luar `content/path.json`, lalu disebut judulnya di tiap bagian. Bagian yang belum punya kelas sama sekali boleh ada dan tampil "Segera hadir", seperti "Dasar back end".
+
+## Kartu dan gerak (2026-12-25)
+
+- **Semua gerakan memakai bawaan Flutter, tanpa library baru.** Paket `animations` tidak dipilih karena tarikan ke bawah tetap harus ditulis sendiri.
+- **Kelas "Segera hadir" sekarang bisa dibuka,** isinya deskripsi saja, supaya orang tahu apa yang akan dipelajari.
+- **Di layar tetap tertulis "Pelajaran", bukan "Modul",** karena Beranda, target harian, dan streak sudah memakai kata itu.
+- **Panel Lapor tetap naik dari bawah, tidak membesar dari tombolnya,** karena panelnya menempel di sana dan harus bergeser waktu keyboard terbuka.
+- **Skeleton cuma dipakai saat membuka aplikasi dan menunggu hasil kode.** Halaman lain datanya sudah ada di HP, jadi skeleton di sana cuma memperlambat.
+- **Badge cuma muncul kalau ada yang bisa dilakukan atau dilihat:** kotak siap dibuka, XP dobel siap, atau kelas baru.
+- **Ubin tidak lagi dipakai untuk kemajuan kelas.** Gantinya bar, garis di Jalur, dan angka. Ubin tetap ada di "Minggu ini" dan stiker.

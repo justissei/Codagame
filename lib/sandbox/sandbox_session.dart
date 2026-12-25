@@ -28,12 +28,16 @@ class SandboxSession extends ChangeNotifier {
   Completer<SandboxReport?>? _pending;
   Timer? _timer;
   bool _started = false;
+  bool _loading = true;
   int _run = 0;
 
   // Shared, so a message from a replaced sandbox never matches a later run.
   static int _lastRun = 0;
 
   List<ConsoleLine> get console => List.unmodifiable(_console);
+
+  /// Nothing has been shown yet, not even a failure.
+  bool get loading => _loading;
 
   Widget get view =>
       KeyedSubtree(key: ObjectKey(_platform), child: _platform.view);
@@ -62,6 +66,7 @@ class SandboxSession extends ChangeNotifier {
     switch (decodeMessage(raw, _run)) {
       case SandboxReady():
         _console.clear();
+        _loading = false;
         // Only the first time: a page that keeps reloading must not win time.
         if (_pending != null && !_started) {
           _started = true;
@@ -87,6 +92,7 @@ class SandboxSession extends ChangeNotifier {
   void _replace(SandboxReport report) {
     _platform.dispose();
     _open();
+    _loading = false;
     _finish(report);
     notifyListeners();
   }

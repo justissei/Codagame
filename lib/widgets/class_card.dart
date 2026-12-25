@@ -4,74 +4,130 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/motion.dart';
 import '../theme/palette.dart';
+import 'catch_badge.dart';
+import 'progress_bar.dart';
+import 'tap_row.dart';
+
+/// A class's icon on a field of its own. With a [tag] it grows from the card
+/// into the top of the class page.
+class ClassArt extends StatelessWidget {
+  const ClassArt(this.icon, {super.key, this.tag, this.muted = false});
+
+  final IconData icon;
+  final String? tag;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    final art = DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.tileEmpty,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Center(
+        child: FractionallySizedBox(
+          heightFactor: 0.6,
+          child: FittedBox(
+            child: Icon(icon, color: muted ? p.inkMuted : p.ink),
+          ),
+        ),
+      ),
+    );
+    return tag == null ? art : Hero(tag: tag!, child: art);
+  }
+}
 
 /// A class or roadmap to open: its icon, its name and how far along it is.
-class ClassCard extends StatefulWidget {
+class ClassCard extends StatelessWidget {
   const ClassCard({
     super.key,
     required this.icon,
     required this.title,
     required this.status,
-    this.onTap,
+    required this.onTap,
+    this.tag,
+    this.soon = false,
+    this.wide = false,
+    this.isNew = false,
+    this.progress = 0,
   });
 
   final IconData icon;
   final String title;
   final String status;
+  final VoidCallback onTap;
 
-  /// Null for something that is only announced.
-  final VoidCallback? onTap;
+  /// See [ClassArt.tag].
+  final String? tag;
 
-  @override
-  State<ClassCard> createState() => _ClassCardState();
-}
+  /// Only announced.
+  final bool soon;
 
-class _ClassCardState extends State<ClassCard> {
-  bool _focused = false;
+  /// The icon beside the name instead of above it, for a full-width card.
+  final bool wide;
+
+  /// Marks a class that was just added.
+  final bool isNew;
+
+  /// From 0 to 1; a wide card shows it once the class is started.
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    final color = widget.onTap == null ? p.inkMuted : p.ink;
-    return Semantics(
-      container: true,
-      label: '${widget.title}, ${widget.status}',
-      button: widget.onTap != null,
-      onTap: widget.onTap,
-      excludeSemantics: true,
-      child: Material(
-        color: p.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: _focused
-              ? BorderSide(color: p.action, width: 2)
-              : BorderSide.none,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: widget.onTap,
-          onFocusChange: (focused) => setState(() => _focused = focused),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(widget.icon, size: 32, color: color),
-                const SizedBox(height: 12),
-                Text(
-                  widget.title,
-                  style: text.bodyMedium!.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(widget.status, style: text.bodySmall),
-              ],
-            ),
+    final art = SizedBox.square(
+      dimension: 56,
+      child: ClassArt(icon, tag: tag, muted: soon),
+    );
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: text.bodyMedium!.copyWith(
+            color: soon ? p.inkMuted : p.ink,
+            fontWeight: FontWeight.w600,
           ),
         ),
+        const SizedBox(height: 4),
+        Text(status, style: text.bodySmall),
+        if (wide && progress > 0) ...[
+          const SizedBox(height: 8),
+          ProgressBar(progress),
+        ],
+      ],
+    );
+    return TapCard(
+      label: '$title, $status${isNew ? ', baru' : ''}',
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: wide
+            ? Row(
+                spacing: 16,
+                children: [
+                  art,
+                  Expanded(child: words),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      art,
+                      if (isNew)
+                        const Flexible(child: CatchBadge(label: 'Baru')),
+                    ],
+                  ),
+                  words,
+                ],
+              ),
       ),
     );
   }

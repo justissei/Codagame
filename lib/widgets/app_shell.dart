@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../store/progress_store.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
+import 'catch_badge.dart';
 import 'confirm_leave.dart';
 
 const _tabs = [
@@ -24,11 +25,15 @@ class AppShell extends StatelessWidget {
     super.key,
     required this.location,
     required this.progress,
+    this.rewardWaits,
     required this.child,
   });
 
   final String location;
   final ProgressStore progress;
+
+  /// Whether Hadiah gets a badge.
+  final bool Function()? rewardWaits;
   final Widget child;
 
   String _whatLeavingDoes() {
@@ -88,7 +93,9 @@ class AppShell extends StatelessWidget {
                     destinations: [
                       for (final t in _tabs)
                         NavigationDestination(
-                          icon: Icon(t.icon),
+                          icon: t.path == '/rewards'
+                              ? _RewardIcon(progress, rewardWaits, t.icon)
+                              : Icon(t.icon),
                           label: t.label,
                         ),
                     ],
@@ -125,5 +132,28 @@ class _Pill extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+class _RewardIcon extends StatelessWidget {
+  const _RewardIcon(this.progress, this.waits, this.icon);
+
+  final ProgressStore progress;
+  final bool Function()? waits;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: progress,
+    builder: (context, _) {
+      final badge = waits?.call() ?? false;
+      return Badge(
+        isLabelVisible: badge,
+        backgroundColor: Colors.transparent,
+        padding: EdgeInsets.zero,
+        label: const CatchBadge(),
+        child: Icon(icon, semanticLabel: badge ? 'Ada yang siap dibuka' : null),
+      );
+    },
   );
 }

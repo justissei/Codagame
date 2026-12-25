@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
 import '../widgets/class_card.dart';
-import '../widgets/class_list.dart';
 import '../widgets/ends.dart';
+import '../widgets/road_stop.dart';
 import '../widgets/roadmap_picker.dart';
 import 'home_logic.dart';
 
@@ -57,7 +58,6 @@ class _PathScreenState extends State<PathScreen> {
     final text = Theme.of(context).textTheme;
     final chosen = chosenRoadmap(widget.course, widget.progress);
     final picking = chosen == null || _changing;
-    // Not a ListView: that drops the opened boxes once they are far off.
     return SingleChildScrollView(
       // Choosing and following each start at the top.
       key: ValueKey(picking),
@@ -90,10 +90,14 @@ class _PathScreenState extends State<PathScreen> {
           ),
           if (picking) ...[
             const SizedBox(height: 16),
-            RoadmapPicker(
-              roadmaps: widget.course.roadmaps,
-              selected: chosen,
-              onPick: _pick,
+            // Out of the button "Ganti roadmap", right above it.
+            GrowIn(
+              from: Alignment.topRight,
+              child: RoadmapPicker(
+                roadmaps: widget.course.roadmaps,
+                selected: chosen,
+                onPick: _pick,
+              ),
             ),
           ] else
             for (final (i, section) in chosen.sections.indexed) ...[
@@ -105,36 +109,61 @@ class _PathScreenState extends State<PathScreen> {
                   style: text.titleMedium,
                 ),
               ),
-              if (section.chapters.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                ClassList(
-                  key: ValueKey(section.title),
-                  course: widget.course,
-                  chapters: section.chapters,
-                  progress: widget.progress,
-                  account: widget.account,
-                ),
-              ],
-              if (section.soon.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                CardGrid(
-                  cards: [
-                    for (final c in section.soon)
-                      ClassCard(
-                        icon: c.icon,
-                        title: c.title,
-                        status: 'Segera hadir',
-                      ),
-                  ],
-                ),
-              ],
+              const SizedBox(height: 12),
+              ..._road(context, section),
               if (section.chapters.isEmpty && section.soon.isEmpty) ...[
-                const SizedBox(height: 4),
                 Text('Segera hadir', style: text.bodySmall),
               ],
             ],
         ],
       ),
     );
+  }
+
+  /// The classes of one part along a line that shows how far the learner is.
+  List<Widget> _road(
+    BuildContext context,
+    ({String title, List<Chapter> chapters, List<SoonClass> soon}) section,
+  ) {
+    final done = widget.progress.done;
+    final current = currentChapter(widget.course, done);
+    ClassCard card(String id, IconData icon, String title, Chapter? c) =>
+        ClassCard(
+          icon: icon,
+          title: title,
+          status: c == null ? 'Segera hadir' : classStatus(c, done),
+          soon: c == null,
+          wide: true,
+          progress: c == null ? 0 : progressOf(c, done),
+          tag: classTag(id, from: 'path'),
+          onTap: () => openClass(context, id, from: 'path'),
+        );
+    final stops = [
+      for (final c in section.chapters)
+        (
+          progressOf(c, done) == 1
+              ? StopState.finished
+              : c == current
+              ? StopState.current
+              : StopState.ahead,
+          progressOf(c, done),
+          card(c.id, c.icon, c.title, c),
+        ),
+      for (final c in section.soon)
+        (StopState.ahead, 0.0, card(c.title, c.icon, c.title, null)),
+    ];
+    return [
+      for (final (i, (state, progress, card)) in stops.indexed)
+        Rise(
+          i,
+          key: ValueKey(card.title),
+          child: RoadStop(
+            state: state,
+            progress: progress,
+            isLast: i == stops.length - 1,
+            child: card,
+          ),
+        ),
+    ];
   }
 }

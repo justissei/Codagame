@@ -1,3 +1,6 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
 import '../logic/content.dart';
 import '../logic/rewards.dart';
 import '../logic/streak.dart';
@@ -16,6 +19,36 @@ String classStatus(Chapter c, Set<String> done) =>
     c.lessons.isEmpty || c.lessons.any((l) => done.contains(l.id))
     ? chapterStatus(c, done)
     : '${c.lessons.length} pelajaran';
+
+/// How much of the class is done, from 0 to 1.
+double progressOf(Chapter c, Set<String> done) => c.lessons.isEmpty
+    ? 0
+    : c.lessons.where((l) => done.contains(l.id)).length / c.lessons.length;
+
+/// Just added, and not studied yet.
+bool isNewClass(Course course, Chapter c, ProgressStore progress) =>
+    course.added.contains(c) &&
+    !progress.recent.contains('class/${c.id}') &&
+    progressOf(c, progress.done) == 0;
+
+/// Whether Hadiah has something to open or start.
+bool rewardWaits(Course course, ProgressStore progress) =>
+    nextBoost(progress) != null ||
+    course.chapters.any((c) => boxStateOf(c, progress) == BoxState.ready);
+
+/// Opens the class with this id, or the announced one with this title. The
+/// icon grows out of the card that has [classTag] of the same [from].
+void openClass(BuildContext context, String id, {required String from}) =>
+    context.push(
+      Uri(
+        pathSegments: ['', 'class', id],
+        queryParameters: from == 'path' ? {'from': from} : null,
+      ).toString(),
+      extra: classTag(id, from: from),
+    );
+
+/// Tabs show the same classes, so each needs a tag of its own.
+String classTag(String id, {required String from}) => '$from/$id';
 
 /// The first lesson not done yet, null when all are.
 Lesson? nextLesson(Course c, Set<String> done) =>

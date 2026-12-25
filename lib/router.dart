@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'logic/access.dart';
@@ -26,6 +27,7 @@ import 'screens/settings_screen.dart';
 import 'screens/stickers_screen.dart';
 import 'store/app_theme_store.dart';
 import 'store/progress_store.dart';
+import 'theme/motion.dart';
 import 'widgets/app_shell.dart';
 import 'widgets/swipe_tabs.dart';
 
@@ -87,6 +89,7 @@ GoRouter createRouter({
           builder: (context, state, shell) => AppShell(
             location: state.uri.path,
             progress: progress,
+            rewardWaits: () => rewardWaits(course, progress),
             child: shell,
           ),
           navigatorContainerBuilder: (context, shell, children) =>
@@ -101,6 +104,7 @@ GoRouter createRouter({
           builder: (context, state, child) => AppShell(
             location: state.uri.path,
             progress: progress,
+            rewardWaits: () => rewardWaits(course, progress),
             child: child,
           ),
           routes: tabs,
@@ -191,18 +195,38 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: '/class/:chapterId',
-        builder: (context, state) {
-          final chapter = course.chapters
-              .where((c) => c.id == state.pathParameters['chapterId'])
-              .firstOrNull;
-          return chapter == null
-              ? const NotFoundScreen()
-              : ClassScreen(
-                  course: course,
-                  chapter: chapter,
-                  progress: progress,
-                  account: account,
-                );
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['chapterId'];
+          final tag = state.extra as String?;
+          final chapter = course.chapters.where((c) => c.id == id).firstOrNull;
+          final soon = course.soon.where((c) => c.title == id).firstOrNull;
+          return CustomTransitionPage(
+            key: state.pageKey,
+            transitionDuration: motion(context, 300),
+            reverseTransitionDuration: motion(context, 260),
+            transitionsBuilder: (_, animation, _, child) => FadeTransition(
+              opacity: animation.drive(CurveTween(curve: settle)),
+              child: child,
+            ),
+            child: chapter != null
+                ? ClassScreen(
+                    course: course,
+                    chapter: chapter,
+                    progress: progress,
+                    account: account,
+                    byClass: state.uri.queryParameters['from'] != 'path',
+                    tag: tag,
+                  )
+                : soon != null
+                ? ClassScreen.soon(
+                    course: course,
+                    soon: soon,
+                    progress: progress,
+                    account: account,
+                    tag: tag,
+                  )
+                : const NotFoundScreen(),
+          );
         },
       ),
       GoRoute(

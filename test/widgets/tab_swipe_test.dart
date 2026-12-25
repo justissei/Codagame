@@ -4,6 +4,7 @@ import 'package:kodelima/screens/home_screen.dart';
 import 'package:kodelima/screens/path_screen.dart';
 import 'package:kodelima/screens/rewards_screen.dart';
 import 'package:kodelima/screens/settings_screen.dart';
+import 'package:kodelima/widgets/catch_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fixtures.dart';
@@ -160,10 +161,14 @@ void main() {
     await pumpApp(tester, '/');
     await swipe(tester, _left);
     await swipe(tester, _left);
+    await tester.tap(find.text('Bab A'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pelajaran dua'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsNothing);
     await leaveLesson(tester);
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
     expect(_tab(tester), 2);
     expect(find.byType(PathScreen), findsOneWidget);
   });
@@ -175,5 +180,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PathScreen), findsOneWidget);
     expect(_tab(tester), 2);
+  });
+
+  testWidgets('Hadiah has a badge only while a box can be opened', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final (done, waits) in [
+      (<String>{}, false),
+      ({'a/01-one', 'a/02-two', 'a/03-three'}, true),
+    ]) {
+      await pumpApp(
+        tester,
+        '/',
+        course: rewardCourse(),
+        progress: await testStore(done),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byType(CatchBadge),
+        ),
+        waits ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Ada yang siap dibuka')),
+        waits ? findsWidgets : findsNothing,
+      );
+    }
+    semantics.dispose();
   });
 }

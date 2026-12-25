@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
@@ -35,8 +34,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
   void _clear() => setState(_search.clear);
 
   /// The classes that hold all of [query], else those with most of its words.
-  (List<Chapter>, List<({String title, IconData icon, String description})>)
-  _find(String query) {
+  (List<Chapter>, List<SoonClass>) _find(String query) {
     final words = query.split(RegExp(r'\s+')).toSet();
     int score(List<String> texts) {
       final all = texts.join('\n').toLowerCase();
@@ -122,13 +120,24 @@ class _ClassesScreenState extends State<ClassesScreen> {
                             icon: c.icon,
                             title: c.title,
                             status: classStatus(c, widget.progress.done),
-                            onTap: () => context.push('/class/${c.id}'),
+                            isNew: isNewClass(
+                              widget.course,
+                              c,
+                              widget.progress,
+                            ),
+                            tag: classTag(c.id, from: 'classes'),
+                            onTap: () =>
+                                openClass(context, c.id, from: 'classes'),
                           ),
                         for (final c in soon)
                           ClassCard(
                             icon: c.icon,
                             title: c.title,
                             status: 'Segera hadir',
+                            soon: true,
+                            tag: classTag(c.title, from: 'classes'),
+                            onTap: () =>
+                                openClass(context, c.title, from: 'classes'),
                           ),
                       ],
                     ),

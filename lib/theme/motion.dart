@@ -91,22 +91,36 @@ class _GrowFromTapState extends State<GrowFromTap> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.6, end: 1),
-      duration: motion(context, 280),
-      curve: springBack,
-      builder: (_, scale, child) => Transform.scale(
-        key: const ValueKey('grow'),
-        scale: scale,
-        alignment: _from == null
-            ? Alignment.center
-            : FractionalOffset.fromOffsetAndSize(_from, size),
-        child: child,
-      ),
+    return GrowIn(
+      from: _from == null
+          ? Alignment.center
+          : FractionalOffset.fromOffsetAndSize(_from, size),
       // As large as the screen, so that the alignment is a place on it.
       child: SizedBox.expand(child: widget.child),
     );
   }
+}
+
+/// Grows [child] once, out of the point [from].
+class GrowIn extends StatelessWidget {
+  const GrowIn({super.key, required this.from, required this.child});
+
+  final Alignment from;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0.6, end: 1),
+    duration: motion(context, 280),
+    curve: springBack,
+    builder: (_, scale, child) => Transform.scale(
+      key: const ValueKey('grow'),
+      scale: scale,
+      alignment: from,
+      child: child,
+    ),
+    child: child,
+  );
 }
 
 /// The [index]th of a list whose parts rise in one after the other.

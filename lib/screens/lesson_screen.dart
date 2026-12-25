@@ -16,6 +16,7 @@ import '../exercises/parsons_exercise.dart';
 import '../widgets/confirm_leave.dart';
 import 'home_logic.dart';
 import '../widgets/markdown_text.dart';
+import '../widgets/progress_bar.dart';
 import '../widgets/report_sheet.dart';
 import '../widgets/sandbox_preview.dart';
 import '../widgets/symbol_row.dart';
@@ -276,12 +277,9 @@ class _LessonScreenState extends State<LessonScreen> {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: LinearProgressIndicator(
-                            value: (_index + 1) / widget.lesson.steps.length,
-                            minHeight: 4,
-                            borderRadius: BorderRadius.circular(4),
-                            color: p.tileSage,
-                            backgroundColor: p.tileEmpty,
+                          child: ProgressBar(
+                            (_index + 1) / widget.lesson.steps.length,
+                            height: 4,
                           ),
                         ),
                         if (canReport)

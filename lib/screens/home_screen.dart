@@ -14,6 +14,7 @@ import '../theme/palette.dart';
 import '../widgets/class_card.dart';
 import '../widgets/ends.dart';
 import '../widgets/panel.dart';
+import '../widgets/progress_bar.dart';
 import '../widgets/sticker_tile.dart';
 import '../widgets/tap_row.dart';
 import '../widgets/week_tiles.dart';
@@ -54,9 +55,7 @@ class HomeScreen extends StatelessWidget {
     final next = nextLesson(course, done);
     final current = currentChapter(course, done);
     final recent = recentPlaces(course, progress);
-    final added = course.added.where(
-      (c) => !recent.contains(c) && !c.lessons.any((l) => done.contains(l.id)),
-    );
+    final added = course.added.where((c) => isNewClass(course, c, progress));
     final xp = totalXp(course, progress);
     final level = levelOf(xp);
     final photo = photoOf(course, progress);
@@ -244,7 +243,9 @@ class HomeScreen extends StatelessWidget {
     icon: c.icon,
     title: c.title,
     status: classStatus(c, progress.done),
-    onTap: () => context.push('/class/${c.id}'),
+    isNew: isNewClass(course, c, progress),
+    tag: classTag(c.id, from: 'home'),
+    onTap: () => openClass(context, c.id, from: 'home'),
   );
 }
 
@@ -324,19 +325,14 @@ class _RoadmapProgress extends StatelessWidget {
               children: [
                 Ends(
                   Text(roadmap.title, style: text.titleMedium),
-                  Text(_lessonCount(roadmap, progress), style: text.bodySmall),
-                ),
-                const SizedBox(height: 8),
-                // The line above says the same in words.
-                ExcludeSemantics(
-                  child: LinearProgressIndicator(
-                    value: done / lessons.length,
-                    minHeight: 16,
-                    borderRadius: BorderRadius.circular(4),
-                    color: p.tileSage,
-                    backgroundColor: p.tileEmpty,
+                  CountUp(
+                    done,
+                    (n) => '$n dari ${lessons.length} pelajaran',
+                    style: text.bodySmall,
                   ),
                 ),
+                const SizedBox(height: 8),
+                ProgressBar(done / lessons.length, height: 16),
                 const SizedBox(height: 8),
                 Text(streak, style: text.bodySmall),
               ],

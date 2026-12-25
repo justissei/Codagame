@@ -256,7 +256,7 @@ void main() {
       await tester.tap(find.text('Bab A'));
       await tester.pumpAndSettle();
       expect(find.byType(ClassScreen), findsOneWidget);
-      expect(find.text('1 dari 3 selesai'), findsOneWidget);
+      expect(find.text('1 dari 3 pelajaran selesai'), findsOneWidget);
     });
   });
 
@@ -267,10 +267,12 @@ void main() {
     await pumpApp(tester, '/', course: course, progress: store);
     expect(find.text('Kelas baru'), findsOneWidget);
     expect(find.text('Bab B'), findsOneWidget);
+    expect(find.text('Baru'), findsOneWidget);
     await store.visited('class/b');
     await tester.pumpAndSettle();
     expect(find.text('Kelas baru'), findsNothing);
     expect(find.text('Bab B'), findsOneWidget, reason: 'last studied');
+    expect(find.text('Baru'), findsNothing);
   });
 
   testWidgets('the photo is a circle on the right', (tester) async {
@@ -352,8 +354,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(fontSize('Fullstack'), 24);
     expect(fontSize('1. Dasar web'), 18);
-    expect(fontSize('Bab B'), 18);
-    expect(fontSize('Pelajaran satu'), 16);
+    expect(fontSize('Bab B'), 16);
     expect(boxHeight('Bab B', InkWell), greaterThanOrEqualTo(56));
 
     await tester.tap(navTab('Pengaturan'));

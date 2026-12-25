@@ -12,6 +12,8 @@ import '../store/progress_store.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../widgets/confirm.dart';
+import '../widgets/catch_badge.dart';
+import '../widgets/progress_bar.dart';
 import '../widgets/reward_box.dart';
 import '../widgets/sticker_tile.dart';
 import '../widgets/study_calendar.dart';
@@ -162,19 +164,12 @@ class _RewardsScreenState extends State<RewardsScreen> {
     return _Group(
       title: 'Level $level, ${tier.title}',
       note: '$xp XP, ${end - xp} lagi ke level ${level + 1}',
+      count: xp,
+      counted: (n) => '$n XP, ${end - n} lagi ke level ${level + 1}',
       rows: [
-        // The note says the same in words.
-        ExcludeSemantics(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: LinearProgressIndicator(
-              value: (xp - start) / (end - start),
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-              color: p.tileSage,
-              backgroundColor: p.tileEmpty,
-            ),
-          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: ProgressBar((xp - start) / (end - start)),
         ),
         _Row(
           title: 'Stiker',
@@ -223,12 +218,18 @@ class _Group extends StatelessWidget {
     required this.note,
     required this.rows,
     this.footer,
+    this.count,
+    this.counted,
   });
 
   final String title;
   final String note;
   final List<Widget> rows;
   final String? footer;
+
+  /// For a [note] that counts up to [count].
+  final int? count;
+  final String Function(int)? counted;
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +254,9 @@ class _Group extends StatelessWidget {
                 const SizedBox(height: 4),
                 Semantics(
                   container: true,
-                  child: Text(note, style: text.bodySmall),
+                  child: count == null
+                      ? Text(note, style: text.bodySmall)
+                      : CountUp(count!, counted!, style: text.bodySmall),
                 ),
               ],
             ),
@@ -304,15 +307,21 @@ class _Row extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       leading: sticker != null
           ? CustomPaint(size: const Size.square(40), painter: sticker)
-          : Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: p.tileEmpty,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                  color: highlight ? p.action : p.inkMuted,
-                  width: highlight ? 2 : 1,
+          : Badge(
+              isLabelVisible: highlight,
+              backgroundColor: Colors.transparent,
+              padding: EdgeInsets.zero,
+              label: const CatchBadge(),
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: p.tileEmpty,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: highlight ? p.action : p.inkMuted,
+                    width: highlight ? 2 : 1,
+                  ),
                 ),
               ),
             ),

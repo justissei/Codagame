@@ -5,6 +5,7 @@ import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
 import '../theme/palette.dart';
 import 'markdown_text.dart';
+import 'skeleton.dart';
 
 /// The page the code in [sandbox] makes.
 class SandboxPreview extends StatelessWidget {
@@ -22,7 +23,12 @@ class SandboxPreview extends StatelessWidget {
       color: Colors.white,
       child: ListenableBuilder(
         listenable: sandbox,
-        builder: (context, _) => sandbox.view,
+        builder: (context, _) => Stack(
+          children: [
+            sandbox.view,
+            PageSkeleton(loading: sandbox.loading),
+          ],
+        ),
       ),
     ),
   );

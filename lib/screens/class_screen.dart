@@ -1,74 +1,196 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/access.dart';
 import '../logic/content.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
+import '../theme/palette.dart';
+import '../widgets/class_card.dart';
 import '../widgets/class_list.dart';
-import '../widgets/ends.dart';
 import '../widgets/panel.dart';
-import '../widgets/settings_page.dart';
-import '../widgets/tile_floor.dart';
+import '../widgets/progress_bar.dart';
+import '../widgets/pull_to_close.dart';
 import 'home_logic.dart';
 
-/// One class, opened from Kelas or Beranda: its progress and its lessons.
+/// One class, grown out of its card: what it is about, how far along it is,
+/// its lessons and one button to go on.
 class ClassScreen extends StatelessWidget {
   const ClassScreen({
     super.key,
     required this.course,
-    required this.chapter,
+    required Chapter this.chapter,
     required this.progress,
     required this.account,
-  });
+    this.byClass = true,
+    this.tag,
+  }) : soon = null;
+
+  /// A class that is only announced.
+  const ClassScreen.soon({
+    super.key,
+    required this.course,
+    required SoonClass this.soon,
+    required this.progress,
+    required this.account,
+    this.tag,
+  }) : chapter = null,
+       byClass = true;
 
   final Course course;
-  final Chapter chapter;
+  final Chapter? chapter;
+  final SoonClass? soon;
   final ProgressStore progress;
   final AccountSync account;
 
+  /// Opened by itself, not from the roadmap.
+  final bool byClass;
+
+  /// The card's [ClassArt.tag].
+  final String? tag;
+
+  Future<void> _close(BuildContext context) async {
+    final handled = await Navigator.maybePop(context);
+    if (!handled && context.mounted) context.go('/classes');
+  }
+
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return SettingsPage(
-      title: chapter.title,
-      fallback: '/classes',
-      children: [
-        if (chapter.lessons.isNotEmpty)
-          Panel(
+  Widget build(BuildContext context) => PullToClose(
+    onClose: () => _close(context),
+    child: Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
             child: ListenableBuilder(
-              listenable: progress,
-              builder: (context, _) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Ends(
-                    Text('Kemajuan', style: text.titleMedium),
-                    Text(
-                      chapterStatus(chapter, progress.done),
-                      style: text.bodySmall,
+              listenable: Listenable.merge([progress, account]),
+              builder: (context, _) => _content(context),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _content(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final p = Theme.of(context).extension<Palette>()!;
+    final lessons = chapter?.lessons ?? const <Lesson>[];
+    final next = lessons.where((l) => !progress.isDone(l.id)).firstOrNull;
+    final started = lessons.any((l) => progress.isDone(l.id));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            // A short page can be pulled down too.
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: ClampingScrollPhysics(),
+            ),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Stack(
+                  children: [
+                    SizedBox(
+                      height: 160,
+                      width: double.infinity,
+                      child: ExcludeSemantics(
+                        child: ClassArt(
+                          chapter?.icon ?? soon!.icon,
+                          tag: tag,
+                          muted: soon != null,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: IconButton(
+                        icon: Icon(Icons.arrow_back, color: p.ink),
+                        tooltip: 'Kembali',
+                        onPressed: () => _close(context),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                ...Rise.all([
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      chapter?.title ?? soon!.title,
+                      style: text.headlineSmall,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 360),
-                    child: TileFloor(
-                      label: chapter.title,
-                      done: chapter.lessons
-                          .where((l) => progress.isDone(l.id))
-                          .length,
-                      total: chapter.lessons.length,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 16),
+                    child: Text(
+                      chapter?.description ?? soon!.description,
+                      style: text.bodyMedium,
                     ),
                   ),
-                ],
+                  if (lessons.isEmpty)
+                    Panel(
+                      child: Text(
+                        'Segera hadir. Isinya masih disiapkan.',
+                        style: text.bodyMedium,
+                      ),
+                    )
+                  else ...[
+                    _progress(context),
+                    const SizedBox(height: 24),
+                    Semantics(
+                      header: true,
+                      child: Text('Pelajaran', style: text.titleMedium),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ]),
+                if (chapter case final chapter? when lessons.isNotEmpty)
+                  ClassList(
+                    course: course,
+                    chapter: chapter,
+                    progress: progress,
+                    account: account,
+                    byClass: byClass,
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (next != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: FilledButton(
+              onPressed: () =>
+                  context.push(lessonUrl(next.id, byClass: byClass)),
+              child: Text(
+                needsLogin(course, next.id, account)
+                    ? 'Masuk untuk lanjut'
+                    : started
+                    ? 'Lanjutkan belajar'
+                    : 'Mulai belajar',
               ),
             ),
           ),
-        ClassList(
-          course: course,
-          chapters: [chapter],
-          progress: progress,
-          account: account,
-          single: true,
-        ),
       ],
     );
   }
+
+  Widget _progress(BuildContext context) => Panel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        CountUp(
+          chapter!.lessons.where((l) => progress.isDone(l.id)).length,
+          (n) => '$n dari ${chapter!.lessons.length} pelajaran selesai',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        ProgressBar(progressOf(chapter!, progress.done), height: 16),
+      ],
+    ),
+  );
 }

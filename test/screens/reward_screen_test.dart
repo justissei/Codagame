@@ -123,15 +123,12 @@ void main() {
     });
   }
 
-  testWidgets('Jalur shows the box, and Hadiah the sticker once opened', (
+  testWidgets('the class shows the box, and Hadiah the sticker once opened', (
     tester,
   ) async {
     await open(tester, '/path');
-    // All lessons are done, so the chapter starts folded.
-    if (find.text('Kotak hadiah').hitTestable().evaluate().isEmpty) {
-      await tester.tap(find.text('HTML dasar'));
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.text('HTML dasar'));
+    await tester.pumpAndSettle();
     expect(stickers, findsNothing);
     expect(find.text('Siap dibuka'), findsOneWidget);
     await tester.tap(find.text('Kotak hadiah'));
@@ -141,17 +138,17 @@ void main() {
     await tester.tap(find.byTooltip('Tutup'));
     await tester.pumpAndSettle();
     expect(find.text('Sudah dibuka'), findsOneWidget);
-    expect(stickers, findsNothing, reason: 'Jalur has icons');
+    expect(stickers, findsNothing, reason: 'the class has icons');
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
     await tester.tap(navTab('Hadiah'));
     await tester.pumpAndSettle();
     // In its own row and as the newest one above.
     expect(stickers, findsNWidgets(2));
   });
 
-  testWidgets('a chapter without a reward shows no box in Jalur', (
-    tester,
-  ) async {
-    await open(tester, '/path', done: {}, course: testCourse());
+  testWidgets('a class without a reward shows no box', (tester) async {
+    await open(tester, '/class/a', done: {}, course: testCourse());
     expect(find.text('Kotak hadiah'), findsNothing);
   });
 

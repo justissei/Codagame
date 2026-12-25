@@ -300,9 +300,20 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Kelas, ketuk "CSS dasar", buka satu pelajaran lalu keluar. Di Beranda, kartu "CSS dasar" ada di "Terakhir dipelajari".
 
+## Kartu, garis progres, dan gerak (selesai, 2026-12-25)
+
+Rancangannya di `docs/superpowers/specs/2026-12-25-cards-and-motion-design.md`.
+
+- Kartu dan tombol lebih membulat. Menu bawah punya pil yang bergeser ke tab yang dibuka.
+- Jalur menampilkan satu kartu per kelas, dengan garis di kirinya yang terisi sesuai pelajaran yang selesai.
+- Kartu kelas membesar jadi halaman kelas: judul, deskripsi, kemajuan, daftar pelajaran, dan tombol "Mulai belajar" atau "Lanjutkan belajar". Tarik ke bawah untuk menutup.
+- Angka dan bar kemajuan naik bareng. Badge memantul di tab Hadiah kalau ada yang siap dibuka, dan di kelas baru.
+- Aplikasi dibuka dengan "Kodelima" yang diketik. Kalau memuatnya lama, kerangka halaman muncul dulu.
+- Foto profil di Beranda membuka halaman Akun. Kalau belum ada foto, yang tampil ikon orang.
+
 ## Berhenti di sini (2026-12-25)
 
-Pemilik minta jeda. Semua kode yang jadi sudah di `main`. Selain isi roadmap, yang di bawah ini belum dikerjakan.
+Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Keputusan pemilik:**
 - Ujian lompat kelas (khusus roadmap): 10 soal dari kelas itu, lolos kalau benar minimal 8, boleh diulang, tanpa XP dan keping. Pelajaran terbuka satu per satu, dan yang sudah selesai tetap terbuka.

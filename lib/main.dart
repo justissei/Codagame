@@ -18,6 +18,7 @@ import 'supabase/supabase_backend.dart';
 import 'theme/app_theme.dart';
 import 'theme/motion.dart';
 import 'theme/palette.dart';
+import 'widgets/skeleton.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -249,18 +250,19 @@ class _LoadingState extends State<_Loading>
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme.headlineSmall!;
     return Scaffold(
-      body: Center(
-        child: Semantics(
-          label: 'Memuat pelajaran',
-          excludeSemantics: true,
-          child: AnimatedBuilder(
-            animation: _typing,
-            builder: (context, _) {
-              final shown =
-                  (Curves.easeOut.transform(_typing.value) * _name.length)
-                      .ceil();
-              // The rest is there but unseen, so the name does not shift.
-              return Text.rich(
+      body: Semantics(
+        label: 'Memuat pelajaran',
+        excludeSemantics: true,
+        child: AnimatedBuilder(
+          animation: _typing,
+          builder: (context, _) {
+            // Only seen when loading takes longer than the name.
+            if (_typing.isCompleted) return const HomeSkeleton();
+            final shown =
+                (Curves.easeOut.transform(_typing.value) * _name.length).ceil();
+            // The rest is there but unseen, so the name does not shift.
+            return Center(
+              child: Text.rich(
                 TextSpan(
                   children: [
                     TextSpan(text: _name.substring(0, shown)),
@@ -286,9 +288,9 @@ class _LoadingState extends State<_Loading>
                   ],
                 ),
                 style: text.copyWith(fontSize: 36),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
