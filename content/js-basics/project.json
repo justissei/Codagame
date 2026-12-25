@@ -1,0 +1,104 @@
+{
+  "id": "js-basics/project",
+  "title": "Mini proyek: To-do list",
+  "icon": "handyman",
+  "minutes": 20,
+  "xp": 50,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Kamu akan membuat aplikasi sungguhan: **daftar tugas**. Orang mengetik tugas, mengetuk Tambah, dan tugasnya masuk ke daftar. Tugas yang sudah beres diketuk supaya hilang.\n\nSemua potongannya sudah pernah kamu tulis: membaca isian, menanggapi ketukan, menambah dan menghapus elemen."
+    },
+    {
+      "kind": "explain",
+      "markdown": "HTML-nya sudah disiapkan dan ditampilkan di atas editor. Kamu tinggal menulis JavaScript-nya.\n\nKerjakan satu langkah, lalu coba di tab Hasil sebelum lanjut. Waktu kamu mengetuk Cek jawaban, aplikasi ini mengetik dan mengetuk sendiri di halamanmu, jadi jangan kaget kalau daftarnya terisi."
+    },
+    {
+      "kind": "code_edit",
+      "id": "q1",
+      "prompt": "Buat daftar tugasnya jalan.",
+      "hints": [
+        "Mulai dari langkah 1 dan 2 saja, lalu coba di tab Hasil.",
+        "Isian kosong bisa dicek dengan if sebelum membuat elemennya.",
+        "Pendengar ketukan untuk menghapus dipasang ke tiap <li>, tepat setelah <li> itu dibuat."
+      ],
+      "language": "js",
+      "html": "<h1>Tugasku</h1>\n<input id=\"isian\" placeholder=\"Tulis tugas\">\n<button id=\"tambah\">Tambah</button>\n<ul id=\"daftar\"></ul>",
+      "starter": "// 1. Ambil kotak isian, tombol, dan daftarnya\n\n// 2. Waktu tombol diketuk, buat <li> dari isian\n\n// 3. Tempelkan ke ujung bawah daftar, lalu kosongkan isian\n\n// 4. Waktu tugas diketuk, hapus tugas itu\n",
+      "solution": "const isian = document.querySelector(\"#isian\");\nconst tombol = document.querySelector(\"#tambah\");\nconst daftar = document.querySelector(\"#daftar\");\n\ntombol.addEventListener(\"click\", function () {\n  if (isian.value !== \"\") {\n    const tugas = document.createElement(\"li\");\n    tugas.textContent = isian.value;\n    tugas.addEventListener(\"click\", function () {\n      tugas.remove();\n    });\n    daftar.append(tugas);\n    isian.value = \"\";\n  }\n});",
+      "checks": [
+        {
+          "kind": "textContains",
+          "selector": "#daftar li",
+          "text": "Beli telur",
+          "label": "Tugas yang diketik masuk ke daftar",
+          "message": "Aplikasi mengetik Beli telur dan mengetuk Tambah, tapi belum muncul di daftar",
+          "act": [
+            {
+              "selector": "#isian",
+              "text": "Beli telur"
+            },
+            {
+              "selector": "#tambah"
+            }
+          ]
+        },
+        {
+          "kind": "selectorExists",
+          "selector": "#isian:placeholder-shown",
+          "label": "Kotak isian kosong lagi setelah menambah",
+          "message": "Kotak isian belum dikosongkan setelah menambah"
+        },
+        {
+          "kind": "elementCount",
+          "selector": "#daftar li",
+          "count": 2,
+          "label": "Tugas kedua masuk tanpa menghapus yang pertama",
+          "message": "Setelah menambah dua tugas, daftarnya harus berisi dua",
+          "act": [
+            {
+              "selector": "#isian",
+              "text": "Cuci sepatu"
+            },
+            {
+              "selector": "#tambah"
+            }
+          ]
+        },
+        {
+          "kind": "textContains",
+          "selector": "#daftar li:only-child",
+          "text": "Cuci sepatu",
+          "label": "Tugas yang diketuk hilang, yang lain tetap ada",
+          "message": "Tugas paling atas diketuk. Harusnya cuma itu yang hilang, dan Cuci sepatu tetap ada",
+          "act": [
+            {
+              "selector": "#daftar li"
+            }
+          ]
+        },
+        {
+          "kind": "elementCount",
+          "selector": "#daftar li:empty",
+          "count": 0,
+          "label": "Isian kosong tidak ikut ditambahkan",
+          "message": "Tambah diketuk waktu isian kosong, dan tugas kosong ikut masuk",
+          "act": [
+            {
+              "selector": "#isian",
+              "text": ""
+            },
+            {
+              "selector": "#tambah"
+            }
+          ]
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

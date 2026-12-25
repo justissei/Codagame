@@ -7,7 +7,7 @@
   "steps": [
     {
       "kind": "explain",
-      "markdown": "Isi `href` bisa tiga macam. Yang pertama sudah kamu kenal: **alamat lengkap** yang diawali `https://`, untuk membuka situs lain.\n\nDi aplikasi ini link ke luar sengaja tidak terbuka. Di browser sungguhan bisa.",
+      "markdown": "Isi `href` bisa tiga macam. Yang pertama sudah kamu kenal: **alamat lengkap** yang diawali `https://`, untuk membuka situs lain.",
       "code": "<a href=\"https://id.wikipedia.org\">Buka Wikipedia</a>",
       "result": true
     },
@@ -101,7 +101,7 @@
     {
       "kind": "code_edit",
       "id": "q4",
-      "prompt": "Link di atas belum bekerja. Buat supaya meloncat ke bagian Bahan. Pakai nama bahan untuk tujuannya.",
+      "prompt": "Link di kode ini belum bekerja. Buat supaya meloncat ke bagian Bahan. Pakai nama bahan untuk tujuannya.",
       "hints": [
         "Ada dua tempat yang harus diubah: tujuannya dan link-nya.",
         "Nama ditulis polos di id, dan diberi tanda pagar di href."

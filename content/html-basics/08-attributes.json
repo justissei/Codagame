@@ -13,7 +13,7 @@
     },
     {
       "kind": "explain",
-      "markdown": "Bentuknya selalu sama: **nama**, tanda `=`, lalu **nilai** di dalam tanda kutip.\n\nDi sini namanya `href` dan nilainya `https://id.wikipedia.org`. Sebelum nama atribut ada satu spasi, supaya tidak menempel ke nama tag.",
+      "markdown": "Bentuknya selalu sama: **nama**, tanda `=`, lalu **nilai** di dalam tanda kutip.\n\nDi sini namanya `href` dan nilainya `https://id.wikipedia.org`. Sebelum nama atribut ada satu spasi, supaya tidak menempel ke nama tag.\n\nDi aplikasi ini link ke luar sengaja tidak terbuka. Di browser sungguhan bisa.",
       "code": "<a href=\"https://id.wikipedia.org\">"
     },
     {

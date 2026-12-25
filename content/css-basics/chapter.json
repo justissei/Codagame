@@ -3,5 +3,16 @@
   "icon": "css",
   "description": "Atur warna, ukuran, dan tata letak halamanmu.",
   "miniProject": "Landing page",
-  "lessons": []
+  "lessons": [
+    "01-what-is-css",
+    "02-colors",
+    "03-text",
+    "04-classes",
+    "05-padding-and-border",
+    "06-margin",
+    "07-which-rule-wins",
+    "08-flexbox",
+    "09-fit-every-screen",
+    "project"
+  ]
 }

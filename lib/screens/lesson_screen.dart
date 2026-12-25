@@ -97,10 +97,10 @@ class _LessonScreenState extends State<LessonScreen> {
     _session?.dispose();
     _session = switch (step) {
       Exercise(:final checks) when checks.isNotEmpty => SandboxSession(
-        hidden: step is! CodeEditStep,
+        hidden: step is! CodeEditStep || !step.programFor(['']).hasPage,
       ),
       ExplainStep(:final program?) => SandboxSession(
-        hidden: false,
+        hidden: !program.hasPage,
       )..run(SandboxJob(program, limitMs: 200)),
       _ => null,
     };
@@ -275,19 +275,36 @@ class _LessonScreenState extends State<LessonScreen> {
                           const SizedBox(height: 16),
                         ],
                         ...switch (step) {
-                          ExplainStep(:final markdown, :final code) => [
-                            MarkdownText(markdown),
-                            if (code != null) ...[
-                              const SizedBox(height: 16),
-                              CodeBlock(code),
+                          ExplainStep(
+                            :final markdown,
+                            :final code,
+                            :final program,
+                          ) =>
+                            [
+                              MarkdownText(markdown),
+                              if (code != null) ...[
+                                const SizedBox(height: 16),
+                                if (program
+                                    case CodeProgram(
+                                      :final html,
+                                      :final language,
+                                    )
+                                    when html.isNotEmpty) ...[
+                                  _NamedCode('HTML', html),
+                                  const SizedBox(height: 12),
+                                  _NamedCode(_languages[language]!, code),
+                                ] else
+                                  CodeBlock(code),
+                              ],
+                              if (_session case final session?) ...[
+                                const SizedBox(height: 16),
+                                if (program!.hasPage) ...[
+                                  Text('Hasilnya', style: text.bodySmall),
+                                  const SizedBox(height: 4),
+                                ],
+                                ProgramOutput(session, program, height: 200),
+                              ],
                             ],
-                            if (_session case final session?) ...[
-                              const SizedBox(height: 16),
-                              Text('Hasilnya', style: text.bodySmall),
-                              const SizedBox(height: 4),
-                              SandboxPreview(session, height: 200),
-                            ],
-                          ],
                           Exercise() => _question(step, p, text),
                         },
                       ],
@@ -321,6 +338,12 @@ class _LessonScreenState extends State<LessonScreen> {
       const SizedBox(height: 16),
       if (q case MultipleChoiceStep(:final code?)) ...[
         CodeBlock(code),
+        const SizedBox(height: 16),
+      ],
+      // The page that the css or js in the question works on.
+      if (q case FillBlankStep(:final html) || CodeEditStep(:final html)
+          when html.isNotEmpty) ...[
+        _NamedCode('HTML', html),
         const SizedBox(height: 16),
       ],
       KeyedSubtree(
@@ -403,6 +426,26 @@ class _LessonScreenState extends State<LessonScreen> {
       SizedBox(key: _endKey),
     ];
   }
+}
+
+const _languages = {'html': 'HTML', 'css': 'CSS', 'js': 'JavaScript'};
+
+/// A code sample under the name of its language, where two stand together.
+class _NamedCode extends StatelessWidget {
+  const _NamedCode(this.name, this.code);
+
+  final String name;
+  final String code;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(name, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 4),
+      CodeBlock(code),
+    ],
+  );
 }
 
 class _Feedback extends StatelessWidget {

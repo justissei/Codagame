@@ -53,22 +53,39 @@
         },
         {
           "kind": "textNotEmpty",
+          "selector": "h2",
+          "label": "Judul bagiannya terisi",
+          "message": "Masih ada <h2> yang kosong"
+        },
+        {
+          "kind": "textNotEmpty",
           "selector": "main p",
           "label": "Paragraf tentang dirimu di dalam <main>",
           "message": "Belum ada <p> yang terisi di dalam <main>"
         },
         {
           "kind": "elementCount",
-          "selector": "li",
+          "selector": "ul > li, ol > li",
           "min": 3,
           "label": "Daftar berisi tiga barang atau lebih",
-          "message": "Belum ada daftar dengan paling sedikit tiga <li>"
+          "message": "Belum ada <ul> atau <ol> dengan paling sedikit tiga <li>"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "li",
+          "label": "Isi daftarnya tertulis",
+          "message": "Masih ada <li> yang kosong"
         },
         {
           "kind": "selectorExists",
           "selector": "a[href]:not([href=\"\"])",
           "label": "Satu link yang punya alamat",
           "message": "Belum ada link <a> yang punya href"
+        },
+        {
+          "kind": "headHasNoContent",
+          "label": "Isi <head> cuma keterangan",
+          "message": "Ada isi halaman di dalam <head>. Pindahkan ke dalam <body>"
         },
         {
           "kind": "tagsClosed",

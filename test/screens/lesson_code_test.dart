@@ -172,6 +172,79 @@ void main() {
     expect(made.single.disposed, isTrue);
   });
 
+  testWidgets('a script without a page shows its console only', (tester) async {
+    final made = FakeSandbox.install();
+    await pumpApp(
+      tester,
+      '/lesson/a/01',
+      course: _course(const [
+        ExplainStep(
+          'Lihat.',
+          'console.log(1);',
+          CodeProgram(language: 'js', code: 'console.log(1);'),
+        ),
+        CodeEditStep(
+          id: 'q1',
+          prompt: 'Cetak.',
+          hints: ['a'],
+          language: 'js',
+          starter: '',
+          solution: 'console.log(1);',
+          checks: [Check(kind: 'noErrors', label: 'a', message: 'b')],
+        ),
+      ]),
+    );
+    expect(find.text('Hasilnya'), findsNothing);
+    expect(find.byKey(const ValueKey('fake-sandbox')), findsNothing);
+    expect(made.single.hidden, isTrue);
+    expect(find.text('Belum ada yang dicetak.'), findsOneWidget);
+    made.single
+      ..ready()
+      ..log('Halo');
+    await tester.pump();
+    expect(find.text('Halo'), findsOneWidget);
+
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hasil'));
+    await tester.pumpAndSettle();
+    expect(made.last.hidden, isTrue);
+    expect(find.text('Konsol'), findsOneWidget);
+    expect(find.byKey(const ValueKey('fake-sandbox')), findsNothing);
+  });
+
+  testWidgets('css shows the page it works on', (tester) async {
+    FakeSandbox.install();
+    await pumpApp(
+      tester,
+      '/lesson/a/01',
+      course: _course(const [
+        ExplainStep(
+          'Lihat.',
+          'p {}',
+          CodeProgram(language: 'css', code: 'p {}', html: '<p>hi</p>'),
+        ),
+        CodeEditStep(
+          id: 'q1',
+          prompt: 'Warnai.',
+          hints: ['a'],
+          language: 'css',
+          html: '<p>ho</p>',
+          starter: '',
+          solution: 'p { color: red }',
+          checks: [Check(kind: 'noErrors', label: 'a', message: 'b')],
+        ),
+      ]),
+    );
+    expect(find.text('HTML'), findsOneWidget);
+    expect(find.text('CSS'), findsOneWidget);
+    expect(find.text('<p>hi</p>'), findsOneWidget);
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    expect(find.text('HTML'), findsOneWidget);
+    expect(find.text('<p>ho</p>'), findsOneWidget);
+  });
+
   testWidgets('a mini project lists its goals and keeps the code', (
     tester,
   ) async {

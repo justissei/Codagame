@@ -45,6 +45,24 @@ const _icons = <String, IconData>{
   'image': Icons.image_outlined,
   'javascript': Icons.javascript_outlined,
   'keyboard_return': Icons.keyboard_return,
+  'add_box': Icons.add_box_outlined,
+  'ads_click': Icons.ads_click,
+  'border_outer': Icons.border_outer,
+  'calculate': Icons.calculate_outlined,
+  'call_split': Icons.call_split,
+  'data_array': Icons.data_array,
+  'edit_note': Icons.edit_note,
+  'functions': Icons.functions,
+  'inventory': Icons.inventory_2_outlined,
+  'keyboard': Icons.keyboard_outlined,
+  'label': Icons.label_outline,
+  'low_priority': Icons.low_priority,
+  'padding': Icons.padding_outlined,
+  'palette': Icons.palette_outlined,
+  'phone': Icons.phone_android,
+  'repeat': Icons.repeat,
+  'terminal': Icons.terminal,
+  'view_column': Icons.view_column_outlined,
   'layers': Icons.layers_outlined,
   'link': Icons.link,
   'sell': Icons.sell_outlined,
@@ -128,6 +146,9 @@ class CodeProgram {
   });
   final String language;
   final String code;
+
+  /// Whether it makes a page to look at; a script without one only prints.
+  bool get hasPage => language != 'js' || html.isNotEmpty;
   final String html;
 }
 
@@ -152,6 +173,12 @@ class Check {
     final p = '$path.';
     final kind = _str(m, 'kind', p);
     String selector() => _str(m, 'selector', p);
+    String name() => switch (_str(m, 'name', p)) {
+      final n when RegExp(r'^[A-Za-z_$][\w$]*$').hasMatch(n) => n,
+      _ => _fail('${p}name', 'must be a JavaScript name'),
+    };
+    Object? value() =>
+        m.containsKey('value') ? m['value'] : _fail('${p}value', 'is missing');
     final args = switch (kind) {
       'selectorExists' || 'textNotEmpty' => {'selector': selector()},
       'elementCount' when m.containsKey('min') => {
@@ -174,31 +201,48 @@ class Check {
         'attribute': _str(m, 'attribute', p),
         'value': _field<String>(m, 'value', p),
       },
-      'computedStyleEquals' => {
+      'computedStyleEquals' || 'computedStyleNot' => {
         'selector': selector(),
         'property': _str(m, 'property', p),
         'value': _str(m, 'value', p),
       },
       'consoleOutputEquals' => {'lines': _strings(m, 'lines', p)},
       'functionReturns' => {
-        'name': switch (_str(m, 'name', p)) {
-          final n when RegExp(r'^[A-Za-z_$][\w$]*$').hasMatch(n) => n,
-          _ => _fail('${p}name', 'must be a function name'),
-        },
+        'name': name(),
         'args': _list(m, 'args', p),
-        'value': m.containsKey('value')
-            ? m['value']
-            : _fail('${p}value', 'is missing'),
+        'value': value(),
       },
-      'tagsClosed' || 'noErrors' => <String, Object?>{},
+      'outputWith' => {
+        'name': name(),
+        'value': value(),
+        'lines': _strings(m, 'lines', p),
+      },
+      'tagsClosed' || 'headHasNoContent' || 'noErrors' => <String, Object?>{},
       _ => _fail('${p}kind', 'unsupported check "$kind"'),
     };
     return Check(
       kind: kind,
       label: _str(m, 'label', p),
       message: _str(m, 'message', p),
-      args: args,
+      args: {
+        ...args,
+        if (m.containsKey('act'))
+          'act': [
+            for (final (i, a) in _list(m, 'act', p).indexed)
+              _act(a, '${p}act[$i]'),
+          ],
+      },
     );
+  }
+
+  /// What to do on the page before looking: tap an element, or type in one.
+  static Map<String, Object?> _act(Object? json, String path) {
+    final m = _map(json, path);
+    final p = '$path.';
+    return {
+      'selector': _str(m, 'selector', p),
+      if (m.containsKey('text')) 'text': _field<String>(m, 'text', p),
+    };
   }
 
   final String kind;
@@ -400,6 +444,7 @@ class FillBlankStep extends Exercise {
     this.checks = const [],
     this.solution = const [],
     this.language = 'html',
+    this.html = '',
   });
 
   factory FillBlankStep._fromJson(Map<String, Object?> m, String p) {
@@ -441,6 +486,7 @@ class FillBlankStep extends Exercise {
       checks: runs ? _checks(m, p) : const [],
       solution: solution,
       language: m['language'] == null ? 'html' : _language(m, p),
+      html: m['html'] == null ? '' : _str(m, 'html', p),
     );
   }
 
@@ -463,6 +509,7 @@ class FillBlankStep extends Exercise {
   /// A fill that passes [checks]; tests run it.
   final List<String> solution;
   final String language;
+  final String html;
 
   int get blankCount => blank.allMatches(template).length;
 
@@ -472,7 +519,7 @@ class FillBlankStep extends Exercise {
   @override
   CodeProgram? programFor(List<String> answer) => checks.isEmpty
       ? null
-      : CodeProgram(language: language, code: textOf(answer));
+      : CodeProgram(language: language, code: textOf(answer), html: html);
 
   @override
   String textOf(List<String> answer) {

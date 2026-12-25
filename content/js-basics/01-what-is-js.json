@@ -1,0 +1,136 @@
+{
+  "id": "js-basics/01-what-is-js",
+  "title": "Apa itu JavaScript",
+  "icon": "terminal",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "HTML memberi isi, CSS memberi tampilan. Tapi halamannya masih diam: tombol diketuk pun tidak terjadi apa-apa.\n\n**JavaScript** membuat halaman bisa melakukan sesuatu, seperti menghitung total belanja atau menambah tugas ke daftar. Isinya **perintah** untuk browser."
+    },
+    {
+      "kind": "explain",
+      "markdown": "Perintah pertamamu: `console.log`. Dia mencetak sesuatu ke **konsol**, tempat orang yang menulis kode melihat catatan. Pengunjung biasa tidak melihatnya.",
+      "code": "console.log(\"Halo dari JavaScript!\");",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Apa tugas console.log?",
+      "hints": [
+        "Hasilnya tidak muncul di halaman, tapi di kotak khusus."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Menampilkan judul di halaman"
+        },
+        {
+          "id": "b",
+          "text": "Menyimpan file"
+        },
+        {
+          "id": "c",
+          "text": "Mencetak catatan ke konsol"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Perintah dijalankan **satu per satu, dari atas ke bawah**. Tiap perintah ditutup titik koma, mirip titik di akhir kalimat.",
+      "code": "console.log(\"Rebus air\");\nconsole.log(\"Masukkan mi\");\nconsole.log(\"Angkat\");",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Apa yang dicetak paling akhir?",
+      "code": "console.log(\"Bangun\");\nconsole.log(\"Mandi\");\nconsole.log(\"Sarapan\");",
+      "hints": [
+        "Browser membaca perintah dari atas ke bawah."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Sarapan"
+        },
+        {
+          "id": "b",
+          "text": "Bangun"
+        },
+        {
+          "id": "c",
+          "text": "Mandi"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tulisan harus diapit tanda kutip. Tanpa kutip, browser mengira itu nama sesuatu yang harus dicarinya. Kalau tidak ketemu, kodenya berhenti dan muncul **error**.\n\nError bukan hukuman. Isinya petunjuk soal apa yang salah, misalnya `Halo is not defined`: browser tidak kenal yang namanya Halo.",
+      "code": "console.log(Halo);"
+    },
+    {
+      "kind": "parsons",
+      "id": "q3",
+      "prompt": "Susun perintahnya supaya konsol mencetak hitungan mundur: tiga, dua, satu.",
+      "hints": [
+        "Yang dicetak duluan ditulis paling atas."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "console.log(\"tiga\");"
+        },
+        {
+          "id": "b",
+          "code": "console.log(\"dua\");"
+        },
+        {
+          "id": "c",
+          "code": "console.log(\"satu\");"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Cetak dua baris ke konsol: Selamat pagi, lalu Selamat belajar.",
+      "hints": [
+        "Satu baris cetakan butuh satu perintah sendiri.",
+        "Tulisannya diapit tanda kutip, di dalam tanda kurung."
+      ],
+      "language": "js",
+      "starter": "",
+      "solution": "console.log(\"Selamat pagi\");\nconsole.log(\"Selamat belajar\");",
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "Selamat pagi",
+            "Selamat belajar"
+          ],
+          "label": "Konsol mencetak Selamat pagi lalu Selamat belajar",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

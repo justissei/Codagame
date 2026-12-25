@@ -1,0 +1,185 @@
+{
+  "id": "css-basics/09-fit-every-screen",
+  "title": "Pas di semua layar",
+  "icon": "phone",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Halamanmu dibuka di HP, tablet, dan laptop. Lebar layarnya jauh berbeda. Kalau lebarnya dipatok dengan angka px, di HP isinya bisa keluar dari layar.\n\nPersen menolong. `width: 100%` artinya selebar pembungkusnya, berapa pun lebarnya.",
+      "code": "img {\n  width: 100%;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<img src=\"kopi.svg\" alt=\"Secangkir kopi\">\n<p>Kopi tubruk dari Temanggung, digiling tiap pagi.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Gambarmu diberi width: 900px. Apa yang terjadi di HP yang lebar layarnya 360px?",
+      "hints": [
+        "Angka px tidak ikut berubah waktu layarnya mengecil."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Gambarnya keluar dari layar, jadi halaman bisa digeser ke samping"
+        },
+        {
+          "id": "b",
+          "text": "Gambarnya mengecil sendiri"
+        },
+        {
+          "id": "c",
+          "text": "Gambarnya tidak dimuat"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tapi `width: 100%` di laptop bikin gambar kecil jadi raksasa dan buram. Solusinya `max-width`, **batas** lebar.\n\n`max-width: 100%` berarti: pakai ukuran aslimu, tapi jangan pernah lebih lebar dari pembungkusnya.",
+      "code": "img {\n  max-width: 100%;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<img src=\"kopi.svg\" alt=\"Secangkir kopi\">\n<p>Kopi tubruk dari Temanggung, digiling tiap pagi.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Lebar asli gambar 200px, layarnya 360px, dan aturannya max-width: 100%. Berapa lebar gambarnya?",
+      "hints": [
+        "Batasnya selebar layar. Apakah gambarnya sudah melewati batas itu?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "100px"
+        },
+        {
+          "id": "b",
+          "text": "200px"
+        },
+        {
+          "id": "c",
+          "text": "360px"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Batas juga berguna untuk tulisan. Di laptop, baris yang membentang selebar layar capek dibaca. Isi halaman biasanya diberi `max-width`, lalu ditaruh di tengah dengan `margin: 0 auto`.\n\n`0` untuk atas dan bawah. `auto` untuk kiri dan kanan: sisa ruangnya dibagi rata.",
+      "code": "main {\n  max-width: 240px;\n  margin: 0 auto;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<main>\n  <h2>Kopi Pagi</h2>\n  <p>Kopi tubruk dari Temanggung, digiling tiap pagi.</p>\n</main>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Apa tugas auto di margin: 0 auto?",
+      "hints": [
+        "Nilai kedua mengatur sisi kiri dan kanan."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Membagi sisa ruang kiri dan kanan sama rata"
+        },
+        {
+          "id": "b",
+          "text": "Menghapus semua jarak"
+        },
+        {
+          "id": "c",
+          "text": "Memperbesar tulisannya"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Satu baris lagi ditulis di HTML, di dalam `<head>`. Tanpa baris ini, HP menganggap halamanmu dibuat untuk layar laptop, lalu mengecilkan semuanya sampai hurufnya susah dibaca.\n\nBaris ini meminta HP memakai lebar layarnya sendiri. Isinya tidak perlu dihafal, salin saja ke tiap halamanmu. Di contoh-contoh aplikasi ini barisnya sudah terpasang.",
+      "code": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q4",
+      "prompt": "Buat gambarnya tidak pernah lebih lebar dari layar.",
+      "hints": [
+        "Kamu butuh batas, bukan ukuran pasti.",
+        "Nilainya harus ikut lebar pembungkusnya."
+      ],
+      "language": "css",
+      "html": "<img src=\"kopi.svg\" alt=\"Secangkir kopi\">\n<p>Kopi tubruk dari Temanggung, digiling tiap pagi.</p>",
+      "template": "img {\n  ___: ___;\n}",
+      "tokens": [
+        "max-width",
+        "100%",
+        "900px"
+      ],
+      "solution": [
+        "max-width",
+        "100%"
+      ],
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": "img",
+          "property": "max-width",
+          "value": "100%",
+          "label": "Lebar gambarnya dibatasi",
+          "message": "Lebar gambarnya belum dibatasi"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Beri <main> max-width 240px dan taruh di tengah, supaya efeknya kelihatan di layar HP. Beri gambarnya max-width 100%, supaya tidak pernah lebih lebar dari pembungkusnya.",
+      "hints": [
+        "Properti batas lebar dipakai dua kali dengan nilai yang berbeda.",
+        "Ruang di kiri dan kanan bisa dibagi otomatis lewat margin."
+      ],
+      "language": "css",
+      "html": "<main>\n  <h1>Kopi Pagi</h1>\n  <img src=\"kopi.svg\" alt=\"Secangkir kopi\">\n</main>",
+      "starter": "main {\n\n}\n\nimg {\n\n}",
+      "solution": "main {\n  max-width: 240px;\n  margin: 0 auto;\n}\n\nimg {\n  max-width: 100%;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": "main",
+          "property": "max-width",
+          "value": "240px",
+          "label": "Lebar isinya dibatasi 240px",
+          "message": "Batas lebar <main> belum 240px"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "main",
+          "property": "margin-left",
+          "value": "auto",
+          "label": "Sisa ruang kiri dibagi otomatis",
+          "message": "Margin kiri <main> belum auto"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "main",
+          "property": "margin-right",
+          "value": "auto",
+          "label": "Sisa ruang kanan dibagi otomatis",
+          "message": "Margin kanan <main> belum auto"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "img",
+          "property": "max-width",
+          "value": "100%",
+          "label": "Gambarnya ikut lebar layar",
+          "message": "Lebar gambarnya belum dibatasi 100%"
+        }
+      ]
+    }
+  ]
+}

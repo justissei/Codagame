@@ -1,0 +1,109 @@
+{
+  "id": "css-basics/project",
+  "title": "Mini proyek: Landing page",
+  "icon": "handyman",
+  "minutes": 20,
+  "xp": 50,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "**Landing page** adalah satu halaman yang memperkenalkan satu hal: warung, acara, atau aplikasi. Isinya singkat, dan ada satu tombol yang mengajak orang melakukan sesuatu.\n\nSekarang giliranmu. Pilih sendiri mau memperkenalkan apa."
+    },
+    {
+      "kind": "explain",
+      "markdown": "HTML dan CSS-nya kali ini ada di **satu file**. CSS ditulis di dalam `<style>`, dan tampilannya diatur lewat class.\n\nTiga class sudah ditentukan namanya, supaya aplikasinya bisa mengecek: `kartu` untuk tiap keunggulan, `daftar` untuk pembungkus kartu-kartunya, dan `tombol` untuk link ajakan. Class lain bebas kamu tambah."
+    },
+    {
+      "kind": "explain",
+      "markdown": "Urutan yang enak: tulis dulu semua isi HTML-nya, baru hias. Ketikanmu tersimpan di HP, jadi boleh dilanjutkan besok.\n\nSoal rasa, tidak ada yang salah. Coba-coba warnanya, lalu lihat di tab Hasil."
+    },
+    {
+      "kind": "code_edit",
+      "id": "q1",
+      "prompt": "Buat landing page-mu.",
+      "hints": [
+        "Isi dulu <h1>, lalu buat satu kartu di dalam <div class=\"daftar\"> dan salin jadi tiga.",
+        "Di <style>, mulai dari selector header, lalu .tombol, .daftar, dan .kartu.",
+        "Kalau satu aturan tidak berpengaruh, cek titik di depan nama class dan titik koma di baris sebelumnya."
+      ],
+      "language": "html",
+      "starter": "<!DOCTYPE html>\n<html>\n<head>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title></title>\n  <style>\n\n  </style>\n</head>\n<body>\n  <header>\n    <h1></h1>\n  </header>\n  <main>\n\n  </main>\n</body>\n</html>",
+      "solution": "<!DOCTYPE html>\n<html>\n<head>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Kopi Pagi</title>\n  <style>\n    body {\n      margin: 0;\n      color: #3b2a20;\n    }\n    header {\n      background-color: #ead9b8;\n      padding: 24px;\n      text-align: center;\n    }\n    .tombol {\n      background-color: #7a3b1d;\n      color: white;\n      padding: 12px 20px;\n      border-radius: 8px;\n    }\n    .daftar {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 12px;\n      padding: 16px;\n    }\n    .kartu {\n      background-color: #f6efe2;\n      padding: 16px;\n    }\n  </style>\n</head>\n<body>\n  <header>\n    <h1>Kopi Pagi</h1>\n    <p>Kopi tubruk, digiling tiap subuh.</p>\n    <a class=\"tombol\" href=\"#menu\">Lihat menu</a>\n  </header>\n  <main id=\"menu\">\n    <div class=\"daftar\">\n      <div class=\"kartu\">Biji dari Temanggung</div>\n      <div class=\"kartu\">Digiling tiap pagi</div>\n      <div class=\"kartu\">Diantar gratis</div>\n    </div>\n  </main>\n</body>\n</html>",
+      "checks": [
+        {
+          "kind": "textNotEmpty",
+          "selector": "title",
+          "label": "Nama halaman di <title>",
+          "message": "<title> belum terisi"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": "header h1",
+          "label": "Judul di dalam <header>",
+          "message": "Judul di <header> belum terisi"
+        },
+        {
+          "kind": "computedStyleNot",
+          "selector": "header",
+          "property": "background-color",
+          "value": "transparent",
+          "label": "Latar <header> diberi warna",
+          "message": "Latar <header> belum diberi warna"
+        },
+        {
+          "kind": "selectorExists",
+          "selector": "a.tombol[href]:not([href=\"\"])",
+          "label": "Link dengan class tombol dan alamat",
+          "message": "Belum ada <a class=\"tombol\"> yang punya href"
+        },
+        {
+          "kind": "computedStyleNot",
+          "selector": ".tombol",
+          "property": "padding-left",
+          "value": "0px",
+          "label": "Tombolnya punya padding",
+          "message": ".tombol belum punya padding"
+        },
+        {
+          "kind": "elementCount",
+          "selector": ".daftar > .kartu",
+          "min": 3,
+          "label": "Tiga kartu atau lebih di dalam daftar",
+          "message": "Di dalam .daftar harus ada paling sedikit tiga .kartu"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".daftar",
+          "property": "display",
+          "value": "flex",
+          "label": "Kartunya disusun dengan flex",
+          "message": ".daftar belum memakai display: flex"
+        },
+        {
+          "kind": "textNotEmpty",
+          "selector": ".kartu",
+          "label": "Kartunya terisi",
+          "message": "Masih ada .kartu yang kosong"
+        },
+        {
+          "kind": "computedStyleNot",
+          "selector": ".kartu",
+          "property": "padding-left",
+          "value": "0px",
+          "label": "Kartunya punya padding",
+          "message": ".kartu belum punya padding"
+        },
+        {
+          "kind": "headHasNoContent",
+          "label": "Isi <head> cuma keterangan",
+          "message": "Ada isi halaman di dalam <head>. Pindahkan ke dalam <body>"
+        },
+        {
+          "kind": "tagsClosed",
+          "label": "Semua tag sudah ditutup",
+          "message": "Ada tag yang belum ditutup dengan benar"
+        }
+      ]
+    }
+  ]
+}

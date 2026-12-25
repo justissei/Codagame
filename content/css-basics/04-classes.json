@@ -1,0 +1,149 @@
+{
+  "id": "css-basics/04-classes",
+  "title": "Class",
+  "icon": "label",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Selector `p` mengenai semua paragraf. Bagaimana kalau cuma **satu** yang mau diatur, misalnya menu yang sudah habis?\n\nBeri elemen itu nama lewat atribut `class`, lalu pakai nama itu sebagai selector.",
+      "code": ".habis {\n  color: gray;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p>Soto ayam</p>\n<p class=\"habis\">Rawon</p>\n<p>Pecel</p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Namanya kamu karang sendiri. Di HTML ditulis biasa: `class=\"habis\"`. Di CSS diawali **titik**: `.habis`.\n\nTitik itu memberi tahu browser \"ini nama class\". Tanpa titik, browser mencari tag bernama `<habis>`, dan tidak ada yang cocok."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "HTML-nya <p class=\"promo\">. Selector mana yang cocok?",
+      "hints": [
+        "Nama class di CSS punya satu tanda di depannya.",
+        "Tanda # dipakai untuk id."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": ".promo"
+        },
+        {
+          "id": "b",
+          "text": "promo"
+        },
+        {
+          "id": "c",
+          "text": "#promo"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Satu class boleh dipakai banyak elemen, termasuk elemen yang tag-nya berbeda. Di sini judul dan paragraf sama-sama memakai `penting`.",
+      "code": ".penting {\n  color: crimson;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h2 class=\"penting\">Libur besok</h2>\n<p>Warung tutup sehari.</p>\n<p class=\"penting\">Pesanan diambil hari ini.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Aturannya .penting { color: crimson; }. Berapa elemen yang jadi merah?",
+      "code": "<h2 class=\"penting\">Libur besok</h2>\n<p>Warung tutup sehari.</p>\n<p class=\"penting\">Pesanan diambil hari ini.</p>",
+      "hints": [
+        "Cari elemen yang punya class itu, apa pun tag-nya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Beri nama dari **artinya**, bukan dari tampilannya. `habis` tetap masuk akal kalau warnanya nanti diganti. `abu-abu` jadi membingungkan begitu warnanya bukan abu-abu lagi.\n\nNama class tidak boleh memakai spasi. Kalau perlu dua kata, sambung dengan tanda hubung, seperti `menu-baru`."
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Lengkapi selector-nya supaya cuma harga yang berwarna hijau.",
+      "hints": [
+        "Yang mau diatur cuma elemen yang punya class, bukan semua paragraf."
+      ],
+      "language": "css",
+      "html": "<p>Nasi uduk</p>\n<p class=\"harga\">Rp12.000</p>",
+      "template": "___ {\n  color: green;\n}",
+      "tokens": [
+        ".harga",
+        "harga",
+        "p"
+      ],
+      "solution": [
+        ".harga"
+      ],
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".harga",
+          "property": "color",
+          "value": "green",
+          "label": "Harganya hijau",
+          "message": "Harganya belum hijau"
+        },
+        {
+          "kind": "computedStyleNot",
+          "selector": "p:first-child",
+          "property": "color",
+          "value": "green",
+          "label": "Nama menunya tetap",
+          "message": "Nama menunya ikut hijau"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Menu yang sudah habis punya class habis. Buat tulisannya abu-abu (gray), menu lain jangan ikut berubah.",
+      "hints": [
+        "Lihat HTML-nya: elemen mana yang punya atribut class?",
+        "Selector untuk class diawali tanda titik."
+      ],
+      "language": "css",
+      "html": "<p>Soto ayam</p>\n<p class=\"habis\">Rawon</p>\n<p>Pecel</p>",
+      "starter": "",
+      "solution": ".habis {\n  color: gray;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".habis",
+          "property": "color",
+          "value": "gray",
+          "label": "Menu yang habis abu-abu",
+          "message": "Menu yang habis belum abu-abu"
+        },
+        {
+          "kind": "computedStyleNot",
+          "selector": "p:first-child",
+          "property": "color",
+          "value": "gray",
+          "label": "Menu lain tetap",
+          "message": "Menu lain ikut berubah"
+        }
+      ]
+    }
+  ]
+}

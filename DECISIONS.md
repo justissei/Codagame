@@ -182,3 +182,10 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Stiker terbuka dari belajar saja:** pelajaran pertama, kotak kelas, streak, atau tingkatan. Tidak ada yang acak dan tidak ada yang dijual.
 - **Nama kelangkaan tetap Common sampai Mythic** sesuai permintaan pemilik, karena istilahnya sudah umum di game.
 - **Foto profil disimpan di HP itu saja,** sama seperti tema editor. Supaya ikut ke akun, tabel `profiles` butuh kolom baru, dan itu menunggu izin pemilik.
+- **JavaScript punya 11 pelajaran, bukan 10.** Membaca isian dan menambah elemen dipisah supaya tetap satu konsep per pelajaran. Totalnya 32 pelajaran, masih di kisaran "sekitar 30".
+- **Check bisa mengetik dan mengetuk dulu sebelum melihat hasilnya** (`act`), karena tombol dan daftar tugas tidak bisa dinilai kalau tidak dicoba. Ini jalan di halaman yang dilihat pengguna, jadi isinya ikut berubah setelah Cek jawaban.
+- **Check baru `computedStyleNot`** untuk soal yang warnanya bebas: yang dicek cuma bahwa nilainya sudah bukan bawaan.
+- **Mini proyek CSS menentukan tiga nama class** (`kartu`, `daftar`, `tombol`). Tanpa itu hasilnya tidak bisa dicek, dan sisanya tetap bebas.
+- **Check baru `outputWith`** menjalankan ulang kode pengguna dengan isi variabel yang lain, misalnya suhu 20. Tanpa itu, `console.log("Panas");` saja sudah lolos di pelajaran `if`. Batasnya: variabelnya harus tetap ada dengan nama dari soal.
+- **Check baru `headHasNoContent`** membaca kode aslinya, karena browser diam-diam memindahkan isi `<head>` yang salah tempat ke `<body>`.
+- **Mini proyek JavaScript meminta tugas baru masuk di ujung bawah.** Tanpa urutan yang jelas, aplikasi tidak bisa memastikan yang hilang memang tugas yang diketuk.

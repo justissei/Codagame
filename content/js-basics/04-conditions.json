@@ -1,0 +1,159 @@
+{
+  "id": "js-basics/04-conditions",
+  "title": "Kalau begini, maka begitu",
+  "icon": "call_split",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Program sering harus memilih. Kalau tokonya buka, terima pesanan. Kalau tidak, tampilkan pesan tutup.\n\nPilihan ditulis dengan `if`, artinya \"kalau\". Isi di dalam `{ }` cuma dijalankan kalau **syarat** di dalam kurungnya benar.",
+      "code": "const barang = 12;\n\nif (barang > 10) {\n  console.log(\"Dapat diskon\");\n}",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tanda pembandingnya:\n\n`>` lebih besar, `<` lebih kecil\n`>=` lebih besar atau sama, `<=` lebih kecil atau sama\n`===` sama persis, `!==` tidak sama"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Apakah pesan ini dicetak?",
+      "code": "const stok = 0;\n\nif (stok > 0) {\n  console.log(\"Masih ada\");\n}",
+      "hints": [
+        "Ganti stok dengan isinya, lalu baca syaratnya.",
+        "Apakah nol lebih besar dari nol?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Ya, dicetak"
+        },
+        {
+          "id": "b",
+          "text": "Tidak dicetak"
+        },
+        {
+          "id": "c",
+          "text": "Muncul error"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "`else` artinya \"kalau tidak\". Isinya dijalankan waktu syaratnya salah. Jadi selalu ada tepat satu cabang yang jalan.",
+      "code": "const stok = 0;\n\nif (stok > 0) {\n  console.log(\"Masih ada\");\n} else {\n  console.log(\"Habis\");\n}",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Hati-hati dengan tanda sama dengan. Satu `=` artinya **memasukkan** isi ke variabel. Tiga `===` artinya **bertanya** apakah keduanya sama.\n\nKalau tertukar di dalam `if`, isi variabelmu malah terganti.",
+      "code": "const hari = \"Minggu\";\n\nif (hari === \"Minggu\") {\n  console.log(\"Warung tutup\");\n}",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Kamu mau mengecek apakah isi kode sama dengan \"kopi\". Mana syarat yang benar?",
+      "hints": [
+        "Satu tanda sama dengan mengganti isi variabelnya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "kode = \"kopi\""
+        },
+        {
+          "id": "b",
+          "text": "kode > \"kopi\""
+        },
+        {
+          "id": "c",
+          "text": "kode === \"kopi\""
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "parsons",
+      "id": "q3",
+      "prompt": "Susun: kalau nilai 70 ke atas cetak Lulus, kalau tidak cetak Coba lagi.",
+      "hints": [
+        "Syaratnya selalu ditulis paling atas.",
+        "Cabang untuk syarat yang benar ditulis sebelum else."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "if (nilai >= 70) {"
+        },
+        {
+          "id": "b",
+          "code": "  console.log(\"Lulus\");"
+        },
+        {
+          "id": "c",
+          "code": "} else {"
+        },
+        {
+          "id": "d",
+          "code": "  console.log(\"Coba lagi\");"
+        },
+        {
+          "id": "e",
+          "code": "}"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Suhunya 35. Kalau suhu lebih dari 30, cetak Panas. Kalau tidak, cetak Sejuk.",
+      "hints": [
+        "Mulai dari if dengan syarat di dalam kurung.",
+        "Tiap cabang dibungkus kurung kurawalnya sendiri."
+      ],
+      "language": "js",
+      "starter": "const suhu = 35;\n",
+      "solution": "const suhu = 35;\n\nif (suhu > 30) {\n  console.log(\"Panas\");\n} else {\n  console.log(\"Sejuk\");\n}",
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "Panas"
+          ],
+          "label": "Konsol mencetak Panas",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "outputWith",
+          "name": "suhu",
+          "value": 20,
+          "lines": [
+            "Sejuk"
+          ],
+          "label": "Waktu suhunya 20, yang dicetak Sejuk",
+          "message": "Kalau isi suhu diganti 20, hasilnya belum Sejuk"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

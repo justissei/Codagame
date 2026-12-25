@@ -1,0 +1,177 @@
+{
+  "id": "js-basics/07-loops",
+  "title": "Mengulang",
+  "icon": "repeat",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Kamu mau mencetak semua isi daftar. Menulis `console.log` satu per satu masih kuat untuk tiga isi, tapi tidak untuk tiga ratus.\n\n**Perulangan** menjalankan kode yang sama untuk tiap isi.",
+      "code": "const belanja = [\"telur\", \"kecap\", \"bawang\"];\n\nfor (const barang of belanja) {\n  console.log(barang);\n}",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Baca begini: \"untuk tiap `barang` dari `belanja`, lakukan ini\".\n\nDi putaran pertama `barang` berisi telur, di putaran kedua kecap, dan seterusnya. Begitu daftarnya habis, perulangannya berhenti sendiri. Namanya bebas kamu pilih."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Berapa kali kata Halo dicetak?",
+      "code": "const nama = [\"Ani\", \"Budi\", \"Citra\", \"Dodi\"];\n\nfor (const n of nama) {\n  console.log(\"Halo\");\n}",
+      "hints": [
+        "Satu putaran untuk tiap isi daftar."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Perulangan sering dipakai untuk **menjumlahkan**. Siapkan variabel mulai dari 0 di luar perulangan, lalu tambahi di tiap putaran.\n\n`total = total + harga` artinya: ambil isi lama, tambah harga, simpan lagi.",
+      "code": "const daftarHarga = [5000, 3000, 2000];\nlet total = 0;\n\nfor (const harga of daftarHarga) {\n  total = total + harga;\n}\n\nconsole.log(total);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Baris let total = 0; dipindah ke dalam perulangan. Apa akibatnya?",
+      "hints": [
+        "Semua baris di dalam kurung kurawal dijalankan ulang di tiap putaran."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "total kembali jadi nol di tiap putaran"
+        },
+        {
+          "id": "b",
+          "text": "Tidak ada bedanya"
+        },
+        {
+          "id": "c",
+          "text": "Perulangannya tidak berhenti"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Isi perulangan boleh apa saja, termasuk `if`. Di sini cuma harga di atas 3000 yang dicetak.",
+      "code": "const daftarHarga = [5000, 3000, 8000];\n\nfor (const harga of daftarHarga) {\n  if (harga > 3000) {\n    console.log(harga);\n  }\n}",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "parsons",
+      "id": "q3",
+      "prompt": "Susun kode yang menghitung jumlah semua angka, lalu mencetaknya sekali di akhir.",
+      "hints": [
+        "Variabel disiapkan sebelum perulangannya mulai.",
+        "Cetaknya sekali saja, jadi di luar kurung kurawal."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "const angka = [1, 2, 3];"
+        },
+        {
+          "id": "b",
+          "code": "let jumlah = 0;"
+        },
+        {
+          "id": "c",
+          "code": "for (const a of angka) {"
+        },
+        {
+          "id": "d",
+          "code": "  jumlah = jumlah + a;"
+        },
+        {
+          "id": "e",
+          "code": "}"
+        },
+        {
+          "id": "f",
+          "code": "console.log(jumlah);"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        [
+          "b",
+          "a",
+          "c",
+          "d",
+          "e",
+          "f"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Sapa semua orang di daftar. Untuk tiap nama, cetak Hai, diikuti spasi dan namanya.",
+      "hints": [
+        "Di tiap putaran, satu nama masuk ke variabel yang kamu buat di dalam kurung.",
+        "Sambung sapaan dan namanya dengan tanda tambah."
+      ],
+      "language": "js",
+      "starter": "const teman = [\"Sari\", \"Joko\", \"Lia\"];\n",
+      "solution": "const teman = [\"Sari\", \"Joko\", \"Lia\"];\n\nfor (const nama of teman) {\n  console.log(\"Hai, \" + nama);\n}",
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "Hai, Sari",
+            "Hai, Joko",
+            "Hai, Lia"
+          ],
+          "label": "Isi konsolnya tepat",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "outputWith",
+          "name": "teman",
+          "value": [
+            "Tono",
+            "Wati"
+          ],
+          "lines": [
+            "Hai, Tono",
+            "Hai, Wati"
+          ],
+          "label": "Semua isi daftar teman disapa",
+          "message": "Kalau isi teman diganti Tono dan Wati, mereka belum disapa"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

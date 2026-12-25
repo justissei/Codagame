@@ -1,0 +1,205 @@
+{
+  "id": "js-basics/11-add-elements",
+  "title": "Menambah elemen",
+  "icon": "add_box",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Mengganti tulisan sudah bisa. Sekarang **menambah elemen baru** ke halaman. Langkahnya tiga: buat, isi, tempelkan.",
+      "code": "const daftar = document.querySelector(\"#daftar\");\nconst barang = document.createElement(\"li\");\nbarang.textContent = \"Kecap\";\ndaftar.append(barang);",
+      "result": true,
+      "language": "js",
+      "html": "<ul id=\"daftar\">\n  <li>Telur</li>\n</ul>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "`createElement(\"li\")` membuat elemen `<li>`, tapi elemen itu belum ada di halaman. Dia baru muncul setelah ditempelkan dengan `append`, di urutan **paling akhir** dari pembungkusnya."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Elemennya sudah dibuat dan diisi, tapi tidak muncul di layar. Apa yang kurang?",
+      "code": "const barang = document.createElement(\"li\");\nbarang.textContent = \"Kecap\";",
+      "hints": [
+        "Dari tiga langkahnya, mana yang belum dilakukan?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Elemennya belum ditempelkan ke halaman"
+        },
+        {
+          "id": "b",
+          "text": "Halamannya harus dibuka ulang"
+        },
+        {
+          "id": "c",
+          "text": "Elemennya perlu diberi class"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Gabungkan dengan ketukan, dan daftarnya bisa bertambah terus. Elemennya dibuat **di dalam** fungsi, jadi tiap ketukan menghasilkan elemen baru.",
+      "code": "const daftar = document.querySelector(\"#daftar\");\nconst tombol = document.querySelector(\"#tambah\");\n\ntombol.addEventListener(\"click\", function () {\n  const barang = document.createElement(\"li\");\n  barang.textContent = \"Kopi\";\n  daftar.append(barang);\n});",
+      "result": true,
+      "language": "js",
+      "html": "<button id=\"tambah\">Tambah kopi</button>\n<ul id=\"daftar\"></ul>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kebalikannya `remove()`, yang menghapus elemen dari halaman. Di sini tiap barang menghapus dirinya sendiri waktu diketuk. Coba tambah beberapa kopi, lalu ketuk salah satunya.",
+      "code": "const daftar = document.querySelector(\"#daftar\");\nconst tombol = document.querySelector(\"#tambah\");\n\ntombol.addEventListener(\"click\", function () {\n  const barang = document.createElement(\"li\");\n  barang.textContent = \"Kopi\";\n  barang.addEventListener(\"click\", function () {\n    barang.remove();\n  });\n  daftar.append(barang);\n});",
+      "result": true,
+      "language": "js",
+      "html": "<button id=\"tambah\">Tambah kopi</button>\n<ul id=\"daftar\"></ul>"
+    },
+    {
+      "kind": "parsons",
+      "id": "q2",
+      "prompt": "Susun kode yang menambah Kecap ke akhir daftar.",
+      "hints": [
+        "Elemen baru harus dibuat dulu sebelum bisa diisi atau ditempelkan.",
+        "Pembungkusnya juga harus dicari sebelum dipakai."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "const daftar = document.querySelector(\"#daftar\");"
+        },
+        {
+          "id": "b",
+          "code": "const barang = document.createElement(\"li\");"
+        },
+        {
+          "id": "c",
+          "code": "barang.textContent = \"Kecap\";"
+        },
+        {
+          "id": "d",
+          "code": "daftar.append(barang);"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          "b",
+          "a",
+          "c",
+          "d"
+        ],
+        [
+          "b",
+          "c",
+          "a",
+          "d"
+        ],
+        [
+          "a",
+          "b",
+          "d",
+          "c"
+        ],
+        [
+          "b",
+          "a",
+          "d",
+          "c"
+        ]
+      ]
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Buat paragraf baru dan tempelkan ke body.",
+      "hints": [
+        "Create artinya membuat, append artinya menambahkan di belakang."
+      ],
+      "language": "js",
+      "html": "<h1>Toko Kue</h1>",
+      "template": "const kabar = document.___(\"p\");\nkabar.textContent = \"Toko sudah buka\";\ndocument.body.___(kabar);",
+      "tokens": [
+        "createElement",
+        "append",
+        "remove"
+      ],
+      "solution": [
+        "createElement",
+        "append"
+      ],
+      "checks": [
+        {
+          "kind": "textContains",
+          "selector": "body > p",
+          "text": "Toko sudah buka",
+          "label": "Paragraf barunya muncul",
+          "message": "Paragraf barunya belum muncul"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Waktu Tambah diketuk, buat <li> baru berisi Bintang dan tempelkan ke daftar.",
+      "hints": [
+        "Dengarkan ketukan tombolnya, lalu kerjakan tiga langkah di dalam fungsi.",
+        "Elemennya dibuat di dalam fungsi, supaya tiap ketukan dapat elemen baru."
+      ],
+      "language": "js",
+      "html": "<button id=\"tambah\">Tambah</button>\n<ul id=\"daftar\"></ul>",
+      "starter": "const daftar = document.querySelector(\"#daftar\");\nconst tombol = document.querySelector(\"#tambah\");\n",
+      "solution": "const daftar = document.querySelector(\"#daftar\");\nconst tombol = document.querySelector(\"#tambah\");\n\ntombol.addEventListener(\"click\", function () {\n  const baru = document.createElement(\"li\");\n  baru.textContent = \"Bintang\";\n  daftar.append(baru);\n});",
+      "checks": [
+        {
+          "kind": "elementCount",
+          "selector": "#daftar li",
+          "count": 0,
+          "label": "Sebelum diketuk, daftarnya kosong",
+          "message": "Daftarnya sudah terisi sebelum tombolnya diketuk"
+        },
+        {
+          "kind": "textContains",
+          "selector": "#daftar li",
+          "text": "Bintang",
+          "label": "Satu ketukan menambah Bintang",
+          "message": "Tombolnya sudah diketuk, tapi Bintang belum muncul",
+          "act": [
+            {
+              "selector": "#tambah"
+            }
+          ]
+        },
+        {
+          "kind": "elementCount",
+          "selector": "#daftar li",
+          "count": 2,
+          "label": "Dua ketukan menambah dua",
+          "message": "Setelah dua ketukan harus ada dua <li>",
+          "act": [
+            {
+              "selector": "#tambah"
+            }
+          ]
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "id": "js-basics/10-read-input",
+  "title": "Membaca isian",
+  "icon": "keyboard",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Kotak isian dibuat dengan tag `<input>`. Seperti `<img>`, tag ini tidak punya penutup. Atribut `placeholder` adalah contoh samar yang hilang begitu orang mengetik.\n\nApa yang diketik orang ada di `value`. Coba isi namamu, lalu ketuk Kirim.",
+      "code": "const nama = document.querySelector(\"#nama\");\nconst kirim = document.querySelector(\"#kirim\");\nconst pesan = document.querySelector(\"#pesan\");\n\nkirim.addEventListener(\"click\", function () {\n  pesan.textContent = \"Halo, \" + nama.value;\n});",
+      "result": true,
+      "language": "js",
+      "html": "<input id=\"nama\" placeholder=\"Namamu\">\n<button id=\"kirim\">Kirim</button>\n<p id=\"pesan\"></p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Kenapa memakai value, bukan textContent?",
+      "hints": [
+        "Ingat tag apa saja yang tidak punya penutup, dan alasannya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Karena input tidak punya isi di antara dua tag"
+        },
+        {
+          "id": "b",
+          "text": "Karena value lebih cepat"
+        },
+        {
+          "id": "c",
+          "text": "Karena textContent cuma untuk judul"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Perhatikan **kapan** `value` dibaca: di dalam fungsi, waktu tombolnya diketuk. Kalau dibaca di luar, kotaknya masih kosong karena orang belum sempat mengetik."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Orang mengetik Rani lalu mengetuk Kirim. Apa yang muncul di halaman?",
+      "code": "const isi = nama.value;\n\nkirim.addEventListener(\"click\", function () {\n  pesan.textContent = \"Halo, \" + isi;\n});",
+      "hints": [
+        "Kapan isi kotaknya diambil: sebelum atau sesudah orang mengetik?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Halo, Rani"
+        },
+        {
+          "id": "b",
+          "text": "Halo, tanpa nama di belakangnya"
+        },
+        {
+          "id": "c",
+          "text": "Tidak muncul apa-apa"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "`value` juga bisa **diisi**. Mengisinya dengan `\"\"`, teks kosong, mengosongkan kotaknya. Ini enak setelah orang selesai mengirim.",
+      "code": "const nama = document.querySelector(\"#nama\");\nconst kirim = document.querySelector(\"#kirim\");\nconst pesan = document.querySelector(\"#pesan\");\n\nkirim.addEventListener(\"click\", function () {\n  pesan.textContent = \"Halo, \" + nama.value;\n  nama.value = \"\";\n});",
+      "result": true,
+      "language": "js",
+      "html": "<input id=\"nama\" placeholder=\"Namamu\">\n<button id=\"kirim\">Kirim</button>\n<p id=\"pesan\"></p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Orang bisa saja mengetuk Kirim tanpa mengisi apa-apa. Cek dengan `if`: kalau isinya sama dengan teks kosong, minta mereka mengisi dulu.",
+      "code": "const nama = document.querySelector(\"#nama\");\nconst kirim = document.querySelector(\"#kirim\");\nconst pesan = document.querySelector(\"#pesan\");\n\nkirim.addEventListener(\"click\", function () {\n  if (nama.value === \"\") {\n    pesan.textContent = \"Isi dulu namamu, ya\";\n  } else {\n    pesan.textContent = \"Halo, \" + nama.value;\n  }\n});",
+      "result": true,
+      "language": "js",
+      "html": "<input id=\"nama\" placeholder=\"Namamu\">\n<button id=\"kirim\">Kirim</button>\n<p id=\"pesan\"></p>"
+    },
+    {
+      "kind": "code_edit",
+      "id": "q3",
+      "prompt": "Waktu Simpan diketuk, tampilkan kota yang diketik di paragraf hasil, lalu kosongkan kotaknya.",
+      "hints": [
+        "Tulis dua baris di dalam fungsinya, urutannya penting.",
+        "Kalau kotaknya dikosongkan duluan, tidak ada lagi yang bisa ditampilkan."
+      ],
+      "language": "js",
+      "html": "<input id=\"kota\" placeholder=\"Kotamu\">\n<button id=\"simpan\">Simpan</button>\n<p id=\"hasil\"></p>",
+      "starter": "const kota = document.querySelector(\"#kota\");\nconst simpan = document.querySelector(\"#simpan\");\nconst hasil = document.querySelector(\"#hasil\");\n\nsimpan.addEventListener(\"click\", function () {\n\n});",
+      "solution": "const kota = document.querySelector(\"#kota\");\nconst simpan = document.querySelector(\"#simpan\");\nconst hasil = document.querySelector(\"#hasil\");\n\nsimpan.addEventListener(\"click\", function () {\n  hasil.textContent = kota.value;\n  kota.value = \"\";\n});",
+      "checks": [
+        {
+          "kind": "textContains",
+          "selector": "#hasil",
+          "text": "Bogor",
+          "label": "Kota yang diketik muncul",
+          "message": "Aplikasi mengetik Bogor dan mengetuk Simpan, tapi Bogor belum muncul",
+          "act": [
+            {
+              "selector": "#kota",
+              "text": "Bogor"
+            },
+            {
+              "selector": "#simpan"
+            }
+          ]
+        },
+        {
+          "kind": "selectorExists",
+          "selector": "#kota:placeholder-shown",
+          "label": "Kotaknya kosong lagi",
+          "message": "Kotaknya belum dikosongkan"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

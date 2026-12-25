@@ -3,5 +3,18 @@
   "icon": "javascript",
   "description": "Bikin halamanmu bisa merespons ketukan dan isian.",
   "miniProject": "To-do list",
-  "lessons": []
+  "lessons": [
+    "01-what-is-js",
+    "02-variables",
+    "03-text-and-numbers",
+    "04-conditions",
+    "05-functions",
+    "06-arrays",
+    "07-loops",
+    "08-change-the-page",
+    "09-respond-to-taps",
+    "10-read-input",
+    "11-add-elements",
+    "project"
+  ]
 }

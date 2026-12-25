@@ -81,9 +81,142 @@ void main() {
       {
         '<p>a</p><p><b>b</b></p>': true,
         '<p>a</p><p> \n </p>': false,
+        '<p><img></p><p>a</p>': true,
+        '<p><img></p>': false,
         '<p></p>': false,
         '<h1>a</h1>': false,
       },
+    );
+  });
+
+  test('headHasNoContent finds page content in the head', () async {
+    String page(String head) =>
+        '<html><head>$head</head><body><h1>a</h1></body></html>';
+    await verdicts(
+      {'kind': 'headHasNoContent'},
+      {
+        page('<title>a</title><meta charset="utf-8"><!-- <p>b</p> -->'): true,
+        page('<style>p { color: red; }</style>'): true,
+        page('<title>a</title><p>b</p>'): false,
+        page('halo'): false,
+        '<header>a</header>': true,
+      },
+    );
+  });
+
+  test('outputWith runs the code again with another start value', () async {
+    await verdicts(
+      {
+        'kind': 'outputWith',
+        'name': 'nama',
+        'value': 'Sari',
+        'lines': ['Hai Sari'],
+      },
+      {
+        'const nama = "Budi";\nconsole.log("Hai " + nama);': true,
+        "let nama='Budi'\nconsole.log(`Hai \${nama}`) // selesai": true,
+        'const nama = "Budi";\nconsole.log("Hai Budi");': false,
+        'console.log("Hai Sari");': false,
+        'const nama = "Budi";\nconsole.log("Hai " + nam);': false,
+        'const nama = "Budi";\nwhile (nama) {}': false,
+      },
+      language: 'js',
+    );
+    await verdicts(
+      {
+        'kind': 'outputWith',
+        'name': 'isi',
+        'value': ['a;b', r'$&'],
+        'lines': ['a;b', r'$&'],
+      },
+      {
+        'const isi = [\n  "x",\n  "y",\n];\nfor (const i of isi) {\n'
+                '  console.log(i);\n}':
+            true,
+      },
+      language: 'js',
+    );
+  });
+
+  test('outputWith leaves the console and the errors alone', () async {
+    final r = await chromium.run(
+      const SandboxJob(
+        CodeProgram(
+          language: 'js',
+          code: 'const a = 1;\nconsole.log(a);\nif (a > 1) x();',
+        ),
+        checks: [
+          Check(
+            kind: 'outputWith',
+            label: 'Ya',
+            message: 'Belum',
+            args: {
+              'name': 'a',
+              'value': 2,
+              'lines': ['2'],
+            },
+          ),
+          Check(
+            kind: 'consoleOutputEquals',
+            label: 'Ya',
+            message: 'Belum',
+            args: {
+              'lines': ['1'],
+            },
+          ),
+          Check(kind: 'noErrors', label: 'Ya', message: 'Belum'),
+        ],
+      ),
+    );
+    expect(r.report.passed, [true, true, true]);
+    expect(r.texts, ['1']);
+  });
+
+  test('computedStyleNot wants another value than the given one', () async {
+    await verdicts(
+      {
+        'kind': 'computedStyleNot',
+        'selector': 'p',
+        'property': 'color',
+        'value': 'black',
+      },
+      {'p { color: red }': true, 'p { color: #000 }': false, '': false},
+      language: 'css',
+      html: '<p>a</p>',
+    );
+  });
+
+  test('a check can type and tap before it looks', () async {
+    const read = '''
+const box = document.querySelector('input');
+document.querySelector('button').addEventListener('click', function () {
+  document.querySelector('p').textContent = box.value;
+});''';
+    await verdicts(
+      {
+        'kind': 'textContains',
+        'selector': 'p',
+        'text': 'Bogor',
+        'act': [
+          {'selector': 'input', 'text': 'Bogor'},
+          {'selector': 'button'},
+        ],
+      },
+      {read: true, '': false},
+      language: 'js',
+      html: '<input><button>Kirim</button><p></p>',
+    );
+  });
+
+  test('a check that taps something missing fails', () async {
+    await verdicts(
+      {
+        'kind': 'noErrors',
+        'act': [
+          {'selector': '#none'},
+        ],
+      },
+      {'<p>a</p>': false},
     );
   });
 

@@ -226,6 +226,80 @@ void main() {
     expect(() => step({'code': 'a', 'result': 1}), throwsFormatException);
   });
 
+  test('outputWith needs a name, a value and lines', () {
+    const check = {
+      'kind': 'outputWith',
+      'label': 'a',
+      'message': 'b',
+      'name': 'nama',
+      'value': 'Sari',
+      'lines': ['Sari'],
+    };
+    LessonStep step(Map<String, Object?> check) => LessonStep.fromJson({
+      'kind': 'code_edit',
+      'id': 'q1',
+      'prompt': 'a',
+      'hints': ['a'],
+      'language': 'js',
+      'starter': '',
+      'solution': 'a',
+      'checks': [check],
+    }, 's');
+    expect((step(check) as CodeEditStep).checks.single.args['value'], 'Sari');
+    for (final key in ['name', 'value', 'lines']) {
+      expect(() => step({...check}..remove(key)), throwsFormatException);
+    }
+    expect(() => step({...check, 'name': 'a b'}), throwsFormatException);
+  });
+
+  test('a fill can work on a page, and a check can act on it', () {
+    Map<String, Object?> json({Object? act}) => {
+      'kind': 'fill_blank',
+      'id': 'q1',
+      'prompt': 'a',
+      'hints': ['a'],
+      'language': 'css',
+      'html': '<p>a</p>',
+      'template': '___ {}',
+      'tokens': ['p', 'h1'],
+      'solution': ['p'],
+      'checks': [
+        {'kind': 'noErrors', 'label': 'a', 'message': 'b', 'act': ?act},
+      ],
+    };
+    final step = LessonStep.fromJson(
+      json(
+        act: [
+          {'selector': 'p'},
+          {'selector': 'input', 'text': ''},
+        ],
+      ),
+      's',
+    ) as FillBlankStep;
+    expect(step.programFor(['p'])!.html, '<p>a</p>');
+    expect(step.checks.single.toJson(), {
+      'kind': 'noErrors',
+      'act': [
+        {'selector': 'p'},
+        {'selector': 'input', 'text': ''},
+      ],
+    });
+    for (final bad in [
+      'p',
+      [
+        {'text': 'a'},
+      ],
+      [
+        {'selector': 'p', 'text': 1},
+      ],
+    ]) {
+      expect(
+        () => LessonStep.fromJson(json(act: bad), 's'),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('only a mini project may take longer than 5 minutes', () {
     expectBad(validLesson()..['minutes'] = 6, 'minutes');
     final project = Lesson.fromJson(

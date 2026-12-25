@@ -1,0 +1,168 @@
+{
+  "id": "css-basics/03-text",
+  "title": "Mengatur tulisan",
+  "icon": "format_size",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Ukuran huruf diatur dengan `font-size`. Satuannya `px`, dari kata pixel, titik kecil di layar.\n\nTulisan biasa di browser ukurannya 16px. Di sini paragrafnya dibesarkan jadi 20px.",
+      "code": "p {\n  font-size: 20px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h1>Cerita Hujan</h1>\n<p>Hujan turun sejak subuh. Jalanan sepi, dan kopi terasa lebih enak dari biasanya.</p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Angka dan satuannya harus **menempel**. `20 px` dengan spasi tidak dikenal, dan aturannya diabaikan. `20` tanpa satuan juga diabaikan, karena browser tidak tahu 20 apa."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Mana yang ditulis dengan benar?",
+      "hints": [
+        "Angka butuh satuan, dan keduanya tidak dipisah."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "font-size: 18px;"
+        },
+        {
+          "id": "b",
+          "text": "font-size: 18 px;"
+        },
+        {
+          "id": "c",
+          "text": "font-size: 18;"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Di pelajaran tingkatan judul, kamu diminta memilih tag dari artinya, bukan dari ukurannya. Sekarang kelihatan alasannya: ukuran `<h1>` bisa kamu atur sesukamu, dan artinya tetap judul utama.",
+      "code": "h1 {\n  font-size: 22px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h1>Cerita Hujan</h1>\n<p>Hujan turun sejak subuh. Jalanan sepi, dan kopi terasa lebih enak dari biasanya.</p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Dua properti lain yang sering dipakai:\n\n`font-weight: bold` membuat tulisan tebal, dan `normal` membuatnya biasa.\n`text-align: center` menaruh tulisan di tengah.",
+      "code": "h1 {\n  font-weight: normal;\n  text-align: center;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h1>Cerita Hujan</h1>\n<p>Hujan turun sejak subuh. Jalanan sepi, dan kopi terasa lebih enak dari biasanya.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Judul h1 bawaannya tebal. Kamu mau hurufnya tidak tebal. Pakai yang mana?",
+      "hints": [
+        "Weight artinya berat. Huruf tebal dianggap lebih berat."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "font-size: normal;"
+        },
+        {
+          "id": "b",
+          "text": "font-weight: normal;"
+        },
+        {
+          "id": "c",
+          "text": "text-align: normal;"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Terakhir, `line-height` mengatur jarak antar baris. Nilai `1.6` berarti 1,6 kali ukuran hurufnya. Paragraf panjang jadi lebih lega, dan matamu tidak salah baris.",
+      "code": "p {\n  line-height: 1.6;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h1>Cerita Hujan</h1>\n<p>Hujan turun sejak subuh. Jalanan sepi, dan kopi terasa lebih enak dari biasanya.</p>"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Buat judulnya di tengah dan paragrafnya berukuran 18px.",
+      "hints": [
+        "Align artinya meluruskan, size artinya ukuran."
+      ],
+      "language": "css",
+      "html": "<h1>Cerita Hujan</h1>\n<p>Hujan turun sejak subuh. Jalanan sepi, dan kopi terasa lebih enak dari biasanya.</p>",
+      "template": "h1 {\n  ___: center;\n}\n\np {\n  ___: 18px;\n}",
+      "tokens": [
+        "text-align",
+        "font-size",
+        "font-weight"
+      ],
+      "solution": [
+        "text-align",
+        "font-size"
+      ],
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": "h1",
+          "property": "text-align",
+          "value": "center",
+          "label": "Judulnya di tengah",
+          "message": "Judulnya belum di tengah"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "p",
+          "property": "font-size",
+          "value": "18px",
+          "label": "Paragrafnya 18px",
+          "message": "Ukuran paragrafnya belum 18px"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Rapikan cerita ini: judul berukuran 28px dan di tengah, paragraf dengan jarak baris 1.6.",
+      "hints": [
+        "Satu aturan boleh berisi beberapa properti, masing-masing di barisnya sendiri.",
+        "Kamu butuh dua aturan: satu untuk judul, satu untuk paragraf."
+      ],
+      "language": "css",
+      "html": "<h1>Cerita Hujan</h1>\n<p>Hujan turun sejak subuh. Jalanan sepi, dan kopi terasa lebih enak dari biasanya.</p>",
+      "starter": "",
+      "solution": "h1 {\n  font-size: 28px;\n  text-align: center;\n}\n\np {\n  line-height: 1.6;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": "h1",
+          "property": "font-size",
+          "value": "28px",
+          "label": "Judulnya 28px",
+          "message": "Ukuran judulnya belum 28px"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "h1",
+          "property": "text-align",
+          "value": "center",
+          "label": "Judulnya di tengah",
+          "message": "Judulnya belum di tengah"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "p",
+          "property": "line-height",
+          "value": "1.6",
+          "label": "Jarak barisnya 1.6",
+          "message": "Jarak baris paragrafnya belum 1.6"
+        }
+      ]
+    }
+  ]
+}

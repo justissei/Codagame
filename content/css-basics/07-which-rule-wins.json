@@ -1,0 +1,144 @@
+{
+  "id": "css-basics/07-which-rule-wins",
+  "title": "Aturan mana yang menang",
+  "icon": "low_priority",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Dua aturan bisa mengenai elemen yang sama dengan nilai yang berbeda. Browser harus memilih satu.\n\nKalau selector-nya sama, yang ditulis **paling bawah** menang. Di sini paragrafnya jadi biru.",
+      "code": "p {\n  color: red;\n}\n\np {\n  color: blue;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p>Teh hangat</p>\n<p class=\"promo\">Es teh</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Jadi berapa ukuran hurufnya?",
+      "code": "p {\n  font-size: 24px;\n}\n\np {\n  font-size: 14px;\n}",
+      "hints": [
+        "Browser memilih satu, tidak menjumlahkan.",
+        "Selector-nya sama. Mana yang ditulis terakhir?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "24px"
+        },
+        {
+          "id": "b",
+          "text": "14px"
+        },
+        {
+          "id": "c",
+          "text": "38px"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kalau selector-nya berbeda, yang **lebih khusus** menang, walau ditulis di atas. `p` berarti semua paragraf. `.promo` cuma elemen yang diberi nama itu, jadi lebih khusus.\n\nEs teh tetap oranye, walau aturan `p` ditulis belakangan.",
+      "code": ".promo {\n  color: darkorange;\n}\n\np {\n  color: gray;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p>Teh hangat</p>\n<p class=\"promo\">Es teh</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Elemen ini punya class judul-toko. Apa warnanya?",
+      "code": ".judul-toko {\n  color: green;\n}\n\nh1 {\n  color: black;\n}",
+      "hints": [
+        "Bandingkan mana yang lebih khusus: nama tag atau nama class?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Hijau"
+        },
+        {
+          "id": "b",
+          "text": "Hitam"
+        },
+        {
+          "id": "c",
+          "text": "Campuran keduanya"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Yang bersaing cuma **properti yang sama**. Properti lain tetap digabung. Es teh di sini oranye dari aturan `.promo`, dan hurufnya 20px dari aturan `p`.",
+      "code": "p {\n  color: gray;\n  font-size: 20px;\n}\n\n.promo {\n  color: darkorange;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p>Teh hangat</p>\n<p class=\"promo\">Es teh</p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Beberapa properti juga **diwariskan** ke elemen di dalamnya. Warna tulisan di `body` dipakai semua isinya, sampai ada aturan yang langsung mengenai elemen itu. Karena itu orang biasa mengatur huruf dan warna utama sekali saja di `body`.",
+      "code": "body {\n  color: navy;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p>Teh hangat</p>\n<p class=\"promo\">Es teh</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "CSS-mu tidak berpengaruh, padahal ejaannya benar. Apa yang paling masuk akal dicek dulu?",
+      "hints": [
+        "Pikirkan apa yang terjadi kalau dua aturan mengatur hal yang sama."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Apakah HP-nya perlu dimatikan dulu"
+        },
+        {
+          "id": "b",
+          "text": "Apakah halamannya punya terlalu banyak paragraf"
+        },
+        {
+          "id": "c",
+          "text": "Apakah ada aturan lain yang lebih khusus atau lebih bawah"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Semua menu abu-abu. Tambahkan aturan supaya menu yang punya class promo jadi merah (red), tanpa mengubah aturan p.",
+      "hints": [
+        "Tulis aturan baru di bawah aturan yang sudah ada.",
+        "Selector-nya harus lebih khusus daripada p."
+      ],
+      "language": "css",
+      "html": "<p>Teh hangat</p>\n<p class=\"promo\">Es teh</p>",
+      "starter": "p {\n  color: gray;\n}",
+      "solution": "p {\n  color: gray;\n}\n\n.promo {\n  color: red;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".promo",
+          "property": "color",
+          "value": "red",
+          "label": "Menu promo merah",
+          "message": "Menu promo belum merah"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "p:first-child",
+          "property": "color",
+          "value": "gray",
+          "label": "Menu lain tetap abu-abu",
+          "message": "Menu lain ikut berubah"
+        }
+      ]
+    }
+  ]
+}

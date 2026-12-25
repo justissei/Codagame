@@ -1,0 +1,153 @@
+{
+  "id": "js-basics/08-change-the-page",
+  "title": "Mengubah halaman",
+  "icon": "edit_note",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Sejauh ini hasilnya cuma di konsol. Sekarang kita ubah **halamannya**.\n\nLangkahnya dua: cari elemennya, lalu ganti isinya. Di HTML tertulis Tutup, tapi yang tampil Buka, karena JavaScript menggantinya.",
+      "code": "const status = document.querySelector(\"#status\");\nstatus.textContent = \"Buka\";",
+      "result": true,
+      "language": "js",
+      "html": "<h1>Toko Kue</h1>\n<p id=\"status\">Tutup</p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "`document` adalah seluruh halaman. `querySelector` mencari satu elemen di dalamnya, memakai selector yang sama seperti di CSS: `\"p\"` untuk tag, `\".promo\"` untuk class.\n\nTanda `#` untuk **id**, nama yang cuma dipakai satu elemen."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Kamu mau mengambil <button id=\"kirim\">. Mana yang tepat?",
+      "hints": [
+        "Selector-nya sama seperti di CSS. Tanda apa yang dipakai untuk id?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "document.querySelector(\"kirim\")"
+        },
+        {
+          "id": "b",
+          "text": "document.querySelector(\".kirim\")"
+        },
+        {
+          "id": "c",
+          "text": "document.querySelector(\"#kirim\")"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Setelah elemennya dapat, `textContent` adalah tulisan di dalamnya. Isinya bisa dibaca, bisa juga diganti dengan `=`, persis seperti variabel.",
+      "code": "const judul = document.querySelector(\"h1\");\nconsole.log(judul.textContent);\njudul.textContent = \"Toko Kue Bu Ani\";",
+      "result": true,
+      "language": "js",
+      "html": "<h1>Toko Kue</h1>\n<p id=\"status\">Tutup</p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tampilannya juga bisa diubah lewat `style`. Nama propertinya sama dengan CSS, tapi yang punya tanda hubung ditulis menyatu: `background-color` jadi `backgroundColor`.",
+      "code": "const status = document.querySelector(\"#status\");\nstatus.style.color = \"green\";\nstatus.style.fontSize = \"24px\";",
+      "result": true,
+      "language": "js",
+      "html": "<h1>Toko Kue</h1>\n<p id=\"status\">Tutup</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Selector-nya salah ketik, jadi elemennya tidak ketemu. Apa yang terjadi waktu textContent-nya diganti?",
+      "hints": [
+        "querySelector memberi null kalau tidak menemukan apa-apa.",
+        "Mengisi sesuatu ke null tidak bisa dilakukan."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Semua elemen ikut berubah"
+        },
+        {
+          "id": "b",
+          "text": "Muncul error di konsol, dan kodenya berhenti"
+        },
+        {
+          "id": "c",
+          "text": "Browser membuat elemen baru"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Ganti tulisan Tutup jadi Buka.",
+      "hints": [
+        "Kotak pertama mencari elemen, kotak kedua adalah tulisan di dalamnya."
+      ],
+      "language": "js",
+      "html": "<h1>Toko Kue</h1>\n<p id=\"status\">Tutup</p>",
+      "template": "const status = document.___(\"#status\");\nstatus.___ = \"Buka\";",
+      "tokens": [
+        "querySelector",
+        "textContent",
+        "console"
+      ],
+      "solution": [
+        "querySelector",
+        "textContent"
+      ],
+      "checks": [
+        {
+          "kind": "textContains",
+          "selector": "#status",
+          "text": "Buka",
+          "label": "Statusnya sudah Buka",
+          "message": "Statusnya belum berubah jadi Buka"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Ganti judul h1 jadi Diskon Besar, dan warnai tulisannya merah (red).",
+      "hints": [
+        "Simpan dulu elemennya ke variabel, supaya bisa dipakai dua kali.",
+        "Warna diatur lewat style, dengan nilai di dalam kutip."
+      ],
+      "language": "js",
+      "html": "<h1>Toko Kue</h1>\n<p id=\"status\">Tutup</p>",
+      "starter": "",
+      "solution": "const judul = document.querySelector(\"h1\");\njudul.textContent = \"Diskon Besar\";\njudul.style.color = \"red\";",
+      "checks": [
+        {
+          "kind": "textContains",
+          "selector": "h1",
+          "text": "Diskon Besar",
+          "label": "Judulnya Diskon Besar",
+          "message": "Judulnya belum Diskon Besar"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "h1",
+          "property": "color",
+          "value": "red",
+          "label": "Judulnya merah",
+          "message": "Judulnya belum merah"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

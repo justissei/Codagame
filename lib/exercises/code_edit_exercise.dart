@@ -9,7 +9,6 @@ import '../sandbox/sandbox_session.dart';
 import '../theme/editor_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/code_editor.dart';
-import '../widgets/markdown_text.dart';
 import '../widgets/sandbox_preview.dart';
 
 /// Write code and see what it makes: two tabs on a phone, side by side when
@@ -249,16 +248,10 @@ class _ResultState extends State<_Result> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SandboxPreview(widget.sandbox),
+        ProgramOutput(widget.sandbox, widget.step.programFor([_code])),
         if (passed.length == widget.step.checks.length)
           for (final (i, check) in widget.step.checks.indexed)
             _CheckRow(check, passed: passed[i]),
-        ListenableBuilder(
-          listenable: widget.sandbox,
-          builder: (context, _) => widget.sandbox.console.isEmpty
-              ? const SizedBox.shrink()
-              : _Console(widget.sandbox.console),
-        ),
       ],
     );
   }
@@ -308,90 +301,6 @@ class _CheckRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Console extends StatefulWidget {
-  const _Console(this.lines);
-
-  final List<ConsoleLine> lines;
-
-  @override
-  State<_Console> createState() => _ConsoleState();
-}
-
-class _ConsoleState extends State<_Console> {
-  final _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
-    final style = codeStyle(p).copyWith(height: 1.5);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 16),
-        Semantics(
-          header: true,
-          child: Text('Konsol', style: Theme.of(context).textTheme.bodySmall),
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: ColoredBox(
-            color: p.tileEmpty,
-            // Capped, so 200 lines do not push the feedback far down.
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 160),
-              child: RawScrollbar(
-                controller: _scroll,
-                thumbVisibility: true,
-                thumbColor: p.inkMuted,
-                thickness: 4,
-                radius: const Radius.circular(2),
-                child: SingleChildScrollView(
-                  controller: _scroll,
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final line in widget.lines)
-                        if (line.isError)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.error_outline,
-                                size: 20,
-                                color: p.error,
-                                semanticLabel: 'Error',
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  line.text,
-                                  style: style.copyWith(color: p.error),
-                                ),
-                              ),
-                            ],
-                          )
-                        else
-                          Text(line.text, style: style),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

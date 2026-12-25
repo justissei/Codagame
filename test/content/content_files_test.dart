@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/rewards.dart';
+import 'package:kodelima/logic/stickers.dart';
 import 'package:kodelima/sandbox/sandbox_document.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,11 +17,18 @@ void main() {
     }
     // Beranda still follows every class; only the first roadmap can open.
     expect(course.roadmaps.first.chapters, course.chapters);
-    final html = course.chapters.first.lessons;
-    expect(html, hasLength(13));
-    expect(html.last.isProject, isTrue);
-    expect(html.where((l) => l.isProject), hasLength(1));
+    expect([for (final c in course.chapters) c.lessons.length], [13, 10, 12]);
+    for (final chapter in course.chapters) {
+      expect(chapter.lessons.last.isProject, isTrue, reason: chapter.id);
+      expect(chapter.lessons.where((l) => l.isProject), hasLength(1));
+    }
     expect(course.lessons.first.id, 'html-basics/01-what-is-html');
+  });
+
+  test('the last tier can be reached without a double XP', () async {
+    final course = await loadCourse((p) => File(p).readAsString());
+    final xp = course.lessons.fold(0, (sum, l) => sum + l.xp);
+    expect(xp, greaterThanOrEqualTo(xpForLevel(Tier.values.last.level)));
   });
 
   test('course has every exercise kind', () async {
@@ -117,5 +125,129 @@ void main() {
       }
     }
     expect(ran, greaterThan(0));
+  });
+
+  test('other right answers pass, tempting wrong ones do not', () async {
+    final course = await loadCourse((p) => File(p).readAsString());
+    final chromium = await Chromium.start();
+    addTearDown(chromium.stop);
+    // Each case changes the model solution of the lesson's last question.
+    Future<void> verdict(
+      String lessonId,
+      bool passes,
+      String Function(String solution) change,
+    ) async {
+      final lesson = course.lessons.firstWhere((l) => l.id == lessonId);
+      final step = lesson.steps.whereType<CodeEditStep>().last;
+      final code = change(step.solution);
+      expect(code, isNot(step.solution), reason: '$lessonId: nothing changed');
+      final result = await chromium.run(
+        SandboxJob(step.programFor([code]), checks: step.checks),
+      );
+      expect(result.report.allPassed, passes, reason: '$lessonId\n$code');
+    }
+
+    const skeleton = 'html-basics/11-page-skeleton';
+    await verdict(
+      skeleton,
+      false,
+      (s) => s.replaceFirst('</title>', '</title>\n  <p>Halo</p>'),
+    );
+
+    const profile = 'html-basics/project';
+    await verdict(
+      profile,
+      true,
+      (s) => s.replaceAll('<ul>', '<ol>').replaceAll('</ul>', '</ol>'),
+    );
+    await verdict(
+      profile,
+      false,
+      (s) => s.replaceAll('<ul>', '').replaceAll('</ul>', ''),
+    );
+    await verdict(profile, false, (s) => s.replaceFirst('Bersepeda', ''));
+    await verdict(profile, false, (s) => s.replaceFirst('Hobiku', ''));
+    await verdict(
+      profile,
+      true,
+      (s) => s.replaceFirst('<main>', '<main><p><img src="kopi.svg"></p>'),
+    );
+
+    await verdict(
+      'css-basics/02-colors',
+      false,
+      (s) => s.replaceFirst('#e8f5e9', 'white'),
+    );
+    for (final id in ['05-padding-and-border', '06-margin']) {
+      await verdict(
+        'css-basics/$id',
+        false,
+        (s) => s.replaceFirst('padding:', 'padding-top:'),
+      );
+    }
+    const screens = 'css-basics/09-fit-every-screen';
+    await verdict(
+      screens,
+      false,
+      (s) => s.replaceFirst('margin: 0 auto', 'margin-left: auto'),
+    );
+    await verdict(
+      screens,
+      true,
+      (s) => s.replaceFirst('margin: 0 auto', 'margin: 20px auto'),
+    );
+    await verdict(
+      'css-basics/project',
+      false,
+      (s) => s.replaceFirst('Digiling tiap pagi', ''),
+    );
+
+    const js = 'js-basics';
+    await verdict(
+      '$js/03-text-and-numbers',
+      false,
+      (_) => 'const nama = "Budi";\nconsole.log("Halo, Budi!");',
+    );
+    await verdict(
+      '$js/03-text-and-numbers',
+      true,
+      (_) => 'const nama = "Budi";\nconsole.log(`Halo, \${nama}!`);',
+    );
+    await verdict(
+      '$js/04-conditions',
+      false,
+      (_) => 'const suhu = 35;\nconsole.log("Panas");',
+    );
+    await verdict(
+      '$js/06-arrays',
+      false,
+      (_) => 'console.log("Senin");\nconsole.log(3);',
+    );
+    await verdict(
+      '$js/07-loops',
+      false,
+      (s) => s.replaceFirst(
+        RegExp(r'for [\s\S]*'),
+        'console.log("Hai, Sari");\nconsole.log("Hai, Joko");\n'
+        'console.log("Hai, Lia");',
+      ),
+    );
+
+    const todo = '$js/project';
+    await verdict(
+      todo,
+      false,
+      (s) => s.replaceFirst('tugas.remove()', 'daftar.lastChild.remove()'),
+    );
+    await verdict(
+      todo,
+      false,
+      (s) => s.replaceFirst('tugas.remove()', 'daftar.innerHTML = ""'),
+    );
+    await verdict(
+      todo,
+      false,
+      (s) => s.replaceFirst('isian.value !== ""', 'true'),
+    );
   });
 }

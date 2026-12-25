@@ -1,0 +1,161 @@
+{
+  "id": "js-basics/06-arrays",
+  "title": "Daftar di JavaScript",
+  "icon": "data_array",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Satu variabel menyimpan satu isi. Untuk menyimpan banyak isi sekaligus, pakai **array**, yaitu daftar di dalam kurung siku. Isinya dipisah koma.",
+      "code": "const belanja = [\"telur\", \"kecap\", \"bawang\"];\nconsole.log(belanja.length);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "`belanja.length` tadi memberi tahu jumlah isinya.\n\nTiap isi punya nomor urut yang disebut **indeks**. Hitungannya mulai dari **0**, bukan 1. Jadi isi pertama ada di `[0]`.",
+      "code": "const belanja = [\"telur\", \"kecap\", \"bawang\"];\nconsole.log(belanja[0]);\nconsole.log(belanja[2]);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Apa yang dicetak?",
+      "code": "const buah = [\"apel\", \"jeruk\", \"mangga\"];\nconsole.log(buah[1]);",
+      "hints": [
+        "Nomor urutnya mulai dari nol."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "apel"
+        },
+        {
+          "id": "b",
+          "text": "jeruk"
+        },
+        {
+          "id": "c",
+          "text": "mangga"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Array ini punya 3 isi. Berapa indeks isi terakhirnya?",
+      "code": "const buah = [\"apel\", \"jeruk\", \"mangga\"];",
+      "hints": [
+        "Hitung sambil menunjuk isinya: nol, satu, ..."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Mengambil nomor yang tidak ada tidak menimbulkan error. Hasilnya `undefined`, artinya \"tidak ada isinya\". Kalau kamu melihat undefined di layar, sering kali nomornya kelewat satu.",
+      "code": "const buah = [\"apel\", \"jeruk\"];\nconsole.log(buah[2]);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Isi baru ditambahkan ke belakang dengan `push`. Arraynya boleh dibuat dengan `const`: yang tidak bisa diganti adalah kotaknya, sedangkan isinya tetap bisa bertambah.",
+      "code": "const tugas = [\"mandi\"];\ntugas.push(\"sarapan\");\nconsole.log(tugas.length);\nconsole.log(tugas[1]);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Tambahkan pisang ke daftar, lalu cetak jumlah isinya.",
+      "hints": [
+        "Push artinya mendorong, length artinya panjang."
+      ],
+      "language": "js",
+      "template": "const buah = [\"apel\"];\nbuah.___(\"pisang\");\nconsole.log(buah.___);",
+      "tokens": [
+        "push",
+        "length",
+        "add"
+      ],
+      "solution": [
+        "push",
+        "length"
+      ],
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "2"
+          ],
+          "label": "Konsol mencetak 2",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Buat array hari berisi Senin, Selasa, dan Rabu. Cetak isi pertamanya, lalu jumlah isinya.",
+      "hints": [
+        "Isinya ditulis di antara kurung siku, dipisah koma, masing-masing dalam kutip.",
+        "Ingat dari angka berapa nomor urutnya dimulai."
+      ],
+      "language": "js",
+      "starter": "",
+      "solution": "const hari = [\"Senin\", \"Selasa\", \"Rabu\"];\nconsole.log(hari[0]);\nconsole.log(hari.length);",
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "Senin",
+            "3"
+          ],
+          "label": "Konsol mencetak Senin lalu 3",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "outputWith",
+          "name": "hari",
+          "value": [
+            "Sabtu",
+            "Minggu"
+          ],
+          "lines": [
+            "Sabtu",
+            "2"
+          ],
+          "label": "Hasilnya diambil dari array hari",
+          "message": "Kalau isi hari diganti Sabtu dan Minggu, hasilnya belum Sabtu lalu 2"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

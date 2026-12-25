@@ -1,0 +1,152 @@
+{
+  "id": "css-basics/06-margin",
+  "title": "Jarak di luar kotak",
+  "icon": "border_outer",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Dua kartu ini punya garis dan padding, tapi masih berdempetan. Padding tidak bisa menolong, karena padding cuma menambah ruang di dalam.",
+      "code": ".kartu {\n  border: 2px solid teal;\n  padding: 12px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<div class=\"kartu\">Soto ayam</div>\n<div class=\"kartu\">Rawon</div>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Jarak di **luar** kotak diatur dengan `margin`. Sekarang kedua kartunya terpisah, dan ada jarak juga ke tepi halaman.",
+      "code": ".kartu {\n  border: 2px solid teal;\n  padding: 12px;\n  margin: 16px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<div class=\"kartu\">Soto ayam</div>\n<div class=\"kartu\">Rawon</div>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Cara mengingatnya: bayangkan paket kiriman. Barangnya adalah isi, bantalan di dalam kardus adalah padding, kardusnya adalah border, dan jarak ke kardus tetangga adalah margin."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Dua foto di halamanmu berdempetan. Properti mana yang memisahkannya?",
+      "hints": [
+        "Ruang yang kurang ada di luar kotak, bukan di dalamnya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "padding"
+        },
+        {
+          "id": "b",
+          "text": "border"
+        },
+        {
+          "id": "c",
+          "text": "margin"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Kotakmu berlatar kuning. Kamu menambah margin. Apa warna ruang tambahannya?",
+      "hints": [
+        "Margin ada di luar kotak. Latar kuning cuma sampai garis tepinya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Ikut warna di belakang kotak itu"
+        },
+        {
+          "id": "b",
+          "text": "Kuning juga"
+        },
+        {
+          "id": "c",
+          "text": "Selalu hitam"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Jaraknya bisa diatur per sisi. `margin-top` untuk atas, `margin-bottom` bawah, `margin-left` kiri, `margin-right` kanan. Padding juga punya empat sisi yang sama.\n\nDi sini cuma sisi bawah yang diberi jarak.",
+      "code": ".kartu {\n  border: 2px solid teal;\n  padding: 12px;\n  margin-bottom: 24px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<div class=\"kartu\">Soto ayam</div>\n<div class=\"kartu\">Rawon</div>"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Beri ruang 12px di dalam kotak dan jarak 20px di bawah kotak.",
+      "hints": [
+        "Kotak pertama mengatur dalam, kotak kedua mengatur luar."
+      ],
+      "language": "css",
+      "html": "<div class=\"kartu\">Soto ayam</div>\n<div class=\"kartu\">Rawon</div>",
+      "template": ".kartu {\n  background-color: gold;\n  ___: 12px;\n  ___: 20px;\n}",
+      "tokens": [
+        "padding",
+        "margin-bottom",
+        "border"
+      ],
+      "solution": [
+        "padding",
+        "margin-bottom"
+      ],
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".kartu",
+          "property": "padding-top",
+          "value": "12px",
+          "label": "Ruang dalamnya 12px",
+          "message": "Ruang di dalam kotaknya belum 12px"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".kartu",
+          "property": "margin-bottom",
+          "value": "20px",
+          "label": "Jarak bawahnya 20px",
+          "message": "Jarak di bawah kotaknya belum 20px"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Kartu-kartu ini sesak dan berdempetan. Beri padding 16px dan jarak bawah 12px.",
+      "hints": [
+        "Tambahkan dua baris di dalam aturan yang sudah ada.",
+        "Yang satu di dalam kotak, yang satu lagi di luar dan cuma untuk satu sisi."
+      ],
+      "language": "css",
+      "html": "<div class=\"kartu\">Soto ayam</div>\n<div class=\"kartu\">Rawon</div>",
+      "starter": ".kartu {\n  background-color: lightblue;\n}",
+      "solution": ".kartu {\n  background-color: lightblue;\n  padding: 16px;\n  margin-bottom: 12px;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".kartu",
+          "property": "padding",
+          "value": "16px",
+          "label": "Padding-nya 16px",
+          "message": "Padding-nya belum 16px"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".kartu",
+          "property": "margin-bottom",
+          "value": "12px",
+          "label": "Jarak bawahnya 12px",
+          "message": "Jarak bawahnya belum 12px"
+        }
+      ]
+    }
+  ]
+}

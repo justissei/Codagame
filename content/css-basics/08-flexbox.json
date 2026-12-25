@@ -1,0 +1,164 @@
+{
+  "id": "css-basics/08-flexbox",
+  "title": "Menyusun ke samping",
+  "icon": "view_column",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Elemen `<div>` selalu bertumpuk ke bawah, karena tiap `<div>` mengambil satu baris penuh.\n\nUntuk menjejerkan mereka ke samping, atur **pembungkusnya** dengan `display: flex`.",
+      "code": ".baris {\n  display: flex;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<div class=\"baris\">\n  <div>Senin</div>\n  <div>Selasa</div>\n  <div>Rabu</div>\n</div>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Yang diatur pembungkusnya, bukan anak-anaknya. Begitu `.baris` jadi flex, semua elemen yang langsung ada di dalamnya ikut berjejer.\n\nHasilnya masih berdempetan. `gap` memberi jarak di antara mereka.",
+      "code": ".baris {\n  display: flex;\n  gap: 16px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<div class=\"baris\">\n  <div>Senin</div>\n  <div>Selasa</div>\n  <div>Rabu</div>\n</div>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Kamu mau tiga kartu di dalam <main> berjejer. Di mana display: flex ditulis?",
+      "hints": [
+        "Yang diatur adalah kotak yang langsung membungkus ketiganya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Di tiap kartu"
+        },
+        {
+          "id": "b",
+          "text": "Di <main>"
+        },
+        {
+          "id": "c",
+          "text": "Di <body>"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "`justify-content` mengatur letak mereka di dalam baris. `center` mengumpulkan ke tengah, dan `space-between` mendorong mereka ke kedua ujung.",
+      "code": ".baris {\n  display: flex;\n  justify-content: space-between;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<div class=\"baris\">\n  <div>Senin</div>\n  <div>Selasa</div>\n  <div>Rabu</div>\n</div>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Nama toko harus di ujung kiri dan tombol keranjang di ujung kanan. Nilai mana yang cocok?",
+      "hints": [
+        "Ruang kosongnya ada di antara dua barang itu."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "center"
+        },
+        {
+          "id": "b",
+          "text": "flex"
+        },
+        {
+          "id": "c",
+          "text": "space-between"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Layar HP sempit. Kalau barangnya banyak, `flex-wrap: wrap` memperbolehkan mereka turun ke baris berikutnya, jadi tidak ada yang keluar dari layar.",
+      "code": ".baris {\n  display: flex;\n  gap: 16px;\n  flex-wrap: wrap;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<div class=\"baris\">\n  <div>Kopi susu gula aren</div>\n  <div>Teh tarik hangat</div>\n  <div>Wedang jahe merah</div>\n</div>"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Jejerkan harinya ke samping dengan jarak 8px.",
+      "hints": [
+        "Kotak pertama mengubah cara menyusun, kotak kedua memberi jarak."
+      ],
+      "language": "css",
+      "html": "<div class=\"baris\">\n  <div>Senin</div>\n  <div>Selasa</div>\n  <div>Rabu</div>\n</div>",
+      "template": ".baris {\n  display: ___;\n  ___: 8px;\n}",
+      "tokens": [
+        "flex",
+        "gap",
+        "center"
+      ],
+      "solution": [
+        "flex",
+        "gap"
+      ],
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".baris",
+          "property": "display",
+          "value": "flex",
+          "label": "Harinya berjejer",
+          "message": "Harinya belum berjejer"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".baris",
+          "property": "column-gap",
+          "value": "8px",
+          "label": "Jaraknya 8px",
+          "message": "Jaraknya belum 8px"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Tiga link ini berdempetan. Buat pembungkusnya jadi flex, beri jarak 16px, dan kumpulkan di tengah.",
+      "hints": [
+        "Ketiganya ditulis di aturan yang sama, untuk pembungkusnya.",
+        "Letak di dalam baris diatur dengan properti yang diawali justify."
+      ],
+      "language": "css",
+      "html": "<div class=\"menu\">\n  <a href=\"#\">Beranda</a>\n  <a href=\"#\">Menu</a>\n  <a href=\"#\">Kontak</a>\n</div>",
+      "starter": ".menu {\n\n}",
+      "solution": ".menu {\n  display: flex;\n  gap: 16px;\n  justify-content: center;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".menu",
+          "property": "display",
+          "value": "flex",
+          "label": "Memakai flex",
+          "message": ".menu belum memakai flex"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".menu",
+          "property": "column-gap",
+          "value": "16px",
+          "label": "Jaraknya 16px",
+          "message": "Jarak antar link belum 16px"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".menu",
+          "property": "justify-content",
+          "value": "center",
+          "label": "Link-nya di tengah",
+          "message": "Link-nya belum di tengah"
+        }
+      ]
+    }
+  ]
+}

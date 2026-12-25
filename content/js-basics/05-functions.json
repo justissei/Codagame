@@ -1,0 +1,177 @@
+{
+  "id": "js-basics/05-functions",
+  "title": "Fungsi",
+  "icon": "functions",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Kalau langkah yang sama dipakai berkali-kali, bungkus jadi **fungsi**. Fungsi itu seperti resep: ditulis sekali, dipakai kapan saja.\n\nMenulis resep belum memasak apa-apa. Fungsinya baru jalan waktu **dipanggil** dengan nama dan tanda kurung.",
+      "code": "function sapa() {\n  console.log(\"Halo!\");\n}\n\nsapa();\nsapa();",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Berapa kali Halo! dicetak?",
+      "code": "function sapa() {\n  console.log(\"Halo!\");\n}",
+      "hints": [
+        "Cari baris yang memanggil fungsinya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Fungsi bisa menerima bahan. Bahannya ditulis di dalam kurung dan disebut **parameter**. Tiap kali dipanggil, isinya bisa berbeda.",
+      "code": "function sapa(nama) {\n  console.log(\"Halo, \" + nama);\n}\n\nsapa(\"Rani\");\nsapa(\"Budi\");",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Fungsi juga bisa **mengembalikan** hasil dengan `return`. Hasilnya bisa disimpan atau dihitung lagi.\n\nBedanya dengan `console.log`: yang itu cuma mencetak catatan, sedangkan `return` menyerahkan hasil ke kode yang memanggil.",
+      "code": "function luas(panjang, lebar) {\n  return panjang * lebar;\n}\n\nconst hasil = luas(4, 3);\nconsole.log(hasil);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Apa isi hasil?",
+      "code": "function dobel(angka) {\n  return angka * 2;\n}\n\nconst hasil = dobel(5);",
+      "hints": [
+        "Masukkan angka 5 ke tempat angka di dalam fungsinya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "10"
+        },
+        {
+          "id": "c",
+          "text": "12"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Fungsi menghitung totalnya, tapi waktu hasilnya disimpan ternyata undefined. Apa yang kurang?",
+      "code": "function total(harga, jumlah) {\n  harga * jumlah;\n}",
+      "hints": [
+        "undefined artinya tidak ada hasil yang diserahkan."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Kata return di dalam fungsinya"
+        },
+        {
+          "id": "b",
+          "text": "Nama fungsinya kurang panjang"
+        },
+        {
+          "id": "c",
+          "text": "Tanda kutip di sekitar angkanya"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q4",
+      "prompt": "Lengkapi fungsi yang menghitung harga setelah dipotong.",
+      "hints": [
+        "Kotak pertama menyerahkan hasilnya.",
+        "Potongan membuat harganya berkurang."
+      ],
+      "language": "js",
+      "template": "function bayar(harga, potongan) {\n  ___ harga ___ potongan;\n}",
+      "tokens": [
+        "return",
+        "-",
+        "+",
+        "log"
+      ],
+      "solution": [
+        "return",
+        "-"
+      ],
+      "checks": [
+        {
+          "kind": "functionReturns",
+          "name": "bayar",
+          "args": [
+            10000,
+            2000
+          ],
+          "value": 8000,
+          "label": "bayar(10000, 2000) hasilnya 8000",
+          "message": "bayar(10000, 2000) belum menghasilkan 8000"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Buat fungsi tambah yang menerima dua angka dan mengembalikan jumlahnya.",
+      "hints": [
+        "Nama parameternya bebas, tapi harus ada dua, dipisah koma.",
+        "Hasilnya diserahkan, bukan dicetak ke konsol."
+      ],
+      "language": "js",
+      "starter": "",
+      "solution": "function tambah(a, b) {\n  return a + b;\n}",
+      "checks": [
+        {
+          "kind": "functionReturns",
+          "name": "tambah",
+          "args": [
+            2,
+            3
+          ],
+          "value": 5,
+          "label": "tambah(2, 3) hasilnya 5",
+          "message": "tambah(2, 3) belum menghasilkan 5"
+        },
+        {
+          "kind": "functionReturns",
+          "name": "tambah",
+          "args": [
+            10,
+            -4
+          ],
+          "value": 6,
+          "label": "tambah(10, -4) hasilnya 6",
+          "message": "tambah(10, -4) belum menghasilkan 6"
+        }
+      ]
+    }
+  ]
+}

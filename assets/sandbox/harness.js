@@ -16,6 +16,8 @@
 
   let run = 0;
   let quiet = false;
+  /// Collects what a second run prints, away from the learner's console.
+  let captured = null;
   const printed = { log: 0, error: 0 };
   const lines = [];
   const errors = [];
@@ -60,6 +62,7 @@
   function takeOverConsole() {
     const log = (level) => (...values) => {
       const text = values.map(show).join(' ');
+      if (captured) return void captured.push(text);
       if (!quiet && lines.length <= MAX_LINES) lines.push(text);
       print(level, text);
     };
@@ -466,6 +469,48 @@
     return result;
   }
 
+  /// Whether <head> only holds things about the page. The browser moves other
+  /// elements to the body, so this reads the source.
+  function headHasNoContent(source) {
+    const head = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(
+      source.replace(/<!--[\s\S]*?-->/g, ''),
+    );
+    return !head?.[1]
+      .replace(/<(title|style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<(meta|link|base)\b[^>]*>/gi, '')
+      .trim();
+  }
+
+  /// What the learner's code prints when the variable [name] starts with
+  /// [value]; null when the code does not declare it.
+  function outputWith(code, name, value) {
+    const declared = new RegExp(
+      '((?:const|let|var)\\s+' + name.replace(/\$/g, '\\$&') + '\\s*=\\s*)' +
+        '(?:\\[[^\\]]*\\]|"[^"\\n]*"|\'[^\'\\n]*\'|`[^`]*`|[^;\\n]+)',
+    );
+    if (!declared.test(code)) return null;
+    const changed = code.replace(declared, (_, start) => start + stringify(value));
+    const script = document.createElement('script');
+    // In a function, so its names do not clash with those of the first run.
+    script.textContent =
+      '(function () { try {\n' + guard(changed) + '\n} catch (e) {} })()';
+    quiet = true;
+    captured = [];
+    document.documentElement.append(script);
+    const printed = captured;
+    captured = null;
+    quiet = false;
+    script.remove();
+    return printed;
+  }
+
+  function sameLines(actual, expected) {
+    return (
+      actual?.length === expected.length &&
+      actual.every((l, i) => l.trim() === expected[i].trim())
+    );
+  }
+
   function sameStyle(element, property, value) {
     const read = () => getComputedStyle(element).getPropertyValue(property);
     const own = element.getAttribute('style');
@@ -500,7 +545,12 @@
     },
     textNotEmpty: (c) => {
       const found = all(c.selector);
-      return found.length > 0 && found.every((e) => plain(e.textContent));
+      const filled = (e) => plain(e.textContent) !== '';
+      // A paragraph around a picture is not an empty one.
+      return (
+        found.some(filled) &&
+        found.every((e) => filled(e) || e.querySelector('img'))
+      );
     },
     textContains: (c) =>
       all(c.selector).some((e) => plain(e.textContent).includes(plain(c.text))),
@@ -510,11 +560,16 @@
       const element = document.querySelector(c.selector);
       return !!element && sameStyle(element, c.property, c.value);
     },
+    computedStyleNot: (c) => {
+      const element = document.querySelector(c.selector);
+      return !!element && !sameStyle(element, c.property, c.value);
+    },
     tagsClosed: (c, job) =>
       tagsClosed(job.language === 'html' ? job.code : job.html),
-    consoleOutputEquals: (c) =>
-      lines.length === c.lines.length &&
-      lines.every((l, i) => l.trim() === c.lines[i].trim()),
+    headHasNoContent: (c, job) => headHasNoContent(job.code),
+    consoleOutputEquals: (c) => sameLines(lines, c.lines),
+    outputWith: (c, job) =>
+      sameLines(outputWith(job.code, c.name, c.value), c.lines),
     functionReturns: (c) => {
       const result = callFunction(c.name, c.args);
       return !!result && sameValue(result.value, c.value);
@@ -522,8 +577,17 @@
     noErrors: () => errors.length === 0,
   };
 
+  /// Taps an element, or types [text] into it, like the learner's visitor would.
+  function act({ selector, text }) {
+    const element = document.querySelector(selector);
+    if (text === undefined) return element.click();
+    element.value = text;
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   function verdict(check, job) {
     try {
+      check.act?.forEach(act);
       return CHECKS[check.kind](check, job);
     } catch (e) {
       return false;

@@ -1,0 +1,158 @@
+{
+  "id": "js-basics/03-text-and-numbers",
+  "title": "Teks dan angka",
+  "icon": "calculate",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "JavaScript membedakan **teks** dan **angka**. Teks diapit kutip, angka tidak.\n\nAngka bisa dihitung: `+` tambah, `-` kurang, `*` kali, `/` bagi.",
+      "code": "console.log(5 + 3);\nconsole.log(12000 * 2);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tanda `+` punya dua tugas. Untuk angka dia menjumlahkan. Untuk teks dia **menyambung**. Browser tidak menambahkan spasi, jadi spasinya kamu tulis sendiri di dalam kutip.",
+      "code": "console.log(\"Halo, \" + \"Rani\");\nconsole.log(\"kopi\" + \"susu\");",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Apa yang dicetak?",
+      "code": "console.log(\"5\" + \"5\");",
+      "hints": [
+        "Angkanya diapit kutip. Buat browser, itu teks atau angka?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "10"
+        },
+        {
+          "id": "b",
+          "text": "55"
+        },
+        {
+          "id": "c",
+          "text": "5 + 5"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kejadian ini sering bikin bingung: kalau salah satunya teks, hasilnya jadi teks. `\"5\" + 1` menghasilkan `51`, bukan 6.\n\nKalau hitunganmu aneh, cek dulu apakah ada angka yang ternyata teks.",
+      "code": "console.log(\"5\" + 1);\nconsole.log(5 + 1);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Variabel bisa ikut dihitung dan disambung. Browser mengambil isinya dulu, baru menghitung.",
+      "code": "const harga = 15000;\nconst jumlah = 3;\nconst total = harga * jumlah;\nconsole.log(\"Totalnya Rp\" + total);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Apa yang dicetak?",
+      "code": "const harga = 2000;\nconst total = harga * 2;\nconsole.log(total);",
+      "hints": [
+        "Ganti dulu tiap nama variabel dengan isinya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "total"
+        },
+        {
+          "id": "b",
+          "text": "4000"
+        },
+        {
+          "id": "c",
+          "text": "2000"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Hitung harga tiga buku, lalu cetak hasilnya.",
+      "hints": [
+        "Tiga buku berarti harganya diulang tiga kali.",
+        "Yang dicetak isi variabelnya, jadi tanpa tanda kutip."
+      ],
+      "language": "js",
+      "template": "const harga = 8000;\nconst total = harga ___ 3;\nconsole.log(___);",
+      "tokens": [
+        "*",
+        "+",
+        "total",
+        "\"total\""
+      ],
+      "solution": [
+        "*",
+        "total"
+      ],
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "24000"
+          ],
+          "label": "Konsol mencetak 24000",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Pakai variabel nama untuk mencetak: Halo, Budi! Kalimatnya disambung dengan +.",
+      "hints": [
+        "Ada tiga potongan: sapaan, isi variabel, dan tanda seru.",
+        "Jangan lupa spasi setelah koma, ditulis di dalam kutip."
+      ],
+      "language": "js",
+      "starter": "const nama = \"Budi\";\n",
+      "solution": "const nama = \"Budi\";\nconsole.log(\"Halo, \" + nama + \"!\");",
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "Halo, Budi!"
+          ],
+          "label": "Konsol mencetak Halo, Budi!",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "outputWith",
+          "name": "nama",
+          "value": "Sari",
+          "lines": [
+            "Halo, Sari!"
+          ],
+          "label": "Sapaannya memakai isi variabel nama",
+          "message": "Kalau isi nama diganti Sari, hasilnya belum Halo, Sari!"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

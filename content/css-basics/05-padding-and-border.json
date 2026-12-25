@@ -1,0 +1,171 @@
+{
+  "id": "css-basics/05-padding-and-border",
+  "title": "Garis tepi dan ruang dalam",
+  "icon": "padding",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Setiap elemen di halaman sebenarnya **kotak**, walau garisnya tidak terlihat. Supaya kelihatan, beri garis tepi dengan `border`.\n\nNilainya tiga sekaligus: tebal garis, jenis garis, dan warnanya.",
+      "code": ".kartu {\n  border: 2px solid black;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p class=\"kartu\">Kucing hilang. Warna oranye, suka tidur di atas motor.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Di border: 3px solid red, apa arti solid?",
+      "hints": [
+        "3px sudah menyebut tebalnya, red menyebut warnanya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tebal garisnya"
+        },
+        {
+          "id": "b",
+          "text": "Warna garisnya"
+        },
+        {
+          "id": "c",
+          "text": "Jenis garisnya, yaitu garis utuh"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tulisannya menempel ke garis dan rasanya sesak. Ruang antara isi dan garis tepi disebut `padding`. Beri 16px, dan kotaknya langsung lega.",
+      "code": ".kartu {\n  border: 2px solid black;\n  padding: 16px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p class=\"kartu\">Kucing hilang. Warna oranye, suka tidur di atas motor.</p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Padding termasuk bagian **dalam** kotak. Jadi kalau kotaknya punya warna latar, padding ikut berwarna. Tombol di situs-situs biasanya dibuat begini: latar berwarna ditambah padding.",
+      "code": ".kartu {\n  background-color: gold;\n  padding: 16px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p class=\"kartu\">Kucing hilang. Warna oranye, suka tidur di atas motor.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Tulisan di dalam kotakmu menempel ke tepi. Properti mana yang ditambah?",
+      "hints": [
+        "Yang kurang adalah ruang di antara tulisan dan tepi kotaknya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "font-size"
+        },
+        {
+          "id": "b",
+          "text": "padding"
+        },
+        {
+          "id": "c",
+          "text": "color"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Sudut kotak bisa ditumpulkan dengan `border-radius`. Makin besar angkanya, makin bulat sudutnya.",
+      "code": ".kartu {\n  background-color: gold;\n  padding: 16px;\n  border-radius: 12px;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p class=\"kartu\">Kucing hilang. Warna oranye, suka tidur di atas motor.</p>"
+    },
+    {
+      "kind": "parsons",
+      "id": "q3",
+      "prompt": "Susun aturan untuk kotak dengan garis tepi dan ruang di dalamnya. Ada satu baris yang tidak dipakai.",
+      "hints": [
+        "Selector dan kurung pembuka ada di baris pertama.",
+        "Bandingkan dua baris padding. Salah satunya tidak lengkap."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": ".kartu {"
+        },
+        {
+          "id": "b",
+          "code": "  border: 1px solid gray;"
+        },
+        {
+          "id": "c",
+          "code": "  padding: 12px;"
+        },
+        {
+          "id": "d",
+          "code": "}"
+        },
+        {
+          "id": "e",
+          "code": "  padding: 12"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          "a",
+          "c",
+          "b",
+          "d"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Ubah tulisan ini jadi kartu: garis tepi dengan jenis solid, padding 16px, dan sudut 8px.",
+      "hints": [
+        "Nilai border berisi tebal, jenis, dan warna, dipisah spasi.",
+        "Sudut diatur dengan properti yang namanya memuat kata radius."
+      ],
+      "language": "css",
+      "html": "<p class=\"kartu\">Kucing hilang. Warna oranye, suka tidur di atas motor.</p>",
+      "starter": ".kartu {\n\n}",
+      "solution": ".kartu {\n  border: 2px solid teal;\n  padding: 16px;\n  border-radius: 8px;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".kartu",
+          "property": "border-top-style",
+          "value": "solid",
+          "label": "Ada garis tepi",
+          "message": "Belum ada garis tepi solid"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".kartu",
+          "property": "padding",
+          "value": "16px",
+          "label": "Padding-nya 16px",
+          "message": "Padding-nya belum 16px"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": ".kartu",
+          "property": "border-top-left-radius",
+          "value": "8px",
+          "label": "Sudutnya tumpul 8px",
+          "message": "Sudutnya belum 8px"
+        }
+      ]
+    }
+  ]
+}

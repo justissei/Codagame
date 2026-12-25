@@ -55,10 +55,13 @@ class _StudyCalendarState extends State<StudyCalendar> {
     for (final a in widget.progress.activity) {
       if (!a.day.isAfter(today)) (lessons[a.day] ??= []).add(a.lessonId);
     }
-    final month = _month ?? DateTime.utc(today.year, today.month);
+    // Signing out clears the lessons while this screen is still there.
+    final month =
+        (lessons.isEmpty ? null : _month) ??
+        DateTime.utc(today.year, today.month);
     final next = DateTime.utc(month.year, month.month + 1);
     final length = next.difference(month).inDays;
-    final picked = _picked;
+    final picked = lessons.containsKey(_picked) ? _picked : null;
     return Material(
       color: p.surface,
       borderRadius: BorderRadius.circular(6),
@@ -151,7 +154,7 @@ class _StudyCalendarState extends State<StudyCalendar> {
                           style: text.bodySmall,
                         ),
                       ]
-                    : _lessonsOf(picked, lessons[picked] ?? const [], text, p),
+                    : _lessonsOf(picked, lessons[picked]!, text, p),
               ),
             ),
           ),

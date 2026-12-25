@@ -1,0 +1,140 @@
+{
+  "id": "css-basics/01-what-is-css",
+  "title": "Apa itu CSS",
+  "icon": "css",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Di kelas HTML kamu memberi tahu browser **arti** tiap bagian: ini judul, ini paragraf. Tampilannya masih bawaan browser, hitam di atas putih.\n\n**CSS** mengatur tampilannya. Halamannya sama, tapi sekarang judulnya hijau.",
+      "code": "h1 {\n  color: green;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h1>Kebun Bu Tini</h1>\n<p>Jual cabai dan tomat.</p>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Tulisan tadi disebut satu **aturan**. Isinya tiga bagian:\n\n`h1` adalah **selector**, yaitu elemen mana yang diatur.\n`color` adalah **properti**, yaitu apa yang diatur.\n`green` adalah **nilai**, yaitu jadinya seperti apa.",
+      "code": "h1 {\n  color: green;\n}"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Di aturan ini, mana selector-nya?",
+      "code": "p {\n  color: blue;\n}",
+      "hints": [
+        "Selector menjawab pertanyaan: elemen mana yang diatur?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "p"
+        },
+        {
+          "id": "b",
+          "text": "color"
+        },
+        {
+          "id": "c",
+          "text": "blue"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kenapa tampilan dipisah dari HTML? Lihat contoh ini. Satu aturan `p` langsung mengenai **semua** paragraf. Kalau halamanmu punya seratus paragraf dan kamu berubah pikiran soal warnanya, yang diganti cuma satu baris.",
+      "code": "p {\n  color: purple;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<p>Senin: soto</p>\n<p>Selasa: rawon</p>\n<p>Rabu: pecel</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Halaman ini punya tiga paragraf dan satu judul. Berapa elemen yang warnanya berubah?",
+      "code": "p {\n  color: purple;\n}",
+      "hints": [
+        "Hitung elemen yang cocok dengan selector-nya."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Perhatikan tandanya. Isi aturan diapit `{` dan `}`. Setelah properti ada titik dua `:`, dan tiap baris ditutup titik koma `;`.\n\nKalau titik komanya lupa, browser mengira nilainya belum selesai. Baris itu dan baris sesudahnya bisa ikut diabaikan, tanpa pesan error."
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q3",
+      "prompt": "Lengkapi aturan ini supaya paragrafnya jadi biru.",
+      "hints": [
+        "Sebelah kiri titik dua adalah apa yang diatur, sebelah kanan jadinya apa."
+      ],
+      "language": "css",
+      "html": "<p>Laut di pagi hari.</p>",
+      "template": "p {\n  ___: ___;\n}",
+      "tokens": [
+        "color",
+        "blue",
+        "p"
+      ],
+      "solution": [
+        "color",
+        "blue"
+      ],
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": "p",
+          "property": "color",
+          "value": "blue",
+          "label": "Paragrafnya biru",
+          "message": "Paragrafnya belum biru"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Tulis aturan supaya judul h1 berwarna merah (red). Lihat hasilnya di tab Hasil.",
+      "hints": [
+        "Mulai dari selector-nya, lalu kurung kurawal pembuka dan penutup.",
+        "Di antara kurung itu, tulis properti, titik dua, nilai, dan titik koma."
+      ],
+      "language": "css",
+      "html": "<h1>Cabai Rawit</h1>\n<p>Pedasnya awet.</p>",
+      "starter": "",
+      "solution": "h1 {\n  color: red;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": "h1",
+          "property": "color",
+          "value": "red",
+          "label": "Judulnya merah",
+          "message": "Judulnya belum merah"
+        }
+      ]
+    },
+    {
+      "kind": "explain",
+      "markdown": "Di file sungguhan, CSS bisa ditulis di dalam tag `<style>` di bagian `<head>`. Di kelas ini HTML dan CSS dipisah kotaknya supaya gampang dibaca. Nanti di mini proyek kamu menulis dua-duanya di satu file.",
+      "code": "<head>\n  <title>Kebun Bu Tini</title>\n  <style>\n    h1 {\n      color: green;\n    }\n  </style>\n</head>"
+    }
+  ]
+}

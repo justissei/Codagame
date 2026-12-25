@@ -258,6 +258,24 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Hadiah, ketuk "Stiker", lalu ketuk satu stiker yang sudah terbuka. Balik ke Beranda: fotonya ada di samping judul.
 
+## Kelas CSS dan JavaScript (selesai)
+
+**Sudah:**
+- CSS: 9 pelajaran, dari "Apa itu CSS" sampai "Pas di semua layar", lalu mini proyek landing page.
+- JavaScript: 11 pelajaran, dari `console.log` sampai menambah elemen, lalu mini proyek to-do list. Di proyek ini aplikasinya mengetik dan mengetuk sendiri untuk mengecek.
+- Totalnya sekarang 32 pelajaran dan 3 mini proyek, 470 XP. Tingkatan Arsitek (440 XP) bisa dicapai tanpa XP dobel.
+- Soal CSS dan JavaScript menampilkan HTML yang diaturnya. JavaScript tanpa halaman cuma menampilkan konsol.
+- Tiap contoh dan contoh jawaban dijalankan di Chromium sungguhan, begitu juga jawaban benar yang ditulis dengan cara lain dan jawaban salah yang gampang lolos.
+- Bagian 1 sampai 7 direview Opus: tidak ada data yang hilang atau bocor. Temuannya soal cek yang terlalu longgar atau terlalu ketat, beberapa kalimat materi yang keliru, dan kalender yang masih memakai tanggal lama setelah progres dihapus. Semuanya dibetulkan, kecuali yang ada di "Belum".
+- 670 tes lolos.
+
+**Belum:**
+- Dicek di HP, dan dicoba pemula sungguhan. Yang paling perlu dilihat di HP: mini proyek CSS, karena ketikannya paling banyak.
+- Di layar kecil, kotak hasil mungkin ikut menangkap geseran jari, jadi halaman susah digulir dari situ. Ini dugaan dari review, cek di HP.
+- `lib/screens/placeholder_screen.dart` sudah tidak dipakai. Hapus kalau pemilik mengizinkan.
+
+**Cara coba:** buka Kelas, ketuk "CSS dasar" atau "JavaScript dasar". Kelas selain HTML butuh masuk akun.
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
@@ -268,7 +286,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 4. **(selesai) Kalender streak di Hadiah:** tanggal yang ada kegiatannya bisa diketuk untuk melihat pelajarannya.
 5. **(selesai) M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
 6. **(selesai) Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
-7. **M7 bagian CSS dan JavaScript.**
+7. **(selesai) M7 bagian CSS dan JavaScript.**
 8. **Toko dan hadiah baru.** Aturannya dibahas dulu dengan pemilik, lihat "Butuh dari pemilik".
 9. **M8:** pengingat di Infinix, APK, landing page.
 
@@ -288,19 +306,6 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 5. Pelajaran 3, soal kedua dari akhir: susun baris kodenya. Satu baris adalah pengecoh dan tidak dipakai.
 6. Di soal yang sama, tahan sebuah baris sebentar sampai HP bergetar, lalu seret ke kotak jawaban. Garis berwarna menunjukkan tempat baris akan jatuh.
 7. Soal berikutnya: tulis kodenya, buka tab Hasil untuk melihat halamannya, lalu ketuk "Cek jawaban". Coba hapus satu tag penutup dan lihat apa yang berubah.
-
-## Catatan untuk M7
-
-Pemilik menilai materi sekarang terlalu sedikit dan kurang detail (2026-12-22). Kelas HTML sudah ditulis dengan patokan ini; CSS dan JavaScript menyusul:
-- **Fundamental harus kuat** (permintaan pemilik). Dahulukan paham cara kerjanya daripada hafal banyak tag. Konsep dasar diulang lagi di pelajaran berikutnya, dan pelajaran baru tidak memakai hal yang belum diajarkan.
-- Penjelasan: apa itu, dan kenapa dibutuhkan.
-- Contoh kode yang bisa dilihat hasilnya, lebih dari satu kalau konsepnya butuh.
-- Sebab akibat: apa yang terjadi di layar kalau kodenya diubah, salah, atau lupa ditulis.
-- Tetap satu konsep dan maksimal 5 menit. Kalau tidak muat, pecah jadi dua pelajaran.
-
-Judul bab yang panjang membuat statusnya turun ke baris kedua di HP selebar 360 (misalnya "JavaScript dasar" dengan "3 dari 10 selesai"). Cek lagi di Jalur kalau pelajaran JavaScript sudah ada.
-
-Dari review M3: sandbox selalu punya meta viewport sendiri, jadi `selectorExists` untuk tag itu selalu lolos, walau pengguna belum menulisnya.
 
 ## Catatan untuk M8
 

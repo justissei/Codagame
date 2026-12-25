@@ -156,6 +156,11 @@
           "message": "Belum ada <p> di dalam <body>"
         },
         {
+          "kind": "headHasNoContent",
+          "label": "Isi <head> cuma keterangan",
+          "message": "Ada isi halaman di dalam <head>. Pindahkan ke dalam <body>"
+        },
+        {
           "kind": "tagsClosed",
           "label": "Semua tag sudah ditutup",
           "message": "Ada tag yang belum ditutup dengan benar"

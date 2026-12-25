@@ -1,0 +1,185 @@
+{
+  "id": "css-basics/02-colors",
+  "title": "Warna",
+  "icon": "palette",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Kamu sudah kenal `color`, warna **tulisan**. Pasangannya `background-color`, warna **latar** di belakang tulisan itu.\n\nLatar yang menempel ke `body` mengenai seluruh halaman.",
+      "code": "body {\n  background-color: lightyellow;\n}\n\nh1 {\n  color: darkgreen;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h1>Es Kelapa Muda</h1>\n<p>Segar, tanpa pemanis buatan.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Kamu mau tulisannya putih di atas latar hitam. Mana yang benar?",
+      "hints": [
+        "Properti yang namanya memuat kata background mengatur latar."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "color: black; background-color: white;"
+        },
+        {
+          "id": "b",
+          "text": "color: white; color: black;"
+        },
+        {
+          "id": "c",
+          "text": "color: white; background-color: black;"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Nama warna seperti `green` jumlahnya terbatas. Untuk warna lain dipakai **kode hex**: tanda `#` lalu enam digit. Tiap digit berupa angka 0 sampai 9 atau huruf a sampai f.\n\nDua digit pertama kadar merah, dua berikutnya hijau, dua terakhir biru. `00` berarti tidak ada, `ff` berarti penuh.",
+      "code": "h1 {\n  color: #ff0000;\n}\n\np {\n  color: #0000ff;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h1>Es Kelapa Muda</h1>\n<p>Segar, tanpa pemanis buatan.</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Warna apa yang dihasilkan #00ff00?",
+      "hints": [
+        "Bagi jadi tiga pasang: 00, ff, 00.",
+        "Pasangan mana yang penuh, dan itu kadar warna apa?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Merah"
+        },
+        {
+          "id": "b",
+          "text": "Hijau"
+        },
+        {
+          "id": "c",
+          "text": "Biru"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kamu tidak perlu menghafal kode. Orang biasanya mengambilnya dari alat pemilih warna. Yang perlu diingat cuma artinya: `#000000` hitam, `#ffffff` putih."
+    },
+    {
+      "kind": "explain",
+      "markdown": "Warna juga bisa bikin tulisan **susah dibaca**. Bandingkan dua kalimat ini. Yang atas hampir hilang, apalagi kalau HP dipakai di bawah matahari.\n\nAturan gampangnya: tulisan gelap di latar terang, atau sebaliknya.",
+      "code": "h2 {\n  color: #dddddd;\n}\n\np {\n  color: #333333;\n}",
+      "result": true,
+      "language": "css",
+      "html": "<h2>Buka jam 8 pagi</h2>\n<p>Buka jam 8 pagi</p>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Latar halamanmu krem muda. Warna tulisan mana yang paling enak dibaca?",
+      "hints": [
+        "Cari warna yang paling jauh terangnya dari krem muda."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Kuning muda"
+        },
+        {
+          "id": "b",
+          "text": "Abu-abu muda"
+        },
+        {
+          "id": "c",
+          "text": "Cokelat tua"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q4",
+      "prompt": "Buat latar halaman hitam dan judulnya kuning.",
+      "hints": [
+        "Dua kotak ini diisi properti yang berbeda.",
+        "Satu untuk latar, satu untuk tulisan."
+      ],
+      "language": "css",
+      "html": "<h1>Bioskop Malam</h1>",
+      "template": "body {\n  ___: black;\n}\n\nh1 {\n  ___: yellow;\n}",
+      "tokens": [
+        "background-color",
+        "color",
+        "warna"
+      ],
+      "solution": [
+        "background-color",
+        "color"
+      ],
+      "checks": [
+        {
+          "kind": "computedStyleEquals",
+          "selector": "body",
+          "property": "background-color",
+          "value": "black",
+          "label": "Latarnya hitam",
+          "message": "Latar halamannya belum hitam"
+        },
+        {
+          "kind": "computedStyleEquals",
+          "selector": "h1",
+          "property": "color",
+          "value": "yellow",
+          "label": "Judulnya kuning",
+          "message": "Judulnya belum kuning"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Beri warnamu sendiri: latar halaman dari putih jadi warna lain, dan judul dari hitam jadi warna lain.",
+      "hints": [
+        "Latar halaman diatur di selector body, judul di selector h1.",
+        "Boleh pakai nama warna bahasa Inggris atau kode hex."
+      ],
+      "language": "css",
+      "html": "<h1>Es Kelapa Muda</h1>\n<p>Segar, tanpa pemanis buatan.</p>",
+      "starter": "body {\n\n}\n\nh1 {\n\n}",
+      "solution": "body {\n  background-color: #e8f5e9;\n}\n\nh1 {\n  color: #1b5e20;\n}",
+      "checks": [
+        {
+          "kind": "computedStyleNot",
+          "selector": "body",
+          "property": "background-color",
+          "value": "transparent",
+          "label": "Latar halamannya diberi warna",
+          "message": "Latar halamannya belum diberi warna"
+        },
+        {
+          "kind": "computedStyleNot",
+          "selector": "body",
+          "property": "background-color",
+          "value": "white",
+          "label": "Warna latarnya bukan putih",
+          "message": "Latar halamannya masih putih"
+        },
+        {
+          "kind": "computedStyleNot",
+          "selector": "h1",
+          "property": "color",
+          "value": "black",
+          "label": "Judulnya berwarna",
+          "message": "Judulnya masih hitam"
+        }
+      ]
+    }
+  ]
+}

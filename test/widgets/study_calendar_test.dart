@@ -141,4 +141,19 @@ void main() {
     await pumpApp(tester, '/rewards', size: size);
     expect(find.textContaining('akan berwarna di sini'), findsOneWidget);
   });
+
+  testWidgets('an open day in an older month closes when progress is cleared', (
+    tester,
+  ) async {
+    final store = await studied();
+    await pumpApp(tester, '/rewards', progress: store, size: size);
+    await tapTip(tester, 'Bulan sebelumnya');
+    await tapDay(tester, '30 Desember, 1 pelajaran');
+    await store.clear();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Pelajaran satu'), findsNothing);
+    expect(find.text('Januari 2026'), findsOneWidget);
+    expect(find.textContaining('akan berwarna di sini'), findsOneWidget);
+  });
 }

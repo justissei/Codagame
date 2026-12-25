@@ -1,0 +1,172 @@
+{
+  "id": "js-basics/02-variables",
+  "title": "Variabel",
+  "icon": "inventory",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Program perlu mengingat sesuatu: nama pengguna, jumlah barang, skor. Tempat menyimpannya disebut **variabel**. Bayangkan kotak yang diberi label.\n\n`let` membuat kotaknya, `=` memasukkan isinya.",
+      "code": "let nama = \"Rani\";\nconsole.log(nama);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Lihat, `nama` ditulis **tanpa** kutip waktu dicetak. Tanpa kutip berarti \"ambil isi kotak bernama nama\". Dengan kutip berarti tulisan n-a-m-a itu sendiri.",
+      "code": "let nama = \"Rani\";\nconsole.log(nama);\nconsole.log(\"nama\");",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Apa yang dicetak?",
+      "code": "let kota = \"Solo\";\nconsole.log(kota);",
+      "hints": [
+        "Kata di dalam kurung tidak diapit kutip, jadi itu nama kotak.",
+        "Tanda kutip tidak ikut dicetak."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "kota"
+        },
+        {
+          "id": "b",
+          "text": "Solo"
+        },
+        {
+          "id": "c",
+          "text": "\"Solo\""
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Isi kotak bisa **diganti**. Kata `let` cuma ditulis sekali, waktu kotaknya dibuat. Setelah itu cukup nama dan `=`. Isi yang lama hilang.",
+      "code": "let skor = 0;\nconsole.log(skor);\nskor = 10;\nconsole.log(skor);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "Berapa isi warna di akhir kode ini?",
+      "code": "let warna = \"merah\";\nwarna = \"biru\";",
+      "hints": [
+        "Satu kotak cuma menyimpan satu isi. Apa yang terakhir dimasukkan?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "biru"
+        },
+        {
+          "id": "b",
+          "text": "merah"
+        },
+        {
+          "id": "c",
+          "text": "merah dan biru"
+        }
+      ],
+      "answerId": "a"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Kalau isinya memang tidak akan diganti, pakai `const`. Browser menolak kalau kamu mencoba menggantinya, jadi kamu ketahuan kalau tidak sengaja menimpanya.\n\nKebiasaan yang baik: mulai dengan `const`, dan pakai `let` kalau ternyata isinya perlu berubah.",
+      "code": "const tahunLahir = 2004;\nconsole.log(tahunLahir);",
+      "result": true,
+      "language": "js"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q3",
+      "prompt": "Mana yang cocok memakai let?",
+      "hints": [
+        "let dipakai untuk isi yang berubah selama program berjalan."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Tanggal lahir"
+        },
+        {
+          "id": "b",
+          "text": "Nama toko"
+        },
+        {
+          "id": "c",
+          "text": "Jumlah barang di keranjang"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "fill_blank",
+      "id": "q4",
+      "prompt": "Simpan nama hewan, lalu cetak isinya.",
+      "hints": [
+        "Kotak pertama memasukkan isi ke variabelnya.",
+        "Yang dicetak isinya, bukan namanya."
+      ],
+      "language": "js",
+      "template": "const hewan ___ \"kucing\";\nconsole.log(___);",
+      "tokens": [
+        "=",
+        "hewan",
+        "\"hewan\""
+      ],
+      "solution": [
+        "=",
+        "hewan"
+      ],
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "kucing"
+          ],
+          "label": "Konsol mencetak kucing",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q5",
+      "prompt": "Buat variabel poin berisi 5 dan cetak. Lalu ganti isinya jadi 8 dan cetak lagi.",
+      "hints": [
+        "Isinya berubah, jadi pilih kata pembuat variabel yang memperbolehkan itu.",
+        "Waktu mengganti isi, kata pembuatnya tidak ditulis lagi."
+      ],
+      "language": "js",
+      "starter": "",
+      "solution": "let poin = 5;\nconsole.log(poin);\npoin = 8;\nconsole.log(poin);",
+      "checks": [
+        {
+          "kind": "consoleOutputEquals",
+          "lines": [
+            "5",
+            "8"
+          ],
+          "label": "Konsol mencetak 5 lalu 8",
+          "message": "Isi konsolnya belum tepat"
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}

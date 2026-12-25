@@ -1,0 +1,150 @@
+{
+  "id": "js-basics/09-respond-to-taps",
+  "title": "Menanggapi ketukan",
+  "icon": "ads_click",
+  "minutes": 5,
+  "xp": 10,
+  "steps": [
+    {
+      "kind": "explain",
+      "markdown": "Halaman jadi hidup waktu dia **menanggapi** orang. Ketukan, ketikan, dan guliran disebut **event**, artinya kejadian.\n\nCoba ketuk tombol di hasilnya.",
+      "code": "const tombol = document.querySelector(\"#halo\");\n\ntombol.addEventListener(\"click\", function () {\n  tombol.textContent = \"Hai juga!\";\n});",
+      "result": true,
+      "language": "js",
+      "html": "<button id=\"halo\">Halo</button>"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Baca `addEventListener` sebagai \"kalau terjadi\". Dia butuh dua hal: nama kejadiannya, dan **fungsi** yang dijalankan waktu itu terjadi.\n\n`\"click\"` dipakai untuk ketukan jari maupun klik mouse. Fungsinya langsung ditulis di situ, jadi tidak perlu diberi nama."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q1",
+      "prompt": "Kapan kode di dalam fungsi itu dijalankan?",
+      "code": "tombol.addEventListener(\"click\", function () {\n  console.log(\"Diketuk\");\n});",
+      "hints": [
+        "Menulis fungsi belum menjalankannya. Siapa yang memanggil?"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "Waktu halamannya dibuka"
+        },
+        {
+          "id": "b",
+          "text": "Cuma sekali, di ketukan pertama"
+        },
+        {
+          "id": "c",
+          "text": "Tiap kali tombolnya diketuk"
+        }
+      ],
+      "answerId": "c"
+    },
+    {
+      "kind": "explain",
+      "markdown": "Sekarang tombol penghitung. Variabel `jumlah` ada **di luar** fungsi, supaya angkanya diingat di antara ketukan. Tiap ketukan menambah satu, lalu menuliskannya ke halaman.",
+      "code": "let jumlah = 0;\nconst angka = document.querySelector(\"#angka\");\nconst tombol = document.querySelector(\"#tambah\");\n\ntombol.addEventListener(\"click\", function () {\n  jumlah = jumlah + 1;\n  angka.textContent = jumlah;\n});",
+      "result": true,
+      "language": "js",
+      "html": "<p id=\"angka\">0</p>\n<button id=\"tambah\">Tambah</button>"
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "q2",
+      "prompt": "let jumlah = 0; dipindah ke dalam fungsinya. Apa yang tampil setelah tiga ketukan?",
+      "hints": [
+        "Di tiap ketukan, seluruh isi fungsi dijalankan dari awal."
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        }
+      ],
+      "answerId": "b"
+    },
+    {
+      "kind": "parsons",
+      "id": "q3",
+      "prompt": "Susun kode yang mengganti tulisan tombol waktu diketuk.",
+      "hints": [
+        "Tombolnya harus dicari dulu sebelum bisa didengarkan.",
+        "Yang terjadi waktu diketuk ditulis di dalam fungsinya."
+      ],
+      "lines": [
+        {
+          "id": "a",
+          "code": "const tombol = document.querySelector(\"button\");"
+        },
+        {
+          "id": "b",
+          "code": "tombol.addEventListener(\"click\", function () {"
+        },
+        {
+          "id": "c",
+          "code": "  tombol.textContent = \"Terkirim\";"
+        },
+        {
+          "id": "d",
+          "code": "});"
+        }
+      ],
+      "solutions": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      ]
+    },
+    {
+      "kind": "code_edit",
+      "id": "q4",
+      "prompt": "Buat tombolnya menyalakan lampu: waktu diketuk, tulisan Mati berubah jadi Menyala.",
+      "hints": [
+        "Yang didengarkan saklarnya, yang diubah lampunya.",
+        "Kode yang mengubah tulisan ditaruh di dalam fungsi, bukan di luarnya."
+      ],
+      "language": "js",
+      "html": "<p id=\"lampu\">Mati</p>\n<button id=\"saklar\">Saklar</button>",
+      "starter": "const lampu = document.querySelector(\"#lampu\");\nconst saklar = document.querySelector(\"#saklar\");\n",
+      "solution": "const lampu = document.querySelector(\"#lampu\");\nconst saklar = document.querySelector(\"#saklar\");\n\nsaklar.addEventListener(\"click\", function () {\n  lampu.textContent = \"Menyala\";\n});",
+      "checks": [
+        {
+          "kind": "textContains",
+          "selector": "#lampu",
+          "text": "Mati",
+          "label": "Sebelum diketuk, lampunya mati",
+          "message": "Lampunya sudah menyala sebelum diketuk"
+        },
+        {
+          "kind": "textContains",
+          "selector": "#lampu",
+          "text": "Menyala",
+          "label": "Setelah diketuk, lampunya menyala",
+          "message": "Tombolnya sudah diketuk, tapi lampunya belum Menyala",
+          "act": [
+            {
+              "selector": "#saklar"
+            }
+          ]
+        },
+        {
+          "kind": "noErrors",
+          "label": "Tidak ada error",
+          "message": "Masih ada error, baca tulisan merah di konsol"
+        }
+      ]
+    }
+  ]
+}
