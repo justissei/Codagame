@@ -23,17 +23,24 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: child,
       // "Pengaturan" just fits a fifth of 360; larger or narrower, it breaks.
-      bottomNavigationBar: MediaQuery.withNoTextScaling(
-        child: NavigationBar(
-          labelBehavior: MediaQuery.sizeOf(context).width < 360
-              ? NavigationDestinationLabelBehavior.alwaysHide
-              : NavigationDestinationLabelBehavior.onlyShowSelected,
-          selectedIndex: index < 0 ? 0 : index,
-          onDestinationSelected: (i) => context.go(_tabs[i].path),
-          destinations: [
-            for (final t in _tabs)
-              NavigationDestination(icon: Icon(t.icon), label: t.label),
-          ],
+      // The padding keeps it off the edge of the screen.
+      bottomNavigationBar: ColoredBox(
+        color: NavigationBarTheme.of(context).backgroundColor!,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: MediaQuery.withNoTextScaling(
+            child: NavigationBar(
+              labelBehavior: MediaQuery.sizeOf(context).width < 360
+                  ? NavigationDestinationLabelBehavior.alwaysHide
+                  : NavigationDestinationLabelBehavior.onlyShowSelected,
+              selectedIndex: index < 0 ? 0 : index,
+              onDestinationSelected: (i) => context.go(_tabs[i].path),
+              destinations: [
+                for (final t in _tabs)
+                  NavigationDestination(icon: Icon(t.icon), label: t.label),
+              ],
+            ),
+          ),
         ),
       ),
     );

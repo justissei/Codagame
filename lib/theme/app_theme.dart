@@ -99,9 +99,11 @@ ThemeData buildTheme(Palette p, Brightness b) {
       indicatorColor: p.tileEmpty,
       indicatorShape: radius6,
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? style(12, FontWeight.w500, p.ink)
-            : style(12, FontWeight.w400, p.inkMuted),
+        (states) =>
+            (states.contains(WidgetState.selected)
+                    ? style(12, FontWeight.w500, p.ink)
+                    : style(12, FontWeight.w400, p.inkMuted))
+                .copyWith(letterSpacing: 0),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
