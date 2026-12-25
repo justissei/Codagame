@@ -155,6 +155,8 @@ class _KodelimaAppState extends State<KodelimaApp> {
         theme: theme,
         darkTheme: darkTheme,
         themeMode: mode,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: _locales,
         routerConfig: router,
         builder: (_, child) => _SystemBars(child: child!),
       );
@@ -164,12 +166,17 @@ class _KodelimaAppState extends State<KodelimaApp> {
       theme: theme,
       darkTheme: darkTheme,
       themeMode: mode,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: _locales,
       // No navigator here, so the start address is left for the router.
       builder: (_, _) =>
           _SystemBars(child: _failed ? const _LoadError() : const _Loading()),
     );
   }
 }
+
+/// The language of Flutter's own words, like "Salin", and of TalkBack's voice.
+const _locales = [Locale('id')];
 
 /// The clock and battery stay readable when the app's theme isn't the phone's.
 class _SystemBars extends StatelessWidget {

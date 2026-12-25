@@ -164,4 +164,19 @@ void main() {
     expect(style.systemNavigationBarIconBrightness, Brightness.dark);
     expect(style.systemNavigationBarContrastEnforced, isFalse);
   });
+
+  testWidgets("Flutter's own words are Indonesian too", (tester) async {
+    await tester.pumpWidget(KodelimaApp(theme: AppTheme(), load: _loaded));
+    await tester.pumpAndSettle();
+    // What TalkBack reads on the bottom menu.
+    expect(find.bySemanticsLabel(RegExp('Tab 2 dari 5')), findsOneWidget);
+
+    // The menu over a text field.
+    await tester.tap(navTab('Kelas'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'html');
+    await tester.longPress(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    expect(find.text('Pilih semua'), findsOneWidget);
+  });
 }

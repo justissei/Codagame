@@ -145,6 +145,8 @@ Future<void> pumpApp(
         theme: buildTheme(Palette.light, Brightness.light),
         darkTheme: buildTheme(Palette.dark, Brightness.dark),
         themeMode: mode,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('id')],
         routerConfig: createRouter(
           initialLocation: url,
           course: course ?? testCourse(),
