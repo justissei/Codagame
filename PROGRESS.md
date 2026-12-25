@@ -202,6 +202,27 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka satu soal, ketuk "Lapor", pilih alasannya, lalu "Kirim laporan". Laporannya muncul di dashboard Supabase, menu Table Editor, tabel `error_reports`.
 
+## Daftar tugas berikutnya
+
+Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
+
+1. **Halaman Akun:** urutan nama, email, nomor HP; label "Nama pengguna"; "Ganti email" kecil warna bata; "Keluar" merah; masuk dengan kode atau password; Google dan 2FA "Segera hadir".
+2. **Kelas dan Jalur:** ikon untuk tiap kelas dan pelajaran, menggantikan ubin kosong dan stiker di daftar; pelajaran jadi kartu di dua halaman itu.
+3. **Beranda:** bar kemajuan roadmap paling atas dengan ikon api atau es, menyatu dengan tombol lanjut belajar.
+4. **Kalender streak di Hadiah:** tanggal yang ada kegiatannya bisa diketuk untuk melihat pelajarannya.
+5. **M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
+6. **Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
+7. **M7 bagian CSS dan JavaScript.**
+8. **Toko dan hadiah baru.** Aturannya dibahas dulu dengan pemilik, lihat "Butuh dari pemilik".
+9. **M8:** pengingat di Infinix, APK, landing page.
+
+**Ditunda, tetap dicatat:**
+- Leaderboard: fitur sosial di luar MVP, dan XP dihitung di HP sehingga gampang dicurangi. Butuh hitungan di server dan nama pengguna yang unik.
+- Diskusi global: butuh moderasi, tombol blokir, dan orang yang mengawasi.
+- Nama pengguna yang unik (seperti @rani): baru perlu kalau ada fitur sosial.
+- Unggah foto profil sendiri: butuh penyimpanan foto dan moderasi. Sementara pakai stiker.
+- Masuk dengan Google dan layanan lain, serta 2FA: di layar bertanda "Segera hadir".
+
 ## Cara coba di HP
 
 1. Colok HP (USB debugging nyala), lalu `flutter run --dart-define-from-file=.env` di folder proyek.
@@ -234,6 +255,8 @@ Dua hal dari review M3 yang perlu diputuskan saat menulis soal:
 
 ## Butuh dari pemilik
 
+- Aturan toko (sebelum bagian 8): boleh atau tidak menjual kelas, dan apakah belanja memotong XP. Aturan main nomor 3 mewajibkan HTML, CSS, dan JavaScript dasar gratis penuh.
+- Tempat fitur baru (sebelum bagian 6): usulnya semua masuk tab Hadiah, tanpa tab keenam.
 - Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

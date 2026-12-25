@@ -152,3 +152,14 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Laporan tidak diantre saat internet putus.** Isinya tetap di panel dan bisa dikirim ulang, tapi hilang kalau panelnya ditutup. Kalau balasan server telat lebih dari 15 detik lalu dikirim ulang, laporannya bisa masuk dua kali.
 - **Tombol Lapor tidak muncul di build tanpa kunci Supabase,** karena laporannya tidak punya tujuan.
 - **Baris simbol diurutkan menurut bahasa soalnya.** Layar 360 cuma memuat sekitar tujuh tombol sebelum digeser, jadi yang paling sering dipakai ditaruh duluan. Semua simbol tetap ada.
+
+## Ide pemilik (2026-12-25)
+
+- **Arti ikon di bar Beranda:** api menyala kalau streaknya hidup, es kalau streaknya diselamatkan pelindung, api abu-abu kalau streaknya putus. Tidak ada kalimat menegur, supaya aturan main nomor 8 tetap terjaga. Barnya mengukur kemajuan roadmap.
+- **Merah cuma untuk "Keluar".** "Ganti email" memakai warna bata yang sudah ada, supaya merah tetap berarti hati-hati.
+- **"Nama" cuma ganti tulisan jadi "Nama pengguna".** Belum harus unik.
+- **Masuk bisa dengan kode atau password.** Ini mengubah keputusan M4 yang cuma memakai kode.
+- **Level punya nama tingkatan, dan stiker punya kelangkaan:** common, uncommon, rare, epic, mythic. Daftar stikernya menampilkan yang sudah dan belum terbuka. Foto profil dipilih dari stiker.
+- **Pelajaran tampil sebagai kartu** di Kelas dan Jalur, dan ikon menggantikan ubin serta stiker di sana.
+- **Leaderboard dan diskusi global ditunda** sampai setelah MVP. Alasannya ada di `PROGRESS.md`.
+- **Tiap bagian boleh digabung ke `main` tanpa bertanya lagi,** asal semua tes lolos.
