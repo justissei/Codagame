@@ -186,7 +186,7 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Beranda dan lihat "Minggu ini". Selesaikan satu pelajaran, lalu balik: ubin hari ini terisi.
 
-## M6: lapor salah dan baris simbol (berjalan, branch `m6-report`)
+## M6: lapor salah dan baris simbol (selesai, branch `m6-report`)
 
 **Sudah:**
 - Tombol "Lapor" di kanan atas tiap soal. Panelnya berisi empat pilihan (Jawabanku harusnya benar, Soalnya membingungkan, Ada salah ketik, Lainnya), kolom catatan yang boleh kosong, dan tombol "Kirim laporan". Jawaban terakhir ikut dikirim, dan panelnya memberi tahu.
@@ -196,7 +196,9 @@ Sudah dilihat di HP dalam mode gelap.
 - Kode direview Opus: tidak ada temuan penting. Lima temuan kecil dibetulkan, satu dicatat di `DECISIONS.md`.
 - 610 tes lolos.
 
-**Belum:** dicek di HP, karena HP-nya tidak tercolok waktu ini dibangun. Yang perlu dilihat: panel Lapor dengan keyboard terbuka, mode gelap dan terang, laporan dengan akun yang masuk, dan urutan simbol di soal HTML.
+- Dicek di HP (Infinix X6853), mode gelap dan terang: panel Lapor dengan keyboard terbuka, laporan dari akun yang masuk sampai ke server (barisnya sudah dihapus lagi), tombol Back menutup panel, dan urutan simbol di soal HTML.
+
+**Belum dicek:** TalkBack (pembaca layar) di HP.
 
 **Cara coba:** buka satu soal, ketuk "Lapor", pilih alasannya, lalu "Kirim laporan". Laporannya muncul di dashboard Supabase, menu Table Editor, tabel `error_reports`.
 

@@ -85,6 +85,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
       filled: true,
       fillColor: p.surface,
       labelStyle: style(16, FontWeight.w400, p.inkMuted),
+      helperStyle: style(13, FontWeight.w400, p.inkMuted),
       errorStyle: style(13, FontWeight.w400, p.error),
       errorMaxLines: 3,
       enabledBorder: border(p.inkMuted, 1),
