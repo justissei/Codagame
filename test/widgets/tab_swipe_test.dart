@@ -68,7 +68,7 @@ void main() {
     await tester.tap(navTab('Pengaturan'));
     await tester.pump();
     await tester.pump(); // The slide starts after the frame of the tap.
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 50));
     expect(_tab(tester), 4);
     expect(find.byType(PathScreen), findsOneWidget);
     await tester.pumpAndSettle();
@@ -84,7 +84,7 @@ void main() {
     await tester.tap(navTab('Pengaturan'));
     await tester.pump();
     await tester.pump(); // The slide starts after the frame of the tap.
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 50));
     final g = await tester.startGesture(const Offset(200, 400));
     await tester.pump();
     await g.up();

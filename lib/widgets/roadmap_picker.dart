@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import 'ends.dart';
 import 'tap_row.dart';
@@ -24,7 +25,7 @@ class RoadmapPicker extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
-    children: [for (final r in roadmaps) _card(context, r)],
+    children: Rise.all([for (final r in roadmaps) _card(context, r)]),
   );
 
   Widget _card(BuildContext context, Roadmap roadmap) {
@@ -36,36 +37,27 @@ class RoadmapPicker extends StatelessWidget {
         : roadmap == selected
         ? 'Dipilih'
         : '${roadmap.chapters.length} kelas';
-    return Material(
-      color: p.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: roadmap == selected
-            ? BorderSide(color: p.terracotta, width: 2)
-            : BorderSide.none,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: TapRow(
-        label: '${roadmap.title}, $status, ${roadmap.description}',
-        onTap: open ? () => onPick(roadmap) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Ends(
-                Text(
-                  roadmap.title,
-                  style: text.titleMedium!.copyWith(
-                    color: open ? null : p.inkMuted,
-                  ),
+    return TapCard(
+      outline: roadmap == selected ? p.terracotta : null,
+      label: '${roadmap.title}, $status, ${roadmap.description}',
+      onTap: open ? () => onPick(roadmap) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Ends(
+              Text(
+                roadmap.title,
+                style: text.titleMedium!.copyWith(
+                  color: open ? null : p.inkMuted,
                 ),
-                Text(status, style: text.bodySmall),
               ),
-              const SizedBox(height: 4),
-              Text(roadmap.description, style: text.bodySmall),
-            ],
-          ),
+              Text(status, style: text.bodySmall),
+            ),
+            const SizedBox(height: 4),
+            Text(roadmap.description, style: text.bodySmall),
+          ],
         ),
       ),
     );

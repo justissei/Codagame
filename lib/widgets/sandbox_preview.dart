@@ -15,7 +15,7 @@ class SandboxPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(6),
+    borderRadius: BorderRadius.circular(12),
     child: Container(
       height: height,
       // A browser page is white in both themes.
@@ -92,7 +92,7 @@ class _ConsoleViewState extends State<ConsoleView> {
         ),
         const SizedBox(height: 4),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(12),
           child: ColoredBox(
             color: p.tileEmpty,
             // Capped, so 200 lines do not push the feedback far down.
@@ -103,7 +103,7 @@ class _ConsoleViewState extends State<ConsoleView> {
                 thumbVisibility: true,
                 thumbColor: p.inkMuted,
                 thickness: 4,
-                radius: const Radius.circular(2),
+                radius: const Radius.circular(4),
                 child: SingleChildScrollView(
                   controller: _scroll,
                   padding: const EdgeInsets.all(12),

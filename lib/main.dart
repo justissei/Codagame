@@ -16,6 +16,7 @@ import 'store/progress_store.dart';
 import 'supabase/backend.dart';
 import 'supabase/supabase_backend.dart';
 import 'theme/app_theme.dart';
+import 'theme/motion.dart';
 import 'theme/palette.dart';
 
 Future<void> main() async {
@@ -95,6 +96,7 @@ class _KodelimaAppState extends State<KodelimaApp> {
   AccountSync? _account;
   late final AppLifecycleListener _lifecycle;
   bool _failed = false;
+  final _typed = Completer<void>();
   // The address the app was opened at (a web link); kept for the router,
   // because the loading screen below would otherwise reset it to "/".
   final _start = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
@@ -108,8 +110,10 @@ class _KodelimaAppState extends State<KodelimaApp> {
         _account?.sync();
       },
     );
+    // The name is typed to the end, however fast the rest is.
     widget.load().then(
-      (loaded) {
+      (loaded) async {
+        await _typed.future;
         final (course, progress, account, reminders) = loaded;
         if (mounted) {
           setState(() {
@@ -158,7 +162,7 @@ class _KodelimaAppState extends State<KodelimaApp> {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: _locales,
         routerConfig: router,
-        builder: (_, child) => _SystemBars(child: child!),
+        builder: (_, child) => _SystemBars(child: TapOrigin(child: child!)),
       );
     }
     return MaterialApp(
@@ -169,8 +173,11 @@ class _KodelimaAppState extends State<KodelimaApp> {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: _locales,
       // No navigator here, so the start address is left for the router.
-      builder: (_, _) =>
-          _SystemBars(child: _failed ? const _LoadError() : const _Loading()),
+      builder: (_, _) => _SystemBars(
+        child: _failed
+            ? const _LoadError()
+            : _Loading(onTyped: _typed.complete),
+      ),
     );
   }
 }
@@ -204,20 +211,88 @@ class _SystemBars extends StatelessWidget {
   }
 }
 
-class _Loading extends StatelessWidget {
-  const _Loading();
+/// Types the app's name while it loads.
+class _Loading extends StatefulWidget {
+  const _Loading({required this.onTyped});
+
+  final VoidCallback onTyped;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: Semantics(
-        label: 'Memuat pelajaran',
-        child: CircularProgressIndicator(
-          color: Theme.of(context).extension<Palette>()!.action,
+  State<_Loading> createState() => _LoadingState();
+}
+
+class _LoadingState extends State<_Loading>
+    with SingleTickerProviderStateMixin {
+  static const _name = 'Kodelima';
+
+  late final _typing = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 500),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_typing.status != AnimationStatus.dismissed) return;
+    _typing.duration = motion(context, 500);
+    _typing.forward().whenComplete(widget.onTyped);
+  }
+
+  @override
+  void dispose() {
+    _typing.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    final text = Theme.of(context).textTheme.headlineSmall!;
+    return Scaffold(
+      body: Center(
+        child: Semantics(
+          label: 'Memuat pelajaran',
+          excludeSemantics: true,
+          child: AnimatedBuilder(
+            animation: _typing,
+            builder: (context, _) {
+              final shown =
+                  (Curves.easeOut.transform(_typing.value) * _name.length)
+                      .ceil();
+              // The rest is there but unseen, so the name does not shift.
+              return Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: _name.substring(0, shown)),
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: SizedBox(
+                        width: 0,
+                        height: 36,
+                        child: OverflowBox(
+                          maxWidth: 3,
+                          alignment: Alignment.centerLeft,
+                          child: ColoredBox(
+                            color: p.action,
+                            child: const SizedBox(width: 3, height: 36),
+                          ),
+                        ),
+                      ),
+                    ),
+                    TextSpan(
+                      text: _name.substring(shown),
+                      style: const TextStyle(color: Colors.transparent),
+                    ),
+                  ],
+                ),
+                style: text.copyWith(fontSize: 36),
+              );
+            },
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _LoadError extends StatelessWidget {

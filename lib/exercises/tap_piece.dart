@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 
 /// A tappable answer piece: a choice, a line of code or a token.
@@ -32,7 +33,7 @@ class TapPiece extends StatelessWidget {
         ? body.copyWith(fontFamily: codeFont, fontSize: 14)
         : body;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(12),
       side: BorderSide(
         color: selected ? p.action : Colors.transparent,
         width: 2,
@@ -43,27 +44,33 @@ class TapPiece extends StatelessWidget {
       button: true,
       selected: selected,
       excludeSemantics: true,
-      child: Material(
-        color: p.surface,
-        shape: shape,
-        child: InkWell(
-          customBorder: shape,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: leading == null
-                  ? Text(text, style: style)
-                  : Row(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: Text(leading!, style: style),
-                        ),
-                        Expanded(child: Text(text, style: style)),
-                      ],
-                    ),
+      child: PressScale(
+        builder: (context, onPress) => Material(
+          color: p.surface,
+          shape: shape,
+          child: InkWell(
+            customBorder: shape,
+            onTap: onTap,
+            onHighlightChanged: onPress,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: leading == null
+                    ? Text(text, style: style)
+                    : Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: Text(leading!, style: style),
+                          ),
+                          Expanded(child: Text(text, style: style)),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),

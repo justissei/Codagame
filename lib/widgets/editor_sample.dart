@@ -25,7 +25,7 @@ class EditorSample extends StatelessWidget {
           color: p.surface,
           // The standard editor has the colour of the panel around it.
           border: Border.all(color: p.inkMuted),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Text(code, style: codeStyle(p).copyWith(height: 1.5)),
       ),

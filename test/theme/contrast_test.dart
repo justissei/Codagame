@@ -49,7 +49,7 @@ void main() {
     final textShape = t.textButtonTheme.style!.shape!.resolve({});
     expect(
       textShape,
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       reason: 'no pill-shaped text buttons',
     );
     expect(

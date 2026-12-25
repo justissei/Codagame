@@ -72,7 +72,7 @@ class StickersScreen extends StatelessWidget {
     ];
     return Material(
       color: p.surface,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

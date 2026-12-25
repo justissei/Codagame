@@ -1,8 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
+import '../theme/palette.dart';
 import 'confirm_leave.dart';
 
 const _tabs = [
@@ -58,28 +62,68 @@ class AppShell extends StatelessWidget {
       ),
       child: Scaffold(
         body: child,
+        // Rounded on top only: "Pengaturan" needs the full width.
         // "Pengaturan" just fits a fifth of 360, even in bold; scaled up, it breaks.
         // The padding keeps it off the edge of the screen.
-        bottomNavigationBar: ColoredBox(
-          color: NavigationBarTheme.of(context).backgroundColor!,
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Theme.of(context).extension<Palette>()!.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: MediaQuery.withNoTextScaling(
-              child: NavigationBar(
-                labelBehavior: MediaQuery.sizeOf(context).width < 360
-                    ? NavigationDestinationLabelBehavior.alwaysHide
-                    : NavigationDestinationLabelBehavior.onlyShowSelected,
-                selectedIndex: index < 0 ? 0 : index,
-                onDestinationSelected: (i) => context.go(_tabs[i].path),
-                destinations: [
-                  for (final t in _tabs)
-                    NavigationDestination(icon: Icon(t.icon), label: t.label),
-                ],
-              ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: SafeArea(top: false, child: _Pill(max(index, 0))),
+                ),
+                MediaQuery.withNoTextScaling(
+                  child: NavigationBar(
+                    backgroundColor: Colors.transparent,
+                    labelBehavior: MediaQuery.sizeOf(context).width < 360
+                        ? NavigationDestinationLabelBehavior.alwaysHide
+                        : NavigationDestinationLabelBehavior.onlyShowSelected,
+                    selectedIndex: index < 0 ? 0 : index,
+                    onDestinationSelected: (i) => context.go(_tabs[i].path),
+                    destinations: [
+                      for (final t in _tabs)
+                        NavigationDestination(
+                          icon: Icon(t.icon),
+                          label: t.label,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Sits behind the open tab and slides to the next one.
+class _Pill extends StatelessWidget {
+  const _Pill(this.index);
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) => AnimatedAlign(
+    alignment: Alignment(index * 2 / (_tabs.length - 1) - 1, 0),
+    duration: motion(context, 280),
+    curve: settle,
+    child: FractionallySizedBox(
+      widthFactor: 1 / _tabs.length,
+      child: Container(
+        height: 60,
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          color: Theme.of(context).extension<Palette>()!.tileEmpty,
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+    ),
+  );
 }

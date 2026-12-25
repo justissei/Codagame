@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 
 /// A class or roadmap to open: its icon, its name and how far along it is.
@@ -42,7 +43,7 @@ class _ClassCardState extends State<ClassCard> {
       child: Material(
         color: p.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(16),
           side: _focused
               ? BorderSide(color: p.action, width: 2)
               : BorderSide.none,
@@ -100,7 +101,9 @@ class CardGrid extends StatelessWidget {
                 children: [
                   for (var i = row; i < row + n; i++)
                     Expanded(
-                      child: i < cards.length ? cards[i] : const SizedBox(),
+                      child: i < cards.length
+                          ? Rise(i, key: cards[i].key, child: cards[i])
+                          : const SizedBox(),
                     ),
                 ],
               ),

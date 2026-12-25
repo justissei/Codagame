@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Asks a yes or no question in a dialog that pops in. Dismissing it is a no.
+import '../theme/motion.dart';
+
+/// Asks a yes or no question in a dialog. Dismissing it is a no.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
@@ -10,17 +12,7 @@ Future<bool> confirm(
 }) async =>
     await showDialog<bool>(
       context: context,
-      builder: (context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.8, end: 1),
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 280),
-        curve: Curves.easeOutBack,
-        builder: (_, scale, child) => Transform.scale(
-          key: const ValueKey('confirm-pop'),
-          scale: scale,
-          child: child,
-        ),
+      builder: (context) => GrowFromTap(
         child: AlertDialog(
           scrollable: true,
           title: Text(title),

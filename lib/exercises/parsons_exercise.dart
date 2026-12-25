@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../logic/parsons_order.dart';
 import '../logic/shuffle.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import 'tap_piece.dart';
 
@@ -109,7 +110,7 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
           constraints: BoxConstraints(maxWidth: c.maxWidth),
           child: Material(
             elevation: 4,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(12),
             child: piece,
           ),
         ),
@@ -125,7 +126,7 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 120),
-    curve: Curves.easeOut,
+    curve: settle,
     builder: (_, v, child) => Transform.scale(
       key: const ValueKey('parsons-lift'),
       scale: v,
@@ -214,7 +215,7 @@ class _ParsonsExerciseState extends State<ParsonsExercise> {
           builder: (context, _, _) => DecoratedBox(
             decoration: BoxDecoration(
               color: p.tileEmpty,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Padding(
               padding: _answer.isEmpty

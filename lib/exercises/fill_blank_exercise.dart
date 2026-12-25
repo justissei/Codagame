@@ -73,7 +73,7 @@ class _FillBlankExerciseState extends State<FillBlankExercise> {
         DecoratedBox(
           decoration: BoxDecoration(
             color: p.tileEmpty,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),

@@ -60,7 +60,7 @@ class TilePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final tile = RRect.fromRectAndRadius(rect, const Radius.circular(2));
+    final tile = RRect.fromRectAndRadius(rect, const Radius.circular(4));
     final fill = Paint();
     switch (state) {
       case TileState.empty:

@@ -22,7 +22,7 @@ void main() {
   }
 
   double scale(WidgetTester tester) => tester
-      .widget<Transform>(find.byKey(const ValueKey('confirm-pop')))
+      .widget<Transform>(find.byKey(const ValueKey('grow')))
       .transform
       .entry(0, 0);
 

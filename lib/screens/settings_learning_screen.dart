@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/reminder.dart';
 import '../logic/streak.dart';
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
 import '../widgets/panel.dart';
 import '../widgets/settings_page.dart';
 
@@ -143,7 +144,7 @@ class _ReminderPanelState extends State<_ReminderPanel> {
       confirmText: 'Simpan',
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
+        child: GrowFromTap(child: child!),
       ),
     );
     if (picked != null) {

@@ -8,6 +8,7 @@ import '../logic/sync.dart';
 import '../screens/home_logic.dart';
 import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import 'ends.dart';
 import 'tap_row.dart';
@@ -105,7 +106,7 @@ class _ClassListState extends State<ClassList> {
       open: open,
       header: Material(
         color: p.surface,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: TapRow(
           label: '${chapter.title}, $status',
@@ -134,7 +135,7 @@ class _ClassListState extends State<ClassList> {
               const SizedBox(width: 4),
               AnimatedRotation(
                 turns: open ? 0.5 : 0,
-                duration: unfoldDuration(context),
+                duration: motion(context),
                 child: Icon(Icons.expand_more, color: p.inkMuted),
               ),
             ],
@@ -269,7 +270,7 @@ class _LessonCard extends StatelessWidget {
     return Material(
       color: p.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(16),
         side: state == TileState.next
             ? BorderSide(color: p.terracotta, width: 2)
             : BorderSide.none,

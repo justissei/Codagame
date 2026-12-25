@@ -279,7 +279,7 @@ class _LessonScreenState extends State<LessonScreen> {
                           child: LinearProgressIndicator(
                             value: (_index + 1) / widget.lesson.steps.length,
                             minHeight: 4,
-                            borderRadius: BorderRadius.circular(2),
+                            borderRadius: BorderRadius.circular(4),
                             color: p.tileSage,
                             backgroundColor: p.tileEmpty,
                           ),

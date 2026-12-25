@@ -9,6 +9,7 @@ import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../widgets/class_card.dart';
 import '../widgets/ends.dart';
@@ -69,7 +70,7 @@ class HomeScreen extends StatelessWidget {
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-      children: [
+      children: Rise.all([
         Row(
           children: [
             Expanded(
@@ -83,10 +84,8 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            if (photo != null) ...[
-              const SizedBox(width: 12),
-              ExcludeSemantics(child: ProfilePhoto(photo)),
-            ],
+            const SizedBox(width: 12),
+            _PhotoButton(photo),
           ],
         ),
         const SizedBox(height: 24),
@@ -153,20 +152,15 @@ class HomeScreen extends StatelessWidget {
         ),
         if (boost != null) ...[
           const SizedBox(height: 12),
-          Material(
-            color: p.surface,
-            borderRadius: BorderRadius.circular(6),
-            clipBehavior: Clip.antiAlias,
-            child: TapRow(
-              label: '$boost. Buka Hadiah',
-              onTap: () => context.go('/rewards'),
-              child: Row(
-                children: [
-                  Expanded(child: Text(boost, style: text.bodyMedium)),
-                  const SizedBox(width: 4),
-                  Icon(Icons.chevron_right, color: p.inkMuted),
-                ],
-              ),
+          TapCard(
+            label: '$boost. Buka Hadiah',
+            onTap: () => context.go('/rewards'),
+            child: Row(
+              children: [
+                Expanded(child: Text(boost, style: text.bodyMedium)),
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right, color: p.inkMuted),
+              ],
             ),
           ),
         ],
@@ -231,7 +225,7 @@ class HomeScreen extends StatelessWidget {
           ..._cards(context, 'Kelas baru', [
             for (final c in added) _classCard(context, c),
           ]),
-      ],
+      ]),
     );
   }
 
@@ -252,6 +246,38 @@ class HomeScreen extends StatelessWidget {
     status: classStatus(c, progress.done),
     onTap: () => context.push('/class/${c.id}'),
   );
+}
+
+/// The learner's photo, or a person while none is chosen. Leads to Akun.
+class _PhotoButton extends StatelessWidget {
+  const _PhotoButton(this.photo);
+
+  final Sticker? photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    return PressScale(
+      builder: (context, onPress) => Semantics(
+        button: true,
+        label: 'Akun',
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => context.push('/settings/account'),
+          onHighlightChanged: onPress,
+          child: ExcludeSemantics(
+            child: photo == null
+                ? CircleAvatar(
+                    radius: 24,
+                    backgroundColor: p.surface,
+                    child: Icon(Icons.person_outline, color: p.inkMuted),
+                  )
+                : ProfilePhoto(photo!),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 String _lessonCount(Roadmap roadmap, ProgressStore progress) {
@@ -306,7 +332,7 @@ class _RoadmapProgress extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: done / lessons.length,
                     minHeight: 16,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(4),
                     color: p.tileSage,
                     backgroundColor: p.tileEmpty,
                   ),

@@ -6,7 +6,9 @@ import '../logic/rewards.dart';
 import '../logic/sync.dart';
 import '../store/app_theme_store.dart';
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
+import '../widgets/tap_row.dart';
 
 /// Pengaturan: one row per category, each with what is set there now.
 class SettingsScreen extends StatelessWidget {
@@ -57,7 +59,7 @@ class SettingsScreen extends StatelessWidget {
             listenable: Listenable.merge([progress, account, appTheme]),
             builder: (context, _) => ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-              children: [
+              children: Rise.all([
                 Semantics(
                   header: true,
                   child: Text(
@@ -71,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
                 _Row(Icons.school_outlined, 'Belajar', _learning, 'learning'),
                 const SizedBox(height: 12),
                 _Row(Icons.palette_outlined, 'Tampilan', _display, 'display'),
-              ],
+              ]),
             ),
           ),
         ),
@@ -92,17 +94,24 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    return Material(
-      color: p.surface,
-      borderRadius: BorderRadius.circular(6),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: Icon(icon, color: p.inkMuted),
-        title: Text(name, style: text.titleMedium),
-        subtitle: Text(summary, style: text.bodySmall),
-        trailing: Icon(Icons.chevron_right, color: p.inkMuted),
-        onTap: () => context.push('/settings/$page'),
+    return TapCard(
+      label: '$name, $summary',
+      onTap: () => context.push('/settings/$page'),
+      child: Row(
+        spacing: 16,
+        children: [
+          Icon(icon, color: p.inkMuted),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: text.titleMedium),
+                Text(summary, style: text.bodySmall),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: p.inkMuted),
+        ],
       ),
     );
   }

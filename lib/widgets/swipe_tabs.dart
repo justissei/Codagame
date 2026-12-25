@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/motion.dart';
+
 /// The top-level screens side by side: swipe between them, or let a tap on
 /// the bottom navigation slide there.
 class SwipeTabs extends StatefulWidget {
@@ -44,7 +46,7 @@ class _SwipeTabsState extends State<SwipeTabs> {
       await _pages.animateToPage(
         index,
         duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+        curve: settle,
       );
     }
     _slides--;

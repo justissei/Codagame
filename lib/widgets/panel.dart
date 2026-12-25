@@ -14,7 +14,7 @@ class Panel extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(16),
       ),
       // Otherwise a screen reader joins loose texts and reads them before the
       // controls and tiles between them.

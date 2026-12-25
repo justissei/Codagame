@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/motion.dart';
+
 /// A page opened from a tab, such as one category of Pengaturan: a way back,
 /// its name and its content.
 class SettingsPage extends StatelessWidget {
@@ -60,7 +62,7 @@ class SettingsPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12,
-                    children: children,
+                    children: Rise.all(children),
                   ),
                 ),
               ),

@@ -24,7 +24,7 @@ class StickerPainter extends CustomPainter {
 void paintSticker(Canvas canvas, Rect rect, Reward reward, Palette p) {
   final s = rect.shortestSide;
   canvas.save();
-  canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)));
+  canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(4)));
   canvas.translate(rect.left, rect.top);
   final whole = Offset.zero & rect.size;
   void fill(Color color, List<(double, double)> points) => canvas.drawPath(
@@ -79,7 +79,7 @@ class StreakStickerPainter extends CustomPainter {
     final s = size.shortestSide;
     Paint fill(Color color) => Paint()..color = color;
     canvas.clipRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(2)),
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(4)),
     );
     canvas.drawRect(
       Offset.zero & size,

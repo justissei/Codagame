@@ -64,7 +64,7 @@ class _StudyCalendarState extends State<StudyCalendar> {
     final picked = lessons.containsKey(_picked) ? _picked : null;
     return Material(
       color: p.surface,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,12 +186,12 @@ class _StudyCalendarState extends State<StudyCalendar> {
       excludeSemantics: true,
       child: InkWell(
         onTap: studied ? pick : null,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           height: 48,
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: picked ? p.ink : Colors.transparent,
               width: 2,
@@ -200,7 +200,7 @@ class _StudyCalendarState extends State<StudyCalendar> {
           child: Ink(
             decoration: BoxDecoration(
               color: studied ? p.success : null,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(4),
               border: day == today && !studied
                   ? Border.all(color: p.terracotta, width: 2)
                   : null,

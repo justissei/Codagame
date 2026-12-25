@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
 import 'palette.dart';
 
 /// For everything the learner reads or types as code.
@@ -17,6 +18,31 @@ final smallButton = FilledButton.styleFrom(
   ),
 );
 
+/// A button filled with [fill]. The fill is painted here and not by the button,
+/// so that it shrinks together with its text.
+ButtonStyle filledStyle(Color fill, Color on, Color ink) =>
+    FilledButton.styleFrom(
+      backgroundColor: Colors.transparent,
+      disabledBackgroundColor: Colors.transparent,
+      foregroundColor: on,
+    ).copyWith(
+      backgroundBuilder: (_, states, child) => Pressed(
+        pressed: states.contains(WidgetState.pressed),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: states.contains(WidgetState.disabled)
+                ? ink.withValues(alpha: 0.12)
+                : fill,
+            borderRadius: BorderRadius.circular(12),
+            border: states.contains(WidgetState.focused)
+                ? Border.all(color: ink, width: 2)
+                : null,
+          ),
+          child: child,
+        ),
+      ),
+    );
+
 /// Material 3 theme for one Lantai tegel palette: flat, no elevation.
 ThemeData buildTheme(Palette p, Brightness b) {
   TextStyle style(double size, FontWeight weight, Color color) => TextStyle(
@@ -25,11 +51,11 @@ ThemeData buildTheme(Palette p, Brightness b) {
     fontWeight: weight,
     color: color,
   );
-  final radius6 = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(6),
+  final radius12 = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(12),
   );
   OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(6),
+    borderRadius: BorderRadius.circular(12),
     borderSide: BorderSide(color: color, width: width),
   );
 
@@ -59,27 +85,35 @@ ThemeData buildTheme(Palette p, Brightness b) {
       headlineSmall: style(24, FontWeight.w600, p.ink).copyWith(height: 1.25),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: p.action,
-        foregroundColor: p.onAction,
-        minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: radius6,
-        elevation: 0,
-        textStyle: const TextStyle(
-          fontFamily: 'Lexend',
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
+      style: filledStyle(p.action, p.onAction, p.ink).copyWith(
+        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        ),
+        shape: WidgetStatePropertyAll(radius12),
+        elevation: const WidgetStatePropertyAll(0),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: 'Lexend',
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: b == Brightness.light ? p.action : p.ink,
-        minimumSize: const Size(48, 48),
-        shape: radius6,
-        textStyle: style(16, FontWeight.w500, p.action),
-      ),
+      style:
+          TextButton.styleFrom(
+            foregroundColor: b == Brightness.light ? p.action : p.ink,
+            minimumSize: const Size(48, 48),
+            shape: radius12,
+            textStyle: style(16, FontWeight.w500, p.action),
+          ).copyWith(
+            foregroundBuilder: (_, states, child) => Pressed(
+              pressed: states.contains(WidgetState.pressed),
+              child: child!,
+            ),
+          ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
@@ -89,7 +123,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
         side: BorderSide(color: p.inkMuted),
         minimumSize: const Size(44, 48),
         padding: EdgeInsets.zero,
-        shape: radius6,
+        shape: radius12,
         textStyle: style(16, FontWeight.w500, p.ink),
       ),
     ),
@@ -109,8 +143,8 @@ ThemeData buildTheme(Palette p, Brightness b) {
       backgroundColor: p.surface,
       height: 72,
       elevation: 0,
-      indicatorColor: p.tileEmpty,
-      indicatorShape: radius6,
+      // AppShell slides its own pill.
+      indicatorColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) =>
             (states.contains(WidgetState.selected)
@@ -136,7 +170,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
     dialogTheme: DialogThemeData(
       backgroundColor: p.surface,
       elevation: 0,
-      shape: radius6,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       titleTextStyle: style(18, FontWeight.w600, p.ink),
       contentTextStyle: style(16, FontWeight.w400, p.ink),
     ),
@@ -148,9 +182,9 @@ ThemeData buildTheme(Palette p, Brightness b) {
     timePickerTheme: TimePickerThemeData(
       backgroundColor: p.surface,
       elevation: 0,
-      shape: radius6,
+      shape: radius12,
       helpTextStyle: style(16, FontWeight.w500, p.ink),
-      hourMinuteShape: radius6,
+      hourMinuteShape: radius12,
       hourMinuteColor: picked(p.action, p.tileEmpty),
       hourMinuteTextColor: picked(p.onAction, p.ink),
       hourMinuteTextStyle: style(44, FontWeight.w600, p.ink),
@@ -165,6 +199,9 @@ ThemeData buildTheme(Palette p, Brightness b) {
       foregroundColor: p.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.android: SlidePageTransitions()},
     ),
     extensions: [p],
   );

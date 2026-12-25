@@ -28,7 +28,7 @@ void main() {
       KodelimaApp(theme: AppTheme(), load: () => done.future),
     );
     expect(find.bySemanticsLabel('Memuat pelajaran'), findsOneWidget);
-    final loading = find.byType(CircularProgressIndicator);
+    final loading = find.byType(Scaffold);
     expect(Localizations.localeOf(tester.element(loading)), const Locale('id'));
 
     done.complete(await _loaded());

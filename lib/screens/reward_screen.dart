@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../logic/rewards.dart';
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
 import '../widgets/editor_sample.dart';
 import '../widgets/reward_box.dart';
 
@@ -52,7 +53,7 @@ class _RewardScreenState extends State<RewardScreen>
       if (MediaQuery.disableAnimationsOf(context)) {
         _opening.value = 1;
       } else {
-        _opening.animateTo(1, curve: Curves.easeInOut);
+        _opening.animateTo(1, curve: settle);
       }
     }
     setState(() {});

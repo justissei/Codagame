@@ -274,13 +274,18 @@ void main() {
         tester.getTopLeft(find.text(t)).dy,
     ];
     expect(order, [...order]..sort());
-    Color? fill(String label) => tester
-        .widget<FilledButton>(find.widgetWithText(FilledButton, label))
-        .style
-        ?.backgroundColor
-        ?.resolve({});
+    Color? fill(String label) {
+      final box = find.descendant(
+        of: find.widgetWithText(FilledButton, label),
+        matching: find.byType(DecoratedBox),
+      );
+      return (tester.widget<DecoratedBox>(box.first).decoration
+              as BoxDecoration)
+          .color;
+    }
+
     expect(fill('Keluar'), Palette.light.danger);
-    expect(fill('Ganti email'), isNull, reason: 'the usual brick colour');
+    expect(fill('Ganti email'), Palette.light.action);
   });
 
   testWidgets('a password can be set, and says what is wrong first', (

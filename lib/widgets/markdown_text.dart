@@ -67,7 +67,7 @@ class CodeBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(12),
       child: ColoredBox(
         color: p.tileEmpty,
         child: SideScroll(

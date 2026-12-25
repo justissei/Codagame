@@ -27,7 +27,7 @@ class StickerTile extends StatelessWidget {
         null => DecoratedBox(
           decoration: BoxDecoration(
             color: p.tileEmpty,
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(4),
           ),
           child: Icon(icon, size: size / 2, color: p.inkMuted),
         ),
@@ -69,7 +69,7 @@ class TierStickerPainter extends CustomPainter {
     final p = palette;
     final s = size.shortestSide;
     canvas.clipRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(2)),
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(4)),
     );
     void box(Color color, double x, double y, double w, double h) =>
         canvas.drawRect(

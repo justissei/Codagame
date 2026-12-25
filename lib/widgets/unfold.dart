@@ -3,11 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
-const _duration = Duration(milliseconds: 200);
-
-/// [_duration], or no time at all when the phone's animations are off.
-Duration unfoldDuration(BuildContext context) =>
-    MediaQuery.disableAnimationsOf(context) ? Duration.zero : _duration;
+import '../theme/motion.dart';
 
 /// [header] with [child] opening under it, pushing down whatever follows.
 class Unfold extends StatelessWidget {
@@ -35,11 +31,11 @@ class Unfold extends StatelessWidget {
       viewport.getOffsetToReveal(box, 1).offset,
     );
     if (target <= position.pixels) return;
-    final duration = unfoldDuration(context);
+    final duration = motion(context);
     if (duration == Duration.zero) {
       position.jumpTo(target);
     } else {
-      position.animateTo(target, duration: duration, curve: Curves.easeOut);
+      position.animateTo(target, duration: duration, curve: settle);
     }
   }
 
@@ -50,8 +46,8 @@ class Unfold extends StatelessWidget {
       header,
       TweenAnimationBuilder<double>(
         tween: Tween(end: open ? 1 : 0),
-        duration: unfoldDuration(context),
-        curve: Curves.easeOut,
+        duration: motion(context),
+        curve: settle,
         onEnd: () {
           if (!open) return;
           WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(context));

@@ -60,7 +60,7 @@ class _PhotoRow extends StatelessWidget {
         : 'Stiker "${photo!.title}"';
     return Material(
       color: p.surface,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: TapRow(
         label: 'Foto profil. $note',
@@ -209,10 +209,7 @@ class _SignOutButtonState extends State<_SignOutButton> {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     return FilledButton(
-      style: FilledButton.styleFrom(
-        backgroundColor: p.danger,
-        foregroundColor: p.onDanger,
-      ),
+      style: filledStyle(p.danger, p.onDanger, p.ink),
       onPressed: _leaving ? null : _signOut,
       child: Text(_leaving ? 'Sebentar...' : 'Keluar'),
     );

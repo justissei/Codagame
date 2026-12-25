@@ -3,6 +3,7 @@ import 'package:kodelima/screens/class_screen.dart';
 import 'package:kodelima/screens/path_screen.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/theme/palette.dart';
+import 'package:kodelima/widgets/panel.dart';
 import 'package:kodelima/widgets/sticker_tile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,9 +20,7 @@ Future<void> pumpHome(
 
 (IconData?, Color?) _streakIcon(WidgetTester tester) {
   final icon = tester.widget<Icon>(
-    find
-        .descendant(of: find.byType(ListView), matching: find.byType(Icon))
-        .first,
+    find.descendant(of: find.byType(Panel), matching: find.byType(Icon)).first,
   );
   return (icon.icon, icon.color);
 }

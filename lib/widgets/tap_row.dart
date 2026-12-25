@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 
 /// A full-width row read as one sentence, with a visible keyboard focus.
@@ -11,6 +12,7 @@ class TapRow extends StatefulWidget {
     this.onTap,
     this.expanded,
     this.isHeader = false,
+    this.onPress,
   });
 
   final String label;
@@ -18,6 +20,9 @@ class TapRow extends StatefulWidget {
   final VoidCallback? onTap;
   final bool? expanded;
   final bool isHeader;
+
+  /// For a [PressScale] around the card this row fills.
+  final ValueChanged<bool>? onPress;
 
   @override
   State<TapRow> createState() => _TapRowState();
@@ -37,6 +42,7 @@ class _TapRowState extends State<TapRow> {
     excludeSemantics: true,
     child: InkWell(
       onTap: widget.onTap,
+      onHighlightChanged: widget.onPress,
       onFocusChange: (focused) => setState(() => _focused = focused),
       child: Container(
         constraints: const BoxConstraints(minHeight: 56),
@@ -47,11 +53,44 @@ class _TapRowState extends State<TapRow> {
                   color: Theme.of(context).extension<Palette>()!.action,
                   width: 2,
                 ),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(16),
               )
             : null,
         child: widget.child,
       ),
+    ),
+  );
+}
+
+/// A [TapRow] on a card of its own, which shrinks while it is pressed.
+class TapCard extends StatelessWidget {
+  const TapCard({
+    super.key,
+    required this.label,
+    required this.child,
+    this.onTap,
+    this.outline,
+  });
+
+  final String label;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  /// The colour of the border around the one card that leads.
+  final Color? outline;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    builder: (context, onPress) => Material(
+      color: Theme.of(context).extension<Palette>()!.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: outline == null
+            ? BorderSide.none
+            : BorderSide(color: outline!, width: 2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: TapRow(label: label, onTap: onTap, onPress: onPress, child: child),
     ),
   );
 }

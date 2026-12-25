@@ -80,10 +80,10 @@ class CodeEditor extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: p.surface,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(12),
             ),
             foregroundDecoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(12),
               border: focusNode.hasFocus
                   ? Border.all(color: p.action, width: 2)
                   : null,

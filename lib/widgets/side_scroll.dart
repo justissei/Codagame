@@ -62,7 +62,7 @@ class _SideScrollState extends State<SideScroll> {
             },
             thumbColor: Theme.of(context).extension<Palette>()!.inkMuted,
             thickness: 4,
-            radius: const Radius.circular(2),
+            radius: const Radius.circular(4),
             child: SingleChildScrollView(
               controller: _scroll,
               scrollDirection: Axis.horizontal,

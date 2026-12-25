@@ -9,6 +9,7 @@ import '../logic/rewards.dart';
 import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../store/progress_store.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../widgets/confirm.dart';
 import '../widgets/reward_box.dart';
@@ -101,7 +102,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+        children: Rise.all([
           Semantics(
             header: true,
             child: Text('Hadiah', style: text.headlineSmall),
@@ -142,7 +143,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                 'pelindung streak.',
             rows: [for (final c in course.chapters) _box(context, c, p)],
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -169,7 +170,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
             child: LinearProgressIndicator(
               value: (xp - start) / (end - start),
               minHeight: 8,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(4),
               color: p.tileSage,
               backgroundColor: p.tileEmpty,
             ),
@@ -234,7 +235,7 @@ class _Group extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Material(
       color: Theme.of(context).extension<Palette>()!.surface,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -308,7 +309,7 @@ class _Row extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: p.tileEmpty,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                   color: highlight ? p.action : p.inkMuted,
                   width: highlight ? 2 : 1,

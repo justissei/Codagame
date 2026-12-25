@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/sync.dart';
 import '../supabase/backend.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import 'confirm_leave.dart';
 
@@ -24,9 +25,14 @@ Future<void> showReportSheet(
     useSafeArea: true,
     backgroundColor: Theme.of(context).extension<Palette>()!.surface,
     elevation: 0,
+    sheetAnimationStyle: AnimationStyle(
+      duration: motion(context),
+      reverseDuration: motion(context, 200),
+      curve: settle,
+    ),
     constraints: const BoxConstraints(maxWidth: 720),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _ReportSheet(
       answer: answer,
