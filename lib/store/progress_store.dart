@@ -274,6 +274,8 @@ class ProgressStore extends ChangeNotifier {
 
   Streak get streak => streakOf(_days, _today, _boxDays);
 
+  DayMark? get streakMark => streakMarkOf(_days, _today, _boxDays);
+
   /// This week's days, Monday first.
   List<DayMark?> get week => weekOf(_days, _today, _boxDays);
 

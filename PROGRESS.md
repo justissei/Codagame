@@ -218,13 +218,21 @@ Sudah dilihat di HP dalam mode gelap.
 
 **Cara coba:** buka Jalur, lalu ketuk pelajaran yang sudah selesai. Buka juga Kelas dan ketuk "HTML dasar".
 
+## Bar roadmap di Beranda (selesai)
+
+**Sudah:** kotak pertama di Beranda dibuka dengan bar kemajuan roadmap, lalu pelajaran berikutnya dan tombolnya. Ikon di sampingnya api kalau streaknya hidup, es kalau hari terakhirnya dijaga pelindung, dan api abu-abu kalau belum ada streak. Tulisan streak pindah ke situ dari "Minggu ini".
+
+**Belum:** dicek di HP. Ketiga ikonnya baru dilihat lewat gambar dari tes.
+
+**Cara coba:** buka Beranda, lalu selesaikan satu pelajaran. Barnya maju dan apinya menyala.
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
 
 1. **(selesai) Halaman Akun:** urutan nama, email, nomor HP; label "Nama pengguna"; "Ganti email" kecil warna bata; "Keluar" merah; masuk dengan kode atau password; Google dan 2FA "Segera hadir".
 2. **(selesai) Kelas dan Jalur:** ikon untuk tiap kelas dan pelajaran, menggantikan ubin kosong dan stiker di daftar; pelajaran jadi kartu di dua halaman itu.
-3. **Beranda:** bar kemajuan roadmap paling atas dengan ikon api atau es, menyatu dengan tombol lanjut belajar.
+3. **(selesai) Beranda:** bar kemajuan roadmap paling atas dengan ikon api atau es, menyatu dengan tombol lanjut belajar.
 4. **Kalender streak di Hadiah:** tanggal yang ada kegiatannya bisa diketuk untuk melihat pelajarannya.
 5. **M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
 6. **Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.

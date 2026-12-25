@@ -167,3 +167,5 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Password minimal 8 karakter dan paling panjang 72 byte** (batas Supabase). Mengganti password tidak meminta password lama, jadi orang yang memegang HP yang sudah masuk bisa menggantinya. Ganti email tetap butuh dua kode.
 - **Nama ikon ditulis di file pelajaran dan kelas** (`icon`), dan wajib ada di daftar yang dikenal aplikasi. Pelajaran tanpa ikon atau dengan nama yang salah bikin tes gagal, jadi tidak ada kartu kosong. Ikonnya dari Material Icons yang sudah terpasang.
 - **Kartu pelajaran berada di bawah kotak kelasnya, bukan di dalamnya,** supaya tidak ada kotak di dalam kotak.
+- **Bar roadmap menghitung pelajaran yang sudah ada isinya.** Selama CSS dan JavaScript masih kosong, barnya bisa penuh setelah HTML selesai, lalu turun lagi waktu pelajaran baru ditambahkan.
+- **Ikon es tampil sampai target hari ini tercapai,** lalu kembali jadi api. Streak yang putus dan yang belum pernah dimulai sama-sama tertulis "Belum ada streak".

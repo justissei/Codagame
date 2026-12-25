@@ -50,7 +50,7 @@ class HomeScreen extends StatelessWidget {
     final current = currentChapter(course, done);
     final currentDone = current.lessons.where((l) => done.contains(l.id));
     final xp = totalXp(course, progress);
-    final (:days, :freezes) = progress.streak;
+    final freezes = progress.streak.freezes;
     final week = progress.week;
     final boost = nextBoost(progress);
     final goal = Text(goalStatus(progress), style: text.bodySmall);
@@ -69,54 +69,64 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         Panel(
-          child: next == null
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        'Semua pelajaran yang ada sudah selesai',
-                        style: text.titleMedium,
-                      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _RoadmapProgress(
+                roadmap: course.roadmaps.first,
+                progress: progress,
+              ),
+              const SizedBox(height: 16),
+              next == null
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'Semua pelajaran yang ada sudah selesai',
+                            style: text.titleMedium,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Pelajaran baru segera hadir. Mengulang pelajaran juga '
+                          'dihitung untuk target harianmu.',
+                          style: text.bodySmall,
+                        ),
+                        const SizedBox(height: 4),
+                        goal,
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(next.title, style: text.titleMedium),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${current.title} · Pelajaran '
+                          '${current.lessons.indexOf(next) + 1} · '
+                          '${next.minutes} menit',
+                          style: text.bodySmall,
+                        ),
+                        const SizedBox(height: 4),
+                        goal,
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: () => context.push('/lesson/${next.id}'),
+                          child: Text(
+                            needsLogin(course, next.id, account)
+                                ? 'Masuk untuk lanjut'
+                                : 'Lanjutkan pelajaran',
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Pelajaran baru segera hadir. Mengulang pelajaran juga '
-                      'dihitung untuk target harianmu.',
-                      style: text.bodySmall,
-                    ),
-                    const SizedBox(height: 4),
-                    goal,
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(next.title, style: text.titleMedium),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${current.title} · Pelajaran '
-                      '${current.lessons.indexOf(next) + 1} · '
-                      '${next.minutes} menit',
-                      style: text.bodySmall,
-                    ),
-                    const SizedBox(height: 4),
-                    goal,
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () => context.push('/lesson/${next.id}'),
-                      child: Text(
-                        needsLogin(course, next.id, account)
-                            ? 'Masuk untuk lanjut'
-                            : 'Lanjutkan pelajaran',
-                      ),
-                    ),
-                  ],
-                ),
+            ],
+          ),
         ),
         if (boost != null) ...[
           const SizedBox(height: 12),
@@ -142,14 +152,9 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Ends(
-                Semantics(
-                  header: true,
-                  child: Text('Minggu ini', style: text.titleMedium),
-                ),
-                days > 0
-                    ? Text('Streak $days hari', style: text.bodySmall)
-                    : const SizedBox.shrink(),
+              Semantics(
+                header: true,
+                child: Text('Minggu ini', style: text.titleMedium),
               ),
               const SizedBox(height: 12),
               ConstrainedBox(
@@ -213,6 +218,71 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// How far along the roadmap the learner is, with the state of the streak.
+class _RoadmapProgress extends StatelessWidget {
+  const _RoadmapProgress({required this.roadmap, required this.progress});
+
+  final Roadmap roadmap;
+  final ProgressStore progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    final text = Theme.of(context).textTheme;
+    final lessons = [for (final c in roadmap.chapters) ...c.lessons];
+    final done = lessons.where((l) => progress.isDone(l.id)).length;
+    final days = progress.streak.days;
+    final (icon, color, streak) = switch (progress.streakMark) {
+      DayMark.reached => (
+        Icons.local_fire_department,
+        p.flame,
+        'Streak $days hari',
+      ),
+      DayMark.saved => (
+        Icons.ac_unit,
+        p.ice,
+        'Streak $days hari, dijaga pelindung',
+      ),
+      null => (Icons.local_fire_department, p.inkMuted, 'Belum ada streak'),
+    };
+    return MergeSemantics(
+      child: Row(
+        children: [
+          Icon(icon, size: 32, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Ends(
+                  Text(roadmap.title, style: text.bodySmall),
+                  Text(
+                    '$done dari ${lessons.length} pelajaran',
+                    style: text.bodySmall,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                // The line above says the same in words.
+                ExcludeSemantics(
+                  child: LinearProgressIndicator(
+                    value: done / lessons.length,
+                    minHeight: 8,
+                    borderRadius: BorderRadius.circular(2),
+                    color: p.tileSage,
+                    backgroundColor: p.tileEmpty,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(streak, style: text.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

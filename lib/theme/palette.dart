@@ -18,6 +18,8 @@ class Palette extends ThemeExtension<Palette> {
     required this.error,
     required this.danger,
     required this.onDanger,
+    required this.flame,
+    required this.ice,
   });
 
   final Color ground;
@@ -37,6 +39,10 @@ class Palette extends ThemeExtension<Palette> {
   final Color danger;
   final Color onDanger;
 
+  /// The streak icon on Beranda: alive, and saved by a freeze.
+  final Color flame;
+  final Color ice;
+
   static const light = Palette(
     ground: Color(0xFFE8ECE4),
     surface: Color(0xFFF6F7F2),
@@ -52,6 +58,8 @@ class Palette extends ThemeExtension<Palette> {
     error: Color(0xFFA23E2C),
     danger: Color(0xFFB3261E),
     onDanger: Color(0xFFFFFFFF),
+    flame: Color(0xFFC2410C),
+    ice: Color(0xFF2B6F97),
   );
 
   static const dark = Palette(
@@ -69,6 +77,8 @@ class Palette extends ThemeExtension<Palette> {
     error: Color(0xFFEE9A85),
     danger: Color(0xFFC62828),
     onDanger: Color(0xFFFFFFFF),
+    flame: Color(0xFFFF8A4C),
+    ice: Color(0xFF8CC8E8),
   );
 
   @override
@@ -87,6 +97,8 @@ class Palette extends ThemeExtension<Palette> {
     Color? error,
     Color? danger,
     Color? onDanger,
+    Color? flame,
+    Color? ice,
   }) => Palette(
     ground: ground ?? this.ground,
     surface: surface ?? this.surface,
@@ -102,6 +114,8 @@ class Palette extends ThemeExtension<Palette> {
     error: error ?? this.error,
     danger: danger ?? this.danger,
     onDanger: onDanger ?? this.onDanger,
+    flame: flame ?? this.flame,
+    ice: ice ?? this.ice,
   );
 
   // No themed colour animation is needed, so switch at the midpoint.

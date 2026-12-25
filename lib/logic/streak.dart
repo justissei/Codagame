@@ -56,6 +56,22 @@ List<DateTime> streakRecordDays(
   Iterable<DateTime> boxDays = const [],
 ]) => _walk(activity, today, boxDays).reached;
 
+/// What last kept the streak going, a day of learning or a freeze; null
+/// without a streak.
+DayMark? streakMarkOf(
+  Iterable<Activity> activity,
+  DateTime today, [
+  Iterable<DateTime> boxDays = const [],
+]) {
+  final (:days, :marks, freezes: _, reached: _) = _walk(
+    activity,
+    today,
+    boxDays,
+  );
+  // _walk goes through the days in order, so the last mark is the newest.
+  return days == 0 ? null : marks.values.last;
+}
+
 /// The marks of the week around [today], Monday first; null for a day without.
 List<DayMark?> weekOf(
   Iterable<Activity> activity,

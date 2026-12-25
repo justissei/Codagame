@@ -14,6 +14,15 @@ Future<void> pumpHome(
   ThemeMode mode = ThemeMode.light,
 }) => pumpApp(tester, '/', size: size, textScale: textScale, mode: mode);
 
+(IconData?, Color?) _streakIcon(WidgetTester tester) {
+  final icon = tester.widget<Icon>(
+    find
+        .descendant(of: find.byType(ListView), matching: find.byType(Icon))
+        .first,
+  );
+  return (icon.icon, icon.color);
+}
+
 void main() {
   testWidgets('fresh start points at first lesson', (tester) async {
     await pumpHome(tester);
@@ -26,12 +35,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('XP'), findsNothing);
-    expect(find.textContaining('Streak'), findsNothing);
+    expect(find.text('Fullstack'), findsOneWidget);
+    expect(find.text('0 dari 3 pelajaran'), findsOneWidget);
+    expect(find.text('Belum ada streak'), findsOneWidget);
+    expect(_streakIcon(tester), (
+      Icons.local_fire_department,
+      Palette.light.inkMuted,
+    ));
     expect(find.text('Target hari ini: 0 dari 1 pelajaran'), findsOneWidget);
   });
 
   testWidgets('after one lesson the floor advances', (tester) async {
     await pumpApp(tester, '/', progress: await testStore({'a/01-one'}));
+    expect(find.text('1 dari 3 pelajaran'), findsOneWidget);
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      closeTo(1 / 3, 0.001),
+    );
     expect(find.text('Pelajaran dua'), findsOneWidget);
     expect(find.text('10 XP'), findsOneWidget);
     expect(find.text('1 dari 3 selesai'), findsOneWidget);
@@ -78,6 +100,10 @@ void main() {
     await store.markDone('a/02-two');
     await pumpApp(tester, '/', progress: store);
     expect(find.text('Streak 1 hari'), findsOneWidget);
+    expect(_streakIcon(tester), (
+      Icons.local_fire_department,
+      Palette.light.flame,
+    ));
     expect(find.text('20 XP'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Kamis terisi, hari ini Jumat, belum terisi'),
@@ -134,7 +160,8 @@ void main() {
     now = DateTime(2026, 1, 9, 8);
     store.refreshDay();
     await tester.pump();
-    expect(find.text('Streak 7 hari'), findsOneWidget);
+    expect(find.text('Streak 7 hari, dijaga pelindung'), findsOneWidget);
+    expect(_streakIcon(tester), (Icons.ac_unit, Palette.light.ice));
     expect(find.text('10 XP'), findsOneWidget);
     expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
     expect(
@@ -151,9 +178,8 @@ void main() {
         node.label,
     ];
     final week = read.sublist(read.indexOf('Minggu ini'));
-    expect(week.take(5), [
+    expect(week.take(4), [
       'Minggu ini',
-      'Streak 7 hari',
       startsWith('Senin terisi'),
       'Hari bertanda perisai ditutup pelindung streak.',
       '10 XP',

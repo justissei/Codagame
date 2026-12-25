@@ -72,6 +72,19 @@ void main() {
     });
   });
 
+  test('streakMarkOf tells learning from a freeze', () {
+    expect(streakMarkOf([], d(1, 1)), isNull);
+    expect(streakMarkOf(run(d(1, 1), 7), d(1, 7)), DayMark.reached);
+    // Today is still open, so yesterday counts.
+    expect(streakMarkOf(run(d(1, 1), 7), d(1, 8)), DayMark.reached);
+    expect(streakMarkOf(run(d(1, 1), 7), d(1, 9)), DayMark.saved);
+    expect(
+      streakMarkOf([...run(d(1, 1), 7), ...run(d(1, 9), 1)], d(1, 9)),
+      DayMark.reached,
+    );
+    expect(streakMarkOf(run(d(1, 1), 7), d(1, 10)), isNull, reason: 'broken');
+  });
+
   group('freezes', () {
     test('one per 7 active days, two at most', () {
       expect(streakOf(run(d(1, 1), 6), d(1, 6)).freezes, 0);

@@ -28,6 +28,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 | success | `#3D6B4A` | `#9CC9A7` | right-answer feedback text and icon; "Selesai" in Jalur |
 | error | `#A23E2C` | `#EE9A85` | wrong-answer feedback text and icon |
 | danger, onDanger | `#B3261E`, `#FFFFFF` | `#C62828`, `#FFFFFF` | fill and text of "Keluar", nothing else |
+| flame, ice | `#C2410C`, `#2B6F97` | `#FF8A4C`, `#8CC8E8` | streak icon on Beranda, nothing else |
 
 Theme follows the phone's setting until the learner picks light or dark in Pengaturan > Tampilan; the status bar icons follow the theme shown. Every text pair is AA, enforced by `test/theme/contrast_test.dart`. Widgets never use raw hex. Feedback is always text plus icon, never colour alone.
 
@@ -70,7 +71,8 @@ Press ripple (`InkRipple`, not the Android sparkle), default route transitions a
 - Pengaturan (`lib/screens/settings_screen.dart`): one surface row per category (icon, name, summary of what is set, chevron), 12 apart. Each opens a full-screen `SettingsPage` with a back arrow beside its title. Controls sit on that page; there is no third layer. At most one explaining sentence per setting.
 - Akun, top to bottom: name, email (title, one status sentence, then the sign-in button, or two small buttons "Ganti email" and "Atur password"), "Verifikasi dua langkah (2FA)" and "Nomor HP" as panels reading "Segera hadir", then "Keluar" as a full-width danger button. Small buttons (`smallButton`): text 13, 36 high, 48 to the touch. Sync status is plain text, with no icon or colour.
 - Beranda header: "Kodelima", or "Halo, Rani" once a name is set (at most two lines). The first box has one muted goal line, "Target hari ini: 0 dari 1 pelajaran" or "Target hari ini tercapai".
-- Beranda order: the next lesson, a row for a double XP that can be started (leads to Hadiah), "Minggu ini", the current class with its `TileFloor`. Other classes live in Kelas and Jalur.
+- Roadmap bar, first thing in the first box: a 32 px streak icon, the roadmap's name with "3 dari 30 pelajaran", an 8 px tileSage bar and one line about the streak. A flame in `flame` while the streak lives, a snowflake in `ice` when a freeze covered the last day (until today's goal is met), a grey flame with "Belum ada streak" otherwise. The words always say what the icon means, and never that something was missed.
+- Beranda order: the roadmap bar and the next lesson in one box, a row for a double XP that can be started (leads to Hadiah), "Minggu ini", the current class with its `TileFloor`. Other classes live in Kelas and Jalur.
 - `WeekTiles` (`lib/widgets/week_tiles.dart`): seven tiles, Monday first, gap 4, max 360 wide, short day names above (today's in ink, weight 600; they don't grow with the text size). Reached: the finished tile. Today still open: the next outline. Covered by a streak freeze: an empty tile with an inkMuted shield and a sentence below. Missed and coming days look the same, so nothing scolds.
 - Lesson summary (`lib/screens/lesson_done_screen.dart`): before the goal is met, "Pelajaran selesai!" with the goal line and "Pelajaran berikutnya" as the filled button. Once met, "Cukup untuk hari ini!" with the streak; "Balik ke beranda" becomes the filled button and "Satu lagi" the text button. A broken streak gets no message.
 - Goal panel (Belajar): title, question, a `SegmentedButton` 1 to 5 (radius 6, 1 px inkMuted border, picked part action/onAction, 40 high, 48 to the touch) and a muted note about streak freezes, called "pelindung streak" in the app.
@@ -93,7 +95,7 @@ Material Icons outlined, already bundled. The name is written in the content (`i
 
 ## Rules
 
-- Three tile pigments plus ink on a screen, nothing else, except inside an editor theme and its swatch.
+- Three tile pigments plus ink on a screen, nothing else, except inside an editor theme and its swatch, the streak icon and the "Keluar" button.
 - One focal point per screen; on Beranda it is the next lesson.
 - No eyebrow label above a heading.
 - The daily goal has a fixed capacity; when full the app says "cukup untuk hari ini".
