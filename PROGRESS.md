@@ -122,7 +122,9 @@ Bab yang dibuka tutup dan ukuran baru sudah dicek di HP: mode gelap, mode terang
 
 Sudah dicek di HP: halaman depan, Belajar, Tampilan, ganti ke tema Terang, dan tombol kembali.
 
-**Belum:** halaman Akun dan huruf besar belum dicek di HP, dan branch ini belum direview.
+Sudah direview subagent bersama halaman Hadiah.
+
+**Belum:** huruf besar belum dicek di HP.
 
 **Cara coba:** buka Pengaturan, ketuk Tampilan, lalu pilih Terang. Warnanya langsung berubah dan tetap sama setelah aplikasi ditutup dan dibuka lagi.
 
@@ -169,8 +171,15 @@ Sudah dilihat di HP dalam mode gelap.
 - Daftar kelas lain dihapus dari Beranda, karena sudah ada di Kelas dan Jalur.
 - Dicek di HP kedua (OPPO CPH2577, Android 15), mode terang: semua tab, pencarian di Kelas, dan pelajaran 1 sampai selesai dengan satu jawaban salah. Sesudahnya ubin hari ini terisi dan Hadiah menghitung streak 1 hari. Pengingat juga muncul di HP ini walau aplikasinya ditutup (rinciannya di `DECISIONS.md`).
 - Di layar OPPO yang lebih tinggi, judul Kelas dan Jalur menggantung di tengah dan bergeser waktu isinya berubah. Sekarang selalu mulai dari atas.
+- Dicek di Infinix (Android 16), mode gelap dan terang: semua tab, lalu soal token, susun baris, dan editor kode di pelajaran 2 dan 3. Lima hal dibetulkan:
+  - Di baris kode yang panjang, kursornya tertutup ujung yang memudar setelah tombol simbol ditekan, dan baris baru dari Enter tidak kelihatan.
+  - Tulisan "Pengaturan" di menu bawah menempel ke tepi layar.
+  - Tombol navigasi HP hampir tidak kelihatan kalau aplikasinya terang dan HP-nya gelap.
+  - Kursor dan blok pilihan di editor tetap merah bata walau tema editornya sudah diganti.
+  - Kata bawaan Flutter masih bahasa Inggris, misalnya "Copy" di menu saat teks ditahan, dan pembaca layar diberi tahu bahwa teks aplikasinya bahasa Inggris.
+- 587 tes lolos.
 
-**Belum:** dicoba pemilik di HP. Di OPPO, pelajaran 2 dan 3 (token, susun baris, editor kode) dan mode gelap belum dicek.
+**Belum:** dicoba pemilik di HP.
 
 **Cara coba:** buka Beranda dan lihat "Minggu ini". Selesaikan satu pelajaran, lalu balik: ubin hari ini terisi.
 
