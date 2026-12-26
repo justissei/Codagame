@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/auth_screen.dart';
@@ -94,6 +95,75 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('85'), findsOneWidget);
   });
+
+  testWidgets('numbers count again on every visit', (tester) async {
+    await open(tester, coins: 85, url: '/rewards');
+    Future<void> counts(Finder tab) async {
+      expect(find.text('85'), findsOneWidget);
+      await tester.tap(tab);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('85'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('85'), findsOneWidget);
+    }
+
+    await counts(find.text('Toko'));
+    await counts(find.text('Hadiah'));
+    await tester.tap(navTab('Beranda'));
+    await tester.pumpAndSettle();
+    await tester.tap(navTab('Koleksi'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('85'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('85'), findsOneWidget);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('the fill of the switch fits its outline, text x$scale', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester, coins: 85, url: '/rewards');
+      final fill = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(FractionallySizedBox),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(
+        tester.getSize(find.byType(SegmentedButton<bool>)).height,
+        greaterThanOrEqualTo(48),
+        reason: 'the tap area',
+      );
+      // The outline has no widget of its own, so look at what is drawn.
+      final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+      final ratio = tester.view.devicePixelRatio;
+      late final int Function(double y) pixel;
+      await tester.runAsync(() async {
+        final image = await layer.toImage(
+          Offset.zero & tester.view.physicalSize,
+        );
+        final bytes = (await image.toByteData())!;
+        pixel = (y) => bytes.getUint32(
+          ((y * ratio).floor() * image.width +
+                  ((fill.left + 20) * ratio).floor()) *
+              4,
+        );
+      });
+      final inside = pixel(fill.top + 4);
+      expect(pixel(fill.top + 0.4), isNot(inside), reason: 'the outline');
+      expect(pixel(fill.top + 2), inside, reason: 'only one line');
+      expect(pixel(fill.bottom - 0.6), isNot(inside), reason: 'the outline');
+    });
+  }
 
   testWidgets('without an account server there is no shop', (tester) async {
     await pumpApp(tester, '/rewards?part=shop', course: rewardCourse());

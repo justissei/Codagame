@@ -123,7 +123,15 @@ class _RewardsScreenState extends State<RewardsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               account.signedIn
-                  ? Ends(title, Coins(progress.coins, style: text.titleMedium))
+                  ? Ends(
+                      title,
+                      Coins(
+                        // Counts again in each part.
+                        key: ValueKey(_shop),
+                        progress.coins,
+                        style: text.titleMedium,
+                      ),
+                    )
                   : title,
               if (account.available) ...[
                 const SizedBox(height: 16),
@@ -278,6 +286,9 @@ class _PartSwitch extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     children: [
       Positioned.fill(
+        // SegmentedButton draws its outline this far inside its tap area.
+        top: 4,
+        bottom: 4,
         child: AnimatedAlign(
           alignment: shop ? Alignment.centerRight : Alignment.centerLeft,
           duration: motion(context),
