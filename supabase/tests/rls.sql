@@ -138,6 +138,12 @@ select public.expect_rows($$select 1 from public.coin_entries where user_id = '0
 select public.expect_rows($$select sum(amount) from public.coin_entries having sum(amount) between 30 and 60$$, 1);
 select public.expect_rows($$update public.profiles set frame = 'garis'$$, 1);
 select public.expect_error($$update public.profiles set frame = 'https://a.b/c.png'$$, '23514');
+select public.expect_rows($$update public.profiles set role = 'backend', bio = repeat('x', 150), stickers = 'html,week,riak,js'$$, 1);
+select public.expect_error($$update public.profiles set role = 'admin'$$, '23514');
+select public.expect_error($$update public.profiles set bio = repeat('x', 151)$$, '23514');
+select public.expect_error($$update public.profiles set stickers = 'a,b,c,d,e'$$, '23514');
+select public.expect_error($$update public.profiles set stickers = 'a, b'$$, '23514');
+select public.expect_error($$update public.profiles set stickers = null$$, '23502');
 
 -- Passed exams: the same rules as rewards.
 select public.expect_rows($$select 1 from public.class_skips$$, 0);

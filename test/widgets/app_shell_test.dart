@@ -21,7 +21,7 @@ void main() {
   });
 
   for (final bold in [false, true]) {
-    testWidgets('"Pengaturan" fits a 360 phone, bold text: $bold', (
+    testWidgets('the name fits under the pill, bold text: $bold', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 800);
@@ -46,7 +46,7 @@ void main() {
             ),
           ),
           home: AppShell(
-            location: '/settings',
+            location: '/profile',
             course: testCourse(),
             progress: progress,
             child: const SizedBox(),
@@ -54,7 +54,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final name = tester.getRect(find.text('Pengaturan'));
+      final name = tester.getRect(find.text('Profil'));
       final pill = tester.getRect(
         find.descendant(
           of: find.byType(FractionallySizedBox),

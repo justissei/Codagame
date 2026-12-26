@@ -67,7 +67,8 @@ void main() {
 
     testWidgets('follows every change', (tester) async {
       await open(tester, '/settings');
-      expect(find.text('nama@example.com'), findsOneWidget);
+      expect(find.text('Sudah masuk'), findsOneWidget);
+      expect(find.textContaining('@'), findsNothing);
       await progress.setGoal(3);
       await progress.setReminder(19 * 60);
       await progress.claim('html-basics');
@@ -101,12 +102,12 @@ void main() {
         available: false,
         reminders: false,
       );
-      expect(find.text('Nama pengguna'), findsOneWidget);
+      expect(find.text('Akun'), findsNothing);
       expect(find.text('Target 1 pelajaran'), findsOneWidget);
     });
 
     for (final (row, inside) in [
-      ('Akun', 'Nama pengguna'),
+      ('Akun', 'Ganti email'),
       ('Belajar', 'Target harian'),
       ('Tampilan', 'Tema aplikasi'),
     ]) {
@@ -264,20 +265,10 @@ void main() {
     expect(progress.done, isEmpty);
   });
 
-  testWidgets('without an account server only the name is left', (
-    tester,
-  ) async {
-    await open(tester, '/settings/account', signedIn: false, available: false);
-    expect(find.text('Nama pengguna'), findsOneWidget);
-    expect(find.text('Masuk'), findsNothing);
-    expect(find.text('Keluar'), findsNothing);
-  });
-
-  testWidgets('Akun runs from the name to the red way out', (tester) async {
+  testWidgets('Akun runs from the email to the red way out', (tester) async {
     await open(tester, '/settings/account');
     final order = [
       for (final t in [
-        'Nama pengguna',
         'nama@example.com',
         'Ganti email',
         'Verifikasi dua langkah (2FA)',
@@ -386,52 +377,6 @@ void main() {
     await tester.tap(find.text('5'));
     await tester.pumpAndSettle();
     expect(progress.goal, 5);
-  });
-
-  testWidgets('a name is saved, greets in Beranda and can be removed', (
-    tester,
-  ) async {
-    await open(tester, '/settings/account');
-    // The name comes first on the page.
-    FilledButton save() => tester.widget(find.byType(FilledButton).first);
-    expect(save().onPressed, isNull);
-    await tester.enterText(find.byType(TextField), '  Rani ');
-    await tester.pump();
-    await tester.tap(find.text('Simpan'));
-    await tester.pumpAndSettle();
-    expect((progress.name, backend.names['nama']), ('Rani', 'Rani'));
-    expect(find.text('Tersimpan'), findsOneWidget);
-    expect(save().onPressed, isNull);
-
-    await tester.tap(find.byTooltip('Kembali'));
-    await tester.pumpAndSettle();
-    await tester.tap(navTab('Beranda'));
-    await tester.pumpAndSettle();
-    expect(find.text('Halo, Rani'), findsOneWidget);
-    await tester.tap(navTab('Pengaturan'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Akun'));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField), '');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect((progress.name, backend.names['nama']), ('', ''));
-  });
-
-  testWidgets('a synced name shows, but not over what is being typed', (
-    tester,
-  ) async {
-    await open(tester, '/settings/account');
-    String typed() =>
-        tester.widget<TextField>(find.byType(TextField)).controller!.text;
-    await progress.mergeName('Rani');
-    await tester.pump();
-    expect(typed(), 'Rani');
-    await tester.enterText(find.byType(TextField), 'Sar');
-    await progress.mergeName('Budi');
-    await tester.pump();
-    expect(typed(), 'Sar');
   });
 
   testWidgets('a switch row does not shrink when pressed', (tester) async {

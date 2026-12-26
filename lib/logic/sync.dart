@@ -42,7 +42,7 @@ class AccountSync extends ChangeNotifier {
   }.length;
 
   /// The unsent work that would take effort to do again, in words; null when
-  /// there is none. A goal, name, photo or frame is quickly set again, a box
+  /// there is none. A goal, name or profile is quickly set again, a box
   /// opened again.
   String? get unsentWork {
     final lessons = unsent, exams = _progress.unsentSkips.length;
@@ -60,6 +60,7 @@ class AccountSync extends ChangeNotifier {
       _progress.unsentName != null ||
       !_progress.photoSent ||
       !_progress.frameSent ||
+      !_progress.aboutSent ||
       _progress.unsentRewards.isNotEmpty;
 
   void _progressChanged() {
@@ -142,6 +143,13 @@ class AccountSync extends ChangeNotifier {
         await _progress.markFrameSent(frame);
         if (_progress.owner != user) return true;
       }
+      if (!_progress.aboutSent) {
+        final about = _progress.about;
+        await backend.saveAbout(user, about);
+        if (_progress.owner != user) return true;
+        await _progress.markAboutSent(about);
+        if (_progress.owner != user) return true;
+      }
       final rewards = _progress.unsentRewards;
       if (rewards.isNotEmpty) {
         await backend.saveRewards(user, rewards);
@@ -167,6 +175,8 @@ class AccountSync extends ChangeNotifier {
         await _progress.mergePhoto(profile.photo);
         if (_progress.owner != user) return true;
         await _progress.mergeFrame(profile.frame);
+        if (_progress.owner != user) return true;
+        await _progress.mergeAbout(profile.about);
       }
       final remoteRewards = await backend.fetchRewards(user);
       if (_progress.owner != user) return true;

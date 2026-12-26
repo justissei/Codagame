@@ -1,6 +1,6 @@
 # Profil, Beranda, stiker kelas, dan tambahan forum
 
-Status: menunggu persetujuan pemilik. Belum ada kode yang dibuat.
+Status: disetujui pemilik (2026-12-26), dengan satu tambahan: email tidak ditampilkan di Profil dan di daftar Pengaturan.
 
 **Kenapa:** hasil tes mandiri pemilik (2026-12-26). Profil jadi tempat menunjukkan diri dan hasil belajar, Beranda jadi tempat memutuskan langkah berikutnya, dan pertanyaan di forum punya konteks.
 

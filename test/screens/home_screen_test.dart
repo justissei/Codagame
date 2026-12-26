@@ -275,7 +275,7 @@ void main() {
     expect(find.text('Baru'), findsNothing);
   });
 
-  testWidgets('the photo is the last tab and opens Pengaturan', (tester) async {
+  testWidgets('the photo is the last tab and opens Profil', (tester) async {
     final store = await testStore({'a/01-one'});
     await store.setPhoto(Sticker.values.first.name);
     await pumpApp(tester, '/', progress: store);
@@ -289,8 +289,7 @@ void main() {
     );
     await tester.tap(photo.first);
     await tester.pumpAndSettle();
-    expect(find.text('Akun'), findsOneWidget);
-    expect(find.text('Tampilan'), findsOneWidget);
+    expect(find.text('Ubah profil'), findsOneWidget);
   });
 
   testWidgets('continue opens the lesson route', (tester) async {
@@ -360,9 +359,9 @@ void main() {
     expect(fontSize('Bab B'), 16);
     expect(boxHeight('Bab B', InkWell), greaterThanOrEqualTo(56));
 
-    await tester.tap(navTab('Pengaturan'));
+    await tester.tap(navTab('Profil'));
     await tester.pumpAndSettle();
-    expect(fontSize('Pengaturan'), 24);
+    expect(fontSize('Belum ada nama'), 24);
   });
 
   testWidgets('greets by name, and a long name still fits', (tester) async {

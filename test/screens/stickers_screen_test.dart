@@ -49,7 +49,7 @@ void main() {
     expect(progress.photo, isNull);
   });
 
-  testWidgets('the photo shows on Beranda and in Akun', (tester) async {
+  testWidgets('the photo shows on Beranda and in Ubah profil', (tester) async {
     final progress = await testStore({'a/01-one'});
     await pumpApp(tester, '/', course: rewardCourse(), progress: progress);
     expect(find.byType(StickerTile), findsNothing);
@@ -61,7 +61,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await pumpApp(
       tester,
-      '/settings/account',
+      '/profile/edit',
       course: rewardCourse(),
       progress: progress,
     );
@@ -70,7 +70,7 @@ void main() {
     expect(find.text('Mythic'), findsOneWidget);
     await tester.tap(find.byTooltip('Kembali'));
     await tester.pumpAndSettle();
-    expect(find.text('Akun'), findsOneWidget);
+    expect(find.text('Ubah profil'), findsOneWidget);
   });
 
   testWidgets('Koleksi shows the level and leads here and back', (

@@ -3,7 +3,7 @@ import 'package:kodelima/screens/classes_screen.dart';
 import 'package:kodelima/screens/home_screen.dart';
 import 'package:kodelima/screens/path_screen.dart';
 import 'package:kodelima/screens/rewards_screen.dart';
-import 'package:kodelima/screens/settings_screen.dart';
+import 'package:kodelima/screens/profile_screen.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/widgets/catch_badge.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +41,7 @@ void main() {
     expect(find.byType(RewardsScreen), findsOneWidget);
     expect(_tab(tester), 3);
     await swipe(tester, _left);
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(ProfileScreen), findsOneWidget);
     expect(_tab(tester), 4);
     await swipe(tester, _left);
     expect(_tab(tester), 4);
@@ -54,12 +54,12 @@ void main() {
   ) async {
     await pumpApp(tester, '/');
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsNothing);
-    expect(find.byType(SettingsScreen, skipOffstage: false), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Tampilan')), findsNothing);
-    await tester.tap(navTab('Pengaturan'));
+    expect(find.byType(ProfileScreen), findsNothing);
+    expect(find.byType(ProfileScreen, skipOffstage: false), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Streak terpanjang')), findsNothing);
+    await tester.tap(navTab('Profil'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel(RegExp('^Tampilan')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Streak terpanjang')), findsOneWidget);
   });
 
   testWidgets('the neighbour is visible while the finger drags', (
@@ -80,7 +80,7 @@ void main() {
 
   testWidgets('a nav tap slides past the tabs between', (tester) async {
     await pumpApp(tester, '/');
-    await tester.tap(navTab('Pengaturan'));
+    await tester.tap(navTab('Profil'));
     await tester.pump();
     await tester.pump(); // The slide starts after the frame of the tap.
     await tester.pump(const Duration(milliseconds: 50));
@@ -88,7 +88,7 @@ void main() {
     expect(find.byType(PathScreen), findsOneWidget);
     await tester.pumpAndSettle();
     expect(_tab(tester), 4);
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.byType(PathScreen), findsNothing);
   });
 
@@ -96,7 +96,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, '/');
-    await tester.tap(navTab('Pengaturan'));
+    await tester.tap(navTab('Profil'));
     await tester.pump();
     await tester.pump(); // The slide starts after the frame of the tap.
     await tester.pump(const Duration(milliseconds: 50));
@@ -115,7 +115,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, '/');
-    await tester.tap(navTab('Pengaturan'));
+    await tester.tap(navTab('Profil'));
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
@@ -141,7 +141,7 @@ void main() {
         .opacity
         .value;
     expect(shown('Jalur'), 1);
-    for (final label in ['Beranda', 'Kelas', 'Koleksi', 'Pengaturan']) {
+    for (final label in ['Beranda', 'Kelas', 'Koleksi', 'Profil']) {
       expect(shown(label), 0);
       expect(find.bySemanticsLabel(RegExp('^$label')), findsWidgets);
     }
@@ -152,7 +152,7 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    await pumpApp(tester, '/settings', size: const Size(320, 568));
+    await pumpApp(tester, '/profile', size: const Size(320, 568));
     final nav = find.byType(NavigationBar);
     expect(
       tester.widget<NavigationBar>(nav).labelBehavior,
@@ -164,10 +164,10 @@ void main() {
 
   testWidgets('reduced motion jumps on a nav tap', (tester) async {
     await pumpApp(tester, '/', reduceMotion: true);
-    await tester.tap(navTab('Pengaturan'));
+    await tester.tap(navTab('Profil'));
     await tester.pump();
     await tester.pump();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
   });
 

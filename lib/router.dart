@@ -19,6 +19,8 @@ import 'screens/lesson_screen.dart';
 import 'screens/not_found_screen.dart';
 import 'screens/password_screen.dart';
 import 'screens/path_screen.dart';
+import 'screens/profile_edit_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/reward_screen.dart';
 import 'screens/rewards_screen.dart';
 import 'screens/settings_account_screen.dart';
@@ -79,14 +81,9 @@ GoRouter createRouter({
       ),
     ),
     GoRoute(
-      path: '/settings',
-      builder: (context, state) => SettingsScreen(
-        course: course,
-        progress: progress,
-        account: account,
-        appTheme: appTheme,
-        canRemind: reminders != null,
-      ),
+      path: '/profile',
+      builder: (context, state) =>
+          ProfileScreen(course: course, progress: progress),
     ),
   ];
 
@@ -135,12 +132,23 @@ GoRouter createRouter({
           routes: tabs,
         ),
       GoRoute(
-        path: '/settings/account',
-        builder: (context, state) => AccountSettingsScreen(
-          course: course,
+        path: '/profile/edit',
+        builder: (context, state) =>
+            ProfileEditScreen(course: course, progress: progress),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => SettingsScreen(
           progress: progress,
           account: account,
+          appTheme: appTheme,
+          canRemind: reminders != null,
         ),
+      ),
+      GoRoute(
+        path: '/settings/account',
+        redirect: (context, state) => account.available ? null : '/settings',
+        builder: (context, state) => AccountSettingsScreen(account: account),
       ),
       GoRoute(
         path: '/settings/email',
@@ -321,7 +329,7 @@ GoRouter createRouter({
         path: '/auth',
         redirect: (context, state) =>
             !account.available || (account.signedIn && !account.sessionEnded)
-            ? '/settings'
+            ? '/profile'
             : null,
         builder: (context, state) => AuthScreen(
           account: account,

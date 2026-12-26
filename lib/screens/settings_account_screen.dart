@@ -1,72 +1,42 @@
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../logic/content.dart';
-import '../logic/shop.dart';
-import '../logic/stickers.dart';
 import '../logic/sync.dart';
-import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/confirm.dart';
 import '../widgets/row_group.dart';
 import '../widgets/settings_page.dart';
-import '../widgets/sticker_tile.dart';
 import '../widgets/unsent_dialog.dart';
 
-/// Akun: the profile photo, the name, the email and its sync, the password, and signing out.
+/// Akun: the email and its sync, the password, and signing out.
 class AccountSettingsScreen extends StatelessWidget {
-  const AccountSettingsScreen({
-    super.key,
-    required this.course,
-    required this.progress,
-    required this.account,
-  });
+  const AccountSettingsScreen({super.key, required this.account});
 
-  final Course course;
-  final ProgressStore progress;
   final AccountSync account;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([progress, account]),
+    listenable: account,
     builder: (context, _) => SettingsPage(
       title: 'Akun',
       children: [
         RowGroup(
-          children: [_photo(context), _NamePanel(progress.name, progress)],
-        ),
-        if (account.available)
-          RowGroup(
-            children: [
-              _AccountPanel(account),
-              if (account.signedIn) ...const [
-                GroupRow(
-                  title: 'Verifikasi dua langkah (2FA)',
-                  note: 'Segera hadir',
-                ),
-                GroupRow(title: 'Nomor HP', note: 'Segera hadir'),
-              ],
+          children: [
+            _AccountPanel(account),
+            if (account.signedIn) ...const [
+              GroupRow(
+                title: 'Verifikasi dua langkah (2FA)',
+                note: 'Segera hadir',
+              ),
+              GroupRow(title: 'Nomor HP', note: 'Segera hadir'),
             ],
-          ),
+          ],
+        ),
         if (account.signedIn) _SignOutButton(account),
       ],
     ),
   );
-
-  Widget _photo(BuildContext context) {
-    final photo = photoOf(course, progress);
-    final note = photo == null
-        ? 'Pilih dari stikermu'
-        : 'Stiker "${photo.title}"';
-    return GroupRow(
-      leading: ProfilePhoto(photo, frame: frameOf(progress)),
-      title: 'Foto profil',
-      note: note,
-      onTap: () => context.push('/stickers'),
-    );
-  }
 }
 
 class _AccountPanel extends StatelessWidget {
@@ -184,84 +154,6 @@ class _SignOutButtonState extends State<_SignOutButton> {
       style: filledStyle(p.danger, p.onDanger, p.ink),
       onPressed: _leaving ? null : _signOut,
       child: Text(_leaving ? 'Sebentar...' : 'Keluar'),
-    );
-  }
-}
-
-class _NamePanel extends StatefulWidget {
-  const _NamePanel(this.name, this.progress);
-
-  final String name;
-  final ProgressStore progress;
-
-  @override
-  State<_NamePanel> createState() => _NamePanelState();
-}
-
-class _NamePanelState extends State<_NamePanel> {
-  late final _field = TextEditingController(text: widget.name);
-
-  @override
-  void didUpdateWidget(_NamePanel old) {
-    super.didUpdateWidget(old);
-    // A name from the account must not wipe what is being typed.
-    if (widget.name != old.name && _field.text == old.name) {
-      _field.text = widget.name;
-    }
-  }
-
-  @override
-  void dispose() {
-    _field.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    final name = cleanName(_field.text);
-    _field.text = name;
-    FocusScope.of(context).unfocus();
-    widget.progress.setName(name);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return GroupBox(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Nama pengguna', style: text.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'Dipakai untuk menyapamu di Beranda, boleh dikosongkan.',
-            style: text.bodyMedium,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _field,
-            style: text.bodyMedium,
-            keyboardType: TextInputType.name,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            inputFormatters: [LengthLimitingTextInputFormatter(50)],
-            decoration: const InputDecoration(labelText: 'Namamu'),
-            onSubmitted: (_) => _save(),
-          ),
-          const SizedBox(height: 12),
-          ListenableBuilder(
-            listenable: _field,
-            builder: (context, _) {
-              final saved = cleanName(_field.text) == widget.name;
-              return FilledButton(
-                onPressed: saved ? null : _save,
-                child: Text(
-                  saved && widget.name.isNotEmpty ? 'Tersimpan' : 'Simpan',
-                ),
-              );
-            },
-          ),
-        ],
-      ),
     );
   }
 }

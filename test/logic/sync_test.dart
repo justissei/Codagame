@@ -582,6 +582,19 @@ void main() {
       expect(progress.frameSent, isTrue);
     });
 
+    test('the profile comes along, both ways', () async {
+      const there = (role: 'backend', bio: 'Halo', stickers: 'week');
+      const here = (role: null, bio: '', stickers: 'week,html');
+      await start(server: FakeBackend()..abouts['A'] = there);
+      await signIn('A');
+      await account.sync();
+      expect(progress.about, there);
+      await progress.setAbout(here);
+      await pumpEventQueue();
+      expect(backend.abouts, {'A': here});
+      expect(progress.aboutSent, isTrue);
+    });
+
     test('a guest is paid on signing in, each lesson once', () async {
       await start(done: ['a/01', 'a/02']);
       expect(progress.coins, 0);

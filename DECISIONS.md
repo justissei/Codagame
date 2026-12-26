@@ -247,3 +247,12 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Target harian ikut memakai sakelar kapsul,** karena bentuk lamanya sama dengan sakelar Hadiah dan Toko yang diganti.
 - **Baris yang punya sakelar nyala/mati tidak mengecil waktu ditekan** (permintaan pemilik).
 - **Foto profil pindah ke kanan bawah menggantikan ikon gerigi** dan membuka halaman utama Pengaturan (permintaan pemilik). Pojok kanan atas Beranda disiapkan untuk ikon forum, yang baru dipasang kalau halamannya sudah ada.
+
+## Profil (2026-12-26)
+
+- **Tab terakhir jadi Profil, dan Pengaturan dibuka lewat ikon gerigi di sana** (permintaan pemilik). Foto dan nama pindah dari Akun ke "Ubah profil", supaya mengubahnya cuma di satu tempat.
+- **Email cuma tampil di halaman Akun** (permintaan pemilik). Ringkasan di Pengaturan menulis "Sudah masuk".
+- **Role adalah arah belajar, bukan pekerjaan atau sekolah,** karena nanti profil bisa dilihat orang lain.
+- **Role, deskripsi, dan stiker pilihan disimpan dan dikirim sebagai satu paket.** Ketiganya diubah di layar yang sama. Kalau dua HP berbeda, perubahan yang belum terkirim di HP itu yang menang.
+- **Server menolak role di luar daftar, deskripsi lebih dari 150 huruf, dan lebih dari 4 stiker.** Server belum mengecek apakah stikernya memang sudah terbuka. Aplikasi menyembunyikan yang belum. Ini perlu dicek server begitu profil bisa dilihat orang lain di forum.
+- **Perubahan di "Ubah profil" baru tersimpan setelah "Simpan",** kecuali foto, yang dari dulu langsung berganti waktu stikernya diketuk.

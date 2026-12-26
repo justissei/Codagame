@@ -5,7 +5,6 @@ import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/auth_screen.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
-import 'package:kodelima/widgets/study_calendar.dart';
 import 'package:kodelima/widgets/pill_switch.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,16 +58,16 @@ void main() {
     await open(tester, coins: 85, url: '/rewards');
     expect(find.text('Koleksi'), findsWidgets);
     expect(find.text('85'), findsOneWidget);
-    expect(find.byType(StudyCalendar), findsOneWidget);
+    expect(find.text('Kotak kelas'), findsOneWidget);
     await tester.tap(find.text('Toko'));
     await tester.pumpAndSettle();
-    expect(find.byType(StudyCalendar), findsNothing);
+    expect(find.text('Kotak kelas'), findsNothing);
     for (final kind in ['Stiker', 'Tema editor', 'Bingkai foto']) {
       expect(find.text(kind), findsOneWidget);
     }
     await tester.tap(find.text('Hadiah'));
     await tester.pumpAndSettle();
-    expect(find.byType(StudyCalendar), findsOneWidget);
+    expect(find.text('Kotak kelas'), findsOneWidget);
   });
 
   testWidgets('Hadiah and Toko slide past each other', (tester) async {
@@ -80,7 +79,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     expect(left('Riak'), greaterThan(60), reason: 'comes from the right');
-    expect(find.byType(StudyCalendar), findsOneWidget, reason: 'still leaving');
+    expect(find.text('Kotak kelas'), findsOneWidget, reason: 'still leaving');
     expect(
       tester.getRect(find.byType(PillSwitch<bool>)),
       bar,
@@ -149,7 +148,7 @@ void main() {
   testWidgets('without an account server there is no shop', (tester) async {
     await pumpApp(tester, '/rewards?part=shop', course: rewardCourse());
     expect(find.text('Toko'), findsNothing);
-    expect(find.byType(StudyCalendar), findsOneWidget);
+    expect(find.text('Kotak kelas'), findsOneWidget);
   });
 
   testWidgets('a guest sees the shop and is led to sign in', (tester) async {

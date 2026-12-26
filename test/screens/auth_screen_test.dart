@@ -364,17 +364,15 @@ void main() {
     });
 
     for (final url in ['/auth', '/auth?next=https%3A%2F%2Fevil.example']) {
-      testWidgets('$url: to Pengaturan', (tester) async {
+      testWidgets('$url: to Profil', (tester) async {
         await signInAt(tester, url);
         expect(find.byType(NavigationBar), findsOneWidget);
-        expect(find.text('Pengaturan'), findsWidgets);
+        expect(find.text('Ubah profil'), findsWidgets);
       });
     }
   });
 
-  testWidgets('someone already signed in is sent to Pengaturan', (
-    tester,
-  ) async {
+  testWidgets('someone already signed in is sent to Profil', (tester) async {
     await setUpAccount();
     backend.userId = 'nama';
     await progress.adopt('nama');

@@ -52,7 +52,7 @@ void main() {
   testWidgets('a day with lessons lists them, once more hides them', (
     tester,
   ) async {
-    await pumpApp(tester, '/rewards', progress: await studied(), size: size);
+    await pumpApp(tester, '/profile', progress: await studied(), size: size);
     expect(find.text('Januari 2026'), findsOneWidget);
     expect(find.textContaining('Ketuk tanggal berwarna'), findsOneWidget);
 
@@ -69,7 +69,7 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    await pumpApp(tester, '/rewards', progress: await studied(), size: size);
+    await pumpApp(tester, '/profile', progress: await studied(), size: size);
     expect(
       tester.getSemantics(find.bySemanticsLabel('3 Januari, hari ini')),
       isSemantics(isButton: false, hasTapAction: false),
@@ -84,7 +84,7 @@ void main() {
   testWidgets('a lesson the app no longer has is still counted', (
     tester,
   ) async {
-    await pumpApp(tester, '/rewards', progress: await studied(), size: size);
+    await pumpApp(tester, '/profile', progress: await studied(), size: size);
     await tapDay(tester, '2 Januari, 1 pelajaran');
     expect(find.textContaining('tidak ada di versi ini'), findsOneWidget);
   });
@@ -92,7 +92,7 @@ void main() {
   testWidgets('goes back to the first month with lessons, not past today', (
     tester,
   ) async {
-    await pumpApp(tester, '/rewards', progress: await studied(), size: size);
+    await pumpApp(tester, '/profile', progress: await studied(), size: size);
     expect(enabled(tester, 'Bulan berikutnya'), isFalse);
     await tapTip(tester, 'Bulan sebelumnya');
     expect(find.text('Desember 2025'), findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
   ) async {
     await pumpApp(
       tester,
-      '/rewards',
+      '/profile',
       progress: await studied(),
       size: const Size(360, 1600),
     );
@@ -128,7 +128,7 @@ void main() {
   ) async {
     await pumpApp(
       tester,
-      '/rewards',
+      '/profile',
       progress: await studied(),
       size: const Size(320, 1600),
       textScale: 2,
@@ -138,7 +138,7 @@ void main() {
   });
 
   testWidgets('without any lesson it says what will show up', (tester) async {
-    await pumpApp(tester, '/rewards', size: size);
+    await pumpApp(tester, '/profile', size: size);
     expect(find.textContaining('akan berwarna di sini'), findsOneWidget);
   });
 
@@ -146,7 +146,7 @@ void main() {
     tester,
   ) async {
     final store = await studied();
-    await pumpApp(tester, '/rewards', progress: store, size: size);
+    await pumpApp(tester, '/profile', progress: store, size: size);
     await tapTip(tester, 'Bulan sebelumnya');
     await tapDay(tester, '30 Desember, 1 pelajaran');
     await store.clear();
