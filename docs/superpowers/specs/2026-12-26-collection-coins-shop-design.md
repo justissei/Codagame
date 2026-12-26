@@ -1,6 +1,6 @@
 # Koleksi, keping, dan toko
 
-Status: menunggu persetujuan pemilik, termasuk tabel barunya di Supabase.
+Status: disetujui pemilik (2026-12-26) dan sudah dibuat.
 
 **Kenapa:** pelajaran yang selesai sekarang cuma menambah XP. Keping memberi pengguna sesuatu yang bisa dipilih sendiri, tanpa membuat level turun waktu dibelanjakan.
 

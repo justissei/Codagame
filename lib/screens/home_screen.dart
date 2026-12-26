@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/access.dart';
 import '../logic/content.dart';
 import '../logic/rewards.dart';
+import '../logic/shop.dart';
 import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
@@ -84,7 +85,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            _PhotoButton(photo),
+            _PhotoButton(photo, frameOf(progress)),
           ],
         ),
         const SizedBox(height: 24),
@@ -152,7 +153,7 @@ class HomeScreen extends StatelessWidget {
         if (boost != null) ...[
           const SizedBox(height: 12),
           TapCard(
-            label: '$boost. Buka Hadiah',
+            label: '$boost. Buka Koleksi',
             onTap: () => context.go('/rewards'),
             child: Row(
               children: [
@@ -251,9 +252,10 @@ class HomeScreen extends StatelessWidget {
 
 /// The learner's photo, or a person while none is chosen. Leads to Akun.
 class _PhotoButton extends StatelessWidget {
-  const _PhotoButton(this.photo);
+  const _PhotoButton(this.photo, this.frame);
 
   final Sticker? photo;
+  final ShopItem? frame;
 
   @override
   Widget build(BuildContext context) {
@@ -267,13 +269,13 @@ class _PhotoButton extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: () => context.push('/settings/account'),
           child: ExcludeSemantics(
-            child: photo == null
+            child: photo == null && frame == null
                 ? CircleAvatar(
                     radius: 24,
                     backgroundColor: p.surface,
                     child: Icon(Icons.person_outline, color: p.inkMuted),
                   )
-                : ProfilePhoto(photo!),
+                : ProfilePhoto(photo, frame: frame),
           ),
         ),
       ),

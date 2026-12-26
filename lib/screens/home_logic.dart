@@ -37,7 +37,7 @@ bool unseenClass(Course course, ProgressStore progress) => course.added.any(
       isNewClass(course, c, progress) && !progress.seenClasses.contains(c.id),
 );
 
-/// Whether Hadiah has something to open or start.
+/// Whether Koleksi has something to open or start.
 bool rewardWaits(Course course, ProgressStore progress) =>
     nextBoost(progress) != null ||
     course.chapters.any((c) => boxStateOf(c, progress) == BoxState.ready);

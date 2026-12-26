@@ -60,7 +60,25 @@ class LessonDoneScreen extends StatelessWidget {
     return tier == Tier.of(before)
         ? 'Naik ke level $level!'
         : 'Naik ke level $level! Sekarang kamu ${tier.title}, dan stikernya '
-              'terbuka di Hadiah.';
+              'terbuka di Koleksi.';
+  }
+
+  /// What the account paid, or why that is not known yet. Nothing for a guest.
+  List<String> get _coins {
+    if (!account.signedIn) return const [];
+    final paid = progress.coinsForLesson(lesson.id);
+    final forGoal = progress.doneToday == progress.goal
+        ? progress.coinsForGoal
+        : null;
+    return [
+      if (!repeat)
+        paid != null
+            ? '+$paid keping'
+            : account.failed || account.sessionEnded
+            ? 'Kepingnya masuk waktu kamu online.'
+            : 'Menghitung keping...',
+      if (forGoal != null) '+$forGoal keping dari target harian',
+    ];
   }
 
   Widget _summary(BuildContext context) {
@@ -124,6 +142,10 @@ class LessonDoneScreen extends StatelessWidget {
                             '${isDoubled(lesson.id, progress) ? ', dobel' : ''}',
                             style: text.titleMedium,
                           ),
+                        for (final line in _coins) ...[
+                          const SizedBox(height: 4),
+                          Text(line, style: text.bodyMedium),
+                        ],
                         if (_levelUp case final news?) ...[
                           const SizedBox(height: 4),
                           Text(news, style: text.bodyMedium),
@@ -141,7 +163,7 @@ class LessonDoneScreen extends StatelessWidget {
                             const SizedBox(height: 12),
                             Text(
                               'Stiker "${s.stickerName}" didapat. '
-                              '${s.boostName} bisa dimulai di Hadiah.',
+                              '${s.boostName} bisa dimulai di Koleksi.',
                               style: text.bodyMedium,
                             ),
                           ],

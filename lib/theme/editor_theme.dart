@@ -1,25 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../logic/rewards.dart';
+import '../logic/editor_look.dart';
 import 'palette.dart';
 
-/// [base] with the code editor's colours from a reward; unchanged for null.
-ThemeData editorTheme(ThemeData base, Reward? reward) {
-  if (reward == null) return base;
+/// [base] with the code editor's colours from [look]; unchanged for null.
+ThemeData editorTheme(ThemeData base, EditorLook? look) {
+  if (look == null) return base;
   return base.copyWith(
     // Named one by one: MaterialApp has already set the first two from the
     // app's primary colour, so changing that here only reaches the handles.
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: reward.accent,
-      selectionColor: reward.accent.withValues(alpha: 0.4),
-      selectionHandleColor: reward.accent,
+      cursorColor: look.accent,
+      selectionColor: look.accent.withValues(alpha: 0.4),
+      selectionHandleColor: look.accent,
     ),
     extensions: [
       base.extension<Palette>()!.copyWith(
-        surface: reward.surface,
-        ink: reward.ink,
-        inkMuted: reward.inkMuted,
-        action: reward.accent,
+        surface: look.surface,
+        ink: look.ink,
+        inkMuted: look.inkMuted,
+        action: look.accent,
       ),
     ],
   );

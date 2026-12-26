@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/motion.dart';
+import '../logic/editor_look.dart';
 import '../logic/rewards.dart';
 import '../store/app_theme_store.dart';
 import '../store/progress_store.dart';
@@ -81,11 +82,14 @@ class _EditorThemePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final won = Reward.values.where(
-      (r) => progress.openedBoxes.contains(r.chapterId),
-    );
+    final won = <EditorLook>[
+      for (final r in Reward.values)
+        if (progress.openedBoxes.contains(r.chapterId)) r,
+      for (final t in ShopTheme.values)
+        if (t.item.isOwned(progress)) t,
+    ];
     // A radio's value can't be null, so the standard theme is ''.
-    Widget option(String id, String name, Reward? reward) => Pressable(
+    Widget option(String id, String name, EditorLook? look) => Pressable(
       child: RadioListTile<String>(
         value: id,
         contentPadding: EdgeInsets.zero,
@@ -93,7 +97,7 @@ class _EditorThemePanel extends StatelessWidget {
         title: Text(name, style: text.bodyMedium),
         // Large text needs the room for the name.
         secondary: MediaQuery.withNoTextScaling(
-          child: EditorSample('<h1>', reward: reward),
+          child: EditorSample('<h1>', look: look),
         ),
       ),
     );
@@ -106,7 +110,8 @@ class _EditorThemePanel extends StatelessWidget {
           if (won.isEmpty)
             Text(
               'Tema baru ada di kotak hadiah tiap kelas, yang terbuka setelah '
-              'semua pelajarannya selesai.',
+              'semua pelajarannya selesai. Ada juga yang dijual di Toko, di '
+              'tab Koleksi.',
               style: text.bodyMedium,
             )
           else ...[
@@ -122,7 +127,7 @@ class _EditorThemePanel extends StatelessWidget {
                 child: Column(
                   children: [
                     option('', 'Bawaan', null),
-                    for (final r in won) option(r.chapterId, r.themeName, r),
+                    for (final r in won) option(r.id, r.themeName, r),
                   ],
                 ),
               ),

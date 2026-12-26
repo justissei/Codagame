@@ -141,7 +141,7 @@ void main() {
         .opacity
         .value;
     expect(shown('Jalur'), 1);
-    for (final label in ['Beranda', 'Kelas', 'Hadiah', 'Pengaturan']) {
+    for (final label in ['Beranda', 'Kelas', 'Koleksi', 'Pengaturan']) {
       expect(shown(label), 0);
       expect(find.bySemanticsLabel(RegExp('^$label')), findsWidgets);
     }
@@ -196,7 +196,7 @@ void main() {
     expect(_tab(tester), 2);
   });
 
-  testWidgets('Hadiah has a badge only while a box can be opened', (
+  testWidgets('Koleksi has a badge only while a box can be opened', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();

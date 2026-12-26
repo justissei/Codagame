@@ -323,6 +323,19 @@ Rancangannya di `docs/superpowers/specs/2026-12-25-locks-and-skip-exam-design.md
 
 **Cara coba:** di Jalur, buka CSS dasar dan ketuk pelajarannya. Lalu buka HTML dasar dan ambil ujiannya. Kalau lulus, itu tercatat di akunmu.
 
+## Koleksi, keping, dan toko (selesai, 2026-12-26)
+
+**Sudah:**
+- Tab Hadiah ganti nama jadi Koleksi. Di dalamnya ada Hadiah (isinya sama seperti dulu) dan Toko.
+- Keping didapat dari pelajaran baru (5 sampai 15), mini proyek (20 sampai 40), dan target harian (5, sekali sehari). Pelajaran yang sudah selesai sebelum fitur ini ada ikut dibayar.
+- Toko berisi 4 stiker, 2 tema editor, dan 3 bingkai foto. Semuanya bisa dilihat dulu dalam ukuran besar sebelum dibeli.
+- Layar selesai pelajaran menulis berapa keping yang didapat. Waktu offline, layar itu bilang kepingnya menyusul.
+- Tamu bisa melihat isi toko, dan kepingnya masuk begitu dia masuk ke akun.
+
+**Tabel baru di Supabase** sudah terpasang, dan aturan aksesnya sudah dites di sana. Yang belum dites: dua HP yang membeli di detik yang sama.
+
+**Cara coba:** buka Koleksi, ketuk "Toko", lalu ketuk salah satu barang.
+
 ## Hasil tes pemilik (2026-12-25 malam)
 
 - Lolos: pasang password, keluar, dan masuk dengan password. Ganti email juga lolos; email lama ditolak dan email baru bisa masuk.
@@ -343,7 +356,7 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Isi roadmap Fullstack (selesai, 2026-12-25):** empat bagian, yaitu "Sebelum menulis kode", "Dasar front end", "Front end lanjutan", dan "Dasar back end". HTML, CSS, dan JavaScript dasar bisa dibuka. 13 kelas lain dan seluruh bagian back end tampil "Segera hadir". Isi back end menyusul dari pemilik. Judul dan urutannya ditulis sendiri, bukan disalin dari silabus kelas lain. Daftarnya ada di `content/path.json`.
 
-**Langkah berikutnya:** rancangan Koleksi, keping, dan toko sudah ditulis (`docs/superpowers/specs/2026-12-26-collection-coins-shop-design.md`) dan menunggu persetujuan pemilik. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
+**Langkah berikutnya:** Koleksi, keping, dan toko sudah jadi, lihat bagian di bawah. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
 
 ## Daftar tugas berikutnya
 
@@ -356,7 +369,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 5. **(selesai) M7 bagian HTML:** pelajaran lengkap dan mini proyek halaman profil.
 6. **(selesai) Level, tingkatan, dan stiker:** fungsi XP, level dengan nama tingkatan, daftar stiker per kelangkaan (yang sudah dan belum terbuka), foto profil dari stiker.
 7. **(selesai) M7 bagian CSS dan JavaScript.**
-8. **Toko dan hadiah baru.** Sedang dibahas dengan pemilik. Yang sudah dia pilih (2026-12-25): jual stiker, tema editor, dan nanti kelas berbayar; ada mata uang sendiri yang didapat dari menyelesaikan pelajaran, jadi XP dan level tidak berkurang; tabnya ganti nama jadi Koleksi dan "Hadiah" jadi satu kategori di dalamnya; mata uangnya Keping dan tidak bisa dibeli pakai uang asli; hadiahnya acak; harga dan jumlah dasarnya disetujui (10 per pelajaran, 30 per proyek, stiker 50 sampai 150, tema 150); border foto profil ikut dijual; kelas berbayar tetap dibuat, contohnya UI/UX. Rinciannya di "Berhenti di sini".
+8. **(selesai) Toko dan hadiah baru.** Yang sudah dia pilih (2026-12-25): jual stiker, tema editor, dan nanti kelas berbayar; ada mata uang sendiri yang didapat dari menyelesaikan pelajaran, jadi XP dan level tidak berkurang; tabnya ganti nama jadi Koleksi dan "Hadiah" jadi satu kategori di dalamnya; mata uangnya Keping dan tidak bisa dibeli pakai uang asli; hadiahnya acak; harga dan jumlah dasarnya disetujui (10 per pelajaran, 30 per proyek, stiker 50 sampai 150, tema 150); border foto profil ikut dijual; kelas berbayar tetap dibuat, contohnya UI/UX. Rinciannya di "Berhenti di sini".
 9. **M8:** pengingat di Infinix, APK, landing page.
 
 **Ditunda, tetap dicatat:**
@@ -385,6 +398,6 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 ## Butuh dari pemilik
 
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
-- Persetujuan rancangan Koleksi, keping, dan toko, termasuk tabel barunya. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
+- Coba beli satu barang di Toko dengan akun sendiri. Claude tidak mencobanya di HP, karena pembelian tidak bisa dibatalkan.
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

@@ -26,9 +26,9 @@ const _tabs = [
   ),
   (
     path: '/rewards',
-    label: 'Hadiah',
-    icon: Icons.card_giftcard,
-    open: Icons.card_giftcard,
+    label: 'Koleksi',
+    icon: Icons.auto_awesome_mosaic_outlined,
+    open: Icons.auto_awesome_mosaic,
   ),
   (
     path: '/settings',

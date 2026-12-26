@@ -23,6 +23,8 @@ class FakeBackend implements Backend {
   final Map<String, int> goals = {};
   final Map<String, String> names = {};
   final photos = <String, String?>{};
+  final frames = <String, String?>{};
+  final Map<String, Map<(String kind, String ref), int>> coins = {};
   final Map<String, Map<String, DateTime>> rewards = {};
   final Map<String, Map<String, DateTime>> skips = {};
   final Map<String, int> xp = {};
@@ -56,6 +58,7 @@ class FakeBackend implements Backend {
   Completer<void>? holdName;
   Completer<void>? holdRewards;
   Completer<void>? holdReport;
+  Completer<void>? holdBuy;
 
   final _changes = StreamController<void>.broadcast();
 
@@ -151,6 +154,7 @@ class FakeBackend implements Backend {
     for (final row in rows) {
       this.rows.putIfAbsent(userId, () => {}).putIfAbsent(row.lessonId, () {
         xp[row.lessonId] = xpOf(row.lessonId);
+        _pay(userId, 'lesson', row.lessonId, 12);
         return row;
       });
     }
@@ -172,6 +176,8 @@ class FakeBackend implements Backend {
     for (final row in rows) {
       activity.putIfAbsent(userId, () => {})[(row.day, row.lessonId)] =
           row.goal;
+      final day = activity[userId]!.keys.where((k) => k.$1 == row.day);
+      if (day.length >= row.goal) _pay(userId, 'goal', formatDay(row.day), 5);
     }
   }
 
@@ -206,12 +212,53 @@ class FakeBackend implements Backend {
   }
 
   @override
+  Future<void> saveFrame(String userId, String? frame) async {
+    _network();
+    frames[userId] = frame;
+  }
+
+  void _pay(String userId, String kind, String ref, int amount) => coins
+      .putIfAbsent(userId, () => {})
+      .putIfAbsent((kind, ref), () => amount);
+
+  @override
+  Future<List<CoinEntry>> fetchCoins(String userId) async {
+    _network();
+    return [
+      for (final MapEntry(key: (kind, ref), :value)
+          in (coins[userId] ?? {}).entries)
+        (kind: kind, ref: ref, amount: value),
+    ];
+  }
+
+  @override
+  Future<void> buy(String itemId, int price) async {
+    await holdBuy?.future;
+    _network();
+    final mine = coins[userId] ?? {};
+    if (mine.containsKey(('purchase', itemId))) return;
+    if (mine.values.fold(0, (a, b) => a + b) < price) {
+      throw const BackendException(BackendError.tooFewCoins);
+    }
+    _pay(userId!, 'purchase', itemId, -price);
+    _answer();
+  }
+
+  @override
   Future<Profile?> fetchProfile(String userId) async {
     _network();
     final goal = goals[userId], name = names[userId];
-    return goal == null && name == null && !photos.containsKey(userId)
+    return goal == null &&
+            name == null &&
+            !photos.containsKey(userId) &&
+            !frames.containsKey(userId)
         ? null
-        : (goal: goal ?? 1, name: name ?? '', photo: photos[userId]);
+        : (
+            goal: goal ?? 1,
+            name: name ?? '',
+            photo: photos[userId],
+            frame: frames[userId],
+          );
   }
 
   @override

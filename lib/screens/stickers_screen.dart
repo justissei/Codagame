@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../logic/shop.dart';
 import '../logic/stickers.dart';
 import '../store/progress_store.dart';
 import '../theme/motion.dart';
@@ -36,7 +37,7 @@ class StickersScreen extends StatelessWidget {
           Panel(
             child: Row(
               children: [
-                ProfilePhoto(photo, size: 64),
+                ProfilePhoto(photo, frame: frameOf(progress), size: 64),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(

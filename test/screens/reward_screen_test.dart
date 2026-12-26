@@ -123,7 +123,7 @@ void main() {
     });
   }
 
-  testWidgets('the class shows the box, and Hadiah the sticker once opened', (
+  testWidgets('the class shows the box, and Koleksi the sticker once opened', (
     tester,
   ) async {
     await open(tester, '/path');
@@ -141,7 +141,7 @@ void main() {
     expect(stickers, findsNothing, reason: 'the class has icons');
     await tester.tap(find.byTooltip('Kembali'));
     await tester.pumpAndSettle();
-    await tester.tap(navTab('Hadiah'));
+    await tester.tap(navTab('Koleksi'));
     await tester.pumpAndSettle();
     // In its own row and as the newest one above.
     expect(stickers, findsNWidgets(2));

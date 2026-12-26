@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
+import '../logic/shop.dart';
 import '../logic/stickers.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
@@ -34,7 +35,7 @@ class AccountSettingsScreen extends StatelessWidget {
     builder: (context, _) => SettingsPage(
       title: 'Akun',
       children: [
-        _PhotoRow(photoOf(course, progress)),
+        _PhotoRow(photoOf(course, progress), frameOf(progress)),
         _NamePanel(progress.name, progress),
         if (account.available) _AccountPanel(account),
         if (account.signedIn) ...const [
@@ -48,9 +49,10 @@ class AccountSettingsScreen extends StatelessWidget {
 }
 
 class _PhotoRow extends StatelessWidget {
-  const _PhotoRow(this.photo);
+  const _PhotoRow(this.photo, this.frame);
 
   final Sticker? photo;
+  final ShopItem? frame;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +66,7 @@ class _PhotoRow extends StatelessWidget {
       onTap: () => context.push('/stickers'),
       child: Row(
         children: [
-          ProfilePhoto(photo),
+          ProfilePhoto(photo, frame: frame),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

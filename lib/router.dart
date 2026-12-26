@@ -71,8 +71,12 @@ GoRouter createRouter({
     ),
     GoRoute(
       path: '/rewards',
-      builder: (context, state) =>
-          RewardsScreen(course: course, progress: progress),
+      builder: (context, state) => RewardsScreen(
+        course: course,
+        progress: progress,
+        account: account,
+        shop: state.uri.queryParameters['part'] == 'shop',
+      ),
     ),
     GoRoute(
       path: '/settings',

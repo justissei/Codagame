@@ -233,3 +233,8 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Ganti tema memakai gambar layar lama yang memudar,** bukan campuran warna. Frame yang telat turun dari 8 atau 9 jadi 1 per pergantian.
 - **Kapsul menu bawah cuma di belakang ikon, namanya di bawah kapsul,** mengikuti contoh dari pemilik. Ikon tab yang dibuka jadi ikon isi. Warnanya tetap warna Kodelima.
 - **Tidak ada lagi bayangan kotak waktu sesuatu dipencet** (permintaan pemilik). Yang tersisa cuma efek mengecil. Baris di Hadiah yang bisa diketuk sekarang ikut mengecil. Warna fokus untuk keyboard tetap ada.
+- **Tab Hadiah jadi Koleksi,** isinya Hadiah dan Toko (disetujui pemilik, 2026-12-26). Alamat halamannya tetap `/rewards`, dan Toko dibuka lewat `?part=shop`, jadi tautan dari Beranda selalu mendarat di Hadiah.
+- **Keping dihitung server.** Aplikasi cuma menyalin catatannya. Catatan di server tidak pernah berubah atau hilang, jadi salinannya digabung, bukan diganti. Jawaban lama yang datang belakangan tidak menghapus barang yang baru dibeli.
+- **Harga dan daftar pelajaran berbayar ada di dua tempat** (aplikasi dan migrasi), dan tes memastikan isinya sama. Kelas baru butuh baris di `coin_lessons` sebelum dirilis. Kalau lupa, tesnya gagal.
+- **Bingkai yang dipasang cuma tampil kalau barangnya memang dibeli.** Server tidak mengeceknya, karena bingkai cuma terlihat oleh pemilik akunnya sendiri. Kalau nanti ada papan peringkat atau forum, server harus ikut mengecek.
+- **Tema dari toko disimpan di HP saja,** sama seperti tema dari kotak kelas.

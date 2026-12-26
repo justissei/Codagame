@@ -95,6 +95,50 @@ select public.expect_error($$insert into public.rewards (user_id, reward_id) val
 select public.expect_error($$update public.rewards set reward_id = 'css-basics'$$, '42501');
 select public.expect_error($$delete from public.rewards$$, '42501');
 
+-- Coins: paid once per lesson, within its limits, and only for real lessons.
+select public.expect_rows($$select 1 from public.coin_entries$$, 0);
+select public.expect_rows($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'html-basics/01-what-is-html', now(), 10), ('00000000-0000-4000-8000-00000000000a', 'html-basics/project', now(), 50)$$, 2);
+select public.expect_rows($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'html-basics/project', now(), 50) on conflict (user_id, lesson_id) do nothing$$, 0);
+select public.expect_rows($$select 1 from public.coin_entries$$, 2);
+select public.expect_rows($$select 1 from public.coin_entries where ref = 'html-basics/project' and amount between 20 and 40$$, 1);
+select public.expect_rows($$select 1 from public.coin_entries where ref = 'html-basics/01-what-is-html' and amount between 5 and 15$$, 1);
+
+-- The daily goal: once it is met, once a day, and not for old days.
+select public.expect_rows($$insert into public.lesson_activity values ('00000000-0000-4000-8000-00000000000a', (now() at time zone 'utc')::date, 'html-basics/01-what-is-html', 2)$$, 1);
+select public.expect_rows($$select 1 from public.coin_entries where kind = 'goal'$$, 0);
+select public.expect_rows($$insert into public.lesson_activity values
+  ('00000000-0000-4000-8000-00000000000a', (now() at time zone 'utc')::date, 'html-basics/project', 2),
+  ('00000000-0000-4000-8000-00000000000a', (now() at time zone 'utc')::date, 'html-basics/07-lists', 2),
+  ('00000000-0000-4000-8000-00000000000a', (now() at time zone 'utc')::date - 2, 'html-basics/07-lists', 1),
+  ('00000000-0000-4000-8000-00000000000a', (now() at time zone 'utc')::date - 1, 'a/02', 1)$$, 4);
+select public.expect_rows($$select 1 from public.coin_entries where kind = 'goal' and amount = 5$$, 1);
+select public.expect_rows($$select 1 from public.coin_entries where kind = 'goal'$$, 1);
+
+-- Nobody writes coins themselves, or reads the lists behind them.
+select public.expect_error($$insert into public.coin_entries (user_id, kind, ref, amount) values ('00000000-0000-4000-8000-00000000000a', 'goal', 'x', 999)$$, '42501');
+select public.expect_error($$update public.coin_entries set amount = 999$$, '42501');
+select public.expect_error($$delete from public.coin_entries$$, '42501');
+select public.expect_error($$select 1 from public.shop_items$$, '42501');
+select public.expect_error($$select 1 from public.coin_lessons$$, '42501');
+
+-- Buying: at the price shown, within the balance, once.
+select public.expect_error($$select public.buy_item('sticker-riak', 1)$$, 'PT409');
+select public.expect_error($$select public.buy_item('nothing', 50)$$, 'PT409');
+select public.expect_error($$select public.buy_item('nothing', null)$$, 'PT409');
+select public.expect_error($$select public.buy_item('frame-sinar', 200)$$, 'PT402');
+reset role;
+insert into public.coin_entries (user_id, kind, ref, amount) values
+  ('00000000-0000-4000-8000-00000000000a', 'goal', 'gift', 50),
+  ('00000000-0000-4000-8000-00000000000b', 'goal', 'gift', 7);
+set local role authenticated;
+select public.buy_item('sticker-riak', 50);
+select public.buy_item('sticker-riak', 50);
+select public.expect_rows($$select 1 from public.coin_entries where kind = 'purchase' and ref = 'sticker-riak' and amount = -50$$, 1);
+select public.expect_rows($$select 1 from public.coin_entries where user_id = '00000000-0000-4000-8000-00000000000b'$$, 0);
+select public.expect_rows($$select sum(amount) from public.coin_entries having sum(amount) between 30 and 60$$, 1);
+select public.expect_rows($$update public.profiles set frame = 'garis'$$, 1);
+select public.expect_error($$update public.profiles set frame = 'https://a.b/c.png'$$, '23514');
+
 -- Passed exams: the same rules as rewards.
 select public.expect_rows($$select 1 from public.class_skips$$, 0);
 select public.expect_rows($$insert into public.class_skips (user_id, class_id) values ('00000000-0000-4000-8000-00000000000a', 'html-basics')$$, 1);
@@ -152,6 +196,8 @@ select public.expect_error($$select 1 from public.lesson_progress$$, '42501');
 select public.expect_error($$select 1 from public.lesson_activity$$, '42501');
 select public.expect_error($$select 1 from public.rewards$$, '42501');
 select public.expect_error($$select 1 from public.class_skips$$, '42501');
+select public.expect_error($$select 1 from public.coin_entries$$, '42501');
+select public.expect_error($$select public.buy_item('sticker-riak', 50)$$, '42501');
 select public.expect_error($$insert into public.class_skips (user_id, class_id) values ('00000000-0000-4000-8000-00000000000a', 'css-basics')$$, '42501');
 select public.expect_error($$insert into public.profiles (id) values ('00000000-0000-4000-8000-00000000000a')$$, '42501');
 select public.expect_error($$insert into public.lesson_progress values ('00000000-0000-4000-8000-00000000000a', 'a/02', now(), 10)$$, '42501');

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
-import '../logic/rewards.dart';
+import '../logic/editor_look.dart';
 import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
 import '../widgets/markdown_text.dart';
@@ -40,7 +40,7 @@ class QuestionView extends StatelessWidget {
   final bool locked;
 
   /// See [CodeEditExercise.theme] and [CodeEditExercise.showGoals].
-  final Reward? theme;
+  final EditorLook? theme;
   final bool showGoals;
 
   /// Null while the answer is not complete. Typing goes through [code].

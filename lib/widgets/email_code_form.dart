@@ -75,7 +75,7 @@ mixin EmailCodeForm<T extends StatefulWidget> on State<T> {
         BackendError.badEmail => 'Emailnya nggak bisa dipakai. Cek lagi ya',
         BackendError.emailTaken => 'Email itu sudah dipakai akun lain',
         BackendError.tooMany => 'Terlalu sering mencoba. Tunggu sebentar ya',
-        BackendError.other => 'Ada yang salah. Coba lagi',
+        _ => 'Ada yang salah. Coba lagi',
       };
     }
     if (!mounted) return;

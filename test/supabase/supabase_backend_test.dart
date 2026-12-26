@@ -37,6 +37,10 @@ void main() {
     const AuthApiException('x', statusCode: '500'): BackendError.other,
     const PostgrestException(message: 'x', code: '42501'): BackendError.other,
     const PostgrestException(message: 'x', code: 'PT429'): BackendError.tooMany,
+    const PostgrestException(message: 'x', code: 'PT402'):
+        BackendError.tooFewCoins,
+    const PostgrestException(message: 'x', code: 'PT409'):
+        BackendError.otherPrice,
     const FormatException('x'): BackendError.other,
   };
   for (final MapEntry(key: cause, value: error) in errors.entries) {
@@ -414,6 +418,51 @@ void main() {
       expect(jsonDecode(requests.last.body), {'photo': null});
     });
 
+    test('the frame changes only that column', () async {
+      answer = (_) async => http.Response('', 204);
+      await backend.saveFrame('A', 'garis');
+      expect(requests.last.url.queryParameters['id'], 'eq.A');
+      expect(jsonDecode(requests.last.body), {'frame': 'garis'});
+    });
+
+    test('buying names the thing and the price that was shown', () async {
+      answer = (_) async => http.Response('', 204);
+      await backend.buy('sticker-riak', 50);
+      expect(requests.last.url.path, '/rest/v1/rpc/buy_item');
+      expect(jsonDecode(requests.last.body), {
+        'item': 'sticker-riak',
+        'expected': 50,
+      });
+      answer = (_) async => http.Response(
+        jsonEncode({'code': 'PT402', 'message': 'not enough coins'}),
+        402,
+      );
+      await expectLater(
+        backend.buy('sticker-riak', 50),
+        throwsA(
+          isA<BackendException>().having(
+            (e) => e.error,
+            'error',
+            BackendError.tooFewCoins,
+          ),
+        ),
+      );
+    });
+
+    test('keping are read page by page', () async {
+      answer = (request) async => json([
+        if (request.url.queryParameters['offset'] == '0')
+          for (var i = 0; i < 1000; i++)
+            {'kind': 'goal', 'ref': '$i', 'amount': 5}
+        else
+          {'kind': 'purchase', 'ref': 'sticker-riak', 'amount': -50},
+      ]);
+      final coins = await backend.fetchCoins('A');
+      expect(coins, hasLength(1001));
+      expect(coins.last, (kind: 'purchase', ref: 'sticker-riak', amount: -50));
+      expect(() => parseCoinRow({'kind': 'goal'}), throwsFormatException);
+    });
+
     test('rewards are added without replacing older ones', () async {
       answer = (_) async => http.Response('', 201);
       await backend.saveRewards('A', [
@@ -476,16 +525,32 @@ void main() {
       answer = (_) async => json(<Object>[]);
       expect(await backend.fetchProfile('A'), isNull);
       answer = (_) async => json([
-        {'daily_goal_lessons': 4, 'display_name': null, 'photo': null},
+        {
+          'daily_goal_lessons': 4,
+          'display_name': null,
+          'photo': null,
+          'frame': null,
+        },
       ]);
-      expect(await backend.fetchProfile('A'), (goal: 4, name: '', photo: null));
+      expect(await backend.fetchProfile('A'), (
+        goal: 4,
+        name: '',
+        photo: null,
+        frame: null,
+      ));
       answer = (_) async => json([
-        {'daily_goal_lessons': 1, 'display_name': 'Rani', 'photo': 'html'},
+        {
+          'daily_goal_lessons': 1,
+          'display_name': 'Rani',
+          'photo': 'html',
+          'frame': 'garis',
+        },
       ]);
       expect(await backend.fetchProfile('A'), (
         goal: 1,
         name: 'Rani',
         photo: 'html',
+        frame: 'garis',
       ));
     });
   });
@@ -508,15 +573,33 @@ void main() {
           'daily_goal_lessons': bad,
           'display_name': null,
           'photo': null,
+          'frame': null,
         }),
         throwsFormatException,
       );
     }
     for (final bad in [
       {'daily_goal_lessons': 1},
-      {'daily_goal_lessons': 1, 'display_name': 7, 'photo': null},
+      {
+        'daily_goal_lessons': 1,
+        'display_name': 7,
+        'photo': null,
+        'frame': null,
+      },
       {'daily_goal_lessons': 1, 'display_name': null},
-      {'daily_goal_lessons': 1, 'display_name': null, 'photo': 7},
+      {
+        'daily_goal_lessons': 1,
+        'display_name': null,
+        'photo': 7,
+        'frame': null,
+      },
+      {
+        'daily_goal_lessons': 1,
+        'display_name': null,
+        'photo': null,
+        'frame': 7,
+      },
+      {'daily_goal_lessons': 1, 'display_name': null, 'photo': null},
     ]) {
       expect(() => parseProfileRow(bad), throwsFormatException);
     }

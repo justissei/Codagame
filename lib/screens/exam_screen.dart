@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../exercises/question_view.dart';
 import '../logic/content.dart';
 import '../logic/exam.dart';
-import '../logic/rewards.dart';
+import '../logic/editor_look.dart';
 import '../logic/sync.dart';
 import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
@@ -273,7 +273,7 @@ class _ExamScreenState extends State<ExamScreen> {
         codeFocus: _codeFocus,
         sandbox: _session,
         checking: _checking,
-        theme: Reward.of(widget.progress.editorTheme),
+        theme: EditorLook.of(widget.progress.editorTheme),
         onChanged: _answered,
       ),
       if (_notChecked) ...[

@@ -1,6 +1,7 @@
 import '../store/progress_store.dart';
 import 'content.dart';
 import 'rewards.dart';
+import 'shop.dart';
 
 /// The names a learner's level goes by, from the level on which each starts.
 enum Tier {
@@ -42,21 +43,26 @@ enum Rarity {
   final String title;
 }
 
-/// Every sticker there is. Each opens by learning, never by chance or money.
+/// Every sticker there is. Each opens by learning or for coins, never by chance
+/// or for money, and the Mythic ones only by learning.
 enum Sticker {
   firstTile(Rarity.common),
   html(Rarity.common, box: Reward.html),
+  riak(Rarity.common, shop: ShopItem.riak),
   week(Rarity.uncommon, streak: StreakSticker.week),
   perakit(Rarity.uncommon, tier: Tier.perakit),
   css(Rarity.uncommon, box: Reward.css),
+  daun(Rarity.uncommon, shop: ShopItem.daun),
   js(Rarity.rare, box: Reward.js),
   perajin(Rarity.rare, tier: Tier.perajin),
+  mercusuar(Rarity.rare, shop: ShopItem.mercusuar),
   month(Rarity.epic, streak: StreakSticker.month),
   pembangun(Rarity.epic, tier: Tier.pembangun),
+  matahari(Rarity.epic, shop: ShopItem.matahari),
   hundred(Rarity.mythic, streak: StreakSticker.hundred),
   arsitek(Rarity.mythic, tier: Tier.arsitek);
 
-  const Sticker(this.rarity, {this.box, this.streak, this.tier});
+  const Sticker(this.rarity, {this.box, this.streak, this.tier, this.shop});
 
   final Rarity rarity;
 
@@ -64,14 +70,20 @@ enum Sticker {
   final Reward? box;
   final StreakSticker? streak;
   final Tier? tier;
+  final ShopItem? shop;
 
   String get title =>
-      box?.stickerName ?? streak?.stickerName ?? tier?.title ?? 'Ubin pertama';
+      box?.stickerName ??
+      streak?.stickerName ??
+      tier?.title ??
+      shop?.title ??
+      'Ubin pertama';
 
   bool isOpen(Course course, ProgressStore progress) => switch (this) {
     Sticker(:final box?) => progress.openedBoxes.contains(box.chapterId),
     Sticker(:final streak?) => progress.bestStreak >= streak.days,
     Sticker(:final tier?) => levelOf(totalXp(course, progress)) >= tier.level,
+    Sticker(:final shop?) => shop.isOwned(progress),
     _ => progress.done.isNotEmpty,
   };
 
@@ -81,6 +93,7 @@ enum Sticker {
       'Kotak ${course.chapters.where((c) => c.id == box.chapterId).firstOrNull?.title ?? 'kelas'}',
     Sticker(:final streak?) => 'Streak ${streak.days} hari',
     Sticker(:final tier?) => 'Level ${tier.level}',
+    Sticker(:final shop?) => 'Toko, ${shop.price} keping',
     _ => 'Pelajaran pertama selesai',
   };
 }

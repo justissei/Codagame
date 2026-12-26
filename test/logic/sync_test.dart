@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kodelima/logic/shop.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
@@ -568,6 +569,45 @@ void main() {
       await signIn('B');
       await account.sync();
       expect((progress.photo, backend.photos['A']), ('week', null));
+    });
+
+    test('the frame comes along to another device', () async {
+      await start(server: FakeBackend()..frames['A'] = 'garis');
+      await signIn('A');
+      await account.sync();
+      expect(progress.frame, 'garis');
+      await progress.setFrame(null);
+      await pumpEventQueue();
+      expect(backend.frames, {'A': null});
+      expect(progress.frameSent, isTrue);
+    });
+
+    test('a guest is paid on signing in, each lesson once', () async {
+      await start(done: ['a/01', 'a/02']);
+      expect(progress.coins, 0);
+      await signIn('A');
+      await account.sync();
+      expect(progress.coins, 12 + 12 + 5);
+      await progress.markDone('a/01');
+      await account.sync();
+      expect(progress.coins, 12 + 12 + 5);
+    });
+
+    test('a purchase whose answer got lost is not paid twice', () async {
+      await start(
+        server: FakeBackend()..coins['A'] = {('goal', '2025-12-31'): 120},
+      );
+      await signIn('A');
+      await account.sync();
+      backend.loseAnswer = true;
+      await expectLater(
+        account.buy(ShopItem.riak),
+        throwsA(isA<BackendException>()),
+      );
+      await account.buy(ShopItem.riak);
+      await account.sync();
+      expect(progress.coins, 70);
+      expect(progress.owns('sticker-riak'), isTrue);
     });
 
     test('a guest who gave a name keeps it after signing in', () async {

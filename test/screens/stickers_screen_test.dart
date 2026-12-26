@@ -20,9 +20,9 @@ void main() {
     for (final s in Sticker.values) {
       expect(find.text(s.title), findsOneWidget);
     }
-    expect(find.text('1 dari 2 terbuka'), findsOneWidget);
+    expect(find.text('1 dari 3 terbuka'), findsNWidgets(1));
     // The photo, and every sticker but the first.
-    expect(find.byIcon(Icons.lock_outline), findsNWidgets(10));
+    expect(find.byIcon(Icons.lock_outline), findsNWidgets(14));
     expect(find.text('Kotak HTML dasar'), findsOneWidget);
   });
 
@@ -73,7 +73,9 @@ void main() {
     expect(find.text('Akun'), findsOneWidget);
   });
 
-  testWidgets('Hadiah shows the level and leads here and back', (tester) async {
+  testWidgets('Koleksi shows the level and leads here and back', (
+    tester,
+  ) async {
     await pumpApp(
       tester,
       '/rewards',
@@ -82,7 +84,7 @@ void main() {
     );
     expect(find.text('Level 2, Pemula'), findsOneWidget);
     expect(find.text('20 XP, 30 lagi ke level 3'), findsOneWidget);
-    await tester.tap(find.text('1 dari 11 terbuka'));
+    await tester.tap(find.text('1 dari 15 terbuka'));
     await tester.pumpAndSettle();
     expect(find.text('Foto profil'), findsOneWidget);
     await tester.tap(find.byTooltip('Kembali'));

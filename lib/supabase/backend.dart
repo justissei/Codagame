@@ -11,6 +11,8 @@ enum BackendError {
   badEmail,
   emailTaken,
   tooMany,
+  tooFewCoins,
+  otherPrice,
   other,
 }
 
@@ -24,7 +26,7 @@ class BackendException implements Exception {
   String toString() => 'BackendException(${error.name}): $cause';
 }
 
-typedef Profile = ({int goal, String name, String? photo});
+typedef Profile = ({int goal, String name, String? photo, String? frame});
 
 enum ReportReason { answer, unclear, typo, other }
 
@@ -88,6 +90,9 @@ abstract interface class Backend {
   /// The name of a sticker; null for no photo.
   Future<void> savePhoto(String userId, String? photo);
 
+  /// The name of a frame; null for none.
+  Future<void> saveFrame(String userId, String? frame);
+
   /// Null when nothing was saved for this account yet.
   Future<Profile?> fetchProfile(String userId);
 
@@ -98,6 +103,12 @@ abstract interface class Backend {
   /// Keeps the time of an exam the account already passed.
   Future<void> saveSkips(String userId, List<ClassSkip> rows);
   Future<List<ClassSkip>> fetchSkips(String userId);
+
+  Future<List<CoinEntry>> fetchCoins(String userId);
+
+  /// Buys something for the signed-in account at the [price] it was shown.
+  /// Buying it again changes nothing.
+  Future<void> buy(String itemId, int price);
 
   /// Works without a session too; the report then carries no account.
   Future<void> sendReport(Report report);

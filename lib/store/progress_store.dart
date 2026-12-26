@@ -29,6 +29,10 @@ typedef EarnedReward = ({String id, DateTime at});
 /// A class whose exam was passed instead of its lessons. [at] is UTC.
 typedef ClassSkip = ({String classId, DateTime at});
 
+/// Coins that came in or went out: for a lesson, for a day's goal, or for a
+/// thing bought, when [amount] is below zero.
+typedef CoinEntry = ({String kind, String ref, int amount});
+
 typedef _Saved = ({DateTime at, bool sent});
 typedef _Activity =
     Map<(DateTime day, String lessonId), ({int goal, bool sent})>;
@@ -45,6 +49,9 @@ typedef _Data = ({
   String? editorTheme,
   String? photo,
   bool photoSent,
+  String? frame,
+  bool frameSent,
+  Map<(String kind, String ref), int> coins,
   String? roadmap,
   List<String> recent,
   Set<String> seenClasses,
@@ -69,6 +76,9 @@ class ProgressStore extends ChangeNotifier {
       _editorTheme = data?.editorTheme,
       _photo = data?.photo,
       _photoSent = data?.photoSent ?? true,
+      _frame = data?.frame,
+      _frameSent = data?.frameSent ?? true,
+      _coins = data?.coins ?? {},
       _roadmap = data?.roadmap,
       _recent = data?.recent ?? [],
       _seenClasses = data?.seenClasses ?? {},
@@ -131,6 +141,9 @@ class ProgressStore extends ChangeNotifier {
           editorTheme: null,
           photo: null,
           photoSent: true,
+          frame: null,
+          frameSent: true,
+          coins: {},
           roadmap: null,
           recent: [],
           seenClasses: {},
@@ -175,6 +188,17 @@ class ProgressStore extends ChangeNotifier {
           photoSent: switch (json['photoSent']) {
             final bool sent => sent,
             _ => json['photo'] == null,
+          },
+          // Missing in files from before there were coins.
+          frame: switch (json['frame']) {
+            final String? frame => frame,
+            _ => throw const FormatException('bad frame'),
+          },
+          frameSent: json['frameSent'] != false,
+          coins: switch (json['coins']) {
+            null => {},
+            final List<Object?> coins => Map.fromEntries(coins.map(_parseCoin)),
+            _ => throw const FormatException('bad coins'),
           },
           // Missing in files from before a roadmap was chosen.
           roadmap: switch (json['roadmap']) {
@@ -238,6 +262,17 @@ class ProgressStore extends ChangeNotifier {
     _ => throw FormatException('bad activity $row'),
   };
 
+  static MapEntry<(String, String), int> _parseCoin(Object? row) =>
+      switch (row) {
+        {
+          'kind': final String kind,
+          'ref': final String ref,
+          'amount': final int amount,
+        } =>
+          MapEntry((kind, ref), amount),
+        _ => throw FormatException('bad coin entry $row'),
+      };
+
   /// Missing in files from before there were reward boxes.
   static Map<String, _Saved> _parseRewards(
     Object? json,
@@ -284,6 +319,11 @@ class ProgressStore extends ChangeNotifier {
   String? _editorTheme;
   String? _photo;
   bool _photoSent;
+  String? _frame;
+  bool _frameSent;
+
+  /// The account's own book, as far as it is known here.
+  final Map<(String kind, String ref), int> _coins;
   String? _roadmap;
   List<String> _recent;
   Set<String> _seenClasses;
@@ -533,13 +573,13 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
-  /// The chapter whose editor theme is in use; null for the standard one.
-  /// Kept on this device only.
+  /// The id of the editor theme in use; null for the standard one. Kept on this
+  /// device only.
   String? get editorTheme => _editorTheme;
 
-  Future<void> setEditorTheme(String? chapterId) async {
-    if (chapterId == _editorTheme) return;
-    _editorTheme = chapterId;
+  Future<void> setEditorTheme(String? id) async {
+    if (id == _editorTheme) return;
+    _editorTheme = id;
     await _changed();
   }
 
@@ -597,6 +637,53 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  /// The name of the frame around the profile photo; null for none.
+  String? get frame => _frame;
+
+  /// Whether the account has [frame] too.
+  bool get frameSent => _frameSent;
+
+  Future<void> setFrame(String? frame) async {
+    if (frame == _frame) return;
+    _frame = frame;
+    _frameSent = false;
+    await _changed();
+  }
+
+  Future<void> markFrameSent(String? frame) async {
+    if (_frameSent || _frame != frame) return;
+    _frameSent = true;
+    await _changed();
+  }
+
+  /// Takes over the account's frame, unless it was changed here since.
+  Future<void> mergeFrame(String? frame) async {
+    if (!_frameSent || frame == _frame) return;
+    _frame = frame;
+    await _changed();
+  }
+
+  /// The balance, as the account last told it.
+  int get coins => _coins.values.fold(0, (sum, amount) => sum + amount);
+
+  /// What the lesson paid; null while the account has not said.
+  int? coinsForLesson(String lessonId) => _coins[('lesson', lessonId)];
+
+  /// What today's goal paid, likewise.
+  int? get coinsForGoal => _coins[('goal', formatDay(_today))];
+
+  bool owns(String itemId) => _coins.containsKey(('purchase', itemId));
+
+  /// Adds what the account has. An entry never changes or goes away there, so
+  /// an answer that comes in late does no harm.
+  Future<void> mergeCoins(Iterable<CoinEntry> rows) async {
+    final before = _coins.length;
+    for (final row in rows) {
+      _coins[(row.kind, row.ref)] = row.amount;
+    }
+    if (_coins.length != before) await _changed();
+  }
+
   /// What to call the learner; empty when they gave no name.
   String get name => _name;
 
@@ -649,6 +736,9 @@ class ProgressStore extends ChangeNotifier {
     _editorTheme = null;
     _photo = null;
     _photoSent = true;
+    _frame = null;
+    _frameSent = true;
+    _coins.clear();
     _roadmap = null;
     _recent = [];
     _seenClasses = {};
@@ -708,6 +798,12 @@ class ProgressStore extends ChangeNotifier {
       'editorTheme': _editorTheme,
       'photo': _photo,
       'photoSent': _photoSent,
+      'frame': _frame,
+      'frameSent': _frameSent,
+      'coins': [
+        for (final MapEntry(key: (kind, ref), :value) in _coins.entries)
+          {'kind': kind, 'ref': ref, 'amount': value},
+      ],
       'roadmap': _roadmap,
       'recent': _recent,
       'seenClasses': [..._seenClasses],

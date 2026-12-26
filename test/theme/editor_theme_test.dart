@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kodelima/logic/rewards.dart';
+import 'package:kodelima/logic/editor_look.dart';
 import 'package:kodelima/theme/app_theme.dart';
 import 'package:kodelima/theme/editor_theme.dart';
 import 'package:kodelima/theme/palette.dart';
@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/contrast.dart';
 
 void main() {
-  for (final reward in Reward.values) {
+  for (final reward in EditorLook.values) {
     testWidgets('${reward.themeName}: the accent colours the cursor and the '
         'selection, and selected code stays readable', (tester) async {
       final controller = TextEditingController(text: '<h1>');

@@ -2,12 +2,13 @@ import 'dart:ui';
 
 import '../store/progress_store.dart';
 import 'content.dart';
+import 'editor_look.dart';
 import 'streak.dart';
 
 /// What a chapter's reward box holds besides a streak freeze: a colour theme
 /// for the code editor and a tile sticker for the chapter. Fixed, never random,
-/// never for sale.
-enum Reward {
+/// never for sale; the shop has other themes and stickers.
+enum Reward implements EditorLook {
   html(
     chapterId: 'html-basics',
     themeName: 'Kebun malam',
@@ -48,16 +49,21 @@ enum Reward {
 
   /// Also the reward's id on the server.
   final String chapterId;
+  @override
   final String themeName;
   final String stickerName;
 
-  /// The editor's colours, the same in light and dark mode.
+  @override
   final Color surface;
+  @override
   final Color ink;
+  @override
   final Color inkMuted;
-
-  /// The cursor, the selection and the focus border.
+  @override
   final Color accent;
+
+  @override
+  String get id => chapterId;
 
   static Reward? of(String? chapterId) =>
       values.where((r) => r.chapterId == chapterId).firstOrNull;

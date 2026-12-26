@@ -253,6 +253,9 @@ void main() {
       'editorTheme': null,
       'photo': null,
       'photoSent': true,
+      'frame': null,
+      'frameSent': true,
+      'coins': <Object?>[],
       'roadmap': null,
       'recent': <Object?>[],
       'seenClasses': <String>[],
@@ -260,6 +263,26 @@ void main() {
       'nameSent': true,
       'reminder': null,
     });
+  });
+
+  test('coins and the frame come back, and go with the account', () async {
+    final store = await _load();
+    await store.adopt('A');
+    await store.mergeCoins([
+      (kind: 'lesson', ref: 'a/01', amount: 12),
+      (kind: 'goal', ref: '2026-01-01', amount: 5),
+      (kind: 'purchase', ref: 'frame-garis', amount: -10),
+    ]);
+    await store.setFrame('garis');
+    final again = await _restart();
+    expect((again.coins, again.coinsForLesson('a/01')), (7, 12));
+    expect(again.owns('frame-garis'), isTrue);
+    expect((again.frame, again.frameSent), ('garis', false));
+    // An older answer that arrives late takes nothing away.
+    await again.mergeCoins([(kind: 'lesson', ref: 'a/01', amount: 12)]);
+    expect(again.coins, 7);
+    await again.adopt('B');
+    expect((again.coins, again.frame, again.frameSent), (0, null, true));
   });
 
   test('the last four places come back, newest first', () async {

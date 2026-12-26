@@ -151,7 +151,7 @@ class _RewardScreenState extends State<RewardScreen>
                             const SizedBox(height: 8),
                             EditorSample(
                               '<h1>Halo!</h1>\n<p>Aku belajar web.</p>',
-                              reward: reward,
+                              look: reward,
                             ),
                             const SizedBox(height: 8),
                             Text(

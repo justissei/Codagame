@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../store/progress_store.dart';
 import '../supabase/backend.dart';
+import 'shop.dart';
 
 /// The learner's account on this device, and the traffic between the progress
 /// saved here and the server.
@@ -41,8 +42,8 @@ class AccountSync extends ChangeNotifier {
   }.length;
 
   /// The unsent work that would take effort to do again, in words; null when
-  /// there is none. A goal, name or photo is quickly set again, a box opened
-  /// again.
+  /// there is none. A goal, name, photo or frame is quickly set again, a box
+  /// opened again.
   String? get unsentWork {
     final lessons = unsent, exams = _progress.unsentSkips.length;
     return lessons + exams == 0
@@ -58,6 +59,7 @@ class AccountSync extends ChangeNotifier {
       _progress.unsentGoal != null ||
       _progress.unsentName != null ||
       !_progress.photoSent ||
+      !_progress.frameSent ||
       _progress.unsentRewards.isNotEmpty;
 
   void _progressChanged() {
@@ -109,6 +111,11 @@ class AccountSync extends ChangeNotifier {
         await _progress.markActivitySent(activity);
         if (_progress.owner != user) return true;
       }
+      // The server pays while it takes in the lessons and days above.
+      final coins = await backend.fetchCoins(user);
+      if (_progress.owner != user) return true;
+      await _progress.mergeCoins(coins);
+      if (_progress.owner != user) return true;
       if (_progress.unsentGoal case final goal?) {
         await backend.saveGoal(user, goal);
         if (_progress.owner != user) return true;
@@ -126,6 +133,13 @@ class AccountSync extends ChangeNotifier {
         await backend.savePhoto(user, photo);
         if (_progress.owner != user) return true;
         await _progress.markPhotoSent(photo);
+        if (_progress.owner != user) return true;
+      }
+      if (!_progress.frameSent) {
+        final frame = _progress.frame;
+        await backend.saveFrame(user, frame);
+        if (_progress.owner != user) return true;
+        await _progress.markFrameSent(frame);
         if (_progress.owner != user) return true;
       }
       final rewards = _progress.unsentRewards;
@@ -151,6 +165,8 @@ class AccountSync extends ChangeNotifier {
         await _progress.mergeName(profile.name);
         if (_progress.owner != user) return true;
         await _progress.mergePhoto(profile.photo);
+        if (_progress.owner != user) return true;
+        await _progress.mergeFrame(profile.frame);
       }
       final remoteRewards = await backend.fetchRewards(user);
       if (_progress.owner != user) return true;
@@ -225,6 +241,18 @@ class AccountSync extends ChangeNotifier {
       _backend!.confirmEmailChange(address, code);
 
   Future<void> sendReport(Report report) => _backend!.sendReport(report);
+
+  /// Throws a [BackendException] when it was not bought, or when the answer got
+  /// lost; trying again never pays twice.
+  Future<void> buy(ShopItem item) async {
+    final user = _progress.owner!;
+    await _backend!.buy(item.id, item.price);
+    // What the server took in, without asking it again.
+    if (_progress.owner != user) return;
+    await _progress.mergeCoins([
+      (kind: 'purchase', ref: item.id, amount: -item.price),
+    ]);
+  }
 
   /// Signs out and removes the account's progress from this device. False when
   /// some of it could not be sent first; nothing has changed then.

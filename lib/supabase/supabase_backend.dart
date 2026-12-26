@@ -202,8 +202,6 @@ class SupabaseBackend implements Backend {
 
   @override
   Future<List<Activity>> fetchActivity(String userId) => _call(() async {
-    // The server answers with at most this many rows at a time.
-    const page = 1000;
     final all = <Activity>[];
     while (true) {
       final rows = await _client
@@ -212,11 +210,14 @@ class SupabaseBackend implements Backend {
           .eq('user_id', userId)
           .order('day', ascending: true)
           .order('lesson_id', ascending: true)
-          .range(all.length, all.length + page - 1);
+          .range(all.length, all.length + _page - 1);
       all.addAll(rows.map(parseActivityRow));
-      if (rows.length < page) return all;
+      if (rows.length < _page) return all;
     }
   });
+
+  /// The server answers with at most this many rows at a time.
+  static const _page = 1000;
 
   @override
   Future<void> saveGoal(String userId, int goal) =>
@@ -230,6 +231,10 @@ class SupabaseBackend implements Backend {
   Future<void> savePhoto(String userId, String? photo) =>
       _saveProfile(userId, {'photo': photo});
 
+  @override
+  Future<void> saveFrame(String userId, String? frame) =>
+      _saveProfile(userId, {'frame': frame});
+
   Future<void> _saveProfile(String userId, Map<String, Object?> change) =>
       _call(() async {
         await _ensureProfile(userId);
@@ -240,7 +245,7 @@ class SupabaseBackend implements Backend {
   Future<Profile?> fetchProfile(String userId) => _call(() async {
     final row = await _client
         .from('profiles')
-        .select('daily_goal_lessons, display_name, photo')
+        .select('daily_goal_lessons, display_name, photo, frame')
         .eq('id', userId)
         .maybeSingle();
     return row == null ? null : parseProfileRow(row);
@@ -291,6 +296,30 @@ class SupabaseBackend implements Backend {
         .eq('user_id', userId);
     return rows.map(parseSkipRow).toList();
   });
+
+  @override
+  Future<List<CoinEntry>> fetchCoins(String userId) => _call(() async {
+    final all = <CoinEntry>[];
+    while (true) {
+      final rows = await _client
+          .from('coin_entries')
+          .select('kind, ref, amount')
+          .eq('user_id', userId)
+          .order('kind', ascending: true)
+          .order('ref', ascending: true)
+          .range(all.length, all.length + _page - 1);
+      all.addAll(rows.map(parseCoinRow));
+      if (rows.length < _page) return all;
+    }
+  });
+
+  @override
+  Future<void> buy(String itemId, int price) => _call(
+    () => _client.rpc<void>(
+      'buy_item',
+      params: {'item': itemId, 'expected': price},
+    ),
+  );
 
   @override
   Future<void> sendReport(Report report) => _call(() async {
@@ -370,9 +399,10 @@ Profile parseProfileRow(Map<String, Object?> row) => switch (row) {
     'daily_goal_lessons': final int goal,
     'display_name': final String? name,
     'photo': final String? photo,
+    'frame': final String? frame,
   }
       when isGoal(goal) =>
-    (goal: goal, name: name ?? '', photo: photo),
+    (goal: goal, name: name ?? '', photo: photo, frame: frame),
   _ => throw const FormatException('bad profiles row'),
 };
 
@@ -395,6 +425,17 @@ ClassSkip parseSkipRow(Map<String, Object?> row) => switch (row) {
 };
 
 @visibleForTesting
+CoinEntry parseCoinRow(Map<String, Object?> row) => switch (row) {
+  {
+    'kind': final String kind,
+    'ref': final String ref,
+    'amount': final int amount,
+  } =>
+    (kind: kind, ref: ref, amount: amount),
+  _ => throw const FormatException('bad coin_entries row'),
+};
+
+@visibleForTesting
 BackendException toBackendException(Object cause) =>
     BackendException(switch (cause) {
       AuthException(code: 'otp_expired') => BackendError.wrongCode,
@@ -405,6 +446,8 @@ BackendException toBackendException(Object cause) =>
       AuthException(code: 'email_exists') => BackendError.emailTaken,
       AuthException(statusCode: '429') ||
       PostgrestException(code: 'PT429') => BackendError.tooMany,
+      PostgrestException(code: 'PT402') => BackendError.tooFewCoins,
+      PostgrestException(code: 'PT409') => BackendError.otherPrice,
       AuthRetryableFetchException(statusCode: null) => BackendError.offline,
       AuthException() ||
       PostgrestException() ||

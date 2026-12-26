@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/shop.dart';
 import '../logic/stickers.dart';
 import '../theme/palette.dart';
 import 'reward_box.dart';
@@ -38,22 +41,115 @@ class StickerTile extends StatelessWidget {
 }
 
 /// The sticker chosen as profile photo, cut to a circle; a person when null.
+/// A [frame] takes its room from the photo, so [size] stays the whole.
 class ProfilePhoto extends StatelessWidget {
-  const ProfilePhoto(this.sticker, {super.key, this.size = 48});
+  const ProfilePhoto(this.sticker, {super.key, this.frame, this.size = 48});
 
   final Sticker? sticker;
+  final ShopItem? frame;
   final double size;
 
   @override
-  Widget build(BuildContext context) => ClipOval(
-    child: StickerTile(sticker, icon: Icons.person_outline, size: size),
-  );
+  Widget build(BuildContext context) {
+    Widget photo(double size) => ClipOval(
+      child: StickerTile(sticker, icon: Icons.person_outline, size: size),
+    );
+    return switch (frame) {
+      null => photo(size),
+      final frame => CustomPaint(
+        painter: FramePainter(frame, Theme.of(context).extension<Palette>()!),
+        child: Padding(
+          padding: EdgeInsets.all(size * FramePainter.width),
+          child: photo(size * (1 - 2 * FramePainter.width)),
+        ),
+      ),
+    };
+  }
+}
+
+/// Paints a frame around the profile photo.
+class FramePainter extends CustomPainter {
+  FramePainter(this.frame, this.palette);
+
+  /// Of the whole, on each side.
+  static const width = 0.13;
+
+  final ShopItem frame;
+  final Palette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = palette;
+    final r = size.shortestSide / 2;
+    final photo = r * (1 - 2 * width);
+    final band = Rect.fromCircle(center: Offset.zero, radius: (r + photo) / 2);
+    canvas.translate(size.width / 2, size.height / 2);
+    void disc(Color color, double radius) =>
+        canvas.drawCircle(Offset.zero, radius, Paint()..color = color);
+
+    switch (frame) {
+      // Two lines, one inside the other.
+      case ShopItem.garis:
+        disc(p.terracotta, r);
+        disc(p.tileOchre, (r + photo) / 2);
+      // Tiles laid in a ring.
+      case ShopItem.ubin:
+        const tiles = 16;
+        for (var i = 0; i < tiles; i++) {
+          canvas.drawArc(
+            band,
+            i * 2 * math.pi / tiles,
+            2 * math.pi / tiles,
+            false,
+            Paint()
+              ..color = i.isEven ? p.terracotta : p.tileOchre
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = r - photo,
+          );
+        }
+      // Rays, long and short in turn.
+      case ShopItem.sinar:
+        _rays(canvas, p.tileOchre, 12, photo, r, math.pi / 12);
+        _rays(canvas, p.terracotta, 12, photo, r);
+        disc(p.terracotta, photo * 1.06);
+      default:
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(FramePainter old) =>
+      old.frame != frame || old.palette != palette;
+}
+
+/// Triangles around the middle, from a ring at [from] out to [to].
+void _rays(
+  Canvas canvas,
+  Color color,
+  int count,
+  double from,
+  double to, [
+  double turn = 0,
+]) {
+  final half = math.pi / count * 0.9;
+  for (var i = 0; i < count; i++) {
+    final at = turn + i * 2 * math.pi / count;
+    canvas.drawPath(
+      Path()..addPolygon([
+        Offset.fromDirection(at - half, from),
+        Offset.fromDirection(at, to),
+        Offset.fromDirection(at + half, from),
+      ], true),
+      Paint()..color = color,
+    );
+  }
 }
 
 CustomPainter painterOf(Sticker sticker, Palette p) => switch (sticker) {
   Sticker(:final box?) => StickerPainter(box, p),
   Sticker(:final streak?) => StreakStickerPainter(streak, p),
   Sticker(:final tier?) => TierStickerPainter(tier, p),
+  Sticker(:final shop?) => ShopStickerPainter(shop, p),
   _ => TilePainter(TileState.finished, p),
 };
 
@@ -134,4 +230,102 @@ class TierStickerPainter extends CustomPainter {
   @override
   bool shouldRepaint(TierStickerPainter old) =>
       old.tier != tier || old.palette != palette;
+}
+
+/// Paints a sticker from the shop, in the same pigments as the others.
+class ShopStickerPainter extends CustomPainter {
+  ShopStickerPainter(this.item, this.palette);
+
+  final ShopItem item;
+  final Palette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = palette;
+    final s = size.shortestSide;
+    canvas.clipRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(4)),
+    );
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = item == ShopItem.daun ? p.tileOchre : p.tileSage,
+    );
+    canvas.scale(s);
+    void shape(Color color, List<(double, double)> points) => canvas.drawPath(
+      Path()..addPolygon([for (final (x, y) in points) Offset(x, y)], true),
+      Paint()..color = color,
+    );
+
+    switch (item) {
+      // Two waves, one in front of the other.
+      case ShopItem.riak:
+        for (final (color, y, x) in [
+          (p.tileOchre, 0.42, -0.25),
+          (p.terracotta, 0.7, 0.0),
+        ]) {
+          final wave = Path()..moveTo(x, y);
+          for (var i = 0; i < 5; i++) {
+            wave.relativeQuadraticBezierTo(
+              0.125,
+              i.isEven ? -0.22 : 0.22,
+              0.25,
+              0,
+            );
+          }
+          canvas.drawPath(
+            wave
+              ..lineTo(1.25, 1)
+              ..lineTo(x, 1)
+              ..close(),
+            Paint()..color = color,
+          );
+        }
+      // One leaf with its veins.
+      case ShopItem.daun:
+        canvas.drawPath(
+          Path()
+            ..moveTo(0.16, 0.84)
+            ..quadraticBezierTo(0.06, 0.16, 0.84, 0.16)
+            ..quadraticBezierTo(0.94, 0.84, 0.16, 0.84),
+          Paint()..color = p.tileSage,
+        );
+        final vein = Paint()
+          ..color = p.terracotta
+          ..strokeWidth = 0.05
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(const Offset(0.1, 0.9), const Offset(0.7, 0.3), vein);
+        for (final at in [0.36, 0.52]) {
+          canvas
+            ..drawLine(Offset(at, 1 - at), Offset(at, 0.8 - at), vein)
+            ..drawLine(Offset(at, 1 - at), Offset(at + 0.2, 1 - at), vein);
+        }
+      // A lighthouse with its beams.
+      case ShopItem.mercusuar:
+        shape(p.tileOchre, [(0.5, 0.27), (0, 0.08), (0, 0.46)]);
+        shape(p.tileOchre, [(0.5, 0.27), (1, 0.08), (1, 0.46)]);
+        shape(p.terracotta, [(0.5, 0.06), (0.66, 0.2), (0.34, 0.2)]);
+        shape(p.ground, [(0.4, 0.2), (0.6, 0.2), (0.6, 0.35), (0.4, 0.35)]);
+        shape(p.terracotta, [(0.38, 0.35), (0.62, 0.35), (0.72, 1), (0.28, 1)]);
+        shape(p.ground, [
+          (0.35, 0.55),
+          (0.65, 0.55),
+          (0.68, 0.73),
+          (0.32, 0.73),
+        ]);
+      // A sun with short and long rays.
+      case ShopItem.matahari:
+        canvas.translate(0.5, 0.5);
+        _rays(canvas, p.terracotta, 8, 0.2, 0.46, math.pi / 8);
+        _rays(canvas, p.tileOchre, 8, 0.2, 0.46);
+        canvas
+          ..drawCircle(Offset.zero, 0.24, Paint()..color = p.tileOchre)
+          ..drawCircle(Offset.zero, 0.15, Paint()..color = p.terracotta);
+      default:
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(ShopStickerPainter old) =>
+      old.item != item || old.palette != palette;
 }

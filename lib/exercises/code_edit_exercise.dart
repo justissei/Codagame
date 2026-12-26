@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
-import '../logic/rewards.dart';
+import '../logic/editor_look.dart';
 import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
 import '../theme/editor_theme.dart';
@@ -37,7 +37,7 @@ class CodeEditExercise extends StatefulWidget {
   final bool locked;
 
   /// The reward whose colours the editor wears; null for the standard ones.
-  final Reward? theme;
+  final EditorLook? theme;
 
   /// Lists what the code must have under the editor, before any check.
   final bool showGoals;

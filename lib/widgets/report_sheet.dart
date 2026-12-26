@@ -4,6 +4,7 @@ import '../logic/sync.dart';
 import '../supabase/backend.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
+import 'app_sheet.dart';
 import 'confirm_leave.dart';
 
 /// Lets the learner report what is wrong with one exercise. [answer] is what
@@ -17,23 +18,10 @@ Future<void> showReportSheet(
 }) {
   // A field that keeps the focus would reopen the keyboard after the sheet.
   FocusManager.instance.primaryFocus?.unfocus();
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
+  return showAppSheet(
+    context,
     // Dragging it away would skip the question about an unsent note.
     enableDrag: false,
-    useSafeArea: true,
-    backgroundColor: Theme.of(context).extension<Palette>()!.surface,
-    elevation: 0,
-    sheetAnimationStyle: AnimationStyle(
-      duration: motion(context),
-      reverseDuration: motion(context, 200),
-      curve: settle,
-    ),
-    constraints: const BoxConstraints(maxWidth: 720),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
     builder: (_) => _ReportSheet(
       answer: answer,
       send: (reason, message) => account.sendReport((
@@ -124,26 +112,11 @@ class _ReportSheetState extends State<_ReportSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      liveRegion: _sent,
-                      child: Text(
-                        _sent
-                            ? 'Makasih, laporanmu sudah terkirim.'
-                            : 'Ada yang salah di soal ini?',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    tooltip: 'Tutup',
-                    onPressed: () => Navigator.maybePop(context),
-                  ),
-                ],
+              SheetTitle(
+                _sent
+                    ? 'Makasih, laporanmu sudah terkirim.'
+                    : 'Ada yang salah di soal ini?',
+                liveRegion: _sent,
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 12),

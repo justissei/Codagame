@@ -30,7 +30,7 @@ void main() {
 
   test('every rarity has a sticker, and every sticker its own name', () {
     expect({for (final s in Sticker.values) s.rarity}, {...Rarity.values});
-    expect({for (final s in Sticker.values) s.title}, hasLength(11));
+    expect({for (final s in Sticker.values) s.title}, hasLength(15));
   });
 
   test('stickers open by learning', () async {

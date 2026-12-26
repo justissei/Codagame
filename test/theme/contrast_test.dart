@@ -1,4 +1,4 @@
-import 'package:kodelima/logic/rewards.dart';
+import 'package:kodelima/logic/editor_look.dart';
 import 'package:kodelima/theme/app_theme.dart';
 import 'package:kodelima/theme/palette.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +25,7 @@ void main() {
     });
   }
 
-  for (final r in Reward.values) {
+  for (final r in EditorLook.values) {
     test('editor theme ${r.themeName} meets WCAG AA', () {
       expect(contrast(r.ink, r.surface), greaterThanOrEqualTo(4.5));
       expect(contrast(r.inkMuted, r.surface), greaterThanOrEqualTo(4.5));

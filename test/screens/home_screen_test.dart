@@ -188,7 +188,7 @@ void main() {
     ]);
   });
 
-  testWidgets('a double XP that can be started leads to Hadiah', (
+  testWidgets('a double XP that can be started leads to Koleksi', (
     tester,
   ) async {
     var now = DateTime(2026);

@@ -8,28 +8,38 @@ import '../logic/reminder.dart';
 import '../logic/rewards.dart';
 import '../logic/stickers.dart';
 import '../logic/streak.dart';
+import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../widgets/confirm.dart';
 import '../widgets/catch_badge.dart';
+import '../widgets/coin.dart';
+import '../widgets/ends.dart';
 import '../widgets/progress_bar.dart';
 import '../widgets/reward_box.dart';
 import '../widgets/sticker_tile.dart';
 import '../widgets/study_calendar.dart';
 import 'home_logic.dart';
+import 'shop_section.dart';
 
-/// Hadiah: the level, the streak stickers with their double XP, the calendar
-/// and every chapter's reward box.
+/// Koleksi, in two parts. Hadiah: the level, the streak stickers with their
+/// double XP, the calendar and every chapter's reward box. Toko: what keping buy.
 class RewardsScreen extends StatefulWidget {
   const RewardsScreen({
     super.key,
     required this.course,
     required this.progress,
+    required this.account,
+    this.shop = false,
   });
 
   final Course course;
   final ProgressStore progress;
+  final AccountSync account;
+
+  /// Whether Toko is open.
+  final bool shop;
 
   @override
   State<RewardsScreen> createState() => _RewardsScreenState();
@@ -38,6 +48,10 @@ class RewardsScreen extends StatefulWidget {
 class _RewardsScreenState extends State<RewardsScreen> {
   Course get course => widget.course;
   ProgressStore get progress => widget.progress;
+  AccountSync get account => widget.account;
+
+  /// Without an account server there is nothing to pay with.
+  bool get _shop => widget.shop && account.available;
   Timer? _boostEnd;
 
   @override
@@ -76,7 +90,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListenableBuilder(
-            listenable: progress,
+            listenable: Listenable.merge([progress, account]),
             builder: (context, _) => _content(context),
           ),
         ),
@@ -85,8 +99,46 @@ class _RewardsScreenState extends State<RewardsScreen> {
   );
 
   Widget _content(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
+    final title = Semantics(
+      header: true,
+      child: Text('Koleksi', style: text.headlineSmall),
+    );
+    // Not a ListView: that forgets the calendar's month once it is far off.
+    return SingleChildScrollView(
+      key: ValueKey(_shop),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          account.signedIn
+              ? Ends(title, Coins(progress.coins, style: text.titleMedium))
+              : title,
+          if (account.available) ...[
+            const SizedBox(height: 16),
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: false, label: Text('Hadiah')),
+                ButtonSegment(value: true, label: Text('Toko')),
+              ],
+              selected: {_shop},
+              onSelectionChanged: (chosen) =>
+                  context.go(chosen.single ? '/rewards?part=shop' : '/rewards'),
+            ),
+          ],
+          const SizedBox(height: 24),
+          if (_shop)
+            ShopSection(course: course, progress: progress, account: account)
+          else
+            ..._rewards(context),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _rewards(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
     final (:days, :freezes) = progress.streak;
     final best = progress.bestStreak;
     _boostEnd?.cancel();
@@ -99,55 +151,43 @@ class _RewardsScreenState extends State<RewardsScreen> {
       }
     }
 
-    // Not a ListView: that forgets the calendar's month once it is far off.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: Rise.all([
-          Semantics(
-            header: true,
-            child: Text('Hadiah', style: text.headlineSmall),
-          ),
-          const SizedBox(height: 24),
-          _level(context, p),
-          const SizedBox(height: 12),
-          _Group(
-            title: 'Streak',
-            note: days > 0
-                ? '$days hari berturut-turut'
-                : 'Belum ada streak. Penuhi target harianmu untuk memulai.',
-            rows: [
-              for (final s in StreakSticker.values)
-                _Row(
-                  title: s.stickerName,
-                  note: best >= s.days
-                      ? _boostNote(s)
-                      : '${s.days - days} hari lagi, ${s.boostName}',
-                  sticker: best >= s.days ? StreakStickerPainter(s, p) : null,
-                  action: s.lastDay(progress) == null
-                      ? null
-                      : FilledButton(
-                          onPressed: _running ? null : () => _start(s),
-                          child: const Text('Mulai XP dobel'),
-                        ),
-                ),
-            ],
-            footer: 'Pelindung streak: $freezes dari $maxFreezes',
-          ),
-          const SizedBox(height: 12),
-          StudyCalendar(course: course, progress: progress),
-          const SizedBox(height: 12),
-          _Group(
-            title: 'Kotak kelas',
-            note:
-                'Tiap kotak berisi satu tema editor, satu stiker, dan satu '
-                'pelindung streak.',
-            rows: [for (final c in course.chapters) _box(context, c, p)],
-          ),
-        ]),
+    return Rise.all([
+      _level(context, p),
+      const SizedBox(height: 12),
+      _Group(
+        title: 'Streak',
+        note: days > 0
+            ? '$days hari berturut-turut'
+            : 'Belum ada streak. Penuhi target harianmu untuk memulai.',
+        rows: [
+          for (final s in StreakSticker.values)
+            _Row(
+              title: s.stickerName,
+              note: best >= s.days
+                  ? _boostNote(s)
+                  : '${s.days - days} hari lagi, ${s.boostName}',
+              sticker: best >= s.days ? StreakStickerPainter(s, p) : null,
+              action: s.lastDay(progress) == null
+                  ? null
+                  : FilledButton(
+                      onPressed: _running ? null : () => _start(s),
+                      child: const Text('Mulai XP dobel'),
+                    ),
+            ),
+        ],
+        footer: 'Pelindung streak: $freezes dari $maxFreezes',
       ),
-    );
+      const SizedBox(height: 12),
+      StudyCalendar(course: course, progress: progress),
+      const SizedBox(height: 12),
+      _Group(
+        title: 'Kotak kelas',
+        note:
+            'Tiap kotak berisi satu tema editor, satu stiker, dan satu '
+            'pelindung streak.',
+        rows: [for (final c in course.chapters) _box(context, c, p)],
+      ),
+    ]);
   }
 
   Widget _level(BuildContext context, Palette p) {

@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/reminder.dart';
-import '../logic/rewards.dart';
+import '../logic/editor_look.dart';
 import '../logic/sync.dart';
 import '../store/app_theme_store.dart';
 import '../store/progress_store.dart';
@@ -44,7 +44,7 @@ class SettingsScreen extends StatelessWidget {
   }
 
   String get _display {
-    final editor = Reward.of(progress.editorTheme)?.themeName ?? 'Bawaan';
+    final editor = EditorLook.of(progress.editorTheme)?.themeName ?? 'Bawaan';
     return '${themeModeName(appTheme.value)}, editor $editor';
   }
 
