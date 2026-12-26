@@ -406,7 +406,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 
 ## Butuh dari pemilik
 
-- Lihat tampilan forum di HP, lalu putuskan apakah ada kategori yang dipisah.
+- Setujui rancangan `docs/superpowers/specs/2026-12-26-profile-dashboard-design.md` (Profil, Beranda, stiker kelas, tambahan forum, ukuran elemen).
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
 - Coba beli satu barang di Toko dengan akun sendiri. Claude tidak mencobanya di HP, karena pembelian tidak bisa dibatalkan.
 
