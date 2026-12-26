@@ -112,8 +112,7 @@ class ClassCard extends StatelessWidget {
                 children: [
                   art,
                   Expanded(child: words),
-                  if (locked)
-                    Icon(Icons.lock_outline, size: 20, color: p.inkMuted),
+                  if (locked) Icon(Icons.lock_outline, color: p.inkMuted),
                 ],
               )
             : Column(

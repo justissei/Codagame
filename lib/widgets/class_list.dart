@@ -258,7 +258,7 @@ class _LessonCard extends StatelessWidget {
                 ),
                 if (locked) ...[
                   const SizedBox(width: 12),
-                  Icon(Icons.lock_outline, size: 20, color: p.inkMuted),
+                  Icon(Icons.lock_outline, color: p.inkMuted),
                 ],
               ],
             ),
