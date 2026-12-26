@@ -13,6 +13,7 @@ import '../theme/palette.dart';
 import '../widgets/forum_actions.dart';
 import '../widgets/forum_gate.dart';
 import '../widgets/forum_parts.dart';
+import '../widgets/forum_photo.dart';
 import '../widgets/markdown_text.dart';
 import '../widgets/row_group.dart';
 import '../widgets/sandbox_preview.dart';
@@ -264,6 +265,10 @@ class _PostState extends State<_Post> {
           onTap: () => openMember(context, post.author),
         ),
         GroupBox(child: Text(post.body, style: text.bodyMedium)),
+        if (post.picture case final name?)
+          GroupBox(
+            child: ForumPhoto(key: ValueKey(name), forum: forum, name: name),
+          ),
         if (forum.lessonOf(post) case final lesson?)
           GroupRow(
             leading: Icon(lesson.icon),

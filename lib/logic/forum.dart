@@ -114,6 +114,7 @@ class Forum extends ChangeNotifier {
     Lesson? lesson,
     int? step,
     String? code,
+    Uint8List? photo,
   }) => _change(
     _server.write(
       PostKind.question,
@@ -122,8 +123,11 @@ class Forum extends ChangeNotifier {
       lessonId: lesson?.id,
       step: step,
       code: code,
+      photo: photo,
     ),
   );
+
+  Future<Uint8List> picture(String name) => _server.picture(name);
 
   Future<void> show(String body, Chapter chapter, String code) => _change(
     _server.write(PostKind.project, body, classId: chapter.id, code: code),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kodelima/logic/photo.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
@@ -12,6 +13,9 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fake_backend.dart';
 import '../support/fake_sandbox.dart';
 import '../support/fixtures.dart';
+import '../support/photo.dart';
+
+Future<Never> _noGallery() async => throw UnsupportedError('no gallery');
 
 void main() {
   const asked = 'Bedanya strong sama b apa sih?';
@@ -206,6 +210,69 @@ void main() {
     await tester.pump();
     await tap(tester, find.byTooltip('Tutup'));
     expect(find.text('Buang tulisan ini?'), findsOneWidget);
+  });
+
+  group('a photo with a question', () {
+    tearDown(() => pickPhoto = _noGallery);
+
+    Future<void> openWriter(WidgetTester tester) async {
+      await open(tester, '/forum?part=question');
+      await tap(tester, find.text('Tulis pertanyaan'));
+      await tap(tester, find.text('Bab A'));
+    }
+
+    testWidgets('can be added, taken off, and is sent along', (tester) async {
+      pickPhoto = () async => testPhoto;
+      await openWriter(tester);
+      expect(find.textContaining('wajah atau data pribadi'), findsOneWidget);
+      await tap(tester, find.text('Tambah foto'));
+      await tap(tester, find.byTooltip('Lepas foto'));
+      expect(find.byTooltip('Lepas foto'), findsNothing);
+      await tap(tester, find.text('Tambah foto'));
+      await tester.enterText(find.byType(TextField), 'Kenapa begini?');
+      await tap(tester, find.text('Kirim pertanyaan'));
+      expect(backend.forum.posts.last.body, 'Kenapa begini?');
+      expect(
+        backend.forum.pictures[backend.forum.posts.last.picture],
+        testPhoto,
+      );
+      await tap(tester, find.text('Kenapa begini?'));
+      final photo = find.bySemanticsLabel(RegExp('^Foto dari penanya'));
+      await tester.runAsync(
+        () => precacheImage(MemoryImage(testPhoto), tester.element(photo)),
+      );
+      await tester.pumpAndSettle();
+      await tap(tester, photo);
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      await tap(tester, find.byTooltip('Tutup'));
+      expect(find.byType(InteractiveViewer), findsNothing);
+    });
+
+    testWidgets('one that cannot be read is explained', (tester) async {
+      pickPhoto = () async => throw const FormatException();
+      await openWriter(tester);
+      await tap(tester, find.text('Tambah foto'));
+      expect(find.textContaining('nggak bisa dibaca'), findsOneWidget);
+      expect(find.text('Tambah foto'), findsOneWidget);
+    });
+
+    testWidgets('one that does not arrive can be asked for again', (
+      tester,
+    ) async {
+      backend.forum.fill();
+      final post = backend.forum.add(
+        'budi99',
+        'Kenapa begini?',
+        kind: PostKind.question,
+        classId: 'html-basics',
+        picture: 'late.jpg',
+      );
+      await open(tester, '/forum/post/${post.id}', filled: false);
+      expect(find.text('Fotonya gagal dimuat.'), findsOneWidget);
+      backend.forum.pictures['late.jpg'] = testPhoto;
+      await tap(tester, find.text('Coba lagi'));
+      expect(find.text('Fotonya gagal dimuat.'), findsNothing);
+    });
   });
 
   group('asking from a lesson', () {

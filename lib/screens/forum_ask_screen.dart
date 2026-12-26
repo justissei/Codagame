@@ -80,12 +80,14 @@ class _ForumAskScreenState extends State<ForumAskScreen> {
             ),
         ],
       ),
-      onSend: (body) => widget.forum.ask(
+      photos: true,
+      onSend: (body, photo) => widget.forum.ask(
         body,
         widget.forum.course.chapterOf(lesson),
         lesson: lesson,
         step: widget.step,
         code: _withCode ? widget.code : null,
+        photo: photo,
       ),
       onSent: () => setState(() => _sent = true),
     );

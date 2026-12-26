@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../logic/content.dart';
 import '../logic/learner.dart';
 import '../store/progress_store.dart' show About, noAbout;
@@ -23,6 +25,7 @@ class ForumPost {
     this.lessonId,
     this.step,
     this.code,
+    this.picture,
     this.replies = 0,
     this.helpful,
   });
@@ -48,6 +51,9 @@ class ForumPost {
 
   /// Only filled when the post was asked for by itself.
   final String? code;
+
+  /// The name of a question's photo.
+  final String? picture;
   final int replies;
 
   /// The id of the reply that the asker marked as helpful.
@@ -136,11 +142,17 @@ abstract interface class ForumBackend {
     String? lessonId,
     int? step,
     String? code,
+    Uint8List? photo,
   });
+
+  /// The photo of a question, by its name.
+  Future<Uint8List> picture(String name);
   Future<void> reply(int post, String body);
 
   /// Marks the reply that helped; null takes the mark away.
   Future<void> mark(int post, int? reply);
+
+  /// With its photo.
   Future<void> delete(ForumPost post);
   Future<void> report(ForumReason reason, ForumPost post);
   Future<void> reportMember(ForumReason reason, String name);

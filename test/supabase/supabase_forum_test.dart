@@ -22,6 +22,7 @@ void main() {
     'code': '<h1>',
     'helpful': 9,
     'replies': 2,
+    'picture': null,
   };
 
   const member = {

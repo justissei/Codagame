@@ -107,6 +107,7 @@ Semuanya lewat dashboard Supabase, menu Table Editor:
 1. Buka `forum_reports`. Isi pesan yang dilaporkan ada di `body` dan alasannya di `reason`. Baris tanpa `post_id`, `reply_id`, dan `body` berarti yang dilaporkan orangnya; cari `about` di `forum_members`.
 2. Pesan atau pertanyaan yang dilaporkan tiga orang tersembunyi sendiri. Kalau ternyata tidak melanggar, ubah `hidden` jadi `false` di `forum_posts` atau `forum_replies`. Kalau melanggar, hapus barisnya.
 3. Untuk melarang seseorang menulis, ubah `can_write` jadi `false` di `forum_members`. Orang itu masih bisa membaca.
+4. Pertanyaan bisa punya foto. Nama filenya ada di kolom `picture` di `forum_posts`, dan fotonya bisa dibuka di menu Storage, `forum-photos`. Kalau baris pertanyaannya dihapus dari dashboard, hapus juga filenya di sana. Yang dihapus penulisnya lewat aplikasi sudah ikut terhapus.
 
 Belum ada pemberitahuan waktu laporan masuk, jadi `forum_reports` perlu dibuka sendiri secara rutin.
 

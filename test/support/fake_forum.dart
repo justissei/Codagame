@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:kodelima/supabase/backend.dart';
 import 'package:kodelima/supabase/forum_backend.dart';
+
+import 'photo.dart';
 
 /// The forum in memory, for one learner. [_network] throws when the server
 /// can't be reached.
@@ -39,6 +42,7 @@ class FakeForum implements ForumBackend {
     String? lessonId,
     int? step,
     String? code,
+    String? picture,
   }) {
     final post = ForumPost(
       id: _id++,
@@ -52,6 +56,7 @@ class FakeForum implements ForumBackend {
       lessonId: lessonId,
       step: step,
       code: code,
+      picture: picture,
     );
     posts.add(post);
     _changed.add(null);
@@ -124,6 +129,7 @@ class FakeForum implements ForumBackend {
       kind: PostKind.question,
       minutesAgo: 95,
       classId: 'css-basics',
+      picture: _keep(testPhoto),
     );
     answer(
       margin,
@@ -184,6 +190,7 @@ class FakeForum implements ForumBackend {
     lessonId: p.lessonId,
     step: p.step,
     code: code ? p.code : null,
+    picture: p.picture,
     helpful: helpful ?? p.helpful,
     replies: _shown(answers[p.id]).length,
   );
@@ -285,6 +292,7 @@ class FakeForum implements ForumBackend {
     String? lessonId,
     int? step,
     String? code,
+    Uint8List? photo,
   }) => _write(
     () => add(
       member!.name,
@@ -294,8 +302,23 @@ class FakeForum implements ForumBackend {
       lessonId: lessonId,
       step: step,
       code: code,
+      picture: photo == null ? null : _keep(photo),
     ),
   );
+
+  final Map<String, Uint8List> pictures = {};
+
+  String _keep(Uint8List photo) {
+    final name = 'photo-${pictures.length}.jpg';
+    pictures[name] = photo;
+    return name;
+  }
+
+  @override
+  Future<Uint8List> picture(String name) async {
+    _joined();
+    return pictures[name] ?? (throw const BackendException(BackendError.gone));
+  }
 
   @override
   Future<void> reply(int post, String body) => _write(

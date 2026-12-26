@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'backend.dart';
 import 'forum_backend.dart';
 
 /// The forum's tables are closed; everything goes through functions that keep
@@ -13,7 +15,8 @@ class SupabaseForum implements ForumBackend {
   final SupabaseClient _client;
 
   /// Runs a request with the time limit and errors of the account server.
-  final Future<T> Function<T>(Future<T> Function() request) _call;
+  final Future<T> Function<T>(Future<T> Function() request, {Duration limit})
+  _call;
 
   /// A row in the wrong form counts as a server error.
   Future<List<T>> _rows<T>(
@@ -72,14 +75,56 @@ class SupabaseForum implements ForumBackend {
     String? lessonId,
     int? step,
     String? code,
-  }) => _do('forum_post', {
-    'kind': kind.name,
-    'body': _clean(body),
-    'class_id': classId,
-    'lesson_id': lessonId,
-    'step': step,
-    'code': code == null ? null : _clean(code),
-  });
+    Uint8List? photo,
+  }) async {
+    String? picture;
+    if (photo != null) {
+      final name = picture = _photoName();
+      await _call(
+        () => _photos.uploadBinary(
+          name,
+          photo,
+          fileOptions: const FileOptions(contentType: 'image/jpeg'),
+        ),
+        limit: const Duration(seconds: 30),
+      );
+    }
+    try {
+      await _do('forum_post', {
+        'kind': kind.name,
+        'body': _clean(body),
+        'class_id': classId,
+        'lesson_id': lessonId,
+        'step': step,
+        'code': code == null ? null : _clean(code),
+        'picture': picture,
+      });
+    } on BackendException catch (e) {
+      // Without an answer the question may stand there, photo and all.
+      final refused =
+          e.error != BackendError.slow && e.error != BackendError.offline;
+      if (picture != null && refused) {
+        unawaited(_removePhoto(picture).catchError((Object _) {}));
+      }
+      rethrow;
+    }
+  }
+
+  StorageFileApi get _photos => _client.storage.from('forum-photos');
+
+  Future<void> _removePhoto(String name) => _call(() => _photos.remove([name]));
+
+  /// A random UUID, as the bucket asks for.
+  static String _photoName() {
+    final random = Random.secure();
+    String hex(int length) =>
+        [for (var i = 0; i < length; i++) random.nextInt(16).toRadixString(16)]
+            .join();
+    return '${hex(8)}-${hex(4)}-4${hex(3)}-a${hex(3)}-${hex(12)}.jpg';
+  }
+
+  @override
+  Future<Uint8List> picture(String name) => _call(() => _photos.download(name));
 
   @override
   Future<void> reply(int post, String body) =>
@@ -90,7 +135,11 @@ class SupabaseForum implements ForumBackend {
       _do('forum_mark', {'post': post, 'reply': reply});
 
   @override
-  Future<void> delete(ForumPost post) => _do('forum_delete', _named(post));
+  Future<void> delete(ForumPost post) async {
+    // First, because afterwards nothing knows its name any more.
+    if (post.picture case final name?) await _removePhoto(name);
+    await _do('forum_delete', _named(post));
+  }
 
   @override
   Future<void> report(ForumReason reason, ForumPost post) =>
@@ -173,6 +222,7 @@ ForumPost parseForumPost(Map<String, Object?> row) => switch (row) {
     'code': final String? code,
     'helpful': final int? helpful,
     'replies': final int replies,
+    'picture': final String? picture,
   }
       when PostKind.values.any((k) => k.name == kind) =>
     ForumPost(
@@ -188,6 +238,7 @@ ForumPost parseForumPost(Map<String, Object?> row) => switch (row) {
       lessonId: lessonId,
       step: step,
       code: code,
+      picture: picture,
       helpful: helpful,
       replies: replies,
     ),

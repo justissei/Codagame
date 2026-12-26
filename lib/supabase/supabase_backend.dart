@@ -474,9 +474,12 @@ BackendException toBackendException(Object cause) =>
       PostgrestException(code: 'PT409', message: 'name taken') =>
         BackendError.nameTaken,
       PostgrestException(code: 'PT409') => BackendError.otherPrice,
+      StorageException(statusCode: '403') => BackendError.notAllowed,
+      StorageException(statusCode: '400' || '404') => BackendError.gone,
       AuthRetryableFetchException(statusCode: null) => BackendError.offline,
       AuthException() ||
       PostgrestException() ||
+      StorageException() ||
       FormatException() => BackendError.other,
       TimeoutException() => BackendError.slow,
       // Whatever the http layer throws when it cannot reach the server.

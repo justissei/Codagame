@@ -352,7 +352,7 @@ Rancangannya sudah disetujui pemilik (2026-12-26): [profil dan Beranda](docs/sup
 1. **(selesai) Profil.** Tab kanan bawah sekarang Profil: foto besar, nama, arah belajar, deskripsi, stiker pilihan, pencapaian, roadmap, kelas, dan kalender yang pindah dari Koleksi. Pengaturan dibuka lewat ikon gerigi di kanan atas. Email cuma ada di halaman Akun. Kolom barunya sudah terpasang di Supabase dan aturannya sudah dites di sana.
 2. **(selesai) Stiker kelas.** Enam stiker baru: HTML, CSS, dan JavaScript waktu kelasnya tamat, lalu Halaman profil, Landing page, dan To-do list dari mini proyeknya. Lihat di Koleksi, Stiker.
 3. **(selesai) Beranda sebagai dashboard.** Lanjutan pelajaran, target, streak, hasil minggu ini, satu baris kabar, dan jalan cepat, semuanya di satu layar. Sudah dicoba di Infinix. Ikon forum dan "Tanya" dipasang di bagian 4.
-4. **(berjalan) Forum.** Bagian pertama selesai: aturan dan nama forum, Chat, Tanya, Project, lapor, blokir, dan hapus, semuanya memakai server sungguhan. Ikonnya ada di kanan atas Beranda. "Tanya" dari pelajaran juga selesai: ikon forum di kanan atas pelajaran mengirim pertanyaan beserta pelajaran, langkah, dan kode (kodenya bisa tidak ikut). Profil orang lain selesai: ketuk foto di chat atau nama di halaman pertanyaan. Berikutnya foto. Cara menjaga forum ada di README.
+4. **(selesai) Forum.** Bagian pertama selesai: aturan dan nama forum, Chat, Tanya, Project, lapor, blokir, dan hapus, semuanya memakai server sungguhan. Ikonnya ada di kanan atas Beranda. "Tanya" dari pelajaran juga selesai: ikon forum di kanan atas pelajaran mengirim pertanyaan beserta pelajaran, langkah, dan kode (kodenya bisa tidak ikut). Profil orang lain selesai: ketuk foto di chat atau nama di halaman pertanyaan. Satu foto per pertanyaan juga selesai: dikecilkan dan dibersihkan dari data lokasi di HP sebelum dikirim. Belum dicoba kirim sungguhan dari HP. Cara menjaga forum ada di README.
 5. Pengecekan ukuran di semua layar.
 
 **Dicek di Infinix (mode gelap):** Beranda dan semua tombolnya, Profil, dan Ubah profil. Mode terang dicek dari gambar yang dirender di laptop.
@@ -383,7 +383,7 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Isi roadmap Fullstack (selesai, 2026-12-25):** empat bagian, yaitu "Sebelum menulis kode", "Dasar front end", "Front end lanjutan", dan "Dasar back end". HTML, CSS, dan JavaScript dasar bisa dibuka. 13 kelas lain dan seluruh bagian back end tampil "Segera hadir". Isi back end menyusul dari pemilik. Judul dan urutannya ditulis sendiri, bukan disalin dari silabus kelas lain. Daftarnya ada di `content/path.json`.
 
-**Langkah berikutnya:** forum. Pemilik mau tiga kategori sekaligus. Rancangannya ada di `docs/superpowers/specs/2026-12-26-forum-design.md` dan sudah disetujui. Tampilannya dibuat dulu dengan isi contoh, tabelnya menyusul. Iklan menyusul dengan rancangan sendiri.
+**Langkah berikutnya:** pengecekan ukuran di semua layar (nomor 5 di atas). Rancangan forum ada di `docs/superpowers/specs/2026-12-26-forum-design.md`. Iklan menyusul dengan rancangan sendiri.
 
 ## Daftar tugas berikutnya
 

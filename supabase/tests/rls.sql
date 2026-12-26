@@ -387,6 +387,36 @@ select public.expect_error($$select private.best_streak('00000000-0000-4000-8000
 select public.act_as('f6');
 select public.expect_error($$select * from public.forum_member('orang_b')$$, 'PT403');
 
+-- A question's photo: seen by who sees the question, deleted by its author.
+reset role;
+update public.forum_posts set created_at = now() - interval '2 days';
+set local role authenticated;
+select public.act_as('f3');
+select set_config('test.photo', gen_random_uuid() || '.jpg', true);
+insert into storage.objects (bucket_id, name, owner_id) values ('forum-photos', current_setting('test.photo'), '00000000-0000-4000-8000-0000000000f3');
+select public.expect_error($$insert into storage.objects (bucket_id, name, owner_id) values ('forum-photos', 'foto.jpg', '00000000-0000-4000-8000-0000000000f3')$$, '42501');
+select public.expect_error($$select public.forum_post('question', 'x', 'css-basics', picture => gen_random_uuid() || '.jpg')$$, 'PT404');
+select public.act_as('f4');
+select public.expect_rows($$select 1 from storage.objects where name = current_setting('test.photo')$$, 0);
+select public.expect_error($$select public.forum_post('question', 'x', 'css-basics', picture => current_setting('test.photo'))$$, 'PT404');
+select public.act_as('f3');
+select public.expect_error($$select public.forum_post('chat', 'x', picture => current_setting('test.photo'))$$, '23514');
+select set_config('test.mine', public.forum_post('question', 'lihat fotonya', 'css-basics', picture => current_setting('test.photo'))::text, true);
+select public.act_as('f4');
+select public.expect_rows($$select 1 from storage.objects where name = current_setting('test.photo')$$, 1);
+select public.expect_value($$select (picture = current_setting('test.photo'))::text from public.forum_list(only_id => current_setting('test.mine')::bigint)$$, 'true');
+select public.act_as('f6');
+select public.expect_rows($$select 1 from storage.objects where name = current_setting('test.photo')$$, 0);
+select public.expect_error($$insert into storage.objects (bucket_id, name, owner_id) values ('forum-photos', gen_random_uuid() || '.jpg', '00000000-0000-4000-8000-0000000000f6')$$, '42501');
+reset role;
+update public.forum_posts set hidden = true where id = current_setting('test.mine')::bigint;
+set local role authenticated;
+select public.act_as('f4');
+select public.expect_rows($$select 1 from storage.objects where name = current_setting('test.photo')$$, 0);
+select public.act_as('f3');
+insert into storage.objects (bucket_id, name, owner_id) select 'forum-photos', gen_random_uuid() || '.jpg', '00000000-0000-4000-8000-0000000000f3' from generate_series(1, 9);
+select public.expect_error($$insert into storage.objects (bucket_id, name, owner_id) values ('forum-photos', gen_random_uuid() || '.jpg', '00000000-0000-4000-8000-0000000000f3')$$, '42501');
+
 -- Only members hear the "something changed" signal, and nobody can send one.
 -- The signal itself is not tested: its table has no partition until a phone has
 -- connected to Realtime, and only that service may add one.

@@ -417,7 +417,8 @@ class _ForumState extends State<_Forum> {
         field: 'Pertanyaanmu',
         button: 'Kirim pertanyaan',
         often: 'Sehari maksimal 5 pertanyaan. Lanjut besok, ya.',
-        onSend: (body) => forum.ask(body, chapter),
+        photos: true,
+        onSend: (body, photo) => forum.ask(body, chapter, photo: photo),
       ),
     );
   }
@@ -480,7 +481,7 @@ class _ForumState extends State<_Forum> {
       field: 'Ceritakan project-mu',
       button: 'Pamerkan project',
       often: 'Sehari maksimal 3 project. Lanjut besok, ya.',
-      onSend: (body) => forum.show(body, chapter, code),
+      onSend: (body, _) => forum.show(body, chapter, code),
     ),
   );
 }
