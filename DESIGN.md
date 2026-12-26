@@ -34,7 +34,7 @@ Theme follows the phone's setting until the learner picks light or dark in Penga
 
 ## Type
 
-Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the app). Chosen because it was designed for reading fluency, which suits beginners reading on phones for long stretches. Scale, the same in every tab: 24 screen title, 18 box title (a chapter, the next lesson, the account), 16 body and button, 13 note and small button. The bottom nav uses 11, so that "Pengaturan" fits its pill on a 360 phone, code 14. Code: Atkinson Hyperlegible Mono 400 (`codeFont`), bundled, OFL; made to tell `l 1 I 0 O` apart, which matters when a beginner copies code.
+Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the app). Chosen because it was designed for reading fluency, which suits beginners reading on phones for long stretches. Scale, the same in every tab: 24 screen title, 18 box title (a chapter, the next lesson, the account), 16 body and button, 13 note and small button. The bottom nav uses 11, so that "Pengaturan" fits its fifth of a 360 phone, code 14. Code: Atkinson Hyperlegible Mono 400 (`codeFont`), bundled, OFL; made to tell `l 1 I 0 O` apart, which matters when a beginner copies code.
 
 ## Space, shape, depth
 
@@ -106,9 +106,9 @@ Older moments: A parsons line that lands in the answer springs from 0.92 to 1 wi
 - Editor themes (`Reward` in `lib/logic/rewards.dart`): four colours each, the same in light and dark mode. They colour the code editor only, never lesson samples or the rest of the screen. Contrast is tested with the palettes.
 - Name panel (Akun): one text field and a filled button; the button is disabled and reads "Tersimpan" while nothing changed.
 - Reminder panel (Belajar): one switch row, off by default, that reads "Sekitar jam 19.00" when on, with a "Ganti jam" text button. A refused permission gets a muted sentence, not an error colour. Switch and time picker use action for the picked part and tileEmpty for the rest, flat, radius 12.
-- App theme panel (Tampilan): radio rows Ikut HP, Terang, Gelap; it changes at once.
+- App theme panel (Tampilan): radio rows Ikut HP, Terang, Gelap; it changes at once, while a picture of the old colours fades out in 250 ms (`ThemeFade`). The colours themselves are never blended: that rebuilds every screen in each frame.
 - Editor theme panel (Tampilan): radio rows, "Bawaan" first, each with an `EditorSample` swatch. Before the first box it is one sentence that says where themes come from.
-- `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Kelas, Jalur, Hadiah, Pengaturan. Its top corners are rounded and it spans the screen. Icons only; a tileEmpty pill slides to the open tab, which also shows its name (not enlarged with the text size and hidden below 360, so "Pengaturan" never breaks in two), and screen readers hear every name. In the phone app the tabs sit side by side (`SwipeTabs`): they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward, auth and settings category screens are full screen.
+- `AppShell` (`lib/widgets/app_shell.dart`): bottom nav Beranda, Kelas, Jalur, Hadiah, Pengaturan. Its top corners are rounded and it spans the screen. Icons only, outlined; a 64 by 32 tileEmpty capsule slides to the open tab and sits behind its filled icon, with the name under it (not enlarged with the text size and hidden below 360, so "Pengaturan" never breaks in two), and screen readers hear every name. In the phone app the tabs sit side by side (`SwipeTabs`): all are laid out at the start, so the first visit is smooth; they follow a swipe, and a nav tap slides there in 250 ms (jumps under reduce-motion). The web has no swipe yet. Lesson, project, reward, auth and settings category screens are full screen.
 
 ## Icons in lessons and classes
 

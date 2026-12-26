@@ -139,7 +139,29 @@ void main() {
         answer = (_) async =>
             json({'error_code': 'same_password', 'msg': 'same'}, 422);
         await backend.setPassword('rahasia 12');
-        expect(jsonDecode(requests.last.body), {'password': 'rahasia 12'});
+        final sent = requests.map((r) => r.body).where((b) => b.isNotEmpty);
+        expect(
+          sent.map(jsonDecode),
+          contains(
+            equals({
+              'password': 'rahasia 12',
+              'data': {'has_password': true},
+            }),
+          ),
+        );
+      },
+    );
+
+    test(
+      'a wrong code never confirms, though the email is signed in',
+      () async {
+        await backend.verifyCode('a@email.com', '123456');
+        answer = (_) async =>
+            json({'error_code': 'otp_expired', 'msg': 'expired'}, 403);
+        await expectLater(
+          backend.confirmCode('654321'),
+          throwsA(isA<BackendException>()),
+        );
       },
     );
 

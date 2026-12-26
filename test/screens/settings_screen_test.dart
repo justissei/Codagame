@@ -300,33 +300,64 @@ void main() {
     expect(fill('Ganti email'), Palette.light.action);
   });
 
-  testWidgets('a password can be set, and says what is wrong first', (
+  Future<void> typePassword(
+    WidgetTester tester,
+    String password, [
+    String? again,
+  ]) async {
+    await tester.enterText(find.byKey(const ValueKey('password')), password);
+    await tester.enterText(
+      find.byKey(const ValueKey('again')),
+      again ?? password,
+    );
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> typeCode(WidgetTester tester, String code) async {
+    await tester.enterText(find.byKey(const ValueKey('code')), code);
+    await tester.tap(find.text('Simpan password'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a password is typed twice and confirmed with an email code', (
     tester,
   ) async {
     await open(tester, '/settings/account');
     await tester.tap(find.text('Atur password'));
     await tester.pumpAndSettle();
-    Future<void> save(String password) async {
-      await tester.enterText(find.byType(TextField), password);
-      await tester.tap(find.text('Simpan password'));
-      await tester.pumpAndSettle();
-    }
-
-    await save('1234567');
+    await typePassword(tester, '1234567');
     expect(find.text('Passwordnya minimal 8 karakter'), findsOneWidget);
-    await save('é' * 37);
+    await typePassword(tester, 'é' * 37);
     expect(find.text('Passwordnya kepanjangan'), findsOneWidget);
-    backend.failWith = BackendError.weakPassword;
-    await save('12345678');
-    expect(find.textContaining('gampang ditebak'), findsOneWidget);
+    await typePassword(tester, ' kopi susu ', 'kopi susu');
+    expect(find.text('Kedua password belum sama'), findsOneWidget);
+    expect(backend.codesSentTo, isEmpty);
+
+    await typePassword(tester, ' kopi susu ');
+    expect(backend.codesSentTo, ['nama@example.com']);
+    await typeCode(tester, '654321');
+    expect(find.textContaining('Kodenya salah'), findsOneWidget);
     expect(backend.passwords, isEmpty);
 
-    backend.failWith = null;
-    await save(' kopi susu ');
+    await typeCode(tester, '123456');
     expect(backend.passwords, {'nama@example.com': ' kopi susu '});
     await tester.tap(find.text('Balik ke Akun'));
     await tester.pumpAndSettle();
-    expect(find.text('Atur password'), findsOneWidget);
+    expect(find.text('Atur password'), findsNothing);
+    expect(find.text('Ganti password'), findsOneWidget);
+  });
+
+  testWidgets('a password refused after the code needs no second code', (
+    tester,
+  ) async {
+    await open(tester, '/settings/password');
+    await typePassword(tester, '12345678');
+    await typeCode(tester, '123456');
+    expect(find.textContaining('gampang ditebak'), findsOneWidget);
+    await typePassword(tester, 'kopi susu');
+    expect(backend.passwords, {'nama@example.com': 'kopi susu'});
+    expect(backend.codesSentTo, hasLength(1));
   });
 
   testWidgets('a guest cannot open the password page', (tester) async {

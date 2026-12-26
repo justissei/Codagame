@@ -141,7 +141,9 @@ class _AccountPanel extends StatelessWidget {
                 FilledButton(
                   style: smallButton,
                   onPressed: () => context.push('/settings/password'),
-                  child: const Text('Atur password'),
+                  child: Text(
+                    account.hasPassword ? 'Ganti password' : 'Atur password',
+                  ),
                 ),
               ],
             ),

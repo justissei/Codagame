@@ -69,22 +69,57 @@ class SupabaseBackend implements Backend {
     }
   }
 
+  // Unlike [verifyCode], a refused code never counts here: that this email is
+  // signed in proves nothing.
   @override
-  Future<void> signInWithPassword(String email, String password) => _call(
-    () => _client.auth.signInWithPassword(email: email, password: password),
+  Future<void> confirmCode(String code) => _call(
+    () =>
+        _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
     limit: _signInLimit,
   );
+
+  @override
+  Future<void> signInWithPassword(String email, String password) async {
+    await _call(
+      () => _client.auth.signInWithPassword(email: email, password: password),
+      limit: _signInLimit,
+    );
+    // Set before the account kept a note of it.
+    if (!hasPassword) unawaited(_notePassword());
+  }
+
+  /// The server never says whether an account has a password.
+  static const _passwordNote = {'has_password': true};
+
+  @override
+  bool get hasPassword =>
+      _client.auth.currentUser?.userMetadata?['has_password'] == true;
+
+  /// Only changes the name of a button, so failing is fine.
+  Future<void> _notePassword() async {
+    try {
+      await _call(
+        () => _client.auth.updateUser(UserAttributes(data: _passwordNote)),
+      );
+    } on BackendException catch (e) {
+      debugPrint('The password was not noted: $e');
+    }
+  }
 
   @override
   Future<void> setPassword(String password) async {
     try {
       await _call(
-        () => _client.auth.updateUser(UserAttributes(password: password)),
+        () => _client.auth.updateUser(
+          UserAttributes(password: password, data: _passwordNote),
+        ),
         limit: _signInLimit,
       );
     } on BackendException catch (e) {
       // Already set, perhaps by an earlier try whose answer got lost.
-      if (e.cause case AuthException(code: 'same_password')) return;
+      if (e.cause case AuthException(code: 'same_password')) {
+        return hasPassword ? null : await _notePassword();
+      }
       rethrow;
     }
   }

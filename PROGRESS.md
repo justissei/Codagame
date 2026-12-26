@@ -326,7 +326,8 @@ Rancangannya di `docs/superpowers/specs/2026-12-25-locks-and-skip-exam-design.md
 ## Hasil tes pemilik (2026-12-25 malam)
 
 - Lolos: pasang password, keluar, dan masuk dengan password. Ganti email juga lolos; email lama ditolak dan email baru bisa masuk.
-- Dibetulkan berikutnya: tombol "Atur password" jadi "Ganti password" setelah dipasang, password diketik dua kali dan dikonfirmasi kode email, layar patah-patah saat pertama dibuka dan saat ganti tema.
+- Selesai 2026-12-26: tombol jadi "Ganti password" setelah dipasang, password diketik dua kali dan dikonfirmasi kode email, tab dan ganti tema tidak patah lagi (diukur di Infinix), menu bawah baru.
+- Cara mencoba: Pengaturan, Akun, "Ganti password"; lalu Pengaturan, Tampilan, pilih tema.
 
 ## Berhenti di sini (2026-12-25)
 

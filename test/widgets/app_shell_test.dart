@@ -60,9 +60,9 @@ void main() {
           matching: find.byType(DecoratedBox),
         ),
       );
-      expect(name.left - pill.left, greaterThanOrEqualTo(3));
-      expect(pill.right - name.right, greaterThanOrEqualTo(3));
-      expect(pill.bottom - name.bottom, greaterThanOrEqualTo(3));
+      final icon = tester.getRect(find.byIcon(Icons.settings));
+      expect((pill.center - icon.center).distance, lessThan(1));
+      expect(name.top, greaterThanOrEqualTo(pill.bottom));
       expect(360 - name.right, greaterThanOrEqualTo(3));
       expect(name.height, lessThan(24), reason: 'one line');
     });

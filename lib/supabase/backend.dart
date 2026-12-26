@@ -52,6 +52,12 @@ abstract interface class Backend {
 
   Future<void> signInWithPassword(String email, String password);
 
+  /// Whether the account has a password, as far as this session knows.
+  bool get hasPassword;
+
+  /// Checks a code from [sendCode] for the account that is signed in already.
+  Future<void> confirmCode(String code);
+
   /// Gives the signed-in account a password, or another one.
   Future<void> setPassword(String password);
 

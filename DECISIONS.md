@@ -223,3 +223,12 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Kelulusan tidak bisa dibatalkan dari aplikasi.** Semua pelajarannya tetap terbuka, jadi tidak ada yang hilang.
 - **Kelulusan ujian yang belum terkirim menahan keluar akun,** sama seperti pelajaran, karena mengulang 10 soal itu repot.
 - **Tombol di ujian tidak merespons selama 0,4 detik setelah ganti soal,** supaya ketukan dobel tidak ikut menjawab soal berikutnya.
+
+## Password, kelancaran, dan menu bawah (2026-12-26)
+
+- **Password diketik dua kali, lalu dikonfirmasi kode dari email** (keputusan pemilik). Kodenya sama dengan kode masuk (`signInWithOtp`), bukan `reauthenticate()` bawaan Supabase, karena di sana kode yang salah tetap diterima kalau sesinya masih baru. Pengecekan ini ada di aplikasi, jadi belum menahan orang yang memegang sesi dan memanggil server langsung.
+- **Kode yang sudah benar tidak diminta lagi** kalau server lalu menolak passwordnya karena gampang ditebak.
+- **Tanda "sudah punya password" disimpan di metadata akun** (`has_password`), karena Supabase tidak memberi tahu lewat API. Password yang dipasang sebelum hari ini baru dikenali setelah sekali masuk dengan password.
+- **Semua tab disiapkan di awal.** Di Infinix, tab yang baru pertama dibuka butuh 21 sampai 38 ms untuk digambar, padahal jatahnya 16,7 ms. Sekarang tidak ada frame yang telat. Skeleton tidak dipakai di sini karena datanya memang sudah dimuat semua.
+- **Ganti tema memakai gambar layar lama yang memudar,** bukan campuran warna. Frame yang telat turun dari 8 atau 9 jadi 1 per pergantian.
+- **Kapsul menu bawah cuma di belakang ikon, namanya di bawah kapsul,** mengikuti contoh dari pemilik. Ikon tab yang dibuka jadi ikon isi. Warnanya tetap warna Kodelima.

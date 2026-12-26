@@ -11,11 +11,31 @@ import 'catch_badge.dart';
 import 'confirm_leave.dart';
 
 const _tabs = [
-  (path: '/', label: 'Beranda', icon: Icons.home_outlined),
-  (path: '/classes', label: 'Kelas', icon: Icons.menu_book_outlined),
-  (path: '/path', label: 'Jalur', icon: Icons.route_outlined),
-  (path: '/rewards', label: 'Hadiah', icon: Icons.card_giftcard),
-  (path: '/settings', label: 'Pengaturan', icon: Icons.settings_outlined),
+  (path: '/', label: 'Beranda', icon: Icons.home_outlined, open: Icons.home),
+  (
+    path: '/classes',
+    label: 'Kelas',
+    icon: Icons.menu_book_outlined,
+    open: Icons.menu_book,
+  ),
+  (
+    path: '/path',
+    label: 'Jalur',
+    icon: Icons.route_outlined,
+    open: Icons.route,
+  ),
+  (
+    path: '/rewards',
+    label: 'Hadiah',
+    icon: Icons.card_giftcard,
+    open: Icons.card_giftcard,
+  ),
+  (
+    path: '/settings',
+    label: 'Pengaturan',
+    icon: Icons.settings_outlined,
+    open: Icons.settings,
+  ),
 ];
 
 /// Bottom navigation around the top-level screens. Only the open tab
@@ -54,6 +74,7 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final index = _tabs.indexWhere((t) => t.path == location);
+    final named = MediaQuery.sizeOf(context).width >= 360;
     return ListenableBuilder(
       listenable: progress,
       // Once today's goal is met there is nothing left to finish.
@@ -68,7 +89,7 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         body: child,
         // Rounded on top only: "Pengaturan" needs the full width. It just fits
-        // the pill on a 360 phone, even in bold; scaled up, it breaks.
+        // its fifth of a 360 phone, even in bold; scaled up, it breaks.
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             color: Theme.of(context).extension<Palette>()!.surface,
@@ -79,14 +100,17 @@ class AppShell extends StatelessWidget {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: SafeArea(top: false, child: _Pill(max(index, 0))),
+                  child: SafeArea(
+                    top: false,
+                    child: _Pill(max(index, 0), named: named),
+                  ),
                 ),
                 MediaQuery.withNoTextScaling(
                   child: NavigationBar(
                     backgroundColor: Colors.transparent,
-                    labelBehavior: MediaQuery.sizeOf(context).width < 360
-                        ? NavigationDestinationLabelBehavior.alwaysHide
-                        : NavigationDestinationLabelBehavior.onlyShowSelected,
+                    labelBehavior: named
+                        ? NavigationDestinationLabelBehavior.onlyShowSelected
+                        : NavigationDestinationLabelBehavior.alwaysHide,
                     selectedIndex: index < 0 ? 0 : index,
                     onDestinationSelected: (i) => context.go(_tabs[i].path),
                     destinations: [
@@ -98,6 +122,11 @@ class AppShell extends StatelessWidget {
                               progress,
                               () => news?.call(t.path),
                               t.icon,
+                            ),
+                            selectedIcon: _TabIcon(
+                              progress,
+                              () => news?.call(t.path),
+                              t.open,
                             ),
                             label: t.label,
                           ),
@@ -114,11 +143,14 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// Sits behind the open tab and slides to the next one.
+/// Sits behind the icon of the open tab and slides to the next one.
 class _Pill extends StatelessWidget {
-  const _Pill(this.index);
+  const _Pill(this.index, {required this.named});
 
   final int index;
+
+  /// Whether the open tab shows its name, which lifts the icon.
+  final bool named;
 
   @override
   Widget build(BuildContext context) => AnimatedAlign(
@@ -127,11 +159,16 @@ class _Pill extends StatelessWidget {
     curve: settle,
     child: FractionallySizedBox(
       widthFactor: 1 / _tabs.length,
-      child: Container(
-        height: 60,
-        decoration: BoxDecoration(
-          color: Theme.of(context).extension<Palette>()!.tileEmpty,
-          borderRadius: BorderRadius.circular(16),
+      child: Align(
+        heightFactor: 1,
+        child: Container(
+          width: 64,
+          height: 32,
+          margin: EdgeInsets.only(bottom: named ? 20 : 0),
+          decoration: BoxDecoration(
+            color: Theme.of(context).extension<Palette>()!.tileEmpty,
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
     ),

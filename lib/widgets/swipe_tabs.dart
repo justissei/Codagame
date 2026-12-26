@@ -52,6 +52,12 @@ class _SwipeTabsState extends State<SwipeTabs> {
     _slides--;
   }
 
+  bool _onScreen(int index) {
+    final ready = _pages.hasClients && _pages.position.hasContentDimensions;
+    final page = ready ? _pages.page! : widget.shell.currentIndex;
+    return (page - index).abs() < 0.99;
+  }
+
   void _select(int index) {
     if (index != widget.shell.currentIndex) widget.shell.goBranch(index);
   }
@@ -66,10 +72,27 @@ class _SwipeTabsState extends State<SwipeTabs> {
         },
         child: PageView(
           controller: _pages,
+          // Every tab is laid out with the first one: doing it on the first
+          // visit drops frames in the middle of the slide.
+          allowImplicitScrolling: true,
+          scrollCacheExtent: ScrollCacheExtent.viewport(
+            widget.children.length.toDouble(),
+          ),
           onPageChanged: (index) {
             if (_slides == 0) _select(index);
           },
-          children: widget.children,
+          children: [
+            for (final (i, child) in widget.children.indexed)
+              AnimatedBuilder(
+                animation: _pages,
+                // Unseen, a tab stays silent and keeps its entrance for later.
+                builder: (_, child) => ExcludeSemantics(
+                  excluding: !_onScreen(i),
+                  child: TickerMode(enabled: _onScreen(i), child: child!),
+                ),
+                child: child,
+              ),
+          ],
         ),
       );
 }

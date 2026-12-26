@@ -20,6 +20,7 @@ import 'theme/app_theme.dart';
 import 'theme/motion.dart' show TapOrigin;
 import 'theme/palette.dart';
 import 'widgets/skeleton.dart';
+import 'widgets/theme_fade.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -161,10 +162,17 @@ class _KodelimaAppState extends State<KodelimaApp> {
         theme: theme,
         darkTheme: darkTheme,
         themeMode: mode,
+        // Blending the colours rebuilds every screen in each frame.
+        themeAnimationStyle: AnimationStyle.noAnimation,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: _locales,
         routerConfig: router,
-        builder: (_, child) => _SystemBars(child: TapOrigin(child: child!)),
+        builder: (_, child) => _SystemBars(
+          child: ThemeFade(
+            theme: widget.theme,
+            child: TapOrigin(child: child!),
+          ),
+        ),
       );
     }
     return MaterialApp(

@@ -7,8 +7,9 @@ class PasswordField extends StatefulWidget {
     required this.controller,
     required this.label,
     required this.autofillHint,
-    required this.onSubmitted,
+    this.onSubmitted,
     this.autofocus = false,
+    this.action = TextInputAction.done,
     this.helper,
     this.error,
   });
@@ -18,8 +19,11 @@ class PasswordField extends StatefulWidget {
 
   /// One of [AutofillHints]: a password to fill in, or a new one to save.
   final String autofillHint;
-  final VoidCallback onSubmitted;
+
+  /// Null to only move on to the next field.
+  final VoidCallback? onSubmitted;
   final bool autofocus;
+  final TextInputAction action;
   final String? helper;
   final String? error;
 
@@ -38,9 +42,9 @@ class _PasswordFieldState extends State<PasswordField> {
     enableSuggestions: false,
     autocorrect: false,
     keyboardType: TextInputType.visiblePassword,
-    textInputAction: TextInputAction.done,
+    textInputAction: widget.action,
     autofillHints: [widget.autofillHint],
-    onSubmitted: (_) => widget.onSubmitted(),
+    onSubmitted: (_) => widget.onSubmitted?.call(),
     decoration: InputDecoration(
       labelText: widget.label,
       helperText: widget.helper,

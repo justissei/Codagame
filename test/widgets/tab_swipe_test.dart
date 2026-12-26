@@ -49,6 +49,19 @@ void main() {
     expect(_tab(tester), 3);
   });
 
+  testWidgets('every tab is ready before its first visit, unheard', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/');
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsNothing);
+    expect(find.byType(SettingsScreen, skipOffstage: false), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Tampilan')), findsNothing);
+    await tester.tap(navTab('Pengaturan'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('^Tampilan')), findsOneWidget);
+  });
+
   testWidgets('the neighbour is visible while the finger drags', (
     tester,
   ) async {

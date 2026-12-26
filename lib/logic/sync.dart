@@ -213,6 +213,10 @@ class AccountSync extends ChangeNotifier {
     return true;
   }
 
+  bool get hasPassword => _backend?.hasPassword ?? false;
+
+  Future<void> confirmCode(String code) => _backend!.confirmCode(code);
+
   Future<void> setPassword(String password) => _backend!.setPassword(password);
 
   Future<void> changeEmail(String newEmail) => _backend!.changeEmail(newEmail);

@@ -180,7 +180,7 @@ void main() {
       expect(find.byType(AccountSettingsScreen), findsOneWidget);
 
       await tap(tester, 'Atur password');
-      await tester.enterText(find.byType(TextField), 'rahasia-baru');
+      await tester.enterText(find.byType(TextField).first, 'rahasia-baru');
       await tester.pump();
       await back(tester);
       expect(find.text('Keluar tanpa menyimpan?'), findsOneWidget);

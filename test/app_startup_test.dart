@@ -164,7 +164,11 @@ void main() {
     expect((shown(), icons()), (Brightness.dark, Brightness.light));
 
     await theme.choose(ThemeMode.light);
+    await tester.pump();
+    expect(shown(), Brightness.light, reason: 'built once, under the picture');
+    expect(find.byType(RawImage), findsOneWidget);
     await tester.pumpAndSettle();
+    expect(find.byType(RawImage), findsNothing);
     expect((shown(), icons()), (Brightness.light, Brightness.dark));
 
     await theme.choose(ThemeMode.system);

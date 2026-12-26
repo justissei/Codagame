@@ -97,9 +97,19 @@ class FakeBackend implements Backend {
   }
 
   @override
+  Future<void> confirmCode(String code) => verifyCode(email!, code);
+
+  @override
+  bool get hasPassword => passwords.containsKey(email);
+
+  @override
   Future<void> setPassword(String password) async {
     _network();
+    if (password == '12345678') {
+      throw const BackendException(BackendError.weakPassword);
+    }
     passwords[email!] = password;
+    _changes.add(null);
   }
 
   @override
