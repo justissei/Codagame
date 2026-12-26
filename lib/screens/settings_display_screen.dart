@@ -46,7 +46,7 @@ class _AppThemePanel extends StatelessWidget {
           RadioGroup<ThemeMode>(
             groupValue: appTheme.value,
             onChanged: (mode) => appTheme.choose(mode!),
-            // The ripple needs a Material of its own inside the panel.
+            // The focus colour needs a Material of its own inside the panel.
             child: Material(
               type: MaterialType.transparency,
               child: Column(
@@ -116,7 +116,7 @@ class _EditorThemePanel extends StatelessWidget {
               groupValue: progress.editorTheme ?? '',
               onChanged: (id) =>
                   progress.setEditorTheme(id!.isEmpty ? null : id),
-              // The ripple needs a Material of its own inside the panel.
+              // The focus colour needs a Material of its own inside the panel.
               child: Material(
                 type: MaterialType.transparency,
                 child: Column(

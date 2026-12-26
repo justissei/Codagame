@@ -178,7 +178,7 @@ class _ReportSheetState extends State<_ReportSheet> {
           _reason = reason;
           _error = null;
         }),
-        // The ripple needs a Material of its own inside the sheet.
+        // The focus colour needs a Material of its own inside the sheet.
         child: Material(
           type: MaterialType.transparency,
           child: Column(

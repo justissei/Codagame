@@ -232,3 +232,4 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Semua tab disiapkan di awal.** Di Infinix, tab yang baru pertama dibuka butuh 21 sampai 38 ms untuk digambar, padahal jatahnya 16,7 ms. Sekarang tidak ada frame yang telat. Skeleton tidak dipakai di sini karena datanya memang sudah dimuat semua.
 - **Ganti tema memakai gambar layar lama yang memudar,** bukan campuran warna. Frame yang telat turun dari 8 atau 9 jadi 1 per pergantian.
 - **Kapsul menu bawah cuma di belakang ikon, namanya di bawah kapsul,** mengikuti contoh dari pemilik. Ikon tab yang dibuka jadi ikon isi. Warnanya tetap warna Kodelima.
+- **Tidak ada lagi bayangan kotak waktu sesuatu dipencet** (permintaan pemilik). Yang tersisa cuma efek mengecil. Baris di Hadiah yang bisa diketuk sekarang ikut mengecil. Warna fokus untuk keyboard tetap ada.

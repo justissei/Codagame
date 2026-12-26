@@ -170,7 +170,7 @@ class _ReminderPanelState extends State<_ReminderPanel> {
             style: text.bodyMedium,
           ),
           const SizedBox(height: 4),
-          // The ripple needs a Material of its own inside the panel.
+          // The focus colour needs a Material of its own inside the panel.
           Material(
             type: MaterialType.transparency,
             child: Pressable(

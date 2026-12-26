@@ -51,7 +51,7 @@ Spec: `docs/superpowers/specs/2026-12-25-cards-and-motion-design.md`. Code: `lib
 - Never linear: `settle` (`easeOutCubic`) for arriving, `springBack` (`easeOutBack`) for a release.
 - 200 to 300 ms. Exceptions: the typed name (500), a parsons line (400), a reward box (500).
 - `Rise`: items of a list arrive 35 ms apart, at most eight steps.
-- `Pressable`: everything that can be tapped shrinks the moment a finger lands and springs back: to 0.96, or 0.88 for icons, text buttons, tabs and symbol keys, where 0.96 is too little to see. It always goes all the way down first (100 ms), so a quick tap shows too.
+- `Pressable`: everything that can be tapped shrinks the moment a finger lands and springs back: to 0.96, or 0.88 for icons, text buttons, tabs and symbol keys, where 0.96 is too little to see. It always goes all the way down first (100 ms), so a quick tap shows too. Nothing else marks a touch: no ripple and no box behind the pressed thing. Keyboard focus and a mouse still get their colour.
 - `GrowFromTap` and `GrowIn`: dialogs and the roadmap choice grow out of what was tapped. The report sheet slides up from the bottom, where it stays.
 - `Hero`: a class card's icon grows into the top of the class page. `PullToClose`: pulled down more than 110 px, the page closes, and the page below shows meanwhile.
 - `ProgressBar` and `CountUp` (`lib/widgets/progress_bar.dart`): bar and number climb together for 300 ms; screen readers hear the last number at once.

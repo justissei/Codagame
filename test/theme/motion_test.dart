@@ -180,4 +180,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AccountSettingsScreen), findsOneWidget);
   });
+
+  test('a pressed thing gets no box, keyboard focus keeps its colour', () {
+    final theme = buildTheme(Palette.light, Brightness.light);
+    expect(theme.splashFactory, NoSplash.splashFactory);
+    expect(theme.highlightColor, Colors.transparent);
+    expect(theme.focusColor, isNot(Colors.transparent));
+    for (final overlay in [
+      theme.filledButtonTheme.style!.overlayColor,
+      theme.textButtonTheme.style!.overlayColor,
+      theme.iconButtonTheme.style!.overlayColor,
+      theme.segmentedButtonTheme.style!.overlayColor,
+      theme.navigationBarTheme.overlayColor,
+    ]) {
+      expect(overlay!.resolve({WidgetState.pressed}), Colors.transparent);
+      expect(overlay.resolve({WidgetState.focused}), isNull);
+    }
+  });
 }
