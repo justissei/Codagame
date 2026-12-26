@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
 import '../store/progress_store.dart';
+import '../theme/palette.dart';
 import '../widgets/class_card.dart';
 import 'home_logic.dart';
 
@@ -73,6 +74,12 @@ class _ClassesScreenState extends State<ClassesScreen> {
     final text = Theme.of(context).textTheme;
     final query = _search.text.trim();
     final (classes, soon) = _find(query.toLowerCase());
+    final p = Theme.of(context).extension<Palette>()!;
+    // Looks like a PillSwitch.
+    OutlineInputBorder capsule(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(28),
+      borderSide: BorderSide(color: color, width: width),
+    );
     return Scaffold(
       body: SafeArea(
         // Not a Center: a short list would hang halfway down the screen.
@@ -99,7 +106,11 @@ class _ClassesScreenState extends State<ClassesScreen> {
                         FocusManager.instance.primaryFocus?.unfocus(),
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      labelText: 'Cari kelas',
+                      hintText: 'Cari kelas',
+                      hintStyle: text.labelLarge!.copyWith(color: p.inkMuted),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                      enabledBorder: capsule(p.tileEmpty, 1),
+                      focusedBorder: capsule(p.action, 2),
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _search.text.isEmpty
                           ? null

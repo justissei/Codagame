@@ -221,8 +221,7 @@ class ForumRules extends StatelessWidget {
       ])
         MarkdownText(rule),
       MarkdownText(
-        'Ketuk sebuah tulisan untuk melaporkannya atau memblokir penulisnya. '
-        'Tulisan yang dilaporkan tiga orang disembunyikan sampai dicek.',
+        'Ketuk sebuah tulisan untuk melaporkannya atau memblokir penulisnya. ',
       ),
     ],
   );
