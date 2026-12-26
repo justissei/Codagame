@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/motion.dart';
@@ -105,3 +106,14 @@ class SymbolRow extends StatelessWidget {
     );
   }
 }
+
+/// Whether the phone's keyboard is open for the code with this [focus].
+/// Android keeps the focus after its keyboard is closed, so focus alone would
+/// hide the button below the code for good.
+bool isTyping(BuildContext context, FocusNode focus) =>
+    focus.hasFocus &&
+    MediaQuery.viewInsetsOf(context).bottom > 0 &&
+    switch (defaultTargetPlatform) {
+      TargetPlatform.android || TargetPlatform.iOS => true,
+      _ => false,
+    };

@@ -111,7 +111,7 @@ class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
     }, slow: 'Internetnya lambat. Coba lagi');
   }
 
-  Future<bool> _confirmDiscard(int unsent) async =>
+  Future<bool> _confirmDiscard(String unsent) async =>
       mounted &&
       await confirmDiscardUnsent(context, unsent, confirm: 'Tetap masuk');
 
@@ -150,7 +150,8 @@ class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
 
   void _leave() {
     final next = widget.next;
-    if (next != null && next.startsWith('/lesson/')) {
+    if (next != null &&
+        (next.startsWith('/lesson/') || next.startsWith('/exam/'))) {
       context.pushReplacement(next);
     } else if (context.canPop()) {
       context.pop();

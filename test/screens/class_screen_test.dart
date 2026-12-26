@@ -179,15 +179,74 @@ void main() {
     expect(_outlined(tester), ['Pelajaran satu']);
   });
 
-  testWidgets('a later lesson opens, and closing returns to the class', (
+  testWidgets('a locked lesson says what comes first and leads there', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await pumpApp(tester, '/class/a');
-    await tester.tap(find.text('Pelajaran dua'));
+    expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
+    expect(
+      tester.getSemantics(find.text('Pelajaran dua')),
+      isSemantics(label: 'Pelajaran dua, 3 menit, terkunci', isButton: true),
+    );
+    semantics.dispose();
+    await tester.tap(find.text('Pelajaran tiga'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selesaikan "Pelajaran satu" dulu.'), findsOneWidget);
+    await tester.tap(find.text('Buka pelajarannya'));
     await tester.pumpAndSettle();
     expect(find.text('Penjelasan singkat.'), findsOneWidget);
     await leaveLesson(tester);
     expect(find.byType(ClassScreen), findsOneWidget);
+  });
+
+  testWidgets('on the roadmap a class waits for the one before', (
+    tester,
+  ) async {
+    final course = testCourse(secondChapter: true);
+    await pumpApp(tester, '/class/b?from=path', course: course);
+    const what = 'Selesaikan kelas Bab A dulu, atau lulus ujiannya.';
+    expect(find.text(what), findsOneWidget);
+    expect(find.text('Sudah bisa? Ambil ujian'), findsNothing);
+    await tester.tap(find.text('Bab dua, satu'));
+    await tester.pumpAndSettle();
+    expect(find.text(what), findsNWidgets(2));
+    await tester.tap(find.text('Tutup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buka Bab A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai belajar'), findsOneWidget);
+    expect(find.text('Sudah bisa? Ambil ujian'), findsOneWidget);
+
+    await pumpApp(
+      tester,
+      '/class/b',
+      course: course,
+      progress: await testStore(),
+    );
+    expect(find.text(what), findsNothing, reason: 'opened from Kelas');
+    expect(find.text('Mulai belajar'), findsOneWidget);
+    expect(find.text('Sudah bisa? Ambil ujian'), findsNothing);
+  });
+
+  testWidgets('the address of a locked lesson leads to its class', (
+    tester,
+  ) async {
+    final course = testCourse(secondChapter: true);
+    for (final (url, opens) in [
+      ('/lesson/b/01-next', false),
+      ('/lesson/b/01-next?from=class', true),
+      ('/lesson/a/02-two', false),
+    ]) {
+      await pumpApp(tester, url, course: course, progress: await testStore());
+      expect(
+        find.byType(LessonScreen),
+        opens ? findsOneWidget : findsNothing,
+        reason: url,
+      );
+      expect(find.byType(ClassScreen), opens ? findsNothing : findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('repeating a lesson does not promise XP again', (tester) async {

@@ -312,6 +312,22 @@ Rancangannya di `docs/superpowers/specs/2026-12-25-cards-and-motion-design.md`.
 - Dari tes pemilik (2026-12-25): "Kodelima" sekarang terlihat diketik waktu dibuka dari ikon, nama tab pas di dalam pilnya, efek tekan terasa di semua tombol walau diketuk cepat, keluar akun ditanya dulu, dan tab Kelas punya titik kalau ada kelas baru.
 - Foto profil di Beranda membuka halaman Akun. Kalau belum ada foto, yang tampil ikon orang.
 
+## Kunci pelajaran dan ujian lompat kelas (selesai, 2026-12-26)
+
+Rancangannya di `docs/superpowers/specs/2026-12-25-locks-and-skip-exam-design.md`.
+
+- Pelajaran terbuka satu per satu, dan yang sudah selesai tetap terbuka. Dari Jalur, kelas berikutnya menunggu kelas sebelumnya selesai atau lulus ujian. Dari tab Kelas, tiap kelas berdiri sendiri.
+- Yang terkunci punya ikon gembok. Kalau diketuk, muncul apa yang harus selesai dulu dan tombol ke sana.
+- "Sudah bisa? Ambil ujian" ada di halaman kelas yang dibuka dari Jalur: 10 soal acak, lulus kalau benar minimal 8, boleh diulang, tanpa XP.
+- Kelulusan ikut ke akun lewat tabel baru `class_skips`. Pengguna lain tidak bisa membacanya (dites di database).
+
+**Cara coba:** di Jalur, buka CSS dasar dan ketuk pelajarannya. Lalu buka HTML dasar dan ambil ujiannya. Kalau lulus, itu tercatat di akunmu.
+
+## Hasil tes pemilik (2026-12-25 malam)
+
+- Lolos: pasang password, keluar, dan masuk dengan password. Ganti email juga lolos; email lama ditolak dan email baru bisa masuk.
+- Dibetulkan berikutnya: tombol "Atur password" jadi "Ganti password" setelah dipasang, password diketik dua kali dan dikonfirmasi kode email, layar patah-patah saat pertama dibuka dan saat ganti tema.
+
 ## Berhenti di sini (2026-12-25)
 
 Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
@@ -324,7 +340,7 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Isi roadmap Fullstack (selesai, 2026-12-25):** empat bagian, yaitu "Sebelum menulis kode", "Dasar front end", "Front end lanjutan", dan "Dasar back end". HTML, CSS, dan JavaScript dasar bisa dibuka. 13 kelas lain dan seluruh bagian back end tampil "Segera hadir". Isi back end menyusul dari pemilik. Judul dan urutannya ditulis sendiri, bukan disalin dari silabus kelas lain. Daftarnya ada di `content/path.json`.
 
-**Langkah berikutnya:** tulis rancangan kunci dan ujian, lalu rancangan Koleksi, keping, dan toko. Keduanya disetujui pemilik dulu sebelum koding. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
+**Langkah berikutnya:** tulis rancangan Koleksi, keping, dan toko, lalu tunggu pemilik setuju sebelum koding. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
 
 ## Daftar tugas berikutnya
 
@@ -366,8 +382,6 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 ## Butuh dari pemilik
 
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
-- Coba pasang password lalu masuk dengannya di HP. Ditunda pemilik (2026-12-25).
-- Persetujuan rancangan ujian dan toko, setelah ditulis. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
-- Coba "Ganti email" dengan dua email, kalau batas permintaan kodenya sudah reda.
+- Persetujuan rancangan toko, setelah ditulis. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.

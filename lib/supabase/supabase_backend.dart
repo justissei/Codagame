@@ -235,6 +235,29 @@ class SupabaseBackend implements Backend {
   });
 
   @override
+  Future<void> saveSkips(String userId, List<ClassSkip> rows) =>
+      _call(() async {
+        await _ensureProfile(userId);
+        await _client.from('class_skips').upsert([
+          for (final row in rows)
+            {
+              'user_id': userId,
+              'class_id': row.classId,
+              'passed_at': row.at.toIso8601String(),
+            },
+        ], ignoreDuplicates: true);
+      });
+
+  @override
+  Future<List<ClassSkip>> fetchSkips(String userId) => _call(() async {
+    final rows = await _client
+        .from('class_skips')
+        .select('class_id, passed_at')
+        .eq('user_id', userId);
+    return rows.map(parseSkipRow).toList();
+  });
+
+  @override
   Future<void> sendReport(Report report) => _call(() async {
     final user = userId;
     if (user != null) await _ensureProfile(user);
@@ -325,6 +348,15 @@ EarnedReward parseRewardRow(Map<String, Object?> row) => switch (row) {
     at: DateTime.parse(at).toUtc(),
   ),
   _ => throw const FormatException('bad rewards row'),
+};
+
+@visibleForTesting
+ClassSkip parseSkipRow(Map<String, Object?> row) => switch (row) {
+  {'class_id': final String id, 'passed_at': final String at} => (
+    classId: id,
+    at: DateTime.parse(at).toUtc(),
+  ),
+  _ => throw const FormatException('bad class_skips row'),
 };
 
 @visibleForTesting

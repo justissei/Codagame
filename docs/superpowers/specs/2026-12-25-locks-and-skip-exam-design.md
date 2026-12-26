@@ -1,6 +1,6 @@
 # Kunci pelajaran dan ujian lompat kelas
 
-Status: menunggu persetujuan pemilik.
+Status: disetujui pemilik (2026-12-25), termasuk tabel `class_skips`.
 
 **Kenapa:** sekarang semua pelajaran bisa dibuka acak, jadi pemula gampang melompati dasar yang dia butuhkan. Orang yang sudah bisa tetap perlu jalan cepat tanpa mengulang dari awal.
 

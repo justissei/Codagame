@@ -26,6 +26,9 @@ typedef LessonRecord = ({String lessonId, DateTime completedAt});
 /// A reward taken: a box opened or a double XP started. [at] is UTC.
 typedef EarnedReward = ({String id, DateTime at});
 
+/// A class whose exam was passed instead of its lessons. [at] is UTC.
+typedef ClassSkip = ({String classId, DateTime at});
+
 typedef _Saved = ({DateTime at, bool sent});
 typedef _Activity =
     Map<(DateTime day, String lessonId), ({int goal, bool sent})>;
@@ -38,6 +41,7 @@ typedef _Data = ({
   int goal,
   bool goalSent,
   Map<String, _Saved> rewards,
+  Map<String, _Saved> skips,
   String? editorTheme,
   String? photo,
   bool photoSent,
@@ -61,6 +65,7 @@ class ProgressStore extends ChangeNotifier {
       _goal = data?.goal ?? 1,
       _goalSent = data?.goalSent ?? true,
       _rewards = data?.rewards ?? {},
+      _skips = data?.skips ?? {},
       _editorTheme = data?.editorTheme,
       _photo = data?.photo,
       _photoSent = data?.photoSent ?? true,
@@ -108,13 +113,7 @@ class ProgressStore extends ChangeNotifier {
     }) {
       final lessons = {
         for (final MapEntry(:key, :value) in rawLessons.entries)
-          key: switch (value) {
-            {'at': final String at, 'sent': final bool sent} => (
-              at: DateTime.parse(at).toUtc(),
-              sent: sent,
-            ),
-            _ => throw FormatException('bad lesson "$key"'),
-          },
+          key: _parseSaved(value, 'lesson "$key"'),
       };
       // Saved before there were streaks: the finish times tell the days.
       if (!json.containsKey('activity')) {
@@ -128,6 +127,7 @@ class ProgressStore extends ChangeNotifier {
           goal: 1,
           goalSent: true,
           rewards: {},
+          skips: {},
           editorTheme: null,
           photo: null,
           photoSent: true,
@@ -154,6 +154,15 @@ class ProgressStore extends ChangeNotifier {
           goal: goal,
           goalSent: goalSent,
           rewards: _parseRewards(json['boxes'], lessons),
+          // Missing in files from before there were exams.
+          skips: switch (json['skips']) {
+            null => {},
+            final Map<String, Object?> skips => {
+              for (final MapEntry(:key, :value) in skips.entries)
+                key: _parseSaved(value, 'skip "$key"'),
+            },
+            _ => throw const FormatException('bad skips'),
+          },
           editorTheme: switch (json['editorTheme']) {
             final String? theme => theme,
             _ => throw const FormatException('bad editor theme'),
@@ -195,6 +204,14 @@ class ProgressStore extends ChangeNotifier {
     }
     throw const FormatException('bad progress file');
   }
+
+  static _Saved _parseSaved(Object? json, String what) => switch (json) {
+    {'at': final String at, 'sent': final bool sent} => (
+      at: DateTime.parse(at).toUtc(),
+      sent: sent,
+    ),
+    _ => throw FormatException('bad $what'),
+  };
 
   /// Empty when it is missing, as in older files.
   static List<String> _parseStrings(Object? json, String what) =>
@@ -261,6 +278,9 @@ class ProgressStore extends ChangeNotifier {
 
   /// Opened boxes by chapter id, and started double XP by its own id.
   final Map<String, _Saved> _rewards;
+
+  /// Passed exams by class id.
+  final Map<String, _Saved> _skips;
   String? _editorTheme;
   String? _photo;
   bool _photoSent;
@@ -487,6 +507,32 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  /// The classes whose exam was passed. Their lessons are open, but not done.
+  Set<String> get skipped => Set.unmodifiable(_skips.keys);
+
+  List<ClassSkip> get unsentSkips => [
+    for (final MapEntry(:key, :value) in _skips.entries)
+      if (!value.sent) (classId: key, at: value.at),
+  ];
+
+  Future<void> passExam(String classId) async {
+    if (_skips.containsKey(classId)) return;
+    _skips[classId] = (at: _now().toUtc(), sent: false);
+    await _changed();
+  }
+
+  /// Takes over what the account has, which includes what was just sent.
+  Future<void> mergeSkips(Iterable<ClassSkip> rows) async {
+    final news = {
+      for (final row in rows)
+        if (_skips[row.classId] != (at: row.at, sent: true))
+          row.classId: (at: row.at, sent: true),
+    };
+    if (news.isEmpty) return;
+    _skips.addAll(news);
+    await _changed();
+  }
+
   /// The chapter whose editor theme is in use; null for the standard one.
   /// Kept on this device only.
   String? get editorTheme => _editorTheme;
@@ -599,6 +645,7 @@ class ProgressStore extends ChangeNotifier {
     _goal = 1;
     _goalSent = true;
     _rewards.clear();
+    _skips.clear();
     _editorTheme = null;
     _photo = null;
     _photoSent = true;
@@ -652,6 +699,10 @@ class ProgressStore extends ChangeNotifier {
       'goalSent': _goalSent,
       'boxes': {
         for (final MapEntry(:key, :value) in _rewards.entries)
+          key: {'at': value.at.toIso8601String(), 'sent': value.sent},
+      },
+      'skips': {
+        for (final MapEntry(:key, :value) in _skips.entries)
           key: {'at': value.at.toIso8601String(), 'sent': value.sent},
       },
       'editorTheme': _editorTheme,

@@ -10,7 +10,7 @@ import '../support/fake_backend.dart';
 
 final _t = DateTime.utc(2026, 1, 1);
 
-Future<bool> _neverAsked(int unsent) async => fail('must not ask');
+Future<bool> _neverAsked(String unsent) async => fail('must not ask');
 
 void main() {
   late ProgressStore progress;
@@ -185,7 +185,7 @@ void main() {
 
     test('"no" keeps the old progress and ends the new session', () async {
       await leaveUnsent();
-      int? asked;
+      String? asked;
       final ok = await account.verifyCode(
         'B@example.com',
         '123456',
@@ -194,7 +194,7 @@ void main() {
           return false;
         },
       );
-      expect(asked, 1);
+      expect(asked, '1 pelajaran');
       expect(ok, isFalse);
       expect(backend.userId, isNull);
       expect(progress.owner, 'A');
@@ -359,6 +359,28 @@ void main() {
       expect(progress.openedBoxes, isEmpty);
       expect(backend.rewards['B'], isNull);
     });
+  });
+
+  test('exams passed as a guest or elsewhere come together', () async {
+    await start(server: FakeBackend()..skips['A'] = {'css-basics': _t});
+    await progress.passExam('html-basics');
+    await signIn('A');
+    await account.sync();
+    expect(backend.skips['A']!.keys, {'css-basics', 'html-basics'});
+    expect(progress.skipped, {'css-basics', 'html-basics'});
+    expect(progress.unsentSkips, isEmpty);
+
+    backend.failWith = BackendError.offline;
+    await progress.passExam('js-basics');
+    await pumpEventQueue();
+    expect(progress.unsentSkips, hasLength(1));
+    expect(account.unsentWork, '1 kelulusan ujian');
+    expect(await account.signOut(), isFalse, reason: 'it would be lost');
+    expect(progress.skipped, contains('js-basics'));
+    backend.failWith = null;
+    await account.sync();
+    expect(backend.skips['A'], contains('js-basics'));
+    expect(await account.signOut(), isTrue);
   });
 
   group('days and goal', () {

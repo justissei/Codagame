@@ -424,6 +424,32 @@ void main() {
       expect(() => parseRewardRow({'reward_id': 'a'}), throwsFormatException);
     });
 
+    test('passed exams are added, read back, and bad rows refused', () async {
+      answer = (_) async => http.Response('', 201);
+      await backend.saveSkips('A', [
+        (classId: 'html-basics', at: DateTime.utc(2026)),
+      ]);
+      expect(requests.last.url.path, '/rest/v1/class_skips');
+      expect(
+        requests.last.headers['Prefer'],
+        contains('resolution=ignore-duplicates'),
+      );
+      expect(jsonDecode(requests.last.body), [
+        {
+          'user_id': 'A',
+          'class_id': 'html-basics',
+          'passed_at': '2026-01-01T00:00:00.000Z',
+        },
+      ]);
+      answer = (_) async => json([
+        {'class_id': 'html-basics', 'passed_at': '2026-01-01T07:00:00+07:00'},
+      ]);
+      expect(await backend.fetchSkips('A'), [
+        (classId: 'html-basics', at: DateTime.utc(2026)),
+      ]);
+      expect(() => parseSkipRow({'class_id': 'a'}), throwsFormatException);
+    });
+
     test('a profile is read back, and may not exist yet', () async {
       answer = (_) async => json(<Object>[]);
       expect(await backend.fetchProfile('A'), isNull);

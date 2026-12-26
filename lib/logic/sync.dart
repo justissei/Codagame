@@ -40,8 +40,21 @@ class AccountSync extends ChangeNotifier {
     for (final row in _progress.unsentActivity) row.lessonId,
   }.length;
 
+  /// The unsent work that would take effort to do again, in words; null when
+  /// there is none. A goal, name or photo is quickly set again, a box opened
+  /// again.
+  String? get unsentWork {
+    final lessons = unsent, exams = _progress.unsentSkips.length;
+    return lessons + exams == 0
+        ? null
+        : [
+            if (lessons > 0) '$lessons pelajaran',
+            if (exams > 0) '$exams kelulusan ujian',
+          ].join(' dan ');
+  }
+
   bool get _hasUnsent =>
-      unsent > 0 ||
+      unsentWork != null ||
       _progress.unsentGoal != null ||
       _progress.unsentName != null ||
       !_progress.photoSent ||
@@ -121,6 +134,12 @@ class AccountSync extends ChangeNotifier {
         if (_progress.owner != user) return true;
         await _progress.mergeRewards(rewards);
       }
+      final skips = _progress.unsentSkips;
+      if (skips.isNotEmpty) {
+        await backend.saveSkips(user, skips);
+        if (_progress.owner != user) return true;
+        await _progress.mergeSkips(skips);
+      }
       final remote = await backend.fetchProgress(user);
       if (_progress.owner != user) return true;
       await _progress.mergeRemote(remote);
@@ -136,6 +155,9 @@ class AccountSync extends ChangeNotifier {
       final remoteRewards = await backend.fetchRewards(user);
       if (_progress.owner != user) return true;
       await _progress.mergeRewards(remoteRewards);
+      final remoteSkips = await backend.fetchSkips(user);
+      if (_progress.owner != user) return true;
+      await _progress.mergeSkips(remoteSkips);
       _setFailed(false);
       return true;
     } on BackendException catch (e) {
@@ -159,7 +181,7 @@ class AccountSync extends ChangeNotifier {
   Future<bool> verifyCode(
     String email,
     String code, {
-    required Future<bool> Function(int unsent) confirmDiscard,
+    required Future<bool> Function(String unsent) confirmDiscard,
   }) async {
     await _backend!.verifyCode(email, code);
     return _enter(confirmDiscard);
@@ -169,17 +191,20 @@ class AccountSync extends ChangeNotifier {
   Future<bool> signInWithPassword(
     String email,
     String password, {
-    required Future<bool> Function(int unsent) confirmDiscard,
+    required Future<bool> Function(String unsent) confirmDiscard,
   }) async {
     await _backend!.signInWithPassword(email, password);
     return _enter(confirmDiscard);
   }
 
-  Future<bool> _enter(Future<bool> Function(int unsent) confirmDiscard) async {
+  Future<bool> _enter(
+    Future<bool> Function(String unsent) confirmDiscard,
+  ) async {
     final backend = _backend!;
     final user = backend.userId!;
     final switching = _progress.owner != null && _progress.owner != user;
-    if (switching && unsent > 0 && !await confirmDiscard(unsent)) {
+    final work = unsentWork;
+    if (switching && work != null && !await confirmDiscard(work)) {
       await backend.signOut();
       return false;
     }
@@ -202,9 +227,7 @@ class AccountSync extends ChangeNotifier {
   Future<bool> signOut({bool discardUnsent = false}) async {
     if (!discardUnsent && _hasUnsent) {
       await sync();
-      // Only lessons are a reason to stay: a goal, name or photo is quickly
-      // set again, a box opened again.
-      if (unsent > 0) return false;
+      if (unsentWork != null) return false;
     }
     await _progress.clear();
     _setFailed(false);

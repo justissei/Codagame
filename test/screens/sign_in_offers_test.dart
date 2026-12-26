@@ -52,7 +52,7 @@ void main() {
     testWidgets('$url asks a guest to sign in, then opens the lesson', (
       tester,
     ) async {
-      await open(tester, url);
+      await open(tester, url, done: _firstChapter);
       expect(find.byType(AuthScreen), findsOneWidget);
       await signIn(tester);
       expect(find.byType(AuthScreen), findsNothing);

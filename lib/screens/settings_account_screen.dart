@@ -90,7 +90,7 @@ class _AccountPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final unsent = account.unsent;
+    final unsent = account.unsentWork;
 
     final (title, body, signIn) = switch (account) {
       AccountSync(signedIn: false) => (
@@ -106,8 +106,8 @@ class _AccountPanel extends StatelessWidget {
       ),
       _ => (
         account.email ?? 'Akunmu',
-        unsent > 0
-            ? '$unsent pelajaran belum terkirim. Nanti dicoba lagi sendiri.'
+        unsent != null
+            ? '$unsent belum terkirim. Nanti dicoba lagi sendiri.'
             : account.failed
             ? 'Belum tersambung. Nanti dicoba lagi sendiri.'
             : 'Semua progres tersimpan',
@@ -192,7 +192,7 @@ class _SignOutButtonState extends State<_SignOutButton> {
       context,
       title: 'Keluar dari akun?',
       message:
-          '${account.unsent > 0 ? 'Progres yang belum terkirim dikirim dulu. ' : 'Progresmu tersimpan di akun dan balik lagi waktu kamu masuk. '}'
+          '${account.unsentWork != null ? 'Progres yang belum terkirim dikirim dulu. ' : 'Progresmu tersimpan di akun dan balik lagi waktu kamu masuk. '}'
           'Kode mini proyek dan pengaturan di HP ini ikut terhapus.',
       yes: 'Keluar',
     );
@@ -202,7 +202,7 @@ class _SignOutButtonState extends State<_SignOutButton> {
         mounted &&
         await confirmDiscardUnsent(
           context,
-          account.unsent,
+          account.unsentWork ?? 'Progres',
           confirm: 'Tetap keluar',
         )) {
       await account.signOut(discardUnsent: true);

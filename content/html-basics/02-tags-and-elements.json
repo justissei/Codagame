@@ -73,7 +73,7 @@
     {
       "kind": "multiple_choice",
       "id": "q3",
-      "prompt": "Kenapa paragraf di contoh tadi ikut besar?",
+      "prompt": "Di halaman dari kode ini, paragrafnya ikut besar. Kenapa?",
       "code": "<h1>Catatan Harian\n<p>Hari ini hujan.</p>",
       "hints": [
         "Tag penutup memberi tahu browser di mana sebuah bagian selesai.",

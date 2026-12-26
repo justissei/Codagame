@@ -11,9 +11,12 @@ import 'package:material_ui/material_ui.dart';
 import 'support/fake_backend.dart';
 import 'support/fixtures.dart';
 
-Future<Loaded> _loaded({Future<Backend?> Function()? connect}) async {
+Future<Loaded> _loaded({
+  Future<Backend?> Function()? connect,
+  Set<String> done = const {},
+}) async {
   final course = testCourse();
-  final progress = await testStore();
+  final progress = await testStore(done);
   return (
     course,
     progress,
@@ -74,7 +77,7 @@ void main() {
     await tester.pumpWidget(
       KodelimaApp(theme: AppTheme(), load: () => done.future),
     );
-    done.complete(await _loaded());
+    done.complete(await _loaded(done: {'a/01-one'}));
     await tester.pumpAndSettle();
     expect(find.text('Pelajaran dua'), findsOneWidget);
     expect(find.text('Lanjut'), findsOneWidget);

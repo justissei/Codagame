@@ -164,7 +164,7 @@ void main() {
     await swipe(tester, _left);
     await tester.tap(find.text('Bab A'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pelajaran dua'));
+    await tester.tap(find.text('Pelajaran satu'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsNothing);
     await leaveLesson(tester);

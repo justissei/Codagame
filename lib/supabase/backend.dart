@@ -89,6 +89,10 @@ abstract interface class Backend {
   Future<void> saveRewards(String userId, List<EarnedReward> rows);
   Future<List<EarnedReward>> fetchRewards(String userId);
 
+  /// Keeps the time of an exam the account already passed.
+  Future<void> saveSkips(String userId, List<ClassSkip> rows);
+  Future<List<ClassSkip>> fetchSkips(String userId);
+
   /// Works without a session too; the report then carries no account.
   Future<void> sendReport(Report report);
 }

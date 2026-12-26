@@ -48,6 +48,7 @@ class ClassCard extends StatelessWidget {
     required this.onTap,
     this.tag,
     this.soon = false,
+    this.locked = false,
     this.wide = false,
     this.isNew = false,
     this.progress = 0,
@@ -64,6 +65,9 @@ class ClassCard extends StatelessWidget {
   /// Only announced.
   final bool soon;
 
+  /// Waits for an earlier class; its page says which.
+  final bool locked;
+
   /// The icon beside the name instead of above it, for a full-width card.
   final bool wide;
 
@@ -79,7 +83,7 @@ class ClassCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final art = SizedBox.square(
       dimension: 56,
-      child: ClassArt(icon, tag: tag, muted: soon),
+      child: ClassArt(icon, tag: tag, muted: soon || locked),
     );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +91,7 @@ class ClassCard extends StatelessWidget {
         Text(
           title,
           style: text.bodyMedium!.copyWith(
-            color: soon ? p.inkMuted : p.ink,
+            color: soon || locked ? p.inkMuted : p.ink,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -100,7 +104,8 @@ class ClassCard extends StatelessWidget {
       ],
     );
     return TapCard(
-      label: '$title, $status${isNew ? ', baru' : ''}',
+      label:
+          '$title, $status${isNew ? ', baru' : ''}${locked ? ', terkunci' : ''}',
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -110,6 +115,8 @@ class ClassCard extends StatelessWidget {
                 children: [
                   art,
                   Expanded(child: words),
+                  if (locked)
+                    Icon(Icons.lock_outline, size: 20, color: p.inkMuted),
                 ],
               )
             : Column(

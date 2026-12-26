@@ -46,23 +46,31 @@ bool rewardWaits(Course course, ProgressStore progress) =>
 /// icon grows out of the card that has [classTag] of the same [from].
 void openClass(BuildContext context, String id, {required String from}) =>
     context.push(
-      Uri(
-        pathSegments: ['', 'class', id],
-        queryParameters: from == 'path' ? {'from': from} : null,
-      ).toString(),
+      classUrl(id, from: from),
       extra: classTag(id, from: from),
     );
+
+String classUrl(String id, {required String from}) => Uri(
+  pathSegments: ['', 'class', id],
+  queryParameters: from == 'path' ? {'from': from} : null,
+).toString();
 
 /// Tabs show the same classes, so each needs a tag of its own.
 String classTag(String id, {required String from}) => '$from/$id';
 
-/// The first lesson not done yet, null when all are.
-Lesson? nextLesson(Course c, Set<String> done) =>
-    c.lessons.where((l) => !done.contains(l.id)).firstOrNull;
+/// The first lesson not done yet, null when all are. Those of a class passed by
+/// exam come last.
+Lesson? nextLesson(Course c, ProgressStore progress) {
+  final left = c.lessons.where((l) => !progress.isDone(l.id));
+  return left
+          .where((l) => !progress.skipped.contains(c.chapterOf(l).id))
+          .firstOrNull ??
+      left.firstOrNull;
+}
 
 /// The chapter being studied: the next lesson's, or the last with lessons.
-Chapter currentChapter(Course c, Set<String> done) {
-  final next = nextLesson(c, done);
+Chapter currentChapter(Course c, ProgressStore progress) {
+  final next = nextLesson(c, progress);
   return next != null
       ? c.chapterOf(next)
       : c.chapters.lastWhere((chapter) => chapter.lessons.isNotEmpty);
@@ -96,6 +104,80 @@ Roadmap? chosenRoadmap(Course c, ProgressStore progress) => c.roadmaps
 /// The roadmap to follow; the first one until the learner picks.
 Roadmap roadmapOf(Course c, ProgressStore progress) =>
     chosenRoadmap(c, progress) ?? c.roadmaps.first;
+
+/// The first lesson still to do in the classes before [chapter] on the
+/// roadmap; null for a class that is not on it.
+Lesson? _missingBefore(Course c, ProgressStore progress, Chapter chapter) {
+  final road = roadmapOf(c, progress).chapters;
+  return [
+    if (road.contains(chapter))
+      for (final earlier in road.takeWhile((other) => other != chapter))
+        if (!progress.skipped.contains(earlier.id)) ...earlier.lessons,
+  ].where((l) => !progress.isDone(l.id)).firstOrNull;
+}
+
+/// The lesson that has to be done before [lesson] opens; null when it is open.
+/// Lessons open one by one, and a finished one never locks again. On the
+/// roadmap a class also waits for the ones before it.
+Lesson? lessonLock(
+  Course c,
+  ProgressStore progress,
+  Lesson lesson, {
+  required bool byClass,
+}) {
+  final chapter = c.chapterOf(lesson);
+  if (progress.isDone(lesson.id) || progress.skipped.contains(chapter.id)) {
+    return null;
+  }
+  final first = chapter.lessons.first;
+  final gap = chapter.lessons
+      .takeWhile((l) => l != lesson)
+      .where((l) => !progress.isDone(l.id))
+      .firstOrNull;
+  return !byClass && (lesson == first || gap == first)
+      ? _missingBefore(c, progress, chapter) ?? gap
+      : gap;
+}
+
+/// What to offer after [lesson]: the one that follows, unless it is locked or
+/// in a class passed by exam.
+Lesson? lessonAfter(
+  Course c,
+  ProgressStore progress,
+  Lesson lesson, {
+  required bool byClass,
+}) {
+  var next = c.nextAfter(lesson.id);
+  if (next == null) return null;
+  final chapter = c.chapterOf(next);
+  if (chapter != c.chapterOf(lesson) && progress.skipped.contains(chapter.id)) {
+    next = nextLesson(c, progress);
+  }
+  return next == null
+      ? null
+      : lessonLock(c, progress, next, byClass: byClass) ?? next;
+}
+
+/// The class to finish before [chapter] opens on the roadmap; null when it is
+/// open, also because it was begun from Kelas.
+Chapter? classLock(Course c, ProgressStore progress, Chapter chapter) {
+  final first = chapter.lessons.firstOrNull;
+  final lock = first == null
+      ? null
+      : lessonLock(c, progress, first, byClass: false);
+  return lock == null ? null : c.chapterOf(lock);
+}
+
+/// Whether the learner may take the exam of [chapter]: on the roadmap, when it
+/// is that class's turn and there is something left to skip.
+bool examOpen(Course c, ProgressStore progress, Chapter chapter) =>
+    roadmapOf(c, progress).chapters.contains(chapter) &&
+    !progress.skipped.contains(chapter.id) &&
+    chapter.lessons.any((l) => !progress.isDone(l.id)) &&
+    _missingBefore(c, progress, chapter) == null;
+
+String classLockText(Chapter lock) =>
+    'Selesaikan kelas ${lock.title} dulu, atau lulus ujiannya.';
 
 /// The address of a lesson. [byClass] when it was opened from its class
 /// instead of the roadmap, which decides what "Terakhir dipelajari" shows.

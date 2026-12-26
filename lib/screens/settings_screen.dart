@@ -29,8 +29,7 @@ class SettingsScreen extends StatelessWidget {
     AccountSync(available: false) => 'Nama pengguna',
     AccountSync(signedIn: false) => 'Belum masuk',
     AccountSync(sessionEnded: true) => 'Sesimu habis',
-    AccountSync(:final unsent) when unsent > 0 =>
-      '$unsent pelajaran belum terkirim',
+    AccountSync(:final unsentWork?) => '$unsentWork belum terkirim',
     AccountSync(failed: true) => 'Belum tersambung',
     AccountSync(:final email) => email ?? 'Akunmu',
   };

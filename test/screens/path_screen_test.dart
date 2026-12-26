@@ -28,6 +28,29 @@ void main() {
     );
   });
 
+  testWidgets('a passed exam fills the road and opens the next class', (
+    tester,
+  ) async {
+    final store = await testStore();
+    await pumpApp(
+      tester,
+      '/path',
+      course: testCourse(secondChapter: true),
+      progress: store,
+      size: const Size(390, 1200),
+    );
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    await store.passExam('a');
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.lock_outline), findsNothing);
+    expect(find.text('Lulus ujian'), findsOneWidget);
+    final stops = tester.widgetList<RoadStop>(find.byType(RoadStop)).toList();
+    expect(
+      [for (final s in stops.take(2)) (s.state, s.progress)],
+      [(StopState.finished, 1.0), (StopState.current, 0.0)],
+    );
+  });
+
   testWidgets('a class from the road keeps following the road', (tester) async {
     final store = await testStore();
     await pumpApp(tester, '/path', progress: store);

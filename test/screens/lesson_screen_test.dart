@@ -167,7 +167,11 @@ void main() {
   testWidgets('switching lessons by URL starts the new lesson fresh', (
     tester,
   ) async {
-    await pumpApp(tester, '/lesson/a/01-one');
+    await pumpApp(
+      tester,
+      '/lesson/a/01-one',
+      progress: await testStore({'a/01-one'}),
+    );
     await tapText(tester, 'Lanjut');
     expect(find.text('Pilih yang benar?'), findsOneWidget);
     GoRouter.of(tester.element(find.text('Pilih yang benar?')))
@@ -178,7 +182,11 @@ void main() {
   });
 
   testWidgets('a question can show code', (tester) async {
-    await pumpApp(tester, '/lesson/a/02-two');
+    await pumpApp(
+      tester,
+      '/lesson/a/02-two',
+      progress: await testStore({'a/01-one'}),
+    );
     await tapText(tester, 'Lanjut');
     expect(find.text('Pilih yang benar?'), findsOneWidget);
     expect(find.text('<h1>Hai</h1>'), findsOneWidget);
@@ -196,7 +204,11 @@ void main() {
     testWidgets(
       'hint button appears after a wrong answer and reveals hints one by one',
       (tester) async {
-        await pumpApp(tester, '/lesson/a/03-three');
+        await pumpApp(
+          tester,
+          '/lesson/a/03-three',
+          progress: await testStore({'a/01-one', 'a/02-two'}),
+        );
         await arrange(tester, ['<p>', '</p>', 'Halo']);
         expect(find.text('Belum tepat, coba lagi.'), findsOneWidget);
         await tapText(tester, 'Minta petunjuk');
@@ -213,6 +225,7 @@ void main() {
       await pumpApp(
         tester,
         '/lesson/a/03-three',
+        progress: await testStore({'a/01-one', 'a/02-two'}),
         size: const Size(320, 480),
         textScale: 2,
       );
@@ -237,7 +250,11 @@ void main() {
     });
 
     testWidgets('a drop clears feedback and keeps hints', (tester) async {
-      await pumpApp(tester, '/lesson/a/03-three');
+      await pumpApp(
+        tester,
+        '/lesson/a/03-three',
+        progress: await testStore({'a/01-one', 'a/02-two'}),
+      );
       await arrange(tester, ['<p>', '</p>', 'Halo']);
       await tapText(tester, 'Minta petunjuk');
       final from = find.bySemanticsLabel(
@@ -265,7 +282,11 @@ void main() {
     });
 
     testWidgets('hints stay after editing the answer', (tester) async {
-      await pumpApp(tester, '/lesson/a/03-three');
+      await pumpApp(
+        tester,
+        '/lesson/a/03-three',
+        progress: await testStore({'a/01-one', 'a/02-two'}),
+      );
       await arrange(tester, ['<p>', '</p>', 'Halo']);
       await tapText(tester, 'Minta petunjuk');
       await tapLabel(tester, 'Baris 3: Halo, ketuk untuk mengembalikan');
@@ -274,7 +295,11 @@ void main() {
     });
 
     testWidgets('next step resets hints', (tester) async {
-      await pumpApp(tester, '/lesson/a/03-three');
+      await pumpApp(
+        tester,
+        '/lesson/a/03-three',
+        progress: await testStore({'a/01-one', 'a/02-two'}),
+      );
       await arrange(tester, ['<p>', '</p>', 'Halo']);
       await tapText(tester, 'Minta petunjuk');
       await tapLabel(tester, 'Baris 3: Halo, ketuk untuk mengembalikan');
@@ -289,7 +314,11 @@ void main() {
   });
 
   testWidgets('parsons then fill_blank reach the summary', (tester) async {
-    await pumpApp(tester, '/lesson/a/03-three');
+    await pumpApp(
+      tester,
+      '/lesson/a/03-three',
+      progress: await testStore({'a/01-one', 'a/02-two'}),
+    );
     await arrange(tester, ['<p>', 'Halo', '</p>']);
     expect(find.text('Benar!'), findsOneWidget);
     await tapText(tester, 'Lanjut');

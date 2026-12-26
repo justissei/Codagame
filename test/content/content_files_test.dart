@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:kodelima/logic/content.dart';
+import 'package:kodelima/logic/exam.dart';
 import 'package:kodelima/logic/rewards.dart';
 import 'package:kodelima/logic/stickers.dart';
 import 'package:kodelima/sandbox/sandbox_document.dart';
@@ -33,6 +35,25 @@ void main() {
     final course = await loadCourse((p) => File(p).readAsString());
     final xp = course.lessons.fold(0, (sum, l) => sum + l.xp);
     expect(xp, greaterThanOrEqualTo(xpForLevel(Tier.values.last.level)));
+  });
+
+  test('every class has a full exam, spread over its lessons', () async {
+    final course = await loadCourse((p) => File(p).readAsString());
+    for (final chapter in course.chapters) {
+      final lessons = chapter.lessons.length - 1;
+      for (var seed = 0; seed < 200; seed++) {
+        final drawn = drawExam(chapter, Random(seed));
+        expect(drawn.toSet(), hasLength(examSize), reason: chapter.id);
+        expect(drawn.where((q) => q.exercise.checks.isNotEmpty), hasLength(4));
+        expect(drawn.where((q) => q.lesson.isProject), isEmpty);
+        expect(
+          drawn.map((q) => q.lesson).toSet().length,
+          greaterThanOrEqualTo(min(lessons, examSize) - 2),
+          reason: '${chapter.id} $seed',
+        );
+      }
+      expect(drawExam(chapter, Random(1)), isNot(drawExam(chapter, Random(2))));
+    }
   });
 
   test('course has every exercise kind', () async {

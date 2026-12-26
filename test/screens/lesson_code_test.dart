@@ -248,7 +248,7 @@ void main() {
     tester,
   ) async {
     FakeSandbox.install();
-    final progress = await testStore();
+    final progress = await testStore({'a/01-one'});
     Future<void> open() => pumpApp(
       tester,
       '/lesson/a/project',

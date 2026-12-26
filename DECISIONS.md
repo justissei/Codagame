@@ -211,3 +211,15 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Titik di tab Kelas hilang setelah tab itu dibuka,** walau kelas barunya belum dipelajari. Kalau tidak, titiknya bisa nyala berminggu-minggu untuk orang yang masih di HTML. Label "Baru" di kartunya tetap ada sampai kelasnya dipelajari.
 - **Tombol kecil mengecil sampai 0,88, bukan 0,96,** karena di ikon dan teks pendek 0,96 cuma sekitar satu piksel.
 - **Keluar akun selalu ditanya dulu.** Pesannya menyebut yang ikut terhapus dari HP: kode mini proyek dan pengaturan.
+
+## Kunci dan ujian lompat kelas (2026-12-25)
+
+- **Kelas di Jalur menunggu semua kelas sebelum dia,** bukan cuma yang persis sebelumnya. Kelas yang pelajaran pertamanya sudah selesai lewat tab Kelas tetap bisa dilanjutkan dari Jalur.
+- **Ujian memakai soal dari pelajaran.** Satu soal yang merujuk "contoh tadi" ditulis ulang, jadi tidak perlu penanda khusus di konten.
+- **Soal ujian diurutkan sesuai urutan pelajarannya,** supaya mulai dari yang mudah.
+- **Kode yang kelamaan jalan dihitung salah, sandbox yang gagal dimuat tidak.** Yang kedua bisa dijawab ulang.
+- **Aturan ujian dijelaskan di dialog sebelum mulai,** karena tiap soal cuma bisa dijawab sekali.
+- **Kalau semua kelas lain sudah selesai, Beranda menawarkan pelajaran dari kelas yang dilompati.** Itu masih ada XP-nya.
+- **Kelulusan tidak bisa dibatalkan dari aplikasi.** Semua pelajarannya tetap terbuka, jadi tidak ada yang hilang.
+- **Kelulusan ujian yang belum terkirim menahan keluar akun,** sama seperti pelajaran, karena mengulang 10 soal itu repot.
+- **Tombol di ujian tidak merespons selama 0,4 detik setelah ganti soal,** supaya ketukan dobel tidak ikut menjawab soal berikutnya.

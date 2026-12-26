@@ -249,6 +249,7 @@ void main() {
       'goal': 1,
       'goalSent': true,
       'boxes': <String, Object?>{},
+      'skips': <String, Object?>{},
       'editorTheme': null,
       'photo': null,
       'photoSent': true,
@@ -391,6 +392,19 @@ void main() {
     });
   });
 
+  test('a passed exam survives a restart, and the account time wins', () async {
+    final store = await _load();
+    await store.passExam('html-basics');
+    final again = await _restart();
+    expect(again.skipped, {'html-basics'});
+    expect(again.unsentSkips, [(classId: 'html-basics', at: _t1)]);
+    expect(again.done, isEmpty, reason: 'the lessons are not finished');
+    await again.mergeSkips([(classId: 'html-basics', at: _t2)]);
+    expect(again.unsentSkips, isEmpty);
+    await again.clear();
+    expect(again.skipped, isEmpty);
+  });
+
   test('a file from before reward boxes keeps its progress', () async {
     SharedPreferences.setMockInitialValues({
       'progress_v2':
@@ -399,6 +413,7 @@ void main() {
     final store = await _load();
     expect((store.owner, store.goal), ('A', 3));
     expect(store.openedBoxes, isEmpty);
+    expect(store.skipped, isEmpty);
   });
 
   group('daily goal and streak', () {

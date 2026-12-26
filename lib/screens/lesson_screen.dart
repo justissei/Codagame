@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,10 +8,7 @@ import '../sandbox/sandbox_document.dart';
 import '../sandbox/sandbox_session.dart';
 import '../store/progress_store.dart';
 import '../theme/palette.dart';
-import '../exercises/code_edit_exercise.dart';
-import '../exercises/fill_blank_exercise.dart';
-import '../exercises/multiple_choice_exercise.dart';
-import '../exercises/parsons_exercise.dart';
+import '../exercises/question_view.dart';
 import '../widgets/confirm_leave.dart';
 import 'home_logic.dart';
 import '../widgets/markdown_text.dart';
@@ -239,16 +235,7 @@ class _LessonScreenState extends State<LessonScreen> {
       ),
     };
 
-    // Android keeps the focus after its keyboard is closed, so focus alone
-    // would hide the button for good.
-    final typing =
-        _codeFocus.hasFocus &&
-        MediaQuery.viewInsetsOf(context).bottom > 0 &&
-        switch (defaultTargetPlatform) {
-          TargetPlatform.android || TargetPlatform.iOS => true,
-          _ => false,
-        };
-
+    final typing = isTyping(context, _codeFocus);
     final canReport = step is Exercise && widget.account.available;
 
     return ConfirmLeave(
@@ -325,9 +312,9 @@ class _LessonScreenState extends State<LessonScreen> {
                                         :final language,
                                       )
                                       when html.isNotEmpty) ...[
-                                    _NamedCode('HTML', html),
+                                    NamedCode('HTML', html),
                                     const SizedBox(height: 12),
-                                    _NamedCode(_languages[language]!, code),
+                                    NamedCode(languageNames[language]!, code),
                                   ] else
                                     CodeBlock(code),
                                 ],
@@ -370,52 +357,22 @@ class _LessonScreenState extends State<LessonScreen> {
     final locked = _correct == true;
     final hintsLeft = _missedOnce && !locked && _hintsShown < q.hints.length;
     return [
-      Semantics(header: true, child: Text(q.prompt, style: text.titleMedium)),
-      const SizedBox(height: 16),
-      if (q case MultipleChoiceStep(:final code?)) ...[
-        CodeBlock(code),
-        const SizedBox(height: 16),
-      ],
-      // The page that the css or js in the question works on.
-      if (q case FillBlankStep(:final html) || CodeEditStep(:final html)
-          when html.isNotEmpty) ...[
-        _NamedCode('HTML', html),
-        const SizedBox(height: 16),
-      ],
-      KeyedSubtree(
+      QuestionView(
         key: ValueKey(_index),
-        child: switch (q) {
-          MultipleChoiceStep() => MultipleChoiceExercise(
-            step: q,
-            locked: locked,
-            onChanged: _answered,
-          ),
-          ParsonsStep() => ParsonsExercise(
-            step: q,
-            locked: locked,
-            onChanged: _answered,
-          ),
-          FillBlankStep() => FillBlankExercise(
-            step: q,
-            locked: locked,
-            onChanged: _answered,
-          ),
-          CodeEditStep() => CodeEditExercise(
-            step: q,
-            controller: _code,
-            focusNode: _codeFocus,
-            sandbox: _session!,
-            checking: _checking,
-            report: _report,
-            locked: locked,
-            theme: Reward.of(widget.progress.editorTheme),
-            showGoals: widget.lesson.isProject,
-          ),
-        },
+        question: q,
+        code: _code,
+        codeFocus: _codeFocus,
+        sandbox: _session,
+        checking: _checking,
+        report: _report,
+        locked: locked,
+        theme: Reward.of(widget.progress.editorTheme),
+        showGoals: widget.lesson.isProject,
+        onChanged: _answered,
       ),
       if (_correct != null || _report != null) ...[
         const SizedBox(height: 16),
-        _Feedback(
+        Verdict(
           switch (_report) {
             SandboxReport(failedToLoad: true) =>
               'Hasilnya belum bisa dimuat. Coba cek sekali lagi.',
@@ -462,53 +419,4 @@ class _LessonScreenState extends State<LessonScreen> {
       SizedBox(key: _endKey),
     ];
   }
-}
-
-const _languages = {'html': 'HTML', 'css': 'CSS', 'js': 'JavaScript'};
-
-/// A code sample under the name of its language, where two stand together.
-class _NamedCode extends StatelessWidget {
-  const _NamedCode(this.name, this.code);
-
-  final String name;
-  final String code;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(name, style: Theme.of(context).textTheme.bodySmall),
-      const SizedBox(height: 4),
-      CodeBlock(code),
-    ],
-  );
-}
-
-class _Feedback extends StatelessWidget {
-  const _Feedback(this.message, {required this.correct, required this.color});
-
-  final String message;
-  final bool correct;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Row(
-      children: [
-        Icon(
-          correct ? Icons.check_circle_outline : Icons.error_outline,
-          color: color,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            message,
-            style: Theme.of(context).textTheme.bodyMedium!
-                .copyWith(color: color),
-          ),
-        ),
-      ],
-    ),
-  );
 }

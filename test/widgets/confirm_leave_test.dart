@@ -72,7 +72,12 @@ void main() {
 
   testWidgets('a mini project keeps its code', (tester) async {
     FakeSandbox.install();
-    await pumpApp(tester, '/lesson/a/project', course: projectCourse());
+    await pumpApp(
+      tester,
+      '/lesson/a/project',
+      course: projectCourse(),
+      progress: await testStore({'a/01-one'}),
+    );
     await tester.tap(find.byTooltip('Tutup'));
     await tester.pumpAndSettle();
     expect(find.text('Keluar dari proyek ini?'), findsOneWidget);

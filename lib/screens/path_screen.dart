@@ -125,14 +125,23 @@ class _PathScreenState extends State<PathScreen> {
     BuildContext context,
     ({String title, List<Chapter> chapters, List<SoonClass> soon}) section,
   ) {
-    final done = widget.progress.done;
-    final current = currentChapter(widget.course, done);
+    final progress = widget.progress;
+    final done = progress.done;
+    // An exam passed fills the line like the lessons would.
+    double way(Chapter c) =>
+        progress.skipped.contains(c.id) ? 1 : progressOf(c, done);
+    final current = currentChapter(widget.course, widget.progress);
     ClassCard card(String id, IconData icon, String title, Chapter? c) =>
         ClassCard(
           icon: icon,
           title: title,
-          status: c == null ? 'Segera hadir' : classStatus(c, done),
+          status: c == null
+              ? 'Segera hadir'
+              : way(c) == 1 && progressOf(c, done) < 1
+              ? 'Lulus ujian'
+              : classStatus(c, done),
           soon: c == null,
+          locked: c != null && classLock(widget.course, progress, c) != null,
           wide: true,
           progress: c == null ? 0 : progressOf(c, done),
           tag: classTag(id, from: 'path'),
@@ -141,12 +150,12 @@ class _PathScreenState extends State<PathScreen> {
     final stops = [
       for (final c in section.chapters)
         (
-          progressOf(c, done) == 1
+          way(c) == 1
               ? StopState.finished
               : c == current
               ? StopState.current
               : StopState.ahead,
-          progressOf(c, done),
+          way(c),
           card(c.id, c.icon, c.title, c),
         ),
       for (final c in section.soon)

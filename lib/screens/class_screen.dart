@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/access.dart';
 import '../logic/content.dart';
+import '../logic/exam.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../widgets/class_card.dart';
 import '../widgets/class_list.dart';
+import '../widgets/confirm.dart';
 import '../widgets/panel.dart';
 import '../widgets/progress_bar.dart';
 import '../widgets/pull_to_close.dart';
@@ -55,6 +57,20 @@ class ClassScreen extends StatelessWidget {
     if (!handled && context.mounted) context.go('/classes');
   }
 
+  Future<void> _startExam(BuildContext context) async {
+    final sure = await confirm(
+      context,
+      title: 'Ujian ${chapter!.title}',
+      message:
+          'Ada $examSize soal dari kelas ini, tanpa petunjuk dan tanpa batas '
+          'waktu. Tiap soal dijawab sekali. Kamu lulus kalau benar minimal '
+          '$passMark, dan boleh mencoba lagi kapan saja.',
+      no: 'Nanti',
+      yes: 'Mulai ujian',
+    );
+    if (context.mounted && sure) context.push('/exam/${chapter!.id}');
+  }
+
   @override
   Widget build(BuildContext context) => PullToClose(
     onClose: () => _close(context),
@@ -79,6 +95,9 @@ class ClassScreen extends StatelessWidget {
     final lessons = chapter?.lessons ?? const <Lesson>[];
     final next = lessons.where((l) => !progress.isDone(l.id)).firstOrNull;
     final started = lessons.any((l) => progress.isDone(l.id));
+    final lock = byClass || chapter == null
+        ? null
+        : classLock(course, progress, chapter!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -140,6 +159,23 @@ class ClassScreen extends StatelessWidget {
                     )
                   else ...[
                     _progress(context),
+                    if (lock != null) ...[
+                      const SizedBox(height: 12),
+                      Panel(
+                        child: Row(
+                          spacing: 12,
+                          children: [
+                            Icon(Icons.lock_outline, color: p.inkMuted),
+                            Expanded(
+                              child: Text(
+                                classLockText(lock),
+                                style: text.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     Semantics(
                       header: true,
@@ -163,16 +199,33 @@ class ClassScreen extends StatelessWidget {
         if (next != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-            child: FilledButton(
-              onPressed: () =>
-                  context.push(lessonUrl(next.id, byClass: byClass)),
-              child: Text(
-                needsLogin(course, next.id, account)
-                    ? 'Masuk untuk lanjut'
-                    : started
-                    ? 'Lanjutkan belajar'
-                    : 'Mulai belajar',
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                if (lock != null)
+                  FilledButton(
+                    onPressed: () => openClass(context, lock.id, from: 'path'),
+                    child: Text('Buka ${lock.title}'),
+                  )
+                else
+                  FilledButton(
+                    onPressed: () =>
+                        context.push(lessonUrl(next.id, byClass: byClass)),
+                    child: Text(
+                      needsLogin(course, next.id, account)
+                          ? 'Masuk untuk lanjut'
+                          : started
+                          ? 'Lanjutkan belajar'
+                          : 'Mulai belajar',
+                    ),
+                  ),
+                if (!byClass && examOpen(course, progress, chapter!))
+                  TextButton(
+                    onPressed: () => _startExam(context),
+                    child: const Text('Sudah bisa? Ambil ujian'),
+                  ),
+              ],
             ),
           ),
       ],
@@ -190,6 +243,11 @@ class ClassScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         ProgressBar(progressOf(chapter!, progress.done), height: 16),
+        if (progress.skipped.contains(chapter!.id))
+          Text(
+            'Lulus ujian, jadi semua pelajarannya terbuka.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
       ],
     ),
   );

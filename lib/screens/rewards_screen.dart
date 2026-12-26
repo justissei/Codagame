@@ -50,7 +50,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       StreakSticker.values.any((s) => s.runsUntil(progress) != null);
 
   Future<void> _start(StreakSticker s) async {
-    final nothingNew = nextLesson(course, progress.done) == null;
+    final nothingNew = nextLesson(course, progress) == null;
     final sure = await confirm(
       context,
       title: 'Mulai ${s.boostName}?',

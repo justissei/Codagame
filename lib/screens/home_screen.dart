@@ -52,8 +52,8 @@ class HomeScreen extends StatelessWidget {
   Widget _content(BuildContext context, Set<String> done) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    final next = nextLesson(course, done);
-    final current = currentChapter(course, done);
+    final next = nextLesson(course, progress);
+    final current = currentChapter(course, progress);
     final recent = recentPlaces(course, progress);
     final added = course.added.where((c) => isNewClass(course, c, progress));
     final xp = totalXp(course, progress);

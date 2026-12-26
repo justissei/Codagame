@@ -10,6 +10,7 @@ import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
+import 'confirm.dart';
 import 'tap_row.dart';
 import 'tile_floor.dart';
 import 'unfold.dart';
@@ -87,6 +88,27 @@ class _ClassListState extends State<ClassList> {
     );
   }
 
+  /// Says what a locked lesson waits for, and offers to go there.
+  Future<void> _askFirst(Lesson lock) async {
+    final other = widget.course.chapterOf(lock);
+    final sameClass = other == widget.chapter;
+    final go = await confirm(
+      context,
+      title: 'Masih terkunci',
+      message: sameClass
+          ? 'Selesaikan "${lock.title}" dulu.'
+          : classLockText(other),
+      no: 'Tutup',
+      yes: sameClass ? 'Buka pelajarannya' : 'Buka kelasnya',
+    );
+    if (!mounted || !go) return;
+    if (sameClass) {
+      context.push(lessonUrl(lock.id, byClass: widget.byClass));
+    } else {
+      openClass(context, other.id, from: 'path');
+    }
+  }
+
   Widget _lesson(
     BuildContext context,
     Lesson lesson,
@@ -94,6 +116,12 @@ class _ClassListState extends State<ClassList> {
     required bool isNext,
   }) {
     final finished = done.contains(lesson.id);
+    final lock = lessonLock(
+      widget.course,
+      widget.progress,
+      lesson,
+      byClass: widget.byClass,
+    );
     void start() => context.push(lessonUrl(lesson.id, byClass: widget.byClass));
     return _LessonCard(
       icon: lesson.icon,
@@ -107,14 +135,17 @@ class _ClassListState extends State<ClassList> {
       ],
       state: finished
           ? TileState.finished
-          : isNext
+          : isNext && lock == null
           ? TileState.next
           : TileState.empty,
+      locked: lock != null,
       expanded: finished ? _openId == lesson.id : null,
       onTap: finished
           ? () => setState(
               () => _openId = _openId == lesson.id ? null : lesson.id,
             )
+          : lock != null
+          ? () => _askFirst(lock)
           : start,
       actions: [
         FilledButton(
@@ -140,6 +171,7 @@ class _LessonCard extends StatelessWidget {
     required this.note,
     required this.state,
     this.onTap,
+    this.locked = false,
     this.expanded,
     this.actions = const [],
   });
@@ -151,6 +183,9 @@ class _LessonCard extends StatelessWidget {
 
   /// Null for something that cannot be opened yet.
   final VoidCallback? onTap;
+
+  /// Waits for another lesson; a tap says which.
+  final bool locked;
 
   /// Whether [actions] show; null when a tap opens the lesson itself.
   final bool? expanded;
@@ -178,6 +213,7 @@ class _LessonCard extends StatelessWidget {
               title,
               ...note,
               if (state == TileState.next) 'berikutnya',
+              if (locked) 'terkunci',
             ].join(', '),
             expanded: expanded,
             onTap: onTap,
@@ -198,7 +234,7 @@ class _LessonCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: onTap != null
+                        style: onTap != null && !locked
                             ? text.bodyMedium
                             : text.bodyMedium!.copyWith(color: p.inkMuted),
                       ),
@@ -221,6 +257,10 @@ class _LessonCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (locked) ...[
+                  const SizedBox(width: 12),
+                  Icon(Icons.lock_outline, size: 20, color: p.inkMuted),
+                ],
               ],
             ),
           ),

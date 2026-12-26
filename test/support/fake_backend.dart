@@ -24,6 +24,7 @@ class FakeBackend implements Backend {
   final Map<String, String> names = {};
   final photos = <String, String?>{};
   final Map<String, Map<String, DateTime>> rewards = {};
+  final Map<String, Map<String, DateTime>> skips = {};
   final Map<String, int> xp = {};
   final List<Report> reports = [];
   final Map<String, String> passwords = {};
@@ -210,6 +211,25 @@ class FakeBackend implements Backend {
     for (final row in rows) {
       rewards.putIfAbsent(userId, () => {}).putIfAbsent(row.id, () => row.at);
     }
+  }
+
+  @override
+  Future<void> saveSkips(String userId, List<ClassSkip> rows) async {
+    _network();
+    for (final row in rows) {
+      skips
+          .putIfAbsent(userId, () => {})
+          .putIfAbsent(row.classId, () => row.at);
+    }
+  }
+
+  @override
+  Future<List<ClassSkip>> fetchSkips(String userId) async {
+    _network();
+    return [
+      for (final MapEntry(:key, :value) in (skips[userId] ?? {}).entries)
+        (classId: key, at: value),
+    ];
   }
 
   @override
