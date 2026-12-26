@@ -327,6 +327,7 @@ Rancangannya di `docs/superpowers/specs/2026-12-25-locks-and-skip-exam-design.md
 
 - Lolos: pasang password, keluar, dan masuk dengan password. Ganti email juga lolos; email lama ditolak dan email baru bisa masuk.
 - Selesai 2026-12-26: tombol jadi "Ganti password" setelah dipasang, password diketik dua kali dan dikonfirmasi kode email, tab dan ganti tema tidak patah lagi (diukur di Infinix), menu bawah baru.
+- Diuji pemilik di HP 2026-12-26, semuanya lolos, termasuk ganti password dengan kode email.
 - Cara mencoba: Pengaturan, Akun, "Ganti password"; lalu Pengaturan, Tampilan, pilih tema.
 
 ## Berhenti di sini (2026-12-25)
@@ -341,7 +342,7 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Isi roadmap Fullstack (selesai, 2026-12-25):** empat bagian, yaitu "Sebelum menulis kode", "Dasar front end", "Front end lanjutan", dan "Dasar back end". HTML, CSS, dan JavaScript dasar bisa dibuka. 13 kelas lain dan seluruh bagian back end tampil "Segera hadir". Isi back end menyusul dari pemilik. Judul dan urutannya ditulis sendiri, bukan disalin dari silabus kelas lain. Daftarnya ada di `content/path.json`.
 
-**Langkah berikutnya:** tulis rancangan Koleksi, keping, dan toko, lalu tunggu pemilik setuju sebelum koding. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
+**Langkah berikutnya:** rancangan Koleksi, keping, dan toko sudah ditulis (`docs/superpowers/specs/2026-12-26-collection-coins-shop-design.md`) dan menunggu persetujuan pemilik. Forum dan iklan menyusul, masing-masing dengan rancangan sendiri.
 
 ## Daftar tugas berikutnya
 
@@ -383,6 +384,6 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 ## Butuh dari pemilik
 
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
-- Persetujuan rancangan toko, setelah ditulis. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
+- Persetujuan rancangan Koleksi, keping, dan toko, termasuk tabel barunya. HTML, CSS, dan JavaScript dasar tetap gratis penuh (aturan main nomor 3).
 
 Proyek Supabase untuk M4 sudah dibuat pemilik (`Kodelima`, region Seoul). Proyek lain di akun yang sama berisi data toko online, jadi jangan disentuh.
