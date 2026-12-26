@@ -1,5 +1,5 @@
-import '../store/progress_store.dart';
 import 'content.dart';
+import 'learner.dart';
 import 'rewards.dart';
 import 'shop.dart';
 
@@ -59,15 +59,15 @@ enum ClassSticker {
   final String title;
   final bool project;
 
-  bool isOpen(Course course, ProgressStore progress) {
-    if (project) return progress.isDone('$chapterId/project');
+  bool isOpen(Course course, Learner who) {
+    if (project) return who.isDone('$chapterId/project');
     // Its box needed every lesson too, so the sticker stays when the class gets
     // new ones later.
-    if (progress.openedBoxes.contains(chapterId)) return true;
+    if (who.openedBoxes.contains(chapterId)) return true;
     final lessons = course.chapters
         .where((c) => c.id == chapterId)
         .expand((c) => c.lessons);
-    return lessons.isNotEmpty && lessons.every((l) => progress.isDone(l.id));
+    return lessons.isNotEmpty && lessons.every((l) => who.isDone(l.id));
   }
 }
 
@@ -125,13 +125,13 @@ enum Sticker {
       shop?.title ??
       'Ubin pertama';
 
-  bool isOpen(Course course, ProgressStore progress) => switch (this) {
-    Sticker(:final box?) => progress.openedBoxes.contains(box.chapterId),
-    Sticker(:final finished?) => finished.isOpen(course, progress),
-    Sticker(:final streak?) => progress.bestStreak >= streak.days,
-    Sticker(:final tier?) => levelOf(totalXp(course, progress)) >= tier.level,
-    Sticker(:final shop?) => shop.isOwned(progress),
-    _ => progress.done.isNotEmpty,
+  bool isOpen(Course course, Learner who) => switch (this) {
+    Sticker(:final box?) => who.openedBoxes.contains(box.chapterId),
+    Sticker(:final finished?) => finished.isOpen(course, who),
+    Sticker(:final streak?) => who.bestStreak >= streak.days,
+    Sticker(:final tier?) => levelOf(who.xpIn(course)) >= tier.level,
+    Sticker(:final shop?) => shop.isOwned(who),
+    _ => who.done.isNotEmpty,
   };
 
   /// What opens it, the same words before and after.
@@ -148,6 +148,6 @@ enum Sticker {
 }
 
 /// The sticker used as profile photo; null when there is none.
-Sticker? photoOf(Course course, ProgressStore progress) => Sticker.values
-    .where((s) => s.name == progress.photo && s.isOpen(course, progress))
+Sticker? photoOf(Course course, Learner who) => Sticker.values
+    .where((s) => s.name == who.photo && s.isOpen(course, who))
     .firstOrNull;

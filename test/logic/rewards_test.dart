@@ -119,7 +119,7 @@ void main() {
         [for (final id in ids) isDoubled(id, progress)],
         [false, true, false],
       );
-      expect(totalXp(rewardCourse(), progress), 40);
+      expect(progress.xpIn(rewardCourse()), 40);
 
       await progress.claim(week.boostId);
       expect(week.runsUntil(progress), isNull);

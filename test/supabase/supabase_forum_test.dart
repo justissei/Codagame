@@ -24,7 +24,24 @@ void main() {
     'replies': 2,
   };
 
+  const member = {
+    'name': 'Rani',
+    'mine': false,
+    'photo': 'riak',
+    'frame': null,
+    'role': 'frontend',
+    'bio': '',
+    'stickers': 'riak',
+    'best_streak': 4,
+    'xp': 30,
+    'done': ['html-basics/01-what-is-html'],
+    'boxes': <Object?>[],
+  };
+
   test('good rows are read, times in UTC', () {
+    final someone = parseForumMember(member);
+    expect(someone.isDone('html-basics/01-what-is-html'), isTrue);
+    expect((someone.about.role, someone.bestStreak), ('frontend', 4));
     expect(parseForumMe(me).name, 'Rani');
     final answer = parseForumReply(reply);
     expect(answer.kind, isNull);
@@ -45,12 +62,17 @@ void main() {
       (parseForumMe, me),
       (parseForumReply, reply),
       (parseForumPost, post),
+      (parseForumMember, member),
     ]) {
       for (final key in row.keys) {
         refused(parse, {...row}..remove(key));
-        refused(parse, {...row, key: const <int>[]});
+        refused(parse, {...row, key: 1.5});
       }
     }
+    refused(parseForumMember, {
+      ...member,
+      'done': [1],
+    });
     refused(parseForumPost, {...post, 'kind': 'iklan'});
     refused(parseForumReply, {...reply, 'created_at': 'kemarin'});
   });

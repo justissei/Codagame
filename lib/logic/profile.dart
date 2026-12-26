@@ -1,5 +1,6 @@
-import '../store/progress_store.dart';
+import '../store/progress_store.dart' show maxShownStickers;
 import 'content.dart';
+import 'learner.dart';
 import 'stickers.dart';
 
 /// Where the learner is heading. The names are also what the account keeps.
@@ -20,9 +21,7 @@ enum Role {
 }
 
 /// The stickers chosen for the profile, as far as they are open.
-List<Sticker> shownStickers(Course course, ProgressStore progress) => [
-  for (final name in progress.about.stickers.split(','))
-    ...Sticker.values.where(
-      (s) => s.name == name && s.isOpen(course, progress),
-    ),
+List<Sticker> shownStickers(Course course, Learner who) => [
+  for (final name in who.about.stickers.split(','))
+    ...Sticker.values.where((s) => s.name == name && s.isOpen(course, who)),
 ].take(maxShownStickers).toList();

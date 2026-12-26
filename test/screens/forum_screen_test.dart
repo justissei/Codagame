@@ -263,6 +263,53 @@ void main() {
     });
   });
 
+  group("someone's profile", () {
+    testWidgets('opens from the photo, without stickers they did not earn', (
+      tester,
+    ) async {
+      await open(tester, '/forum');
+      // Not ensureVisible: that would swipe the parts.
+      await tester.tap(find.bySemanticsLabel('Profil sinta_b').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Calon front end'), findsOneWidget);
+      expect(find.text('9 hari'), findsOneWidget);
+      expect(find.text('Perakit'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Stiker: Ubin pertama, Seminggu'),
+        findsOneWidget,
+      );
+      expect(find.text('Bab A'), findsOneWidget);
+      expect(find.text('Ubah profil'), findsNothing);
+      expect(find.text('Senin'), findsNothing);
+    });
+
+    testWidgets('they can be reported and blocked there', (tester) async {
+      await open(tester, '/forum/person/sinta_b');
+      await tap(tester, find.byTooltip('Pilihan'));
+      await tap(tester, find.text('Laporkan sinta_b'));
+      await tap(tester, find.text('Lainnya'));
+      await tap(tester, find.text('Kirim laporan'));
+      expect(backend.forum.reports, [(ForumReason.other, 'sinta_b')]);
+      await tap(tester, find.text('Balik ke forum'));
+      await tap(tester, find.byTooltip('Pilihan'));
+      await tap(tester, find.text('Blokir sinta_b'));
+      await tap(tester, find.text('Blokir'));
+      expect(backend.forum.blockedNames, {'sinta_b'});
+      expect(find.byType(Composer), findsOneWidget);
+    });
+
+    testWidgets("one's own has nothing to report", (tester) async {
+      await open(tester, '/forum/person/kamu');
+      expect(find.text('Pencapaian'), findsOneWidget);
+      expect(find.byTooltip('Pilihan'), findsNothing);
+    });
+
+    testWidgets('a name nobody has is explained', (tester) async {
+      await open(tester, '/forum/person/siapa_ya');
+      expect(find.textContaining('Profil ini nggak ada'), findsOneWidget);
+    });
+  });
+
   testWidgets('only the asker marks the reply that helped', (tester) async {
     backend.forum.fill();
     final mine = backend.forum.add(

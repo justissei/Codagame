@@ -14,6 +14,7 @@ import 'screens/class_screen.dart';
 import 'screens/classes_screen.dart';
 import 'screens/exam_screen.dart';
 import 'screens/forum_ask_screen.dart';
+import 'screens/forum_member_screen.dart';
 import 'screens/forum_post_screen.dart';
 import 'screens/forum_screen.dart';
 import 'screens/home_logic.dart';
@@ -342,6 +343,13 @@ GoRouter createRouter({
                   code: state.extra as String?,
                 );
         },
+      ),
+      GoRoute(
+        path: '/forum/person/:name',
+        builder: (context, state) => ForumMemberScreen(
+          forum: forum,
+          name: state.pathParameters['name']!,
+        ),
       ),
       GoRoute(
         path: '/forum/post/:id',

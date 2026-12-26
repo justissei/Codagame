@@ -52,7 +52,7 @@ class LessonDoneScreen extends StatelessWidget {
   /// What this lesson's XP did to the level; null when it stayed the same.
   String? get _levelUp {
     if (repeat || !progress.isDone(lesson.id)) return null;
-    final xp = totalXp(course, progress);
+    final xp = progress.xpIn(course);
     final before = levelOf(xp - xpFor(lesson, progress));
     final level = levelOf(xp);
     if (level == before) return null;

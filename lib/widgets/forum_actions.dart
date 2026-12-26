@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/forum.dart';
@@ -28,38 +29,29 @@ Future<bool> showPostActions(
 ) async {
   FocusManager.instance.primaryFocus?.unfocus();
   final name = post.author;
-  var gone = false;
-  Future<void> report(String title, Future<void> Function(ForumReason) send) =>
-      showReasonSheet(
-        context,
-        title: title,
-        reasons: _reasons,
-        done: 'Balik ke forum',
-        send: (reason, _) => send(reason),
-      );
   final pick = await _choose(context, name, {
     if (post.mine)
       'delete': 'Hapus tulisan ini'
     else ...{
+      'profile': 'Lihat profil $name',
       'report': 'Laporkan tulisan ini',
-      'person': 'Laporkan $name',
-      'block': 'Blokir $name',
+      ..._aboutPerson(name),
     },
   });
-  if (pick == null || !context.mounted) return false;
+  if (!context.mounted) return false;
   switch (pick) {
+    case 'profile':
+      openMember(context, name);
+      return false;
     case 'report':
-      await report(
+      await _report(
+        context,
         'Kenapa tulisan ini dilaporkan?',
         (reason) => forum.report(reason, post),
       );
-    case 'person':
-      await report(
-        'Kenapa $name dilaporkan?',
-        (reason) => forum.reportMember(reason, name),
-      );
+      return false;
     case 'delete':
-      gone = await _confirmed(
+      return _confirmed(
         context,
         title: 'Hapus tulisan ini?',
         message: post.replies > 0
@@ -69,8 +61,57 @@ Future<bool> showPostActions(
         yes: 'Hapus',
         run: () => forum.delete(post),
       );
+  }
+  if (!context.mounted) return false;
+  return _toPerson(context, forum, name, pick);
+}
+
+/// Reports or blocks someone from their profile. True when they are blocked.
+Future<bool> showMemberActions(
+  BuildContext context,
+  Forum forum,
+  String name,
+) async {
+  final pick = await _choose(context, name, _aboutPerson(name));
+  if (!context.mounted) return false;
+  return _toPerson(context, forum, name, pick);
+}
+
+void openMember(BuildContext context, String name) =>
+    context.push('/forum/person/$name');
+
+Map<String, String> _aboutPerson(String name) => {
+  'person': 'Laporkan $name',
+  'block': 'Blokir $name',
+};
+
+Future<void> _report(
+  BuildContext context,
+  String title,
+  Future<void> Function(ForumReason) send,
+) => showReasonSheet(
+  context,
+  title: title,
+  reasons: _reasons,
+  done: 'Balik ke forum',
+  send: (reason, _) => send(reason),
+);
+
+Future<bool> _toPerson(
+  BuildContext context,
+  Forum forum,
+  String name,
+  String? pick,
+) async {
+  switch (pick) {
+    case 'person':
+      await _report(
+        context,
+        'Kenapa $name dilaporkan?',
+        (reason) => forum.reportMember(reason, name),
+      );
     case 'block':
-      gone = await _confirmed(
+      return _confirmed(
         context,
         title: 'Blokir $name?',
         message:
@@ -81,7 +122,7 @@ Future<bool> showPostActions(
         run: () => forum.block(name, blocked: true),
       );
   }
-  return gone;
+  return false;
 }
 
 Future<String?> _choose(

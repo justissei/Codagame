@@ -219,7 +219,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
   }
 
   Widget _level(BuildContext context, Palette p) {
-    final xp = totalXp(course, progress);
+    final xp = progress.xpIn(course);
     final level = levelOf(xp);
     final start = xpForLevel(level);
     final end = xpForLevel(level + 1);

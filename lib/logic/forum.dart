@@ -104,6 +104,8 @@ class Forum extends ChangeNotifier {
   Future<ForumPost?> post(int id) => _server.post(id);
   Future<List<ForumPost>> replies(int post) => _server.replies(post);
 
+  Future<ForumMember?> person(String name) => _server.person(name);
+
   Future<void> say(String body) => _change(_server.write(PostKind.chat, body));
 
   Future<void> ask(

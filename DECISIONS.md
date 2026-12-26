@@ -279,3 +279,6 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Pilihan hapus, lapor, dan blokir muncul waktu pesannya diketuk.** Tombol di tiap pesan bikin obrolan penuh.
 - **Project yang dibagikan diambil dari kode mini proyek di HP itu.** Kode itu belum ikut akun, jadi di HP lain harus dikerjakan dulu.
 - **Isi laporan disimpan sebagai salinan,** jadi tetap bisa dibaca setelah pesannya dihapus.
+- **Profil orang lain cuma berisi yang dikirim server:** nama forum, foto, arah belajar, deskripsi, stiker, streak terpanjang, XP, dan pelajaran yang selesai. Email, nama di Pengaturan, dan tanggal belajar tidak pernah dikirim.
+- **Stiker di profil orang lain dihitung ulang di HP yang melihat,** memakai aturan yang sama dengan stiker sendiri. Server cuma menyaring stiker dan bingkai toko yang belum dibeli.
+- **Streak terpanjang dihitung server** karena tanggal belajarnya rahasia. Aturannya harus sama dengan `lib/logic/streak.dart`; kalau salah satu diubah, yang lain ikut.

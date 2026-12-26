@@ -5,6 +5,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logic/content.dart';
+import '../logic/learner.dart';
 import '../logic/reminder.dart' as reminders;
 import '../logic/rewards.dart';
 import '../logic/streak.dart';
@@ -83,7 +85,7 @@ typedef _Data = ({
 /// Finished lessons, the days they were done, the rewards taken and the
 /// learner's settings on this device, and which of it the account does not have
 /// yet. The screens read from here, never from the network.
-class ProgressStore extends ChangeNotifier {
+class ProgressStore extends ChangeNotifier implements Learner {
   ProgressStore._(this._prefs, this._now, [_Data? data])
     : _owner = data?.owner,
       _lessons = data?.lessons ?? {},
@@ -375,8 +377,10 @@ class ProgressStore extends ChangeNotifier {
   /// The account this progress belongs to; null for a guest.
   String? get owner => _owner;
 
+  @override
   Set<String> get done => Set.unmodifiable(_lessons.keys);
 
+  @override
   bool isDone(String lessonId) => _lessons.containsKey(lessonId);
 
   /// When the lesson was first finished, in UTC.
@@ -403,6 +407,11 @@ class ProgressStore extends ChangeNotifier {
   DateTime get _today => dayOf(_now());
 
   /// Different lessons done today, repeats included.
+  @override
+  int xpIn(Course course) => course.lessons
+      .where((l) => isDone(l.id))
+      .fold(0, (sum, l) => sum + xpFor(l, this));
+
   int get doneToday {
     final today = _today;
     return _activity.keys.where((key) => key.$1 == today).length;
@@ -428,6 +437,7 @@ class ProgressStore extends ChangeNotifier {
   List<DayMark?> get week => weekOf(activity, _today, _boxDays);
 
   /// The longest streak ever, which never goes down on this device.
+  @override
   int get bestStreak =>
       max(_best, streakRecordDays(activity, _today, _boxDays).length);
 
@@ -549,6 +559,7 @@ class ProgressStore extends ChangeNotifier {
   }
 
   /// Chapters whose reward box was opened.
+  @override
   Set<String> get openedBoxes => {
     for (final id in _rewards.keys)
       if (Reward.of(id) != null) id,
@@ -649,6 +660,7 @@ class ProgressStore extends ChangeNotifier {
   }
 
   /// The name of the sticker used as profile photo; null for none.
+  @override
   String? get photo => _photo;
 
   /// Whether the account has [photo] too.
@@ -675,6 +687,7 @@ class ProgressStore extends ChangeNotifier {
   }
 
   /// The name of the frame around the profile photo; null for none.
+  @override
   String? get frame => _frame;
 
   /// Whether the account has [frame] too.
@@ -700,6 +713,7 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  @override
   About get about => _about;
 
   /// Whether the account has [about] too.
@@ -734,6 +748,7 @@ class ProgressStore extends ChangeNotifier {
   /// What today's goal paid, likewise.
   int? get coinsForGoal => _coins[('goal', formatDay(_today))];
 
+  @override
   bool owns(String itemId) => _coins.containsKey(('purchase', itemId));
 
   /// Adds what the account has. An entry never changes or goes away there, so
@@ -747,6 +762,7 @@ class ProgressStore extends ChangeNotifier {
   }
 
   /// What to call the learner; empty when they gave no name.
+  @override
   String get name => _name;
 
   /// The name the account does not have yet; null when it does.

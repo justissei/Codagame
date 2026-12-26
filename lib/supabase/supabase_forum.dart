@@ -58,6 +58,13 @@ class SupabaseForum implements ForumBackend {
       _rows('forum_answers', parseForumReply, {'post': post});
 
   @override
+  Future<ForumMember?> person(String name) async => (await _rows(
+    'forum_member',
+    parseForumMember,
+    {'member': name},
+  )).firstOrNull;
+
+  @override
   Future<void> write(
     PostKind kind,
     String body, {
@@ -209,4 +216,34 @@ ForumPost parseForumReply(Map<String, Object?> row) => switch (row) {
       body: body,
     ),
   _ => throw const FormatException('bad forum_answers row'),
+};
+
+@visibleForTesting
+ForumMember parseForumMember(Map<String, Object?> row) => switch (row) {
+  {
+    'name': final String name,
+    'mine': final bool mine,
+    'photo': final String? photo,
+    'frame': final String? frame,
+    'role': final String? role,
+    'bio': final String bio,
+    'stickers': final String stickers,
+    'best_streak': final int bestStreak,
+    'xp': final int xp,
+    'done': final List<dynamic> done,
+    'boxes': final List<dynamic> boxes,
+  }
+      when [...done, ...boxes].every((id) => id is String) =>
+    ForumMember(
+      name: name,
+      mine: mine,
+      photo: photo,
+      frame: frame,
+      about: (role: role, bio: bio, stickers: stickers),
+      bestStreak: bestStreak,
+      xp: xp,
+      done: {...done.cast<String>()},
+      openedBoxes: {...boxes.cast<String>()},
+    ),
+  _ => throw const FormatException('bad forum_member row'),
 };

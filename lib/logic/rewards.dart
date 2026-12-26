@@ -127,10 +127,6 @@ bool isDoubled(String lessonId, ProgressStore progress) {
 int xpFor(Lesson lesson, ProgressStore progress) =>
     isDoubled(lesson.id, progress) ? lesson.xp * 2 : lesson.xp;
 
-int totalXp(Course c, ProgressStore progress) => c.lessons
-    .where((l) => progress.isDone(l.id))
-    .fold(0, (sum, l) => sum + xpFor(l, progress));
-
 enum BoxState { locked, ready, opened }
 
 /// Null when the chapter has no box: no lessons yet, or no reward made for it.

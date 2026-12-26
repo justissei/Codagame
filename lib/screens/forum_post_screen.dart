@@ -261,6 +261,7 @@ class _PostState extends State<_Post> {
           note:
               '${forum.classOf(post)?.title ?? 'Kelas lain'} · '
               '${ago(post.at, widget.progress.now)}',
+          onTap: () => openMember(context, post.author),
         ),
         GroupBox(child: Text(post.body, style: text.bodyMedium)),
         if (forum.lessonOf(post) case final lesson?)

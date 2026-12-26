@@ -82,6 +82,18 @@ class FakeForum implements ForumBackend {
   /// A lively forum to look at, with every kind of post.
   void fill() {
     member = (name: 'kamu', canWrite: true, news: false);
+    people['sinta_b'] = const ForumMember(
+      name: 'sinta_b',
+      photo: 'perakit',
+      about: (
+        role: 'frontend',
+        bio: 'Suka gambar, sekarang belajar bikin web.',
+        stickers: 'firstTile,week,arsitek',
+      ),
+      bestStreak: 9,
+      xp: 60,
+      done: {'a/01-one', 'html-basics/01-what-is-html'},
+    );
     add(
       'rani_12',
       'Malam semua, baru mulai dari HTML nih.',
@@ -250,6 +262,19 @@ class FakeForum implements ForumBackend {
   Future<List<ForumPost>> replies(int post) async {
     _joined();
     return _shown(answers[post]);
+  }
+
+  /// Profiles that say more than a name.
+  final Map<String, ForumMember> people = {};
+
+  @override
+  Future<ForumMember?> person(String name) async {
+    _joined();
+    if (blockedNames.contains(name)) return null;
+    return people[name] ??
+        (name == member!.name || posts.any((p) => p.author == name)
+            ? ForumMember(name: name, mine: name == member!.name)
+            : null);
   }
 
   @override

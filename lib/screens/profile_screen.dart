@@ -2,19 +2,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/content.dart';
-import '../logic/profile.dart';
-import '../logic/rewards.dart';
-import '../logic/shop.dart';
-import '../logic/stickers.dart';
 import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/motion.dart';
-import '../theme/palette.dart';
 import '../widgets/class_card.dart';
 import '../widgets/ends.dart';
+import '../widgets/profile_parts.dart';
 import '../widgets/progress_bar.dart';
 import '../widgets/row_group.dart';
-import '../widgets/sticker_tile.dart';
 import '../widgets/study_calendar.dart';
 import 'home_logic.dart';
 
@@ -82,9 +77,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: Rise.all([
-                  _head(context),
+                  ProfileHead(
+                    course,
+                    progress,
+                    action: Center(
+                      child: FilledButton(
+                        style: smallButton,
+                        onPressed: () => context.push('/profile/edit'),
+                        child: const Text('Ubah profil'),
+                      ),
+                    ),
+                    corner: IconButton(
+                      icon: const Icon(Icons.settings_outlined),
+                      tooltip: 'Pengaturan',
+                      onPressed: () => context.push('/settings'),
+                    ),
+                  ),
                   const SizedBox(height: 24),
-                  _achievements(context),
+                  Achievements(course, progress),
                   const SizedBox(height: 24),
                   _roadmap(context),
                   const SizedBox(height: 24),
@@ -111,130 +121,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     ),
   );
-
-  Widget _head(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
-    final text = Theme.of(context).textTheme;
-    final about = progress.about;
-    final role = Role.of(about.role);
-    final stickers = shownStickers(course, progress);
-    return Stack(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: ProfilePhoto(
-                  photoOf(course, progress),
-                  frame: frameOf(progress),
-                  size: 112,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Semantics(
-                header: true,
-                child: Text(
-                  progress.name.isEmpty ? 'Belum ada nama' : progress.name,
-                  textAlign: TextAlign.center,
-                  style: progress.name.isEmpty
-                      ? text.headlineSmall!.copyWith(color: p.inkMuted)
-                      : text.headlineSmall,
-                ),
-              ),
-              if (role != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  role.title,
-                  textAlign: TextAlign.center,
-                  style: text.labelLarge,
-                ),
-              ],
-              if (about.bio.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  about.bio,
-                  textAlign: TextAlign.center,
-                  style: text.bodyMedium!.copyWith(color: p.inkMuted),
-                ),
-              ],
-              if (stickers.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Semantics(
-                  container: true,
-                  label: 'Stiker: ${stickers.map((s) => s.title).join(', ')}',
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 8,
-                    children: [for (final s in stickers) StickerTile(s)],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Center(
-                child: FilledButton(
-                  style: smallButton,
-                  onPressed: () => context.push('/profile/edit'),
-                  child: const Text('Ubah profil'),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Positioned(
-          top: 0,
-          right: 0,
-          child: IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Pengaturan',
-            onPressed: () => context.push('/settings'),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _achievements(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
-    final value = Theme.of(context).textTheme.headlineSmall!;
-    final xp = totalXp(course, progress);
-    return RowGroup(
-      title: 'Pencapaian',
-      children: [
-        for (final (icon, name, shown) in [
-          (
-            Icons.local_fire_department_outlined,
-            'Streak terpanjang',
-            CountUp(progress.bestStreak, (n) => '$n hari', style: value),
-          ),
-          (
-            Icons.military_tech_outlined,
-            'Rank',
-            Text(Tier.of(levelOf(xp)).title, style: value),
-          ),
-          (Icons.bolt_outlined, 'XP', CountUp(xp, (n) => '$n', style: value)),
-        ])
-          GroupBox(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: MergeSemantics(
-              child: Row(
-                spacing: 16,
-                children: [
-                  Icon(icon, color: p.inkMuted),
-                  Expanded(
-                    child: Ends(
-                      Text(name, style: Theme.of(context).textTheme.bodyMedium),
-                      shown,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
 
   Widget _roadmap(BuildContext context) {
     final text = Theme.of(context).textTheme;

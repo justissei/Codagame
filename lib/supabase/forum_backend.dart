@@ -1,3 +1,7 @@
+import '../logic/content.dart';
+import '../logic/learner.dart';
+import '../store/progress_store.dart' show About, noAbout;
+
 enum PostKind { chat, question, project }
 
 /// Why someone reports a text or a person.
@@ -54,6 +58,49 @@ class ForumPost {
 /// since they last looked.
 typedef ForumMe = ({String name, bool canWrite, bool news});
 
+/// Someone in the forum as the others see them. The server leaves out what they
+/// did not buy, their email, and the days they studied.
+class ForumMember implements Learner {
+  const ForumMember({
+    required this.name,
+    this.mine = false,
+    this.photo,
+    this.frame,
+    this.about = noAbout,
+    this.bestStreak = 0,
+    this.xp = 0,
+    this.done = const {},
+    this.openedBoxes = const {},
+  });
+
+  @override
+  final String name;
+  final bool mine;
+  @override
+  final String? photo;
+  @override
+  final String? frame;
+  @override
+  final About about;
+  @override
+  final int bestStreak;
+  final int xp;
+  @override
+  final Set<String> done;
+  @override
+  final Set<String> openedBoxes;
+
+  @override
+  bool isDone(String lessonId) => done.contains(lessonId);
+
+  /// The server checked it already.
+  @override
+  bool owns(String itemId) => true;
+
+  @override
+  int xpIn(Course course) => xp;
+}
+
 /// The forum on the server, for whoever is signed in. Every method may throw a
 /// `BackendException`.
 abstract interface class ForumBackend {
@@ -78,6 +125,9 @@ abstract interface class ForumBackend {
 
   /// Oldest first.
   Future<List<ForumPost>> replies(int post);
+
+  /// Null when nobody has this name, or the learner blocked them.
+  Future<ForumMember?> person(String name);
 
   Future<void> write(
     PostKind kind,

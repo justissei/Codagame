@@ -1,4 +1,5 @@
 import '../store/progress_store.dart';
+import 'learner.dart';
 
 enum ShopKind {
   sticker('Stiker'),
@@ -32,7 +33,7 @@ enum ShopItem {
   /// Its id on the server.
   String get id => '${kind.name}-$name';
 
-  bool isOwned(ProgressStore progress) => progress.owns(id);
+  bool isOwned(Learner who) => who.owns(id);
 
   bool isUsed(ProgressStore progress) => switch (kind) {
     ShopKind.sticker => isOwned(progress) && progress.photo == name,
@@ -50,11 +51,8 @@ enum ShopItem {
 }
 
 /// The frame around the profile photo; null when there is none.
-ShopItem? frameOf(ProgressStore progress) => ShopItem.values
+ShopItem? frameOf(Learner who) => ShopItem.values
     .where(
-      (i) =>
-          i.kind == ShopKind.frame &&
-          i.name == progress.frame &&
-          i.isOwned(progress),
+      (i) => i.kind == ShopKind.frame && i.name == who.frame && i.isOwned(who),
     )
     .firstOrNull;

@@ -1,4 +1,3 @@
-import 'package:kodelima/logic/rewards.dart';
 import 'package:kodelima/screens/home_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,7 +16,7 @@ void main() {
   });
 
   test('totalXp sums finished lessons only', () async {
-    expect(totalXp(course, await testStore()), 0);
-    expect(totalXp(course, await testStore({'a/01-one', 'x/unknown'})), 10);
+    expect((await testStore()).xpIn(course), 0);
+    expect((await testStore({'a/01-one', 'x/unknown'})).xpIn(course), 10);
   });
 }

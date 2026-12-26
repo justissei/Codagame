@@ -9,6 +9,7 @@ import '../supabase/backend.dart';
 import '../supabase/forum_backend.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
+import 'forum_actions.dart';
 import 'sticker_tile.dart';
 import 'tap_row.dart';
 
@@ -356,12 +357,31 @@ class Bubble extends StatelessWidget {
     return Row(
       mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
       children: [
-        if (!mine) first ? AuthorPhoto(post) : const SizedBox(width: 40),
+        if (!mine)
+          SizedBox(
+            width: 48,
+            child: first
+                ? Semantics(
+                    container: true,
+                    button: true,
+                    label: 'Profil ${post.author}',
+                    child: InkResponse(
+                      onTap: () => openMember(context, post.author),
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: AuthorPhoto(post),
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
+          ),
         Flexible(child: bubble),
         // Keeps a long message from filling the whole width.
-        if (!mine) const SizedBox(width: 24),
+        if (!mine) const SizedBox(width: 32),
       ],
     );
   }
