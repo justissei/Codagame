@@ -51,7 +51,7 @@ void main() {
 
     done.complete(await _loaded());
     await tester.pumpAndSettle();
-    expect(find.text('Pelajaran satu'), findsOneWidget);
+    expect(find.textContaining('Pelajaran satu'), findsOneWidget);
   });
 
   testWidgets('shows error when content fails', (tester) async {

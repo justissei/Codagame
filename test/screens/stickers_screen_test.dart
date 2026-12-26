@@ -53,7 +53,6 @@ void main() {
     final progress = await testStore({'a/01-one'});
     await pumpApp(tester, '/', course: rewardCourse(), progress: progress);
     expect(find.byType(StickerTile), findsNothing);
-    expect(find.text('Level 1, Pemula · 10 XP'), findsOneWidget);
     await progress.setPhoto('firstTile');
     await tester.pumpAndSettle();
     expect(find.byType(StickerTile), findsOneWidget);

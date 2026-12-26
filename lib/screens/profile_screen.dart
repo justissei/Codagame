@@ -20,15 +20,52 @@ import 'home_logic.dart';
 
 /// Profil: who the learner is, what they reached, and the days they studied.
 /// The gear leads to Pengaturan.
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
     required this.course,
     required this.progress,
+    this.toCalendar,
   });
 
   final Course course;
   final ProgressStore progress;
+
+  /// Scrolls to the calendar whenever this becomes another number.
+  final int? toCalendar;
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  Course get course => widget.course;
+  ProgressStore get progress => widget.progress;
+  final _calendar = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.toCalendar != null) _showCalendar();
+  }
+
+  @override
+  void didUpdateWidget(ProfileScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.toCalendar != null && widget.toCalendar != old.toCalendar) {
+      _showCalendar();
+    }
+  }
+
+  void _showCalendar() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_calendar.currentContext case final at?) {
+      Scrollable.ensureVisible(
+        at,
+        duration: motion(context, 300),
+        curve: settle,
+      );
+    }
+  });
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -58,7 +95,14 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  StudyCalendar(course: course, progress: progress),
+                  // Rise copies the key of its child, so not on the child itself.
+                  SizedBox(
+                    child: StudyCalendar(
+                      key: _calendar,
+                      course: course,
+                      progress: progress,
+                    ),
+                  ),
                 ]),
               ),
             ),

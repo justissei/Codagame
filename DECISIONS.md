@@ -262,3 +262,11 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Enam stiker baru: satu per kelas yang tamat dan satu per mini proyek.** Dihitung dari catatan pelajaran yang sudah ada, jadi tidak butuh tabel baru. Yang sudah tamat sebelumnya langsung mendapatnya.
 - **Lulus ujian lompat kelas tidak memberi stiker,** karena pelajarannya belum dikerjakan.
 - **Stiker kelas tetap terbuka kalau kelasnya mendapat pelajaran baru,** asal kotak kelasnya sudah dibuka. Kotak itu cuma bisa dibuka setelah semua pelajaran selesai.
+
+## Beranda sebagai dashboard (2026-12-26)
+
+- **Semua isi Beranda muat di satu layar HP biasa tanpa digulir** (permintaan pemilik). Teks besar dan layar pendek tetap bisa digulir. Ini menggantikan susunan lama dengan bar roadmap di atas dan judul pelajaran yang lebih kecil.
+- **Kabar terbaru cuma satu baris,** yang paling mendesak dulu: XP dobel yang bisa dinyalakan (ada batas waktunya), kotak yang siap dibuka, lalu kelas baru.
+- **XP minggu ini dihitung dari pelajaran yang pertama kali selesai minggu ini.** Mengulang pelajaran menambah jumlah pelajarannya, tapi tidak XP-nya.
+- **Level pindah ke Profil dan Koleksi, jumlah pelindung tampil di kotak Streak.** Kemajuan roadmap ada di Profil.
+- **Ikon forum dan jalan cepat "Tanya" menyusul bersama forumnya,** supaya tidak ada tombol yang belum bisa dipakai.

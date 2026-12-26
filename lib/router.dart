@@ -82,8 +82,11 @@ GoRouter createRouter({
     ),
     GoRoute(
       path: '/profile',
-      builder: (context, state) =>
-          ProfileScreen(course: course, progress: progress),
+      builder: (context, state) => ProfileScreen(
+        course: course,
+        progress: progress,
+        toCalendar: state.extra as int?,
+      ),
     ),
   ];
 

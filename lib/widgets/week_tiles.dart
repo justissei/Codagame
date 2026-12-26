@@ -4,6 +4,15 @@ import '../logic/streak.dart';
 import '../theme/palette.dart';
 import 'tile_floor.dart';
 
+/// The days of this week that count so far, for a screen reader.
+String weekWords(List<DayMark?> week, int today) => [
+  for (var i = 0; i < today; i++)
+    if (week[i] case final mark?)
+      '${weekdays[i]} ${mark == DayMark.saved ? 'ditutup pelindung streak' : 'terisi'}',
+  'hari ini ${weekdays[today]}',
+  week[today] == DayMark.reached ? 'sudah terisi' : 'belum terisi',
+].join(', ');
+
 /// A tile per day of this week. A missed day looks like one still to come.
 class WeekTiles extends StatelessWidget {
   const WeekTiles({super.key, required this.week, required this.today});
@@ -20,13 +29,7 @@ class WeekTiles extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Semantics(
       container: true,
-      label: [
-        for (var i = 0; i < today; i++)
-          if (week[i] case final mark?)
-            '${weekdays[i]} ${mark == DayMark.saved ? 'ditutup pelindung streak' : 'terisi'}',
-        'hari ini ${weekdays[today]}',
-        week[today] == DayMark.reached ? 'sudah terisi' : 'belum terisi',
-      ].join(', '),
+      label: weekWords(week, today),
       excludeSemantics: true,
       child: Row(
         spacing: 4,

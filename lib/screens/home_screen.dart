@@ -3,15 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/access.dart';
 import '../logic/content.dart';
-import '../logic/rewards.dart';
-import '../logic/stickers.dart';
+import '../logic/reminder.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
-import '../theme/app_theme.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
-import '../widgets/class_card.dart';
 import '../widgets/ends.dart';
 import '../widgets/panel.dart';
 import '../widgets/progress_bar.dart';
@@ -19,8 +16,8 @@ import '../widgets/tap_row.dart';
 import '../widgets/week_tiles.dart';
 import 'home_logic.dart';
 
-/// Beranda: one thing to do (continue the next lesson), then this week, what
-/// was studied last and the new classes.
+/// Beranda: what to do now, how it is going, and the ways to the rest. On one
+/// screen of an ordinary phone, so it can be taken in at a glance.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -41,32 +38,19 @@ class HomeScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListenableBuilder(
             listenable: Listenable.merge([progress, account]),
-            builder: (context, _) => _content(context, progress.done),
+            builder: (context, _) => _content(context),
           ),
         ),
       ),
     ),
   );
 
-  Widget _content(BuildContext context, Set<String> done) {
-    final p = Theme.of(context).extension<Palette>()!;
+  Widget _content(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final next = nextLesson(course, progress);
-    final current = currentChapter(course, progress);
-    final recent = recentPlaces(course, progress);
-    final added = course.added.where((c) => isNewClass(course, c, progress));
-    final xp = totalXp(course, progress);
-    final level = levelOf(xp);
-    final freezes = progress.streak.freezes;
-    final week = progress.week;
-    final boost = nextBoost(progress);
-    // Smaller than elsewhere, so that the roadmap bar above leads.
-    final title = text.titleMedium!.copyWith(fontSize: 16);
-    final small = text.bodySmall!.copyWith(fontSize: 12);
-    final goal = Text(goalStatus(progress), style: small);
-
+    final news = homeNews(course, progress);
+    final again = oldestLesson(course, progress);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       children: Rise.all([
         Semantics(
           header: true,
@@ -77,227 +61,263 @@ class HomeScreen extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(height: 24),
-        Panel(
-          child: Column(
+        const SizedBox(height: 16),
+        Panel(child: _next(context)),
+        const SizedBox(height: 12),
+        // As tall as each other, also when large text wraps in one of them.
+        IntrinsicHeight(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
             children: [
-              _RoadmapProgress(
-                roadmap: roadmapOf(course, progress),
-                progress: progress,
-              ),
-              const SizedBox(height: 16),
-              next == null
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            'Semua pelajaran yang ada sudah selesai',
-                            style: title,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Pelajaran baru segera hadir. Mengulang pelajaran juga '
-                          'dihitung untuk target harianmu.',
-                          style: small,
-                        ),
-                        const SizedBox(height: 4),
-                        goal,
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(next.title, style: title),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${current.title} · Pelajaran '
-                          '${current.lessons.indexOf(next) + 1} · '
-                          '${next.minutes} menit',
-                          style: small,
-                        ),
-                        const SizedBox(height: 4),
-                        goal,
-                        const SizedBox(height: 8),
-                        FilledButton(
-                          style: smallButton,
-                          onPressed: () => context.push(lessonUrl(next.id)),
-                          child: Text(
-                            needsLogin(course, next.id, account)
-                                ? 'Masuk untuk lanjut'
-                                : 'Lanjutkan pelajaran',
-                          ),
-                        ),
-                      ],
-                    ),
+              Expanded(child: _goal(context)),
+              Expanded(child: _streak(context)),
             ],
           ),
         ),
-        if (boost != null) ...[
+        const SizedBox(height: 12),
+        _week(context),
+        if (news != null) ...[
           const SizedBox(height: 12),
           TapCard(
-            label: '$boost. Buka Koleksi',
-            onTap: () => context.go('/rewards'),
+            label: news.text,
+            onTap: () =>
+                news.isTab ? context.go(news.url) : context.push(news.url),
             child: Row(
+              spacing: 12,
               children: [
-                Expanded(child: Text(boost, style: text.bodyMedium)),
-                const SizedBox(width: 4),
-                Icon(Icons.chevron_right, color: p.inkMuted),
+                Icon(news.icon),
+                Expanded(child: Text(news.text, style: text.bodyMedium)),
+                Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).extension<Palette>()!.inkMuted,
+                ),
               ],
             ),
           ),
         ],
         const SizedBox(height: 12),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
             children: [
-              Semantics(
-                header: true,
-                child: Text('Minggu ini', style: text.titleMedium),
+              if (again != null)
+                _link(
+                  context,
+                  Icons.replay,
+                  'Ulangi',
+                  () => context.push(lessonUrl(again.id)),
+                  label: 'Ulangi pelajaran ${again.title}',
+                ),
+              if (account.available)
+                _link(
+                  context,
+                  Icons.storefront_outlined,
+                  'Toko',
+                  () => context.go('/rewards?part=shop'),
+                ),
+              _link(
+                context,
+                Icons.route_outlined,
+                'Jalur',
+                () => context.go('/path'),
               ),
-              const SizedBox(height: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: WeekTiles(
-                  week: week,
-                  today: progress.now.toLocal().weekday - 1,
-                ),
-              ),
-              if (week.every((mark) => mark == null)) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Penuhi target hari ini supaya kotaknya terisi.',
-                  style: text.bodySmall,
-                ),
-              ],
-              if (week.contains(DayMark.saved)) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Hari bertanda perisai ditutup pelindung streak.',
-                  style: text.bodySmall,
-                ),
-              ],
-              if (xp > 0 || freezes > 0) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Level $level, ${Tier.of(level).title} · $xp XP',
-                  style: text.bodyMedium,
-                ),
-                if (freezes > 0)
-                  Text('$freezes pelindung streak', style: text.bodyMedium),
-              ],
             ],
           ),
         ),
-        if (recent.isNotEmpty)
-          ..._cards(context, 'Terakhir dipelajari', [
-            for (final place in recent)
-              switch (place) {
-                final Roadmap r => ClassCard(
-                  icon: Icons.route_outlined,
-                  title: r.title,
-                  status: _lessonCount(r, progress),
-                  onTap: () => context.go('/path'),
-                ),
-                final Chapter c => _classCard(context, c),
-                _ => const SizedBox(),
-              },
-          ]),
-        if (added.isNotEmpty)
-          ..._cards(context, 'Kelas baru', [
-            for (final c in added) _classCard(context, c),
-          ]),
       ]),
     );
   }
 
-  List<Widget> _cards(BuildContext context, String title, List<Widget> cards) =>
-      [
-        const SizedBox(height: 24),
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        ),
-        const SizedBox(height: 12),
-        CardGrid(cards: cards),
-      ];
-
-  Widget _classCard(BuildContext context, Chapter c) => ClassCard(
-    icon: c.icon,
-    title: c.title,
-    status: classStatus(c, progress.done),
-    isNew: isNewClass(course, c, progress),
-    tag: classTag(c.id, from: 'home'),
-    onTap: () => openClass(context, c.id, from: 'home'),
-  );
-}
-
-String _lessonCount(Roadmap roadmap, ProgressStore progress) {
-  final lessons = [for (final c in roadmap.chapters) ...c.lessons];
-  final done = lessons.where((l) => progress.isDone(l.id)).length;
-  return '$done dari ${lessons.length} pelajaran';
-}
-
-/// How far along the roadmap the learner is, with the state of the streak.
-class _RoadmapProgress extends StatelessWidget {
-  const _RoadmapProgress({required this.roadmap, required this.progress});
-
-  final Roadmap roadmap;
-  final ProgressStore progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
+  /// The one thing to do.
+  Widget _next(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final lessons = [for (final c in roadmap.chapters) ...c.lessons];
-    final done = lessons.where((l) => progress.isDone(l.id)).length;
-    final days = progress.streak.days;
-    final (icon, color, streak) = switch (progress.streakMark) {
+    final next = nextLesson(course, progress);
+    if (next == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              'Semua pelajaran yang ada sudah selesai',
+              style: text.titleMedium,
+            ),
+          ),
+          Text(
+            'Pelajaran baru segera hadir. Mengulang pelajaran juga dihitung '
+            'untuk target harianmu.',
+            style: text.bodySmall,
+          ),
+        ],
+      );
+    }
+    final chapter = currentChapter(course, progress);
+    final done = chapter.lessons.where((l) => progress.isDone(l.id)).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MergeSemantics(
+          child: Ends(
+            Text(chapter.title, style: text.titleMedium),
+            CountUp(
+              done,
+              (n) => '$n dari ${chapter.lessons.length}',
+              style: text.bodySmall,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        ProgressBar(progressOf(chapter, progress.done)),
+        const SizedBox(height: 12),
+        Text('${next.title} · ${next.minutes} menit', style: text.bodyMedium),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: () => context.push(lessonUrl(next.id)),
+          child: Text(
+            needsLogin(course, next.id, account)
+                ? 'Masuk untuk lanjut'
+                : 'Lanjutkan pelajaran',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _goal(BuildContext context) => _figure(
+    context,
+    icon: Icons.flag_outlined,
+    title: 'Target hari ini',
+    count: progress.doneToday,
+    words: (n) => '$n dari ${progress.goal}',
+    note: switch (progress.reminder) {
+      _ when progress.goalMet => 'Tercapai',
+      final at? => 'Pengingat ${clock(at)}',
+      null => 'pelajaran',
+    },
+    opens: 'Ubah target',
+    onTap: () => context.push('/settings/learning'),
+  );
+
+  Widget _streak(BuildContext context) {
+    final p = Theme.of(context).extension<Palette>()!;
+    final (:days, :freezes) = progress.streak;
+    final (icon, color, note) = switch (progress.streakMark) {
       DayMark.reached => (
         Icons.local_fire_department,
         p.flame,
-        'Streak $days hari',
+        freezes > 0 ? '$freezes pelindung' : 'Masih jalan',
       ),
-      DayMark.saved => (
-        Icons.ac_unit,
-        p.ice,
-        'Streak $days hari, dijaga pelindung',
-      ),
-      null => (Icons.local_fire_department, p.inkMuted, 'Belum ada streak'),
+      DayMark.saved => (Icons.ac_unit, p.ice, 'Dijaga pelindung'),
+      null => (Icons.local_fire_department, p.inkMuted, 'Belum mulai'),
     };
-    return MergeSemantics(
-      child: Row(
+    return _figure(
+      context,
+      icon: icon,
+      color: color,
+      title: 'Streak',
+      count: days,
+      words: (n) => '$n hari',
+      note: note,
+      opens: 'Lihat kalender',
+      onTap: () => _openCalendar(context),
+    );
+  }
+
+  /// A number to look for, with what it is about above and below it.
+  Widget _figure(
+    BuildContext context, {
+    required IconData icon,
+    Color? color,
+    required String title,
+    required int count,
+    required String Function(int) words,
+    required String note,
+    required String opens,
+    required VoidCallback onTap,
+  }) {
+    final text = Theme.of(context).textTheme;
+    final p = Theme.of(context).extension<Palette>()!;
+    return TapCard(
+      label: '$title: ${words(count)}, $note. $opens',
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
         children: [
-          Icon(icon, size: 44, color: color),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Ends(
-                  Text(roadmap.title, style: text.titleMedium),
-                  CountUp(
-                    done,
-                    (n) => '$n dari ${lessons.length} pelajaran',
-                    style: text.bodySmall,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ProgressBar(done / lessons.length, height: 16),
-                const SizedBox(height: 8),
-                Text(streak, style: text.bodySmall),
-              ],
-            ),
+          Row(
+            spacing: 4,
+            children: [
+              Icon(icon, size: 20, color: color ?? p.inkMuted),
+              Expanded(child: Text(title, style: text.bodySmall)),
+            ],
           ),
+          CountUp(count, words, style: text.headlineSmall),
+          Text(note, style: text.bodySmall),
         ],
       ),
     );
   }
+
+  Widget _week(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final week = progress.week;
+    final today = progress.now.toLocal().weekday - 1;
+    final (:lessons, :xp) = weekResult(course, progress);
+    final note = lessons == 0
+        ? 'Penuhi target, kotaknya terisi.'
+        : '$lessons pelajaran · $xp XP';
+    return TapCard(
+      label: 'Minggu ini: ${weekWords(week, today)}. $note Lihat kalender',
+      padding: const EdgeInsets.all(16),
+      onTap: () => _openCalendar(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Minggu ini', style: text.titleMedium),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: WeekTiles(week: week, today: today),
+          ),
+          const SizedBox(height: 8),
+          Text(note, style: text.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  /// A number, so that every tap scrolls there again.
+  void _openCalendar(BuildContext context) =>
+      context.go('/profile', extra: DateTime.now().microsecondsSinceEpoch);
+
+  Widget _link(
+    BuildContext context,
+    IconData icon,
+    String title,
+    VoidCallback onTap, {
+    String? label,
+  }) => Expanded(
+    child: TapCard(
+      label: label ?? title,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 4,
+        children: [
+          Icon(icon),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall!
+                .copyWith(color: Theme.of(context).extension<Palette>()!.ink),
+          ),
+        ],
+      ),
+    ),
+  );
 }

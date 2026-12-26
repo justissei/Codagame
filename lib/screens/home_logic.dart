@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../logic/content.dart';
@@ -180,7 +180,7 @@ String classLockText(Chapter lock) =>
     'Selesaikan kelas ${lock.title} dulu, atau lulus ujiannya.';
 
 /// The address of a lesson. [byClass] when it was opened from its class
-/// instead of the roadmap, which decides what "Terakhir dipelajari" shows.
+/// instead of the roadmap, which decides what is locked.
 String lessonUrl(
   String id, {
   bool byClass = false,
@@ -199,12 +199,75 @@ String placeOf(
   required bool byClass,
 }) => byClass ? 'class/$chapterId' : 'roadmap/${roadmapOf(c, progress).title}';
 
-/// The roadmaps and classes studied last. Someone with progress from before
-/// this was remembered starts with their roadmap.
-List<Object> recentPlaces(Course c, ProgressStore progress) => [
-  for (final place in progress.recent)
-    ?c.roadmaps.where((r) => place == 'roadmap/${r.title}').firstOrNull ??
-        c.chapters.where((ch) => place == 'class/${ch.id}').firstOrNull,
-  if (progress.recent.isEmpty && progress.done.isNotEmpty)
-    roadmapOf(c, progress),
-];
+/// The finished lesson that was left alone the longest, to go over again.
+Lesson? oldestLesson(Course c, ProgressStore progress) {
+  final last = <String, DateTime>{};
+  for (final a in progress.activity) {
+    final before = last[a.lessonId];
+    if (before == null || a.day.isAfter(before)) last[a.lessonId] = a.day;
+  }
+  DateTime touched(Lesson l) => last[l.id] ?? dayOf(progress.finishedAt(l.id)!);
+  return c.lessons
+      .where((l) => progress.isDone(l.id))
+      .fold(
+        null,
+        (oldest, l) =>
+            oldest == null || touched(l).isBefore(touched(oldest)) ? l : oldest,
+      );
+}
+
+/// What this week brought, repeats included in the lessons but not in the XP.
+({int lessons, int xp}) weekResult(Course c, ProgressStore progress) {
+  final today = dayOf(progress.now);
+  final monday = today.subtract(Duration(days: today.weekday - 1));
+  // A clock that was set ahead leaves days that have not come yet.
+  bool inWeek(DateTime day) => !day.isBefore(monday) && !day.isAfter(today);
+  return (
+    lessons: progress.activity.where((a) => inWeek(a.day)).length,
+    xp: c.lessons
+        .where(
+          (l) => switch (progress.finishedAt(l.id)) {
+            null => false,
+            final at => inWeek(dayOf(at)),
+          },
+        )
+        .fold(0, (sum, l) => sum + xpFor(l, progress)),
+  );
+}
+
+/// The one thing worth telling on Beranda, the most pressing first; null when
+/// there is none. [isTab] when [url] is in the bottom menu.
+({IconData icon, String text, String url, bool isTab})? homeNews(
+  Course c,
+  ProgressStore progress,
+) {
+  if (nextBoost(progress) case final boost?) {
+    return (
+      icon: Icons.bolt_outlined,
+      text: boost,
+      url: '/rewards',
+      isTab: true,
+    );
+  }
+  for (final chapter in c.chapters) {
+    if (boxStateOf(chapter, progress) == BoxState.ready) {
+      return (
+        icon: Icons.redeem_outlined,
+        text: 'Kotak ${chapter.title} siap dibuka',
+        url: '/reward/${chapter.id}',
+        isTab: false,
+      );
+    }
+  }
+  final added = c.added
+      .where((chapter) => isNewClass(c, chapter, progress))
+      .firstOrNull;
+  return added == null
+      ? null
+      : (
+          icon: Icons.menu_book_outlined,
+          text: 'Kelas baru: ${added.title}',
+          url: classUrl(added.id, from: 'home'),
+          isTab: false,
+        );
+}

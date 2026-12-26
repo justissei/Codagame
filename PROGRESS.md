@@ -351,11 +351,11 @@ Rancangannya sudah disetujui pemilik (2026-12-26): [profil dan Beranda](docs/sup
 
 1. **(selesai) Profil.** Tab kanan bawah sekarang Profil: foto besar, nama, arah belajar, deskripsi, stiker pilihan, pencapaian, roadmap, kelas, dan kalender yang pindah dari Koleksi. Pengaturan dibuka lewat ikon gerigi di kanan atas. Email cuma ada di halaman Akun. Kolom barunya sudah terpasang di Supabase dan aturannya sudah dites di sana.
 2. **(selesai) Stiker kelas.** Enam stiker baru: HTML, CSS, dan JavaScript waktu kelasnya tamat, lalu Halaman profil, Landing page, dan To-do list dari mini proyeknya. Lihat di Koleksi, Stiker.
-3. Beranda sebagai dashboard.
+3. **(selesai) Beranda sebagai dashboard.** Lanjutan pelajaran, target, streak, hasil minggu ini, satu baris kabar, dan jalan cepat, semuanya di satu layar. Sudah dicoba di Infinix. Ikon forum dan "Tanya" menyusul di bagian 4.
 4. Forum.
 5. Pengecekan ukuran di semua layar.
 
-**Belum:** bagian 1 belum dilihat di HP, karena HP tidak tersambung waktu dikerjakan. Tampilannya dicek dari gambar yang dirender di laptop, mode terang dan gelap.
+**Dicek di Infinix (mode gelap):** Beranda dan semua tombolnya, Profil, dan Ubah profil. Mode terang dicek dari gambar yang dirender di laptop.
 
 **Cara coba:** ketuk foto di kanan bawah, lalu "Ubah profil". Isi, ketuk "Simpan", lalu lihat hasilnya.
 

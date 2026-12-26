@@ -12,6 +12,7 @@ class TapRow extends StatefulWidget {
     this.onTap,
     this.expanded,
     this.isHeader = false,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
   });
 
   final String label;
@@ -19,6 +20,7 @@ class TapRow extends StatefulWidget {
   final VoidCallback? onTap;
   final bool? expanded;
   final bool isHeader;
+  final EdgeInsets padding;
 
   @override
   State<TapRow> createState() => _TapRowState();
@@ -41,7 +43,7 @@ class _TapRowState extends State<TapRow> {
       onFocusChange: (focused) => setState(() => _focused = focused),
       child: Container(
         constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: widget.padding,
         foregroundDecoration: _focused
             ? BoxDecoration(
                 border: Border.all(
@@ -65,6 +67,7 @@ class TapCard extends StatelessWidget {
     required this.child,
     this.onTap,
     this.outline,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
   });
 
   final String label;
@@ -73,6 +76,7 @@ class TapCard extends StatelessWidget {
 
   /// The colour of the border around the one card that leads.
   final Color? outline;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) => Pressable(
@@ -86,7 +90,7 @@ class TapCard extends StatelessWidget {
             : BorderSide(color: outline!, width: 2),
       ),
       clipBehavior: Clip.antiAlias,
-      child: TapRow(label: label, onTap: onTap, child: child),
+      child: TapRow(label: label, onTap: onTap, padding: padding, child: child),
     ),
   );
 }
