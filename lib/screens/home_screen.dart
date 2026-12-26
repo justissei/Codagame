@@ -64,17 +64,22 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 16),
         Panel(child: _next(context)),
         const SizedBox(height: 12),
-        // As tall as each other, also when large text wraps in one of them.
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              Expanded(child: _goal(context)),
-              Expanded(child: _streak(context)),
-            ],
+        // Large text would break their words in two side by side.
+        if (MediaQuery.textScalerOf(context).scale(10) > 15) ...[
+          _goal(context),
+          const SizedBox(height: 12),
+          _streak(context),
+        ] else
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Expanded(child: _goal(context)),
+                Expanded(child: _streak(context)),
+              ],
+            ),
           ),
-        ),
         const SizedBox(height: 12),
         _week(context),
         if (news != null) ...[
@@ -310,11 +315,14 @@ class HomeScreen extends StatelessWidget {
         spacing: 4,
         children: [
           Icon(icon),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall!
-                .copyWith(color: Theme.of(context).extension<Palette>()!.ink),
+          // One word, which large text would break in two.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.bodySmall!
+                  .copyWith(color: Theme.of(context).extension<Palette>()!.ink),
+            ),
           ),
         ],
       ),

@@ -357,6 +357,10 @@ Rancangannya sudah disetujui pemilik (2026-12-26): [profil dan Beranda](docs/sup
 
 **Dicek di Infinix (mode gelap):** Beranda dan semua tombolnya, Profil, dan Ubah profil. Mode terang dicek dari gambar yang dirender di laptop.
 
+**Permintaan pemilik (2026-12-26):** tiap bagian yang mengubah tampilan ditutup dengan daftar cek akhir ui-ux-pro-max dan hasilnya dilaporkan singkat. Di bagian 5, impeccable dipakai sekali untuk mengaudit semua layar. Kalau sarannya bentrok, DESIGN.md yang menang. Temuan di luar rancangan yang sudah disetujui ditunjukkan dulu ke pemilik.
+
+**Hasil daftar cek Beranda dan stiker kelas:** diuji di HP kecil sampai tablet, posisi miring, teks 2x, tanpa animasi, mode terang dan gelap. Satu masalah ditemukan dan sudah dibetulkan: di teks besar, kata di kotak Target dan Streak terpotong, jadi sekarang keduanya ditumpuk. Dicatat untuk bagian 5: di layar 320 dengan teks 2x, kata "memakainya" di layar Stiker terpotong, dan bar kemajuan di mode terang kontrasnya 2,3 banding 1 (angkanya selalu tertulis di sebelahnya).
+
 **Cara coba:** ketuk foto di kanan bawah, lalu "Ubah profil". Isi, ketuk "Simpan", lalu lihat hasilnya.
 
 ## Hasil tes pemilik (2026-12-25 malam)
