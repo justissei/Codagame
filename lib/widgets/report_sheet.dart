@@ -15,6 +15,36 @@ Future<void> showReportSheet(
   required String lessonId,
   required String exerciseId,
   String? answer,
+}) => showReasonSheet(
+  context,
+  title: 'Ada yang salah di soal ini?',
+  reasons: const {
+    ReportReason.answer: 'Jawabanku harusnya benar',
+    ReportReason.unclear: 'Soalnya membingungkan',
+    ReportReason.typo: 'Ada salah ketik',
+    ReportReason.other: 'Lainnya',
+  },
+  withNote: true,
+  hint: answer == null ? null : 'Jawaban terakhirmu ikut dikirim.',
+  done: 'Balik ke soal',
+  send: (reason, message) => account.sendReport((
+    lessonId: lessonId,
+    exerciseId: exerciseId,
+    reason: reason,
+    message: message,
+    answer: answer,
+  )),
+);
+
+/// Asks for one of the [reasons], and a note when [withNote].
+Future<void> showReasonSheet<T>(
+  BuildContext context, {
+  required String title,
+  required Map<T, String> reasons,
+  bool withNote = false,
+  String? hint,
+  required String done,
+  required Future<void> Function(T reason, String note) send,
 }) {
   // A field that keeps the focus would reopen the keyboard after the sheet.
   FocusManager.instance.primaryFocus?.unfocus();
@@ -22,32 +52,45 @@ Future<void> showReportSheet(
     context,
     // Dragging it away would skip the question about an unsent note.
     enableDrag: false,
-    builder: (_) => _ReportSheet(
-      answer: answer,
-      send: (reason, message) => account.sendReport((
-        lessonId: lessonId,
-        exerciseId: exerciseId,
-        reason: reason,
-        message: message,
-        answer: answer,
-      )),
+    builder: (_) => _ReportSheet<T>(
+      title: title,
+      reasons: reasons,
+      withNote: withNote,
+      hint: hint,
+      done: done,
+      send: send,
     ),
   );
 }
 
-class _ReportSheet extends StatefulWidget {
-  const _ReportSheet({required this.answer, required this.send});
+class _ReportSheet<T> extends StatefulWidget {
+  const _ReportSheet({
+    required this.title,
+    required this.reasons,
+    required this.withNote,
+    required this.hint,
+    required this.done,
+    required this.send,
+  });
 
-  final String? answer;
-  final Future<void> Function(ReportReason reason, String message) send;
+  final String title;
+  final Map<T, String> reasons;
+  final bool withNote;
+
+  /// Says what else is sent.
+  final String? hint;
+
+  /// The button after sending.
+  final String done;
+  final Future<void> Function(T reason, String note) send;
 
   @override
-  State<_ReportSheet> createState() => _ReportSheetState();
+  State<_ReportSheet<T>> createState() => _ReportSheetState<T>();
 }
 
-class _ReportSheetState extends State<_ReportSheet> {
+class _ReportSheetState<T> extends State<_ReportSheet<T>> {
   final _message = TextEditingController();
-  ReportReason? _reason;
+  T? _reason;
   String? _error;
   bool _busy = false;
   bool _sent = false;
@@ -113,9 +156,7 @@ class _ReportSheetState extends State<_ReportSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SheetTitle(
-                _sent
-                    ? 'Makasih, laporanmu sudah terkirim.'
-                    : 'Ada yang salah di soal ini?',
+                _sent ? 'Makasih, laporanmu sudah terkirim.' : widget.title,
                 liveRegion: _sent,
               ),
               Padding(
@@ -127,7 +168,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                           const SizedBox(height: 16),
                           FilledButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Balik ke soal'),
+                            child: Text(widget.done),
                           ),
                         ]
                       : _form(),
@@ -145,7 +186,7 @@ class _ReportSheetState extends State<_ReportSheet> {
     final text = Theme.of(context).textTheme;
     return [
       const SizedBox(height: 4),
-      RadioGroup<ReportReason>(
+      RadioGroup<T>(
         groupValue: _reason,
         onChanged: (reason) => setState(() {
           _reason = reason;
@@ -156,39 +197,37 @@ class _ReportSheetState extends State<_ReportSheet> {
           type: MaterialType.transparency,
           child: Column(
             children: [
-              for (final reason in ReportReason.values)
+              for (final MapEntry(key: reason, value: name)
+                  in widget.reasons.entries)
                 Pressable(
-                  child: RadioListTile<ReportReason>(
+                  child: RadioListTile<T>(
                     value: reason,
                     contentPadding: EdgeInsets.zero,
                     horizontalTitleGap: 8,
-                    title: Text(switch (reason) {
-                      ReportReason.answer => 'Jawabanku harusnya benar',
-                      ReportReason.unclear => 'Soalnya membingungkan',
-                      ReportReason.typo => 'Ada salah ketik',
-                      ReportReason.other => 'Lainnya',
-                    }, style: text.bodyMedium),
+                    title: Text(name, style: text.bodyMedium),
                   ),
                 ),
             ],
           ),
         ),
       ),
-      const SizedBox(height: 12),
-      TextField(
-        controller: _message,
-        minLines: 1,
-        maxLines: 4,
-        textCapitalization: TextCapitalization.sentences,
-        maxLength: 500,
-        decoration: const InputDecoration(
-          labelText: 'Catatan',
-          helperText: 'Boleh kosong',
+      if (widget.withNote) ...[
+        const SizedBox(height: 12),
+        TextField(
+          controller: _message,
+          minLines: 1,
+          maxLines: 4,
+          textCapitalization: TextCapitalization.sentences,
+          maxLength: 500,
+          decoration: const InputDecoration(
+            labelText: 'Catatan',
+            helperText: 'Boleh kosong',
+          ),
         ),
-      ),
-      if (widget.answer != null) ...[
+      ],
+      if (widget.hint case final hint?) ...[
         const SizedBox(height: 8),
-        Text('Jawaban terakhirmu ikut dikirim.', style: text.bodySmall),
+        Text(hint, style: text.bodySmall),
       ],
       if (_error case final error?) ...[
         const SizedBox(height: 12),

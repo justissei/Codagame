@@ -156,7 +156,7 @@ class _AuthScreenState extends State<AuthScreen> with EmailCodeForm {
     } else if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/settings');
+      context.go('/profile');
     }
   }
 

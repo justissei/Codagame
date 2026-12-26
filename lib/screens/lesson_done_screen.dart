@@ -63,6 +63,16 @@ class LessonDoneScreen extends StatelessWidget {
               'terbuka di Koleksi.';
   }
 
+  /// The stickers that this lesson was the last thing missing for.
+  Iterable<ClassSticker> get _classStickers => repeat
+      ? const []
+      : ClassSticker.values.where(
+          (s) =>
+              s.chapterId == chapter.id &&
+              (!s.project || lesson.isProject) &&
+              s.isOpen(course, progress),
+        );
+
   /// What the account paid, or why that is not known yet. Nothing for a guest.
   List<String> get _coins {
     if (!account.signedIn) return const [];
@@ -167,6 +177,13 @@ class LessonDoneScreen extends StatelessWidget {
                               style: text.bodyMedium,
                             ),
                           ],
+                        for (final s in _classStickers) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            'Stiker "${s.title}" didapat.',
+                            style: text.bodyMedium,
+                          ),
+                        ],
                         const Spacer(),
                         if (account.available && !account.signedIn)
                           Padding(

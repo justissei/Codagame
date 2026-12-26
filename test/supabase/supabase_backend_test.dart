@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
 import 'package:kodelima/supabase/supabase_backend.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -425,6 +426,17 @@ void main() {
       expect(jsonDecode(requests.last.body), {'frame': 'garis'});
     });
 
+    test('the profile changes only its own columns', () async {
+      answer = (_) async => http.Response('', 204);
+      await backend.saveAbout('A', (role: 'design', bio: 'Hai', stickers: ''));
+      expect(requests.last.url.queryParameters['id'], 'eq.A');
+      expect(jsonDecode(requests.last.body), {
+        'role': 'design',
+        'bio': 'Hai',
+        'stickers': '',
+      });
+    });
+
     test('buying names the thing and the price that was shown', () async {
       answer = (_) async => http.Response('', 204);
       await backend.buy('sticker-riak', 50);
@@ -530,6 +542,9 @@ void main() {
           'display_name': null,
           'photo': null,
           'frame': null,
+          'role': null,
+          'bio': '',
+          'stickers': '',
         },
       ]);
       expect(await backend.fetchProfile('A'), (
@@ -537,6 +552,7 @@ void main() {
         name: '',
         photo: null,
         frame: null,
+        about: noAbout,
       ));
       answer = (_) async => json([
         {
@@ -544,6 +560,9 @@ void main() {
           'display_name': 'Rani',
           'photo': 'html',
           'frame': 'garis',
+          'role': null,
+          'bio': '',
+          'stickers': '',
         },
       ]);
       expect(await backend.fetchProfile('A'), (
@@ -551,6 +570,7 @@ void main() {
         name: 'Rani',
         photo: 'html',
         frame: 'garis',
+        about: noAbout,
       ));
     });
   });
@@ -574,6 +594,9 @@ void main() {
           'display_name': null,
           'photo': null,
           'frame': null,
+          'role': null,
+          'bio': '',
+          'stickers': '',
         }),
         throwsFormatException,
       );
@@ -585,6 +608,9 @@ void main() {
         'display_name': 7,
         'photo': null,
         'frame': null,
+        'role': null,
+        'bio': '',
+        'stickers': '',
       },
       {'daily_goal_lessons': 1, 'display_name': null},
       {
@@ -592,14 +618,29 @@ void main() {
         'display_name': null,
         'photo': 7,
         'frame': null,
+        'role': null,
+        'bio': '',
+        'stickers': '',
       },
       {
         'daily_goal_lessons': 1,
         'display_name': null,
         'photo': null,
         'frame': 7,
+        'role': null,
+        'bio': '',
+        'stickers': '',
       },
       {'daily_goal_lessons': 1, 'display_name': null, 'photo': null},
+      {
+        'daily_goal_lessons': 1,
+        'display_name': null,
+        'photo': null,
+        'frame': null,
+        'role': null,
+        'bio': null,
+        'stickers': '',
+      },
     ]) {
       expect(() => parseProfileRow(bad), throwsFormatException);
     }

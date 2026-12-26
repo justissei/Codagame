@@ -342,8 +342,26 @@ Rancangannya di `docs/superpowers/specs/2026-12-25-locks-and-skip-exam-design.md
 - Pengaturan, Hadiah, Stiker, dan daftar pelajaran memakai daftar yang barisnya menyatu, mengikuti contoh dari pemilik.
 - Sakelar Hadiah dan Toko serta target harian berbentuk kapsul yang bergeser.
 - Tema aplikasi dipilih lewat tiga kartu dengan gambar kecil. Baris pengingat tidak lagi mengecil waktu ditekan.
-- Foto profil ada di kanan bawah dan membuka Pengaturan.
+- Foto profil ada di kanan bawah.
 - Dilihat di HP dalam mode gelap: Koleksi, Pengaturan, Belajar, Tampilan, dan halaman kelas.
+
+## Profil, Beranda baru, stiker kelas, dan forum (berjalan)
+
+Rancangannya sudah disetujui pemilik (2026-12-26): [profil dan Beranda](docs/superpowers/specs/2026-12-26-profile-dashboard-design.md). Dikerjakan berurutan.
+
+1. **(selesai) Profil.** Tab kanan bawah sekarang Profil: foto besar, nama, arah belajar, deskripsi, stiker pilihan, pencapaian, roadmap, kelas, dan kalender yang pindah dari Koleksi. Pengaturan dibuka lewat ikon gerigi di kanan atas. Email cuma ada di halaman Akun. Kolom barunya sudah terpasang di Supabase dan aturannya sudah dites di sana.
+2. **(selesai) Stiker kelas.** Enam stiker baru: HTML, CSS, dan JavaScript waktu kelasnya tamat, lalu Halaman profil, Landing page, dan To-do list dari mini proyeknya. Lihat di Koleksi, Stiker.
+3. **(selesai) Beranda sebagai dashboard.** Lanjutan pelajaran, target, streak, hasil minggu ini, satu baris kabar, dan jalan cepat, semuanya di satu layar. Sudah dicoba di Infinix. Ikon forum dan "Tanya" dipasang di bagian 4.
+4. **(berjalan) Forum.** Bagian pertama selesai: aturan dan nama forum, Obrolan, Pertanyaan, Project, lapor, blokir, dan hapus, semuanya memakai server sungguhan. Ikonnya ada di kanan atas Beranda. Berikutnya "Tanya" dari pelajaran, profil orang lain, lalu foto. Cara menjaga forum ada di README.
+5. Pengecekan ukuran di semua layar.
+
+**Dicek di Infinix (mode gelap):** Beranda dan semua tombolnya, Profil, dan Ubah profil. Mode terang dicek dari gambar yang dirender di laptop.
+
+**Permintaan pemilik (2026-12-26):** tiap bagian yang mengubah tampilan ditutup dengan daftar cek akhir ui-ux-pro-max dan hasilnya dilaporkan singkat. Di bagian 5, impeccable dipakai sekali untuk mengaudit semua layar. Kalau sarannya bentrok, DESIGN.md yang menang. Temuan di luar rancangan yang sudah disetujui ditunjukkan dulu ke pemilik.
+
+**Hasil daftar cek Beranda dan stiker kelas:** diuji di HP kecil sampai tablet, posisi miring, teks 2x, tanpa animasi, mode terang dan gelap. Satu masalah ditemukan dan sudah dibetulkan: di teks besar, kata di kotak Target dan Streak terpotong, jadi sekarang keduanya ditumpuk. Dicatat untuk bagian 5: di layar 320 dengan teks 2x, kata "memakainya" di layar Stiker terpotong, dan bar kemajuan di mode terang kontrasnya 2,3 banding 1 (angkanya selalu tertulis di sebelahnya).
+
+**Cara coba:** ketuk foto di kanan bawah, lalu "Ubah profil". Isi, ketuk "Simpan", lalu lihat hasilnya.
 
 ## Hasil tes pemilik (2026-12-25 malam)
 
@@ -365,7 +383,7 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Isi roadmap Fullstack (selesai, 2026-12-25):** empat bagian, yaitu "Sebelum menulis kode", "Dasar front end", "Front end lanjutan", dan "Dasar back end". HTML, CSS, dan JavaScript dasar bisa dibuka. 13 kelas lain dan seluruh bagian back end tampil "Segera hadir". Isi back end menyusul dari pemilik. Judul dan urutannya ditulis sendiri, bukan disalin dari silabus kelas lain. Daftarnya ada di `content/path.json`.
 
-**Langkah berikutnya:** forum. Pemilik mau tiga kategori sekaligus. Rancangannya ada di `docs/superpowers/specs/2026-12-26-forum-design.md` dan sudah disetujui. Tampilannya sudah jadi dengan isi contoh di cabang `forum` (belum di `main`), menunggu dilihat pemilik. Yang belum: tabel, nama forum dan aturan, lapor, blokir, hapus, dan tombol "Tanya" di pelajaran. Iklan menyusul dengan rancangan sendiri.
+**Langkah berikutnya:** forum. Pemilik mau tiga kategori sekaligus. Rancangannya ada di `docs/superpowers/specs/2026-12-26-forum-design.md` dan sudah disetujui. Tampilannya dibuat dulu dengan isi contoh, tabelnya menyusul. Iklan menyusul dengan rancangan sendiri.
 
 ## Daftar tugas berikutnya
 
@@ -406,7 +424,6 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 
 ## Butuh dari pemilik
 
-- Setujui rancangan `docs/superpowers/specs/2026-12-26-profile-dashboard-design.md` (Profil, Beranda, stiker kelas, tambahan forum, ukuran elemen).
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
 - Coba beli satu barang di Toko dengan akun sendiri. Claude tidak mencobanya di HP, karena pembelian tidak bisa dibatalkan.
 

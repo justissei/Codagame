@@ -4,6 +4,8 @@ import 'package:kodelima/logic/streak.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
 
+import 'fake_forum.dart';
+
 /// An account server in memory. The code is always 123456 and the user id is
 /// the part of the email before the @.
 class FakeBackend implements Backend {
@@ -11,6 +13,9 @@ class FakeBackend implements Backend {
 
   @override
   String? userId;
+
+  @override
+  late final FakeForum forum = FakeForum(_network);
 
   String? _email;
 
@@ -24,6 +29,7 @@ class FakeBackend implements Backend {
   final Map<String, String> names = {};
   final photos = <String, String?>{};
   final frames = <String, String?>{};
+  final abouts = <String, About>{};
   final Map<String, Map<(String kind, String ref), int>> coins = {};
   final Map<String, Map<String, DateTime>> rewards = {};
   final Map<String, Map<String, DateTime>> skips = {};
@@ -217,6 +223,12 @@ class FakeBackend implements Backend {
     frames[userId] = frame;
   }
 
+  @override
+  Future<void> saveAbout(String userId, About about) async {
+    _network();
+    abouts[userId] = about;
+  }
+
   void _pay(String userId, String kind, String ref, int amount) => coins
       .putIfAbsent(userId, () => {})
       .putIfAbsent((kind, ref), () => amount);
@@ -251,13 +263,15 @@ class FakeBackend implements Backend {
     return goal == null &&
             name == null &&
             !photos.containsKey(userId) &&
-            !frames.containsKey(userId)
+            !frames.containsKey(userId) &&
+            !abouts.containsKey(userId)
         ? null
         : (
             goal: goal ?? 1,
             name: name ?? '',
             photo: photos[userId],
             frame: frames[userId],
+            about: abouts[userId] ?? noAbout,
           );
   }
 

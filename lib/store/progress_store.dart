@@ -15,6 +15,12 @@ const _draftKey = 'draft_';
 
 const _maxName = 50;
 
+/// How long a profile's description may be, on the account too.
+const maxBio = 150;
+
+/// How many stickers a profile shows.
+const maxShownStickers = 4;
+
 /// A name as the account takes it: at most 50 characters, counted like the
 /// server does.
 String cleanName(String name) =>
@@ -37,6 +43,17 @@ typedef _Saved = ({DateTime at, bool sent});
 typedef _Activity =
     Map<(DateTime day, String lessonId), ({int goal, bool sent})>;
 
+/// A description as the account takes it: on one line, at most [maxBio] long.
+String cleanBio(String bio) => String.fromCharCodes(
+  bio.trim().replaceAll(RegExp(r'\s+'), ' ').runes.take(maxBio),
+).trim();
+
+/// What the profile says besides the name and photo. [role] is the name of a
+/// role or null, [stickers] the names of the chosen ones with commas between.
+typedef About = ({String? role, String bio, String stickers});
+
+const About noAbout = (role: null, bio: '', stickers: '');
+
 /// Everything in the saved file.
 typedef _Data = ({
   String? owner,
@@ -51,6 +68,8 @@ typedef _Data = ({
   bool photoSent,
   String? frame,
   bool frameSent,
+  About about,
+  bool aboutSent,
   Map<(String kind, String ref), int> coins,
   String? roadmap,
   List<String> recent,
@@ -78,6 +97,8 @@ class ProgressStore extends ChangeNotifier {
       _photoSent = data?.photoSent ?? true,
       _frame = data?.frame,
       _frameSent = data?.frameSent ?? true,
+      _about = data?.about ?? noAbout,
+      _aboutSent = data?.aboutSent ?? true,
       _coins = data?.coins ?? {},
       _roadmap = data?.roadmap,
       _recent = data?.recent ?? [],
@@ -143,6 +164,8 @@ class ProgressStore extends ChangeNotifier {
           photoSent: true,
           frame: null,
           frameSent: true,
+          about: noAbout,
+          aboutSent: true,
           coins: {},
           roadmap: null,
           recent: [],
@@ -195,6 +218,18 @@ class ProgressStore extends ChangeNotifier {
             _ => throw const FormatException('bad frame'),
           },
           frameSent: json['frameSent'] != false,
+          // Missing in files from before there was a profile.
+          about: switch (json['about']) {
+            null => noAbout,
+            {
+              'role': final String? role,
+              'bio': final String bio,
+              'stickers': final String stickers,
+            } =>
+              (role: role, bio: bio, stickers: stickers),
+            _ => throw const FormatException('bad profile'),
+          },
+          aboutSent: json['aboutSent'] != false,
           coins: switch (json['coins']) {
             null => {},
             final List<Object?> coins => Map.fromEntries(coins.map(_parseCoin)),
@@ -321,6 +356,8 @@ class ProgressStore extends ChangeNotifier {
   bool _photoSent;
   String? _frame;
   bool _frameSent;
+  About _about;
+  bool _aboutSent;
 
   /// The account's own book, as far as it is known here.
   final Map<(String kind, String ref), int> _coins;
@@ -663,6 +700,31 @@ class ProgressStore extends ChangeNotifier {
     await _changed();
   }
 
+  About get about => _about;
+
+  /// Whether the account has [about] too.
+  bool get aboutSent => _aboutSent;
+
+  Future<void> setAbout(About about) async {
+    if (about == _about) return;
+    _about = about;
+    _aboutSent = false;
+    await _changed();
+  }
+
+  Future<void> markAboutSent(About about) async {
+    if (_aboutSent || _about != about) return;
+    _aboutSent = true;
+    await _changed();
+  }
+
+  /// Takes over what the account says, unless it was changed here since.
+  Future<void> mergeAbout(About about) async {
+    if (!_aboutSent || about == _about) return;
+    _about = about;
+    await _changed();
+  }
+
   /// The balance, as the account last told it.
   int get coins => _coins.values.fold(0, (sum, amount) => sum + amount);
 
@@ -738,6 +800,8 @@ class ProgressStore extends ChangeNotifier {
     _photoSent = true;
     _frame = null;
     _frameSent = true;
+    _about = noAbout;
+    _aboutSent = true;
     _coins.clear();
     _roadmap = null;
     _recent = [];
@@ -800,6 +864,12 @@ class ProgressStore extends ChangeNotifier {
       'photoSent': _photoSent,
       'frame': _frame,
       'frameSent': _frameSent,
+      'about': {
+        'role': _about.role,
+        'bio': _about.bio,
+        'stickers': _about.stickers,
+      },
+      'aboutSent': _aboutSent,
       'coins': [
         for (final MapEntry(key: (kind, ref), :value) in _coins.entries)
           {'kind': kind, 'ref': ref, 'amount': value},

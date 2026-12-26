@@ -1,5 +1,6 @@
 import '../logic/streak.dart';
 import '../store/progress_store.dart';
+import 'forum_backend.dart';
 
 enum BackendError {
   offline,
@@ -13,6 +14,9 @@ enum BackendError {
   tooMany,
   tooFewCoins,
   otherPrice,
+  nameTaken,
+  notAllowed,
+  gone,
   other,
 }
 
@@ -26,7 +30,13 @@ class BackendException implements Exception {
   String toString() => 'BackendException(${error.name}): $cause';
 }
 
-typedef Profile = ({int goal, String name, String? photo, String? frame});
+typedef Profile = ({
+  int goal,
+  String name,
+  String? photo,
+  String? frame,
+  About about,
+});
 
 enum ReportReason { answer, unclear, typo, other }
 
@@ -93,6 +103,8 @@ abstract interface class Backend {
   /// The name of a frame; null for none.
   Future<void> saveFrame(String userId, String? frame);
 
+  Future<void> saveAbout(String userId, About about);
+
   /// Null when nothing was saved for this account yet.
   Future<Profile?> fetchProfile(String userId);
 
@@ -112,4 +124,6 @@ abstract interface class Backend {
 
   /// Works without a session too; the report then carries no account.
   Future<void> sendReport(Report report);
+
+  ForumBackend get forum;
 }

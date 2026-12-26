@@ -1,234 +1,257 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
+import '../supabase/backend.dart';
+import '../supabase/forum_backend.dart';
 import 'content.dart';
-import 'stickers.dart';
+import 'sync.dart';
 
-enum PostKind { chat, question, project }
+final _nameShape = RegExp(r'^[a-z0-9_]{3,20}$');
+bool isForumName(String name) => _nameShape.hasMatch(name);
 
-/// Something written in the forum. A reply is a post without replies.
-class ForumPost {
-  const ForumPost({
-    required this.id,
-    this.kind = PostKind.chat,
-    required this.author,
-    this.photo,
-    this.mine = false,
-    required this.at,
-    required this.body,
-    this.chapter,
-    this.lesson,
-    this.program,
-    this.replies = const [],
-    this.helpful,
-  });
+const maxMessage = 500;
+const maxQuestion = 1000;
 
-  final int id;
-  final PostKind kind;
-  final String author;
-  final Sticker? photo;
-  final bool mine;
-  final DateTime at;
-  final String body;
-
-  /// The class a question or project belongs to, and the lesson if any.
-  final Chapter? chapter;
-  final Lesson? lesson;
-
-  /// The code of a project.
-  final CodeProgram? program;
-  final List<ForumPost> replies;
-
-  /// The id of the reply that the asker marked as helpful.
-  final int? helpful;
-
-  ForumPost _with({List<ForumPost>? replies, int? Function()? helpful}) =>
-      ForumPost(
-        id: id,
-        kind: kind,
-        author: author,
-        photo: photo,
-        mine: mine,
-        at: at,
-        body: body,
-        chapter: chapter,
-        lesson: lesson,
-        program: program,
-        replies: replies ?? this.replies,
-        helpful: helpful == null ? this.helpful : helpful(),
-      );
-}
-
-/// The forum with made-up posts, to look at its screens.
-/// shortcut: nothing is sent or kept, until the forum has its tables.
+/// The learner's own place in the forum, and what they do there.
 class Forum extends ChangeNotifier {
-  Forum.sample(Course course, this._now) {
-    DateTime ago(int minutes) => _now().subtract(Duration(minutes: minutes));
-    final html = course.chapters.first;
-    final css = course.chapters.elementAtOrNull(1) ?? html;
-    _posts = [
-      ForumPost(
-        id: _id++,
-        author: 'rani_12',
-        photo: Sticker.values.first,
-        at: ago(1500),
-        body: 'Malam semua, baru mulai dari HTML nih.',
-      ),
-      ForumPost(
-        id: _id++,
-        author: 'dimas_k',
-        at: ago(1494),
-        body: 'Semangat! Kelas pertamanya cepet kok.',
-      ),
-      ForumPost(
-        id: _id++,
-        kind: PostKind.project,
-        author: 'sinta.b',
-        photo: Sticker.values[5],
-        at: ago(600),
-        body:
-            'Halaman profil pertamaku. Masukannya dong, enaknya ditambah apa?',
-        chapter: html,
-        program: const CodeProgram(
-          language: 'html',
-          code:
-              '<h1>Halo, aku Sinta</h1>\n'
-              '<p>Aku suka <strong>menggambar</strong>.</p>\n'
-              '<h2>Yang lagi aku pelajari</h2>\n'
-              '<ul>\n  <li>HTML</li>\n  <li>Cat air</li>\n</ul>',
-        ),
-        replies: [
-          ForumPost(
-            id: _id++,
-            author: 'rani_12',
-            photo: Sticker.values.first,
-            at: ago(540),
-            body: 'Bagus! Coba tambah gambar biar rame.',
-          ),
-        ],
-      ),
-      ForumPost(
-        id: _id++,
-        kind: PostKind.question,
-        author: 'budi99',
-        at: ago(95),
-        body: 'Kenapa margin atas judulku nggak kelihatan, padahal sudah 40px?',
-        chapter: css,
-        replies: [
-          ForumPost(
-            id: _id++,
-            author: 'dimas_k',
-            at: ago(80),
-            body: 'Cek titik komanya. Aku pernah lupa satu dan barisnya diabaikan.',
-          ),
-          ForumPost(
-            id: _id++,
-            author: 'sinta.b',
-            photo: Sticker.values[5],
-            at: ago(62),
-            body:
-                'Margin judul bisa menyatu sama kotak di luarnya. Coba kasih '
-                'padding di kotaknya.',
-          ),
-        ],
-        helpful: _id - 1,
-      ),
-      ForumPost(
-        id: _id++,
-        author: 'sinta.b',
-        photo: Sticker.values[5],
-        at: ago(41),
-        body: 'Ada yang sudah sampai proyek CSS? Aku baru separuh jalan.',
-      ),
-      ForumPost(
-        id: _id++,
-        author: 'sinta.b',
-        photo: Sticker.values[5],
-        at: ago(40),
-        body: 'Ternyata seru juga ngatur warna.',
-      ),
-      ForumPost(
-        id: _id++,
-        author: _me,
-        mine: true,
-        at: ago(22),
-        body: 'Aku masih di HTML. Nyusul ya!',
-      ),
-      ForumPost(
-        id: _id++,
-        kind: PostKind.question,
-        author: 'rani_12',
-        photo: Sticker.values.first,
-        at: ago(8),
-        body: 'Bedanya strong sama b apa sih?',
-        chapter: html,
-        lesson: html.lessons.first,
-      ),
-    ];
+  Forum(this.course, this.account) {
+    _user = account.user;
+    account.addListener(_accountChanged);
+    account.synced.listen((_) => refreshMe());
+    unawaited(refreshMe());
   }
 
-  static const _me = 'kamu';
+  final Course course;
+  final AccountSync account;
+  String? _user;
 
-  final DateTime Function() _now;
-  late List<ForumPost> _posts;
-  int _id = 1;
+  /// Null before joining, and until [known].
+  ForumMe? me;
+  bool known = false;
 
-  /// Chat messages, with the questions between them.
-  List<ForumPost> get chat => [
-    for (final p in _posts)
-      if (p.kind != PostKind.project) p,
-  ];
+  /// Why [me] could not be asked.
+  BackendError? error;
 
-  /// Newest first.
-  List<ForumPost> of(PostKind kind, [Chapter? chapter]) => [
-    for (final p in _posts.reversed)
-      if (p.kind == kind && (chapter == null || p.chapter == chapter)) p,
-  ];
+  ForumBackend get _server => account.forum!;
 
-  ForumPost? byId(int? id) => _posts.where((p) => p.id == id).firstOrNull;
+  /// Whether a reply waits that the learner has not seen.
+  bool get news => me?.news ?? false;
 
-  ForumPost _write(
-    String body, {
-    PostKind kind = PostKind.chat,
-    Chapter? chapter,
-    CodeProgram? program,
-  }) => ForumPost(
-    id: _id++,
-    kind: kind,
-    author: _me,
-    mine: true,
-    at: _now(),
-    body: body,
-    chapter: chapter,
-    program: program,
+  void _accountChanged() {
+    if (account.user == _user) return;
+    _user = account.user;
+    me = null;
+    known = false;
+    error = null;
+    notifyListeners();
+    unawaited(refreshMe());
+  }
+
+  Future<void> refreshMe() async {
+    final user = _user;
+    if (user == null) return;
+    try {
+      final now = await _server.me();
+      if (_user != user) return;
+      me = now;
+      known = true;
+      error = null;
+    } on BackendException catch (e) {
+      debugPrint('Forum: $e');
+      if (_user != user) return;
+      error = e.error;
+    }
+    notifyListeners();
+  }
+
+  Future<void> join(String name) async {
+    await _server.join(name);
+    await refreshMe();
+  }
+
+  /// The replies so far have been seen. Failing only leaves the mark on.
+  Future<void> seen() async {
+    if (_user == null || me == null) return;
+    if (me case (:final name, :final canWrite, news: true)) {
+      me = (name: name, canWrite: canWrite, news: false);
+      notifyListeners();
+    }
+    try {
+      await _server.seen();
+    } on BackendException catch (e) {
+      debugPrint('Forum: $e');
+    }
+  }
+
+  /// Fires when lists are out of date: true when also their older posts are.
+  Stream<bool> get changes => _changes.stream;
+
+  StreamSubscription<void>? _remote;
+  late final StreamController<bool> _changes = StreamController.broadcast(
+    onListen: () =>
+        _remote = account.forum?.changes.listen((_) => _changes.add(false)),
+    onCancel: () => _remote?.cancel(),
   );
 
-  void say(String body) => _set([..._posts, _write(body)]);
+  /// After a failure too, because only the answer may have been lost.
+  Future<void> _change(Future<void> request, {bool all = false}) =>
+      request.whenComplete(() => _changes.add(all));
 
-  void ask(String body, Chapter chapter) => _set([
-    ..._posts,
-    _write(body, kind: PostKind.question, chapter: chapter),
-  ]);
+  Feed feed(Set<PostKind> kinds, {String? classId}) =>
+      Feed((before) => _server.list(kinds, classId: classId, before: before));
 
-  void show(String body, Chapter chapter, CodeProgram program) => _set([
-    ..._posts,
-    _write(body, kind: PostKind.project, chapter: chapter, program: program),
-  ]);
+  Future<ForumPost?> post(int id) => _server.post(id);
+  Future<List<ForumPost>> replies(int post) => _server.replies(post);
 
-  void reply(ForumPost to, String body) =>
-      _change(to._with(replies: [...to.replies, _write(body)]));
+  Future<void> say(String body) => _change(_server.write(PostKind.chat, body));
 
-  /// Marks [reply] as the helpful one, or takes the mark away.
-  void mark(ForumPost question, ForumPost reply) => _change(
-    question._with(
-      helpful: () => question.helpful == reply.id ? null : reply.id,
+  Future<void> ask(
+    String body,
+    Chapter chapter, {
+    Lesson? lesson,
+    int? step,
+    String? code,
+  }) => _change(
+    _server.write(
+      PostKind.question,
+      body,
+      classId: chapter.id,
+      lessonId: lesson?.id,
+      step: step,
+      code: code,
     ),
   );
 
-  void _change(ForumPost post) =>
-      _set([for (final p in _posts) p.id == post.id ? post : p]);
+  Future<void> show(String body, Chapter chapter, String code) => _change(
+    _server.write(PostKind.project, body, classId: chapter.id, code: code),
+  );
 
-  void _set(List<ForumPost> posts) {
-    _posts = posts;
+  Future<void> reply(ForumPost to, String body) =>
+      _change(_server.reply(to.id, body));
+
+  /// Marks [reply] as the one that helped, or takes the mark away.
+  Future<void> mark(ForumPost question, ForumPost reply) => _change(
+    _server.mark(question.id, question.helpful == reply.id ? null : reply.id),
+  );
+
+  Future<void> delete(ForumPost post) =>
+      _change(_server.delete(post), all: true);
+
+  /// The third report hides a text.
+  Future<void> report(ForumReason reason, ForumPost post) =>
+      _change(_server.report(reason, post), all: true);
+
+  Future<void> reportMember(ForumReason reason, String name) =>
+      _server.reportMember(reason, name);
+
+  Future<void> block(String name, {required bool blocked}) =>
+      _change(_server.block(name, blocked: blocked), all: true);
+
+  Future<List<String>> blocked() => _server.blocked();
+
+  /// The class and lesson a post is about. This app may be older than the
+  /// phone it was written on, and not know them.
+  String placeOf(ForumPost post) => [
+    classOf(post)?.title ?? 'Kelas lain',
+    ?lessonOf(post)?.title,
+  ].join(' · ');
+
+  Chapter? classOf(ForumPost post) =>
+      course.chapters.where((c) => c.id == post.classId).firstOrNull;
+
+  Lesson? lessonOf(ForumPost post) => post.lessonId == null
+      ? null
+      : classOf(post)?.lessons.where((l) => l.id == post.lessonId).firstOrNull;
+
+  /// What a project runs as: its class's mini project, with this code in it.
+  CodeProgram? programOf(ForumPost post) => switch (post.code) {
+    final code? when post.kind == PostKind.project =>
+      classOf(post)?.lessons
+          .where((l) => l.isProject)
+          .firstOrNull
+          ?.steps
+          .whereType<CodeEditStep>()
+          .lastOrNull
+          ?.programFor([code]),
+    _ => null,
+  };
+}
+
+/// Posts, newest first, that grow backwards a page at a time.
+class Feed extends ChangeNotifier {
+  Feed(this._fetch);
+
+  final Future<List<ForumPost>> Function(int? before) _fetch;
+
+  /// Null until the first page is there.
+  List<ForumPost>? posts;
+
+  /// Whether there are older ones.
+  bool more = false;
+  bool loadingOlder = false;
+
+  /// What the last request ran into; [posts] may be out of date then.
+  BackendError? error;
+
+  bool _running = false, _again = false, _all = false, _closed = false;
+
+  /// Fetches the newest page. The older posts stay, unless [all].
+  Future<void> refresh({bool all = false}) async {
+    _all |= all;
+    if (_running) {
+      _again = true;
+      return;
+    }
+    _running = true;
+    do {
+      _again = false;
+      try {
+        final fresh = await _fetch(null);
+        final full = fresh.length == forumPage;
+        final older = [
+          if (full && !_all)
+            for (final post in posts ?? const <ForumPost>[])
+              if (post.id < fresh.last.id) post,
+        ];
+        _all = false;
+        if (older.isEmpty) more = full;
+        posts = [...fresh, ...older];
+        error = null;
+      } on BackendException catch (e) {
+        debugPrint('Forum: $e');
+        error = e.error;
+      }
+      if (_closed) return;
+      notifyListeners();
+    } while (_again);
+    _running = false;
+  }
+
+  Future<void> older() async {
+    final last = posts?.lastOrNull?.id;
+    if (last == null || loadingOlder) return;
+    loadingOlder = true;
     notifyListeners();
+    try {
+      final page = await _fetch(last);
+      // Unless a refresh cut the list in the meantime.
+      if (posts?.lastOrNull?.id == last) {
+        posts = [...posts!, ...page];
+        more = page.length == forumPage;
+      }
+      error = null;
+    } on BackendException catch (e) {
+      debugPrint('Forum: $e');
+      error = e.error;
+    }
+    loadingOlder = false;
+    if (!_closed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _closed = true;
+    super.dispose();
   }
 }

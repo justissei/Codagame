@@ -1,32 +1,131 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kodelima/logic/sync.dart';
+import 'package:kodelima/store/progress_store.dart';
+import 'package:kodelima/supabase/backend.dart';
+import 'package:kodelima/supabase/forum_backend.dart';
 import 'package:kodelima/widgets/forum_parts.dart';
 import 'package:kodelima/widgets/sandbox_preview.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fake_backend.dart';
 import '../support/fake_sandbox.dart';
 import '../support/fixtures.dart';
 
 void main() {
   const asked = 'Bedanya strong sama b apa sih?';
+  late FakeBackend backend;
+  late ProgressStore store;
+
+  setUp(() => backend = FakeBackend(userId: 'a'));
+
+  Future<void> open(
+    WidgetTester tester,
+    String url, {
+    bool signedIn = true,
+    bool filled = true,
+    Set<String> done = const {},
+    Size size = const Size(390, 844),
+    double textScale = 1,
+  }) async {
+    if (filled) backend.forum.fill();
+    store = await testStore(done);
+    if (signedIn) {
+      await store.adopt('a');
+    } else {
+      backend.userId = null;
+    }
+    await pumpApp(
+      tester,
+      url,
+      course: projectCourse(),
+      progress: store,
+      account: AccountSync(store, backend: backend, xpOf: (_) => 10),
+      size: size,
+      textScale: textScale,
+    );
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  group('getting in', () {
+    testWidgets('a guest is asked to sign in, and sees nothing', (
+      tester,
+    ) async {
+      await open(tester, '/forum', signedIn: false);
+      expect(find.byType(Bubble), findsNothing);
+      await tap(tester, find.text('Masuk ke akun'));
+      expect(find.byType(TextField), findsWidgets);
+    });
+
+    testWidgets('someone new agrees to the rules and picks a name', (
+      tester,
+    ) async {
+      await open(tester, '/forum', filled: false);
+      expect(find.byType(Composer), findsNothing);
+      await tester.enterText(find.byType(TextField), 'Ra Ni_7');
+      await tap(tester, find.text('Masuk forum'));
+      expect(find.text('Centang dulu persetujuannya.'), findsOneWidget);
+      expect(backend.forum.member, isNull);
+      await tap(tester, find.byType(Checkbox));
+      await tap(tester, find.text('Masuk forum'));
+      expect(backend.forum.member!.name, 'rani_7');
+      expect(find.byType(Composer), findsOneWidget);
+    });
+
+    testWidgets('a name that is short, taken or kept is explained', (
+      tester,
+    ) async {
+      backend.forum.add('budi99', 'Halo');
+      await open(tester, '/forum', filled: false);
+      await tap(tester, find.byType(Checkbox));
+      for (final (name, error) in [
+        ('ab', 'Pakai 3 sampai 20 huruf, angka, atau garis bawah'),
+        ('budi99', 'Nama itu sudah dipakai orang lain'),
+        ('admin', 'Nama itu nggak bisa dipakai. Coba yang lain'),
+      ]) {
+        await tester.enterText(find.byType(TextField), name);
+        await tap(tester, find.text('Masuk forum'));
+        expect(find.text(error), findsOneWidget);
+      }
+      expect(backend.forum.member, isNull);
+    });
+
+    testWidgets('without internet it can be tried again', (tester) async {
+      backend.failWith = BackendError.offline;
+      await open(tester, '/forum');
+      backend.failWith = null;
+      await tap(tester, find.text('Coba lagi'));
+      expect(find.byType(Composer), findsOneWidget);
+    });
+
+    testWidgets('a build without a server has no way in', (tester) async {
+      await pumpApp(tester, '/');
+      expect(find.byTooltip('Forum'), findsNothing);
+      expect(find.text('Tanya'), findsNothing);
+    });
+  });
 
   testWidgets('a question in the chat opens its page, where one replies', (
     tester,
   ) async {
-    await pumpApp(tester, '/');
-    await tester.tap(find.byTooltip('Forum'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(asked));
-    await tester.pumpAndSettle();
+    await open(tester, '/');
+    await tap(tester, find.byTooltip('Forum'));
+    await tap(tester, find.text(asked));
     expect(find.text('Pertanyaan'), findsOneWidget);
     expect(find.text('Belum dibalas'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '  Coba cek MDN ');
     await tester.pump();
-    await tester.tap(find.byTooltip('Kirim'));
-    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Kirim'));
     expect(find.text('Coba cek MDN'), findsOneWidget);
     expect(find.text('1 balasan'), findsOneWidget);
-    await tester.tap(find.byTooltip('Kembali'));
-    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Kembali'));
     expect(
       find.descendant(
         of: find.widgetWithText(QuestionCard, asked),
@@ -36,31 +135,206 @@ void main() {
     );
   });
 
-  testWidgets('a project runs and shows its code', (tester) async {
-    FakeSandbox.install();
-    await pumpApp(tester, '/forum');
-    await tester.tap(find.text('Project'));
+  testWidgets('a message stays in its field until it is sent', (tester) async {
+    await open(tester, '/forum');
+    await tester.enterText(find.byType(TextField), 'Halo semua');
+    await tester.pump();
+    backend.failWith = BackendError.offline;
+    // Not scrolled into view: that would swipe to the next part.
+    await tester.tap(find.byTooltip('Kirim'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('sinta.b').last);
+    expect(find.textContaining('Nggak ada internet'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Halo semua'), findsOneWidget);
+    backend.failWith = null;
+    final hold = backend.forum.holdWrite = Completer();
+    await tester.tap(find.byTooltip('Kirim'));
+    await tester.pump();
+    expect(find.byTooltip('Mengirim'), findsOneWidget);
+    hold.complete();
     await tester.pumpAndSettle();
-    expect(find.byType(SandboxPreview), findsOneWidget);
-    await tester.ensureVisible(find.text('Lihat kodenya'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lihat kodenya'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Halo, aku Sinta'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Halo semua'), findsNothing);
+    expect(find.widgetWithText(Bubble, 'Halo semua'), findsOneWidget);
   });
 
-  for (final part in ['Chat', 'Tanya', 'Project']) {
-    testWidgets('$part fits a small screen with large text', (tester) async {
-      await pumpApp(
+  testWidgets('what others write appears by itself', (tester) async {
+    await open(tester, '/forum');
+    backend.forum.add('dimas_k', 'Pesan baru');
+    await tester.pumpAndSettle();
+    expect(find.text('Pesan baru'), findsOneWidget);
+  });
+
+  testWidgets('older posts come when asked for', (tester) async {
+    for (var i = 0; i < 40; i++) {
+      backend.forum.add('budi99', 'Pesan $i');
+    }
+    backend.forum.member = (name: 'kamu', canWrite: true, news: false);
+    await open(tester, '/forum', filled: false);
+    await tester.scrollUntilVisible(
+      find.text('Lihat yang lebih lama'),
+      400,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tap(tester, find.text('Lihat yang lebih lama'));
+    expect(find.text('Pesan 9'), findsOneWidget);
+  });
+
+  testWidgets('asking picks a class, and the list can show one class', (
+    tester,
+  ) async {
+    await open(tester, '/forum?part=question');
+    await tap(tester, find.text('Semua kelas'));
+    await tap(tester, find.text('Bab A'));
+    expect(find.byType(QuestionCard), findsNothing);
+    await tap(tester, find.text('Tulis pertanyaan'));
+    await tester.enterText(find.byType(TextField), 'Kenapa begini?');
+    await tester.pump();
+    await tap(tester, find.text('Kirim pertanyaan'));
+    expect(find.widgetWithText(QuestionCard, 'Kenapa begini?'), findsOneWidget);
+    expect(backend.forum.posts.last.classId, 'a');
+  });
+
+  testWidgets('leaving a written question asks first', (tester) async {
+    await open(tester, '/forum?part=question');
+    await tap(tester, find.text('Tulis pertanyaan'));
+    await tap(tester, find.text('Bab A'));
+    await tester.enterText(find.byType(TextField), 'Kenapa begini?');
+    await tester.pump();
+    await tap(tester, find.byTooltip('Tutup'));
+    expect(find.text('Buang tulisan ini?'), findsOneWidget);
+  });
+
+  testWidgets('only the asker marks the reply that helped', (tester) async {
+    backend.forum.fill();
+    final mine = backend.forum.add(
+      'kamu',
+      'Punyaku',
+      kind: PostKind.question,
+      classId: 'a',
+    );
+    backend.forum.answer(mine, 'dimas_k', 'Begini');
+    await open(tester, '/forum/post/${mine.id}', filled: false);
+    await tap(tester, find.text('Ini membantu'));
+    expect(find.text('Batalkan tanda membantu'), findsOneWidget);
+    await tap(tester, find.text('Batalkan tanda membantu'));
+    expect(find.text('Ini membantu'), findsOneWidget);
+  });
+
+  group('projects', () {
+    testWidgets('a project runs and shows its code', (tester) async {
+      FakeSandbox.install();
+      backend.forum.member = (name: 'kamu', canWrite: true, news: false);
+      backend.forum.add(
+        'sinta_b',
+        'Kartuku',
+        kind: PostKind.project,
+        classId: 'a',
+        code: '<h1>Halo, aku Sinta</h1>',
+      );
+      await open(tester, '/forum?part=project', filled: false);
+      await tap(tester, find.text('Kartuku'));
+      expect(find.byType(SandboxPreview), findsOneWidget);
+      await tap(tester, find.text('Lihat kodenya'));
+      expect(find.textContaining('Halo, aku Sinta'), findsOneWidget);
+    });
+
+    testWidgets('one shows the code written on this phone', (tester) async {
+      await open(
         tester,
-        '/forum',
+        '/forum?part=project',
+        done: {'a/01-one', 'a/project'},
+      );
+      await tap(tester, find.text('Pamerkan project'));
+      expect(
+        find.textContaining('kodenya nggak ada di HP ini'),
+        findsOneWidget,
+      );
+      await tap(tester, find.byTooltip('Tutup'));
+      await store.saveDraft('a/project', '<h1>Punyaku</h1>');
+      await tap(tester, find.text('Pamerkan project'));
+      await tap(tester, find.text('Mini proyek: Kartu'));
+      await tester.enterText(find.byType(TextField), 'Lihat ini');
+      await tester.pump();
+      await tap(tester, find.text('Pamerkan project').last);
+      expect(backend.forum.posts.last.code, '<h1>Punyaku</h1>');
+      expect(find.text('Lihat ini'), findsOneWidget);
+    });
+  });
+
+  group('keeping it safe', () {
+    testWidgets('a text can be reported', (tester) async {
+      await open(tester, '/forum');
+      await tap(tester, find.text('Ternyata seru juga ngatur warna.'));
+      await tap(tester, find.text('Laporkan tulisan ini'));
+      await tap(tester, find.text('Kasar atau menghina'));
+      await tap(tester, find.text('Kirim laporan'));
+      expect(backend.forum.reports, [
+        (ForumReason.rude, 'Ternyata seru juga ngatur warna.'),
+      ]);
+      expect(find.textContaining('sudah terkirim'), findsOneWidget);
+    });
+
+    testWidgets('blocking hides a person, and can be undone', (tester) async {
+      await open(tester, '/forum');
+      await tap(tester, find.text('Ternyata seru juga ngatur warna.'));
+      await tap(tester, find.text('Blokir sinta_b'));
+      await tap(tester, find.text('Blokir'));
+      expect(find.text('Ternyata seru juga ngatur warna.'), findsNothing);
+      await tap(tester, find.byTooltip('Aturan forum'));
+      await tap(tester, find.text('Buka blokir'));
+      expect(find.text('Belum ada.'), findsOneWidget);
+      await tap(tester, find.byTooltip('Tutup'));
+      expect(find.text('Ternyata seru juga ngatur warna.'), findsOneWidget);
+    });
+
+    testWidgets('one deletes what one wrote, after a question', (tester) async {
+      await open(tester, '/forum');
+      await tap(tester, find.text('Aku masih di HTML. Nyusul ya!'));
+      expect(find.textContaining('Laporkan'), findsNothing);
+      await tap(tester, find.text('Hapus tulisan ini'));
+      await tap(tester, find.text('Hapus'));
+      expect(find.text('Aku masih di HTML. Nyusul ya!'), findsNothing);
+    });
+
+    testWidgets('a question that is gone says so', (tester) async {
+      await open(tester, '/forum/post/999');
+      expect(find.textContaining('sudah nggak ada'), findsOneWidget);
+    });
+
+    testWidgets('someone who may not write still reads', (tester) async {
+      backend.forum.fill();
+      backend.forum.member = (name: 'kamu', canWrite: false, news: false);
+      await open(tester, '/forum', filled: false);
+      expect(find.byType(Bubble), findsWidgets);
+      expect(find.byType(Composer), findsNothing);
+      expect(find.textContaining('Izin menulismu dicabut'), findsOneWidget);
+    });
+  });
+
+  testWidgets('Beranda tells of a reply until the forum was opened', (
+    tester,
+  ) async {
+    backend.forum.fill();
+    backend.forum.member = (name: 'kamu', canWrite: true, news: true);
+    await open(tester, '/', filled: false);
+    await tap(tester, find.text('Ada balasan baru di forum'));
+    await tap(tester, find.byTooltip('Kembali'));
+    expect(find.text('Ada balasan baru di forum'), findsNothing);
+    expect(find.byTooltip('Forum'), findsOneWidget);
+  });
+
+  for (final part in PostKind.values) {
+    testWidgets('$part fits a small screen with large text', (tester) async {
+      await open(
+        tester,
+        '/forum?part=${part.name}',
         size: const Size(320, 480),
         textScale: 1.5,
       );
-      await tester.tap(find.text(part));
-      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
   }

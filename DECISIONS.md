@@ -247,3 +247,35 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Target harian ikut memakai sakelar kapsul,** karena bentuk lamanya sama dengan sakelar Hadiah dan Toko yang diganti.
 - **Baris yang punya sakelar nyala/mati tidak mengecil waktu ditekan** (permintaan pemilik).
 - **Foto profil pindah ke kanan bawah menggantikan ikon gerigi** dan membuka halaman utama Pengaturan (permintaan pemilik). Pojok kanan atas Beranda disiapkan untuk ikon forum, yang baru dipasang kalau halamannya sudah ada.
+
+## Profil (2026-12-26)
+
+- **Tab terakhir jadi Profil, dan Pengaturan dibuka lewat ikon gerigi di sana** (permintaan pemilik). Foto dan nama pindah dari Akun ke "Ubah profil", supaya mengubahnya cuma di satu tempat.
+- **Email cuma tampil di halaman Akun** (permintaan pemilik). Ringkasan di Pengaturan menulis "Sudah masuk".
+- **Role adalah arah belajar, bukan pekerjaan atau sekolah,** karena nanti profil bisa dilihat orang lain.
+- **Role, deskripsi, dan stiker pilihan disimpan dan dikirim sebagai satu paket.** Ketiganya diubah di layar yang sama. Kalau dua HP berbeda, perubahan yang belum terkirim di HP itu yang menang.
+- **Server menolak role di luar daftar, deskripsi lebih dari 150 huruf, dan lebih dari 4 stiker.** Server belum mengecek apakah stikernya memang sudah terbuka. Aplikasi menyembunyikan yang belum. Ini perlu dicek server begitu profil bisa dilihat orang lain di forum.
+- **Perubahan di "Ubah profil" baru tersimpan setelah "Simpan",** kecuali foto, yang dari dulu langsung berganti waktu stikernya diketuk.
+
+## Stiker kelas (2026-12-26)
+
+- **Enam stiker baru: satu per kelas yang tamat dan satu per mini proyek.** Dihitung dari catatan pelajaran yang sudah ada, jadi tidak butuh tabel baru. Yang sudah tamat sebelumnya langsung mendapatnya.
+- **Lulus ujian lompat kelas tidak memberi stiker,** karena pelajarannya belum dikerjakan.
+- **Stiker kelas tetap terbuka kalau kelasnya mendapat pelajaran baru,** asal kotak kelasnya sudah dibuka. Kotak itu cuma bisa dibuka setelah semua pelajaran selesai.
+
+## Beranda sebagai dashboard (2026-12-26)
+
+- **Semua isi Beranda muat di satu layar HP biasa tanpa digulir** (permintaan pemilik). Teks besar dan layar pendek tetap bisa digulir. Ini menggantikan susunan lama dengan bar roadmap di atas dan judul pelajaran yang lebih kecil.
+- **Kabar terbaru cuma satu baris,** yang paling mendesak dulu: XP dobel yang bisa dinyalakan (ada batas waktunya), kotak yang siap dibuka, lalu kelas baru.
+- **XP minggu ini dihitung dari pelajaran yang pertama kali selesai minggu ini.** Mengulang pelajaran menambah jumlah pelajarannya, tapi tidak XP-nya.
+- **Level pindah ke Profil dan Koleksi, jumlah pelindung tampil di kotak Streak.** Kemajuan roadmap ada di Profil.
+- **Ikon forum dan jalan cepat "Tanya" dipasang bersama forumnya,** supaya tidak ada tombol yang belum bisa dipakai.
+
+## Forum (2026-12-26)
+
+- **Aplikasi tidak menyentuh tabel forum langsung.** Semua lewat fungsi di server, jadi aturan, blokir, dan batas kirim tetap berlaku walau orang memakai aplikasi yang diubah.
+- **Nama forum dipilih sekali dan tidak bisa diganti,** supaya orang tidak bisa ganti nama setelah berbuat buruk. Nama di Pengaturan tidak pernah tampil di forum.
+- **Kabar langsung (Supabase Realtime) cuma berupa tanda "ada yang berubah".** Isinya diambil lagi lewat fungsi server, jadi pesan dari orang yang diblokir tidak ikut terkirim.
+- **Pilihan hapus, lapor, dan blokir muncul waktu pesannya diketuk.** Tombol di tiap pesan bikin obrolan penuh.
+- **Project yang dibagikan diambil dari kode mini proyek di HP itu.** Kode itu belum ikut akun, jadi di HP lain harus dikerjakan dulu.
+- **Isi laporan disimpan sebagai salinan,** jadi tetap bisa dibaca setelah pesannya dihapus.

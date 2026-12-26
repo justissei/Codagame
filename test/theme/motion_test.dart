@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/exercises/tap_piece.dart';
-import 'package:kodelima/screens/settings_screen.dart';
+import 'package:kodelima/screens/profile_screen.dart';
 import 'package:kodelima/theme/app_theme.dart';
 import 'package:kodelima/theme/motion.dart';
 import 'package:kodelima/theme/palette.dart';
@@ -176,7 +176,7 @@ void main() {
     await pumpApp(tester, '/');
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(ProfileScreen), findsOneWidget);
   });
 
   test('a pressed thing gets no box, keyboard focus keeps its colour', () {

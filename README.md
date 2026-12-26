@@ -100,6 +100,16 @@ flutter test
 
 Ketiganya harus lolos. Tes pengecek kode memakai Chromium. Kalau belum ada: `sudo pacman -S chromium`.
 
+## Menjaga forum
+
+Semuanya lewat dashboard Supabase, menu Table Editor:
+
+1. Buka `forum_reports`. Isi pesan yang dilaporkan ada di `body` dan alasannya di `reason`. Baris tanpa `post_id`, `reply_id`, dan `body` berarti yang dilaporkan orangnya; cari `about` di `forum_members`.
+2. Pesan atau pertanyaan yang dilaporkan tiga orang tersembunyi sendiri. Kalau ternyata tidak melanggar, ubah `hidden` jadi `false` di `forum_posts` atau `forum_replies`. Kalau melanggar, hapus barisnya.
+3. Untuk melarang seseorang menulis, ubah `can_write` jadi `false` di `forum_members`. Orang itu masih bisa membaca.
+
+Belum ada pemberitahuan waktu laporan masuk, jadi `forum_reports` perlu dibuka sendiri secara rutin.
+
 ## Dokumen lain
 
 - `CLAUDE.md`: brief proyek dan aturan main.

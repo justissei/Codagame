@@ -21,13 +21,12 @@ import '../widgets/progress_bar.dart';
 import '../widgets/reward_box.dart';
 import '../widgets/row_group.dart';
 import '../widgets/sticker_tile.dart';
-import '../widgets/study_calendar.dart';
 import '../widgets/swipe_tabs.dart';
 import 'home_logic.dart';
 import 'shop_section.dart';
 
 /// Koleksi, in two parts. Hadiah: the level, the streak stickers with their
-/// double XP, the calendar and every chapter's reward box. Toko: what keping buy.
+/// double XP and every chapter's reward box. Toko: what keping buy.
 class RewardsScreen extends StatefulWidget {
   const RewardsScreen({
     super.key,
@@ -108,7 +107,6 @@ class _RewardsScreenState extends State<RewardsScreen> {
       child: Text('Koleksi', style: text.headlineSmall),
     );
     Widget part(List<Widget> children) => SingleChildScrollView(
-      // Not a ListView: that forgets the calendar's month once it is far off.
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,8 +207,6 @@ class _RewardsScreenState extends State<RewardsScreen> {
             ),
         ],
       ),
-      const SizedBox(height: 24),
-      StudyCalendar(course: course, progress: progress),
       const SizedBox(height: 24),
       RowGroup(
         title: 'Kotak kelas',

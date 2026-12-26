@@ -30,7 +30,7 @@ void main() {
 
   test('every rarity has a sticker, and every sticker its own name', () {
     expect({for (final s in Sticker.values) s.rarity}, {...Rarity.values});
-    expect({for (final s in Sticker.values) s.title}, hasLength(15));
+    expect({for (final s in Sticker.values) s.title}, hasLength(21));
   });
 
   test('stickers open by learning', () async {
@@ -44,7 +44,25 @@ void main() {
     await progress.markDone('a/01-one');
     expect(open(), {Sticker.firstTile});
     await progress.claim('html-basics');
-    expect(open(), {Sticker.firstTile, Sticker.html});
+    // The box needed every lesson, so it also proves the class was finished.
+    expect(open(), {Sticker.firstTile, Sticker.html, Sticker.htmlClass});
+  });
+
+  test('a class sticker needs every lesson, not a passed exam', () async {
+    final course = rewardCourse();
+    final progress = await testStore({'a/01-one', 'a/02-two'});
+    await progress.passExam('html-basics');
+    expect(Sticker.htmlClass.isOpen(course, progress), isFalse);
+    for (final l in course.chapters.first.lessons) {
+      await progress.markDone(l.id);
+    }
+    expect(Sticker.htmlClass.isOpen(course, progress), isTrue);
+    expect(Sticker.profilePage.isOpen(course, progress), isFalse);
+    expect(Sticker.cssClass.isOpen(course, progress), isFalse);
+    await progress.markDone('html-basics/project');
+    expect(Sticker.profilePage.isOpen(course, progress), isTrue);
+    expect(Sticker.htmlClass.source(course), 'Tamat HTML dasar');
+    expect(Sticker.profilePage.source(course), 'Mini proyek HTML dasar');
   });
 
   test('a photo counts only while its sticker is open', () async {

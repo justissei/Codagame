@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../store/progress_store.dart';
 import '../supabase/backend.dart';
+import '../supabase/forum_backend.dart';
 import 'shop.dart';
 
 /// The learner's account on this device, and the traffic between the progress
@@ -32,6 +33,16 @@ class AccountSync extends ChangeNotifier {
 
   String? get email => _backend?.email;
 
+  /// Whose session is open here; null for a guest or an ended session.
+  String? get user => signedIn && !sessionEnded ? _progress.owner : null;
+
+  ForumBackend? get forum => _backend?.forum;
+
+  final _synced = StreamController<void>.broadcast();
+
+  /// Fires after every sync that the server answered.
+  Stream<void> get synced => _synced.stream;
+
   /// Whether the last sync failed.
   bool get failed => _failed;
 
@@ -42,7 +53,7 @@ class AccountSync extends ChangeNotifier {
   }.length;
 
   /// The unsent work that would take effort to do again, in words; null when
-  /// there is none. A goal, name, photo or frame is quickly set again, a box
+  /// there is none. A goal, name or profile is quickly set again, a box
   /// opened again.
   String? get unsentWork {
     final lessons = unsent, exams = _progress.unsentSkips.length;
@@ -60,6 +71,7 @@ class AccountSync extends ChangeNotifier {
       _progress.unsentName != null ||
       !_progress.photoSent ||
       !_progress.frameSent ||
+      !_progress.aboutSent ||
       _progress.unsentRewards.isNotEmpty;
 
   void _progressChanged() {
@@ -142,6 +154,13 @@ class AccountSync extends ChangeNotifier {
         await _progress.markFrameSent(frame);
         if (_progress.owner != user) return true;
       }
+      if (!_progress.aboutSent) {
+        final about = _progress.about;
+        await backend.saveAbout(user, about);
+        if (_progress.owner != user) return true;
+        await _progress.markAboutSent(about);
+        if (_progress.owner != user) return true;
+      }
       final rewards = _progress.unsentRewards;
       if (rewards.isNotEmpty) {
         await backend.saveRewards(user, rewards);
@@ -167,6 +186,8 @@ class AccountSync extends ChangeNotifier {
         await _progress.mergePhoto(profile.photo);
         if (_progress.owner != user) return true;
         await _progress.mergeFrame(profile.frame);
+        if (_progress.owner != user) return true;
+        await _progress.mergeAbout(profile.about);
       }
       final remoteRewards = await backend.fetchRewards(user);
       if (_progress.owner != user) return true;
@@ -175,6 +196,7 @@ class AccountSync extends ChangeNotifier {
       if (_progress.owner != user) return true;
       await _progress.mergeSkips(remoteSkips);
       _setFailed(false);
+      if (!_synced.isClosed) _synced.add(null);
       return true;
     } on BackendException catch (e) {
       debugPrint('Sync failed: $e');
@@ -271,6 +293,7 @@ class AccountSync extends ChangeNotifier {
   void dispose() {
     _progress.removeListener(_progressChanged);
     unawaited(_authChanges?.cancel());
+    unawaited(_synced.close());
     super.dispose();
   }
 }

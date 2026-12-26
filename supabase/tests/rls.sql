@@ -138,6 +138,12 @@ select public.expect_rows($$select 1 from public.coin_entries where user_id = '0
 select public.expect_rows($$select sum(amount) from public.coin_entries having sum(amount) between 30 and 60$$, 1);
 select public.expect_rows($$update public.profiles set frame = 'garis'$$, 1);
 select public.expect_error($$update public.profiles set frame = 'https://a.b/c.png'$$, '23514');
+select public.expect_rows($$update public.profiles set role = 'backend', bio = repeat('x', 150), stickers = 'html,week,riak,js'$$, 1);
+select public.expect_error($$update public.profiles set role = 'admin'$$, '23514');
+select public.expect_error($$update public.profiles set bio = repeat('x', 151)$$, '23514');
+select public.expect_error($$update public.profiles set stickers = 'a,b,c,d,e'$$, '23514');
+select public.expect_error($$update public.profiles set stickers = 'a, b'$$, '23514');
+select public.expect_error($$update public.profiles set stickers = null$$, '23502');
 
 -- Passed exams: the same rules as rewards.
 select public.expect_rows($$select 1 from public.class_skips$$, 0);
@@ -205,5 +211,170 @@ select public.expect_error($$select 1 from public.error_reports$$, '42501');
 select public.expect_rows($$insert into public.error_reports (lesson_id, exercise_id, reason) values ('a/01', 'q1', 'typo')$$, 1);
 select public.expect_error($$insert into public.error_reports (user_id, lesson_id, exercise_id, reason) values ('00000000-0000-4000-8000-00000000000b', 'a/01', 'q1', 'typo')$$, '42501');
 select public.expect_error($$insert into public.error_reports (lesson_id, exercise_id, reason) select 'a/01', 'q1', 'typo' from generate_series(1, 200)$$, 'PT429');
+
+reset role;
+-- The forum. Five people: A to E. A and C to E report, B writes.
+insert into auth.users (id, aud, role, email)
+select ('00000000-0000-4000-8000-0000000000' || x)::uuid, 'authenticated', 'authenticated', 'forum-' || x || '@example.com'
+from unnest(array['f1', 'f2', 'f3', 'f4', 'f5', 'f6']) x;
+create function public.act_as(x text) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-8000-0000000000' || x, 'role', 'authenticated')::text, true)
+$$;
+create function public.expect_value(statement text, expected text) returns void
+language plpgsql as $$
+declare got text;
+begin
+  execute statement into got;
+  if got is distinct from expected then
+    raise exception 'expected %, got % for: %', expected, got, statement;
+  end if;
+end $$;
+grant execute on function public.act_as, public.expect_value to anon, authenticated;
+
+set local role authenticated;
+select public.act_as('f1');
+-- Nothing before joining, and never the tables themselves.
+select public.expect_rows($$select * from public.forum_me()$$, 0);
+select public.expect_error($$select * from public.forum_list()$$, 'PT403');
+select public.expect_error($$select public.forum_post('chat', 'hai')$$, 'PT403');
+select public.expect_error($$select public.forum_report('rude', member => 'x')$$, 'PT403');
+select public.expect_error($$select 1 from public.forum_members$$, '42501');
+select public.expect_error($$select 1 from public.forum_posts$$, '42501');
+select public.expect_error($$select 1 from public.forum_replies$$, '42501');
+select public.expect_error($$select 1 from public.forum_reports$$, '42501');
+select public.expect_error($$select 1 from public.forum_blocks$$, '42501');
+select public.expect_error($$select private.forum_writer()$$, '42501');
+select public.expect_error($$select public.forum_join('Orang')$$, '23514');
+select public.expect_error($$select public.forum_join('ab')$$, '23514');
+select public.expect_error($$select public.forum_join('admin')$$, '23514');
+select public.forum_join('orang_a');
+select public.forum_join('other_name');
+select public.expect_value($$select name from public.forum_me()$$, 'orang_a');
+select public.act_as('f2');
+select public.expect_error($$select public.forum_join('orang_a')$$, 'PT409');
+select public.forum_join('orang_b');
+select public.act_as('f3'); select public.forum_join('orang_c');
+select public.act_as('f4'); select public.forum_join('orang_d');
+select public.act_as('f5'); select public.forum_join('orang_e');
+
+-- B writes. Text is trimmed; empty and long text is refused.
+select public.act_as('f2');
+select public.forum_post('chat', E'  halo semua \n');
+select public.expect_value($$select body from public.forum_list(array['chat']) where author = 'orang_b'$$, 'halo semua');
+select public.expect_error($$select public.forum_post('chat', E' \n ')$$, '23514');
+select public.expect_error($$select public.forum_post('chat', repeat('x', 501))$$, '23514');
+select public.expect_error($$select public.forum_post('chat', 'x', 'html-basics')$$, '23514');
+select public.expect_error($$select public.forum_post('question', 'x')$$, '23514');
+select public.expect_error($$select public.forum_post('question', 'x', 'html-basics', 'css-basics/01-x')$$, '23514');
+select public.expect_error($$select public.forum_post('news', 'x', 'html-basics')$$, '23514');
+select public.forum_post('question', 'kenapa?', 'html-basics', 'html-basics/01-what-is-html', 2, '<p>');
+-- A project needs the finished lesson.
+select public.expect_error($$select public.forum_post('project', 'lihat', 'html-basics', code => '<h1>')$$, 'PT403');
+insert into public.lesson_progress values ('00000000-0000-4000-8000-0000000000f2', 'html-basics/project', now(), 10);
+select public.expect_error($$select public.forum_post('project', 'lihat', 'html-basics')$$, '23514');
+select public.forum_post('project', 'lihat', 'html-basics', code => '<h1>');
+-- Three projects and five questions a day, five messages a minute.
+select public.forum_post('project', 'lihat', 'html-basics', code => '<h1>') from generate_series(1, 2);
+select public.expect_error($$select public.forum_post('project', 'lihat', 'html-basics', code => '<h1>')$$, 'PT429');
+select public.forum_post('question', 'lagi?', 'html-basics') from generate_series(1, 4);
+select public.expect_error($$select public.forum_post('question', 'lagi?', 'html-basics')$$, 'PT429');
+select public.forum_post('chat', 'pesan ' || n) from generate_series(1, 4) n;
+select public.expect_error($$select public.forum_post('chat', 'pesan')$$, 'PT429');
+select public.expect_error($$select public.forum_reply((select max(id) from public.forum_list(array['question'])), 'x')$$, 'PT429');
+
+-- The shop's stickers and frames only show once bought.
+update public.profiles set photo = 'riak', frame = 'garis' where id = '00000000-0000-4000-8000-0000000000f2';
+select public.expect_value($$select coalesce(photo, '-') || coalesce(frame, '-') from public.forum_list(array['chat']) where author = 'orang_b' limit 1$$, '--');
+update public.profiles set photo = 'firstTile' where id = '00000000-0000-4000-8000-0000000000f2';
+select public.expect_value($$select photo from public.forum_list(array['chat']) where author = 'orang_b' limit 1$$, 'firstTile');
+
+-- A replies; B hears of it, marks it, and nobody else can.
+select public.act_as('f1');
+select set_config('test.post', (select min(id)::text from public.forum_list(array['question']) where author = 'orang_b'), true);
+select set_config('test.reply', public.forum_reply(current_setting('test.post')::bigint, 'coba ini')::text, true);
+select public.expect_value($$select code from public.forum_list(only_id => current_setting('test.post')::bigint)$$, '<p>');
+select public.expect_rows($$select 1 from public.forum_list() where code is not null$$, 0);
+select public.expect_error($$select public.forum_reply((select max(id) from public.forum_list(array['chat'])), 'x')$$, 'PT404');
+select public.expect_error($$select public.forum_mark(current_setting('test.post')::bigint, current_setting('test.reply')::bigint)$$, 'PT404');
+reset role;
+update public.forum_replies set created_at = now() + interval '1 second';
+update public.forum_posts set created_at = now() - interval '2 minutes';
+set local role authenticated;
+select public.act_as('f2');
+select public.expect_value($$select news::text from public.forum_me()$$, 'true');
+select public.forum_mark(current_setting('test.post')::bigint, current_setting('test.reply')::bigint);
+select public.expect_value($$select (helpful is not null)::text || replies from public.forum_list(only_id => current_setting('test.post')::bigint)$$, 'true1');
+select public.expect_error($$select public.forum_mark(current_setting('test.post')::bigint, public.forum_reply(current_setting('test.post')::bigint, 'aku sendiri'))$$, 'PT404');
+
+-- Nobody deletes for someone else.
+select public.forum_delete(reply => current_setting('test.reply')::bigint);
+select public.expect_value($$select count(*)::text from public.forum_answers(current_setting('test.post')::bigint) where author = 'orang_a'$$, '1');
+
+-- Three different people hide a text, one person three times does not. The
+-- owner shows it again, and a fourth report leaves it so.
+select public.expect_error($$select public.forum_report('rude', post => current_setting('test.post')::bigint)$$, 'PT404');
+select public.act_as('f1');
+select public.expect_error($$select public.forum_report('ugly', post => current_setting('test.post')::bigint)$$, '23514');
+select public.expect_error($$select public.forum_report('rude')$$, 'PT404');
+select public.forum_report('rude', post => current_setting('test.post')::bigint) from generate_series(1, 3);
+select public.act_as('f3'); select public.forum_report('spam', post => current_setting('test.post')::bigint);
+select public.expect_rows($$select 1 from public.forum_list(only_id => current_setting('test.post')::bigint)$$, 1);
+select public.act_as('f4'); select public.forum_report('spam', post => current_setting('test.post')::bigint);
+select public.expect_rows($$select 1 from public.forum_list(only_id => current_setting('test.post')::bigint)$$, 0);
+select public.expect_rows($$select 1 from public.forum_answers(current_setting('test.post')::bigint)$$, 0);
+select public.expect_error($$select public.forum_reply(current_setting('test.post')::bigint, 'x')$$, 'PT404');
+reset role;
+update public.forum_posts set hidden = false;
+set local role authenticated;
+select public.act_as('f5'); select public.forum_report('other', post => current_setting('test.post')::bigint);
+select public.expect_rows($$select 1 from public.forum_list(only_id => current_setting('test.post')::bigint)$$, 1);
+select public.forum_report('other', member => 'orang_b');
+select public.forum_report('other', member => 'orang_b');
+
+-- C blocks B: gone from every list, and B cannot reply to C.
+select public.act_as('f3');
+select set_config('test.mine', public.forum_post('question', 'dari c', 'css-basics')::text, true);
+select public.expect_error($$select public.forum_block('orang_c', true)$$, 'PT404');
+select public.forum_block('orang_b', true);
+select public.expect_rows($$select 1 from public.forum_list() where author = 'orang_b'$$, 0);
+select public.expect_rows($$select 1 from public.forum_blocked()$$, 1);
+select public.act_as('f2');
+select public.expect_error($$select public.forum_reply(current_setting('test.mine')::bigint, 'x')$$, 'PT404');
+select public.act_as('f3');
+select public.forum_block('orang_b', false);
+select public.expect_value($$select (count(*) > 0)::text from public.forum_list() where author = 'orang_b'$$, 'true');
+
+-- Someone who may not write any more still reads.
+reset role;
+update public.forum_members set can_write = false where name = 'orang_b';
+set local role authenticated;
+select public.act_as('f2');
+select public.expect_error($$select public.forum_post('chat', 'x')$$, 'PT403');
+select public.expect_error($$select public.forum_reply(current_setting('test.mine')::bigint, 'x')$$, 'PT403');
+select public.expect_value($$select (count(*) > 0)::text from public.forum_list()$$, 'true');
+
+-- Deleting a question takes its replies; the reports keep the words.
+select public.forum_delete(post => current_setting('test.post')::bigint);
+reset role;
+select public.expect_rows($$select 1 from public.forum_replies where id = current_setting('test.reply')::bigint$$, 0);
+select public.expect_rows($$select 1 from public.forum_reports where body = 'kenapa?' and post_id is null$$, 4);
+select public.expect_rows($$select 1 from public.forum_reports where body is null$$, 1);
+set local role authenticated;
+
+-- Only members hear the "something changed" signal, and nobody can send one.
+-- The signal itself is not tested: its table has no partition until a phone has
+-- connected to Realtime, and only that service may add one.
+select public.expect_value($$select private.forum_is_member()::text$$, 'true');
+select public.act_as('f6');
+select public.expect_value($$select private.forum_is_member()::text$$, 'false');
+reset role;
+select public.expect_value($$select string_agg(cmd, ',') from pg_policies where schemaname = 'realtime' and tablename = 'messages'$$, 'SELECT');
+
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select public.expect_error($$select * from public.forum_me()$$, '42501');
+select public.expect_error($$select * from public.forum_list()$$, '42501');
+select public.expect_error($$select public.forum_join('tamu_x')$$, '42501');
+select public.expect_error($$select public.forum_post('chat', 'x')$$, '42501');
 
 rollback;

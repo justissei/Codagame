@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/forum.dart';
 import '../logic/reminder.dart';
+import '../logic/shop.dart';
 import '../logic/stickers.dart';
+import '../supabase/backend.dart';
+import '../supabase/forum_backend.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import 'sticker_tile.dart';
 import 'tap_row.dart';
@@ -26,40 +30,50 @@ String ago(DateTime at, DateTime now) {
 }
 
 String replyCount(ForumPost post) =>
-    post.replies.isEmpty ? 'Belum dibalas' : '${post.replies.length} balasan';
+    post.replies == 0 ? 'Belum dibalas' : '${post.replies} balasan';
 
-/// Which class, and which lesson when it was asked there.
-String placeName(ForumPost post) =>
-    [post.chapter!.title, ?post.lesson?.title].join(' · ');
+/// What went wrong, in words. [often] says it for a limit that was reached.
+String forumProblem(
+  BackendError error, {
+  String often = 'Terlalu sering. Tunggu sebentar, ya.',
+}) => switch (error) {
+  BackendError.offline => 'Nggak ada internet. Coba lagi nanti.',
+  BackendError.slow =>
+    'Internetnya lambat. Cek dulu apakah sudah masuk, lalu coba lagi.',
+  BackendError.tooMany => often,
+  BackendError.notAllowed => 'Kamu belum boleh melakukan ini.',
+  BackendError.gone => 'Tulisan ini sudah nggak ada.',
+  _ => 'Ada yang salah. Coba lagi sebentar lagi.',
+};
 
 class AuthorPhoto extends StatelessWidget {
-  const AuthorPhoto(this.photo, {super.key, this.size = 32});
+  const AuthorPhoto(this.post, {super.key, this.size = 40});
 
-  final Sticker? photo;
+  final ForumPost post;
   final double size;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: photo == null
-        ? CircleAvatar(
-            radius: size / 2,
-            backgroundColor: Theme.of(context).extension<Palette>()!.tileEmpty,
-            child: Icon(
-              Icons.person_outline,
-              size: size * 0.6,
-              color: Theme.of(context).extension<Palette>()!.inkMuted,
-            ),
-          )
-        : ProfilePhoto(photo, size: size),
+    child: ProfilePhoto(
+      Sticker.values.asNameMap()[post.photo],
+      frame: ShopItem.values.asNameMap()[post.frame],
+      size: size,
+    ),
   );
 }
 
 /// A question as it shows between chat messages and in its own list. A tap
 /// opens its page, where the replies are.
 class QuestionCard extends StatelessWidget {
-  const QuestionCard(this.post, {super.key, required this.now});
+  const QuestionCard(
+    this.post, {
+    super.key,
+    required this.place,
+    required this.now,
+  });
 
   final ForumPost post;
+  final String place;
   final DateTime now;
 
   @override
@@ -68,7 +82,7 @@ class QuestionCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return TapCard(
       label:
-          'Pertanyaan, ${placeName(post)}. ${post.body} '
+          'Pertanyaan, $place. ${post.body} '
           '${post.author}, ${ago(post.at, now)}, ${replyCount(post)}',
       outline: p.tileEmpty,
       onTap: () => context.push('/forum/post/${post.id}'),
@@ -95,7 +109,7 @@ class QuestionCard extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        TextSpan(text: ' · ${placeName(post)}'),
+                        TextSpan(text: ' · $place'),
                       ],
                     ),
                     style: text.bodySmall,
@@ -122,7 +136,9 @@ class Composer extends StatefulWidget {
   const Composer({super.key, required this.hint, required this.onSend});
 
   final String hint;
-  final ValueChanged<String> onSend;
+
+  /// The text stays in the field when this throws a [BackendException].
+  final Future<void> Function(String body) onSend;
 
   @override
   State<Composer> createState() => _ComposerState();
@@ -137,11 +153,32 @@ class _ComposerState extends State<Composer> {
     super.dispose();
   }
 
-  void _send() {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _send() async {
     final body = _text.text.trim();
-    if (body.isEmpty) return;
-    _text.clear();
-    widget.onSend(body);
+    if (body.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    String? problem;
+    try {
+      await widget.onSend(body);
+    } on BackendException catch (e) {
+      debugPrint('Forum: $e');
+      problem = forumProblem(
+        e.error,
+        often: 'Kamu mengirim cepat sekali. Tunggu semenit, ya.',
+      );
+    }
+    if (!mounted) return;
+    if (problem == null) _text.clear();
+    setState(() {
+      _busy = false;
+      _error = problem;
+    });
   }
 
   @override
@@ -153,41 +190,62 @@ class _ComposerState extends State<Composer> {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: 4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
         children: [
-          Expanded(
-            child: TextField(
-              controller: _text,
-              minLines: 1,
-              maxLines: 5,
-              maxLength: 500,
-              textCapitalization: TextCapitalization.sentences,
-              style: Theme.of(context).textTheme.bodyMedium,
-              decoration: InputDecoration(
-                hintText: widget.hint,
-                hintStyle: Theme.of(context).textTheme.bodyMedium!
-                    .copyWith(color: p.inkMuted),
-                counterText: '',
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                enabledBorder: border(p.inkMuted, 1),
-                focusedBorder: border(p.action, 2),
+          if (_error case final error?)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: Theme.of(context).textTheme.bodySmall!
+                    .copyWith(color: p.error),
               ),
             ),
-          ),
-          ListenableBuilder(
-            listenable: _text,
-            builder: (context, _) => IconButton(
-              tooltip: 'Kirim',
-              icon: const Icon(Icons.send),
-              color: p.action,
-              onPressed: _text.text.trim().isEmpty ? null : _send,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: 4,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _text,
+                  readOnly: _busy,
+                  minLines: 1,
+                  maxLines: 5,
+                  maxLength: maxMessage,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  decoration: InputDecoration(
+                    hintText: widget.hint,
+                    hintStyle: Theme.of(context).textTheme.bodyMedium!
+                        .copyWith(color: p.inkMuted),
+                    counterText: '',
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    enabledBorder: border(p.inkMuted, 1),
+                    focusedBorder: border(p.action, 2),
+                  ),
+                ),
+              ),
+              ListenableBuilder(
+                listenable: _text,
+                builder: (context, _) => IconButton(
+                  tooltip: _busy ? 'Mengirim' : 'Kirim',
+                  icon: _busy
+                      ? const SizedBox.square(
+                          dimension: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.send),
+                  color: p.action,
+                  onPressed: _busy || _text.text.trim().isEmpty ? null : _send,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -196,13 +254,16 @@ class _ComposerState extends State<Composer> {
 }
 
 /// One message: the author's photo and name beside the first of a row by the
-/// same person; what the reader wrote stands on the right.
+/// same person; what the reader wrote stands on the right. A tap shows what can
+/// be done with it.
 class Bubble extends StatelessWidget {
   const Bubble(
     this.post, {
     super.key,
     this.first = true,
     this.last = true,
+    required this.when,
+    required this.onTap,
     this.extra,
   });
 
@@ -211,6 +272,10 @@ class Bubble extends StatelessWidget {
   /// Whether another message of the same author stands above or below.
   final bool first;
   final bool last;
+
+  /// When it was written, in words that fit the place.
+  final String when;
+  final VoidCallback onTap;
 
   /// Shown inside, under the text.
   final Widget? extra;
@@ -221,9 +286,8 @@ class Bubble extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final mine = post.mine;
     const round = Radius.circular(16), tight = Radius.circular(4);
-    final bubble = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
+    final bubble = Pressable(
+      child: Material(
         color: mine ? p.tileEmpty : p.surface,
         borderRadius: BorderRadius.only(
           topLeft: mine || first ? round : tight,
@@ -231,23 +295,62 @@ class Bubble extends StatelessWidget {
           topRight: !mine || first ? round : tight,
           bottomRight: !mine || last ? round : tight,
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 2,
-        children: [
-          if (first && !mine)
-            Text(
-              post.author,
-              style: text.bodySmall!.copyWith(fontWeight: FontWeight.w500),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              container: true,
+              button: true,
+              label:
+                  '${mine ? 'Kamu' : post.author}, $when: '
+                  '${post.body}. Buka pilihan',
+              onTap: onTap,
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      if (first && !mine)
+                        Text(
+                          post.author,
+                          style: text.bodySmall!.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      Text(post.body, style: text.bodyMedium),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 8,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              when,
+                              style: text.bodySmall!.copyWith(fontSize: 12),
+                            ),
+                          ),
+                          Icon(Icons.more_horiz, size: 16, color: p.inkMuted),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          Text(post.body, style: text.bodyMedium),
-          Text(
-            forumClock(post.at),
-            style: text.bodySmall!.copyWith(fontSize: 12),
-          ),
-          ?extra,
-        ],
+            if (extra != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                child: extra,
+              ),
+          ],
+        ),
       ),
     );
     return Row(
@@ -255,10 +358,10 @@ class Bubble extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        if (!mine) first ? AuthorPhoto(post.photo) : const SizedBox(width: 32),
+        if (!mine) first ? AuthorPhoto(post) : const SizedBox(width: 40),
         Flexible(child: bubble),
         // Keeps a long message from filling the whole width.
-        if (!mine) const SizedBox(width: 24) else const SizedBox(),
+        if (!mine) const SizedBox(width: 24),
       ],
     );
   }

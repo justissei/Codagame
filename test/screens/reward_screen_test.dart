@@ -9,6 +9,7 @@ import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/theme/palette.dart';
 import 'package:kodelima/widgets/code_editor.dart';
 import 'package:kodelima/widgets/reward_box.dart';
+import 'package:kodelima/widgets/sticker_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_sandbox.dart';
@@ -143,8 +144,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(navTab('Koleksi'));
     await tester.pumpAndSettle();
-    // In its own row and as the newest one above.
-    expect(stickers, findsNWidgets(2));
+    // In its own row; the one above shows the sticker for the finished class.
+    expect(stickers, findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is ClassStickerPainter,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a class without a reward shows no box', (tester) async {

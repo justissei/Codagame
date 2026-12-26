@@ -22,6 +22,8 @@ import 'screens/lesson_screen.dart';
 import 'screens/not_found_screen.dart';
 import 'screens/password_screen.dart';
 import 'screens/path_screen.dart';
+import 'screens/profile_edit_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/reward_screen.dart';
 import 'screens/rewards_screen.dart';
 import 'screens/settings_account_screen.dart';
@@ -31,6 +33,7 @@ import 'screens/settings_screen.dart';
 import 'screens/stickers_screen.dart';
 import 'store/app_theme_store.dart';
 import 'store/progress_store.dart';
+import 'supabase/forum_backend.dart';
 import 'theme/motion.dart';
 import 'widgets/app_shell.dart';
 import 'widgets/swipe_tabs.dart';
@@ -55,14 +58,18 @@ GoRouter createRouter({
 
   bool byClass(GoRouterState s) => s.uri.queryParameters['from'] == 'class';
 
-  final forum = Forum.sample(course, () => progress.now);
+  final forum = Forum(course, account);
 
   // In the order of the bottom navigation.
   final tabs = [
     GoRoute(
       path: '/',
-      builder: (context, state) =>
-          HomeScreen(course: course, progress: progress, account: account),
+      builder: (context, state) => HomeScreen(
+        course: course,
+        progress: progress,
+        account: account,
+        forum: forum,
+      ),
     ),
     GoRoute(
       path: '/classes',
@@ -84,13 +91,11 @@ GoRouter createRouter({
       ),
     ),
     GoRoute(
-      path: '/settings',
-      builder: (context, state) => SettingsScreen(
+      path: '/profile',
+      builder: (context, state) => ProfileScreen(
         course: course,
         progress: progress,
-        account: account,
-        appTheme: appTheme,
-        canRemind: reminders != null,
+        toCalendar: state.extra as int?,
       ),
     ),
   ];
@@ -140,12 +145,23 @@ GoRouter createRouter({
           routes: tabs,
         ),
       GoRoute(
-        path: '/settings/account',
-        builder: (context, state) => AccountSettingsScreen(
-          course: course,
+        path: '/profile/edit',
+        builder: (context, state) =>
+            ProfileEditScreen(course: course, progress: progress),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => SettingsScreen(
           progress: progress,
           account: account,
+          appTheme: appTheme,
+          canRemind: reminders != null,
         ),
+      ),
+      GoRoute(
+        path: '/settings/account',
+        redirect: (context, state) => account.available ? null : '/settings',
+        builder: (context, state) => AccountSettingsScreen(account: account),
       ),
       GoRoute(
         path: '/settings/email',
@@ -301,8 +317,13 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: '/forum',
-        builder: (context, state) =>
-            ForumScreen(course: course, progress: progress, forum: forum),
+        builder: (context, state) => ForumScreen(
+          progress: progress,
+          forum: forum,
+          part:
+              PostKind.values.asNameMap()[state.uri.queryParameters['part']] ??
+              PostKind.chat,
+        ),
       ),
       GoRoute(
         path: '/forum/post/:id',
@@ -339,7 +360,7 @@ GoRouter createRouter({
         path: '/auth',
         redirect: (context, state) =>
             !account.available || (account.signedIn && !account.sessionEnded)
-            ? '/settings'
+            ? '/profile'
             : null,
         builder: (context, state) => AuthScreen(
           account: account,

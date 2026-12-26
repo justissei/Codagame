@@ -74,7 +74,7 @@ class ClassCard extends StatelessWidget {
   /// Marks a class that was just added.
   final bool isNew;
 
-  /// From 0 to 1; a wide card shows it once the class is started.
+  /// From 0 to 1; shown once the class is started.
   final double progress;
 
   @override
@@ -97,10 +97,7 @@ class ClassCard extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(status, style: text.bodySmall),
-        if (wide && progress > 0) ...[
-          const SizedBox(height: 8),
-          ProgressBar(progress),
-        ],
+        if (progress > 0) ...[const SizedBox(height: 8), ProgressBar(progress)],
       ],
     );
     return TapCard(

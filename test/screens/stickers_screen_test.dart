@@ -20,9 +20,9 @@ void main() {
     for (final s in Sticker.values) {
       expect(find.text(s.title), findsOneWidget);
     }
-    expect(find.text('1 dari 3 terbuka'), findsNWidgets(1));
+    expect(find.text('1 dari 5 terbuka'), findsNWidgets(1));
     // The photo, and every sticker but the first.
-    expect(find.byIcon(Icons.lock_outline), findsNWidgets(14));
+    expect(find.byIcon(Icons.lock_outline), findsNWidgets(20));
     expect(find.text('Kotak HTML dasar'), findsOneWidget);
   });
 
@@ -49,11 +49,10 @@ void main() {
     expect(progress.photo, isNull);
   });
 
-  testWidgets('the photo shows on Beranda and in Akun', (tester) async {
+  testWidgets('the photo shows on Beranda and in Ubah profil', (tester) async {
     final progress = await testStore({'a/01-one'});
     await pumpApp(tester, '/', course: rewardCourse(), progress: progress);
     expect(find.byType(StickerTile), findsNothing);
-    expect(find.text('Level 1, Pemula · 10 XP'), findsOneWidget);
     await progress.setPhoto('firstTile');
     await tester.pumpAndSettle();
     expect(find.byType(StickerTile), findsOneWidget);
@@ -61,7 +60,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await pumpApp(
       tester,
-      '/settings/account',
+      '/profile/edit',
       course: rewardCourse(),
       progress: progress,
     );
@@ -70,7 +69,7 @@ void main() {
     expect(find.text('Mythic'), findsOneWidget);
     await tester.tap(find.byTooltip('Kembali'));
     await tester.pumpAndSettle();
-    expect(find.text('Akun'), findsOneWidget);
+    expect(find.text('Ubah profil'), findsOneWidget);
   });
 
   testWidgets('Koleksi shows the level and leads here and back', (
@@ -84,7 +83,7 @@ void main() {
     );
     expect(find.text('Level 2, Pemula'), findsOneWidget);
     expect(find.text('20 XP, 30 lagi ke level 3'), findsOneWidget);
-    await tester.tap(find.text('1 dari 15 terbuka'));
+    await tester.tap(find.text('1 dari 21 terbuka'));
     await tester.pumpAndSettle();
     expect(find.text('Foto profil'), findsOneWidget);
     await tester.tap(find.byTooltip('Kembali'));
@@ -106,6 +105,28 @@ void main() {
     await progress.markDone('a/02-two');
     await tester.pumpAndSettle();
     expect(find.text('Naik ke level 2!'), findsOneWidget);
+  });
+
+  testWidgets('the last lesson of a class brings its sticker', (tester) async {
+    final progress = await testStore({'a/01-one'});
+    Future<void> show(String query) async {
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(
+        tester,
+        '/lesson/a/02-two/done$query',
+        course: rewardCourse(),
+        progress: progress,
+      );
+    }
+
+    await progress.markDone('a/02-two');
+    await show('');
+    expect(find.text('Stiker "HTML" didapat.'), findsNothing);
+    await progress.markDone('a/03-three');
+    await show('');
+    expect(find.text('Stiker "HTML" didapat.'), findsOneWidget);
+    await show('?repeat=1');
+    expect(find.text('Stiker "HTML" didapat.'), findsNothing);
   });
 
   testWidgets('a mini project can bring a new tier', (tester) async {

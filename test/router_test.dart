@@ -1,5 +1,5 @@
 import 'package:kodelima/screens/not_found_screen.dart';
-import 'package:kodelima/screens/settings_screen.dart';
+import 'package:kodelima/screens/profile_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,12 +23,12 @@ void main() {
     expect(find.text('Lanjutkan pelajaran'), findsOneWidget);
   });
 
-  testWidgets('/auth leads to Pengaturan without an account server', (
+  testWidgets('/auth leads to Profil without an account server', (
     tester,
   ) async {
     await pumpApp(tester, '/auth');
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Pengaturan'), findsWidgets);
+    expect(find.text('Profil'), findsWidgets);
   });
 
   testWidgets('known lesson id with a slash opens the lesson', (tester) async {
@@ -57,7 +57,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
-  for (final url in ['/', '/classes', '/path', '/rewards', '/settings']) {
+  for (final url in ['/', '/classes', '/path', '/rewards', '/profile']) {
     testWidgets('$url shows the bottom navigation', (tester) async {
       await pumpApp(tester, url);
       expect(find.byType(NavigationBar), findsOneWidget);
@@ -71,14 +71,14 @@ void main() {
     });
   }
 
-  testWidgets('nav switches between Jalur and Pengaturan', (tester) async {
+  testWidgets('nav switches between Jalur and Profil', (tester) async {
     await pumpApp(tester, '/');
     await tester.tap(navTab('Jalur'));
     await tester.pumpAndSettle();
     expect(find.text('Fullstack'), findsOneWidget);
 
-    await tester.tap(navTab('Pengaturan'));
+    await tester.tap(navTab('Profil'));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(ProfileScreen), findsOneWidget);
   });
 }

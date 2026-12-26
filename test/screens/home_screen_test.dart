@@ -1,14 +1,23 @@
+import 'dart:io';
+
+import 'package:kodelima/logic/content.dart';
 import 'package:kodelima/logic/stickers.dart';
+import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/class_screen.dart';
-import 'package:kodelima/screens/path_screen.dart';
+import 'package:kodelima/screens/home_screen.dart';
+import 'package:kodelima/screens/lesson_screen.dart';
+import 'package:kodelima/screens/profile_screen.dart';
+import 'package:kodelima/screens/reward_screen.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/theme/palette.dart';
-import 'package:kodelima/widgets/panel.dart';
 import 'package:kodelima/widgets/sticker_tile.dart';
+import 'package:kodelima/widgets/tap_row.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/fake_backend.dart';
 import '../support/fixtures.dart';
 
 Future<void> pumpHome(
@@ -18,47 +27,73 @@ Future<void> pumpHome(
   ThemeMode mode = ThemeMode.light,
 }) => pumpApp(tester, '/', size: size, textScale: textScale, mode: mode);
 
+/// The box with this title, such as Target and Streak.
+Finder _box(String title) =>
+    find.ancestor(of: find.text(title), matching: find.byType(TapCard));
+
 (IconData?, Color?) _streakIcon(WidgetTester tester) {
   final icon = tester.widget<Icon>(
-    find.descendant(of: find.byType(Panel), matching: find.byType(Icon)).first,
+    find.descendant(of: _box('Streak'), matching: find.byType(Icon)),
   );
   return (icon.icon, icon.color);
 }
 
+/// Whether everything is on screen without scrolling.
+bool _fits(WidgetTester tester) =>
+    tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(HomeScreen),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position
+        .maxScrollExtent ==
+    0;
+
+late final Course _realCourse;
+
 void main() {
+  setUpAll(() async {
+    // The test's own font is much wider than the real one.
+    final font = FontLoader('Lexend');
+    for (final weight in ['Regular', 'Medium', 'SemiBold']) {
+      final bytes = File('assets/fonts/Lexend-$weight.ttf').readAsBytesSync();
+      font.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+    await font.load();
+    _realCourse = await loadCourse((path) => File(path).readAsString());
+  });
+
   testWidgets('fresh start points at first lesson', (tester) async {
     await pumpHome(tester);
-    expect(find.text('Pelajaran satu'), findsOneWidget);
-    expect(find.text('Bab A · Pelajaran 1 · 3 menit'), findsOneWidget);
-    expect(find.text('Terakhir dipelajari'), findsNothing);
-    expect(find.text('Kelas baru'), findsNothing);
-    expect(
-      find.text('Penuhi target hari ini supaya kotaknya terisi.'),
-      findsOneWidget,
-    );
+    expect(find.text('Bab A'), findsOneWidget);
+    expect(find.text('0 dari 3'), findsOneWidget);
+    expect(find.text('Pelajaran satu · 3 menit'), findsOneWidget);
+    expect(find.text('Penuhi target, kotaknya terisi.'), findsOneWidget);
     expect(find.textContaining('XP'), findsNothing);
-    expect(find.text('Fullstack'), findsOneWidget);
-    expect(find.text('0 dari 3 pelajaran'), findsOneWidget);
-    expect(find.text('Belum ada streak'), findsOneWidget);
+    expect(find.text('0 dari 1'), findsOneWidget);
+    expect(find.text('0 hari'), findsOneWidget);
     expect(_streakIcon(tester), (
       Icons.local_fire_department,
       Palette.light.inkMuted,
     ));
-    expect(find.text('Target hari ini: 0 dari 1 pelajaran'), findsOneWidget);
+    expect(find.text('Ulangi'), findsNothing, reason: 'nothing done yet');
+    expect(find.text('Toko'), findsNothing, reason: 'no account server');
   });
 
   testWidgets('after one lesson the floor advances', (tester) async {
     await pumpApp(tester, '/', progress: await testStore({'a/01-one'}));
-    // In the bar, and on the card of the roadmap.
-    expect(find.text('1 dari 3 pelajaran'), findsNWidgets(2));
+    expect(find.text('1 dari 3'), findsOneWidget);
     expect(
       tester
           .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
           .value,
       closeTo(1 / 3, 0.001),
     );
-    expect(find.text('Pelajaran dua'), findsOneWidget);
-    expect(find.text('Level 1, Pemula · 10 XP'), findsOneWidget);
+    expect(find.text('Pelajaran dua · 3 menit'), findsOneWidget);
   });
 
   testWidgets('all done shows finished panel', (tester) async {
@@ -69,9 +104,8 @@ void main() {
     );
     expect(find.text('Semua pelajaran yang ada sudah selesai'), findsOneWidget);
     expect(find.text('Lanjutkan pelajaran'), findsNothing);
-    expect(find.text('3 dari 3 pelajaran'), findsNWidgets(2));
     expect(find.textContaining('Mengulang pelajaran juga'), findsOneWidget);
-    expect(find.text('Target hari ini: 0 dari 1 pelajaran'), findsOneWidget);
+    expect(find.text('0 dari 1'), findsOneWidget);
   });
 
   testWidgets('finishing a lesson updates Beranda', (tester) async {
@@ -88,8 +122,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Balik ke beranda'));
     await tester.pumpAndSettle();
-    expect(find.text('Pelajaran dua'), findsOneWidget);
-    expect(find.text('1 dari 3 pelajaran'), findsNWidgets(2));
+    expect(find.text('Pelajaran dua · 3 menit'), findsOneWidget);
+    expect(find.text('1 dari 3'), findsOneWidget);
+    expect(find.text('Tercapai'), findsOneWidget);
   });
 
   testWidgets('shows the streak and the goal of today', (tester) async {
@@ -101,48 +136,38 @@ void main() {
     await store.setGoal(2);
     await store.markDone('a/02-two');
     await pumpApp(tester, '/', progress: store);
-    expect(find.text('Streak 1 hari'), findsOneWidget);
+    expect(find.text('1 hari'), findsOneWidget);
+    expect(find.text('Masih jalan'), findsOneWidget);
     expect(_streakIcon(tester), (
       Icons.local_fire_department,
       Palette.light.flame,
     ));
-    expect(find.text('Level 2, Pemula · 20 XP'), findsOneWidget);
+    expect(find.text('2 pelajaran · 20 XP'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('Kamis terisi, hari ini Jumat, belum terisi'),
+      find.bySemanticsLabel(
+        RegExp('Kamis terisi, hari ini Jumat, belum terisi'),
+      ),
       findsOneWidget,
     );
     expect(find.textContaining('supaya kotaknya terisi'), findsNothing);
-    expect(find.text('Target hari ini: 1 dari 2 pelajaran'), findsOneWidget);
+    expect(find.text('1 dari 2'), findsOneWidget);
 
     await store.markDone('a/01-one');
-    await tester.pump();
-    expect(find.text('Streak 2 hari'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('2 hari'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('Kamis terisi, hari ini Jumat, sudah terisi'),
+      find.bySemanticsLabel(
+        RegExp('Kamis terisi, hari ini Jumat, sudah terisi'),
+      ),
       findsOneWidget,
     );
-    expect(find.text('Target hari ini tercapai'), findsOneWidget);
+    expect(find.text('Tercapai'), findsOneWidget);
+    expect(find.text('3 pelajaran · 20 XP'), findsOneWidget, reason: 'repeat');
 
     now = DateTime(2026, 1, 3, 8);
     store.refreshDay();
-    await tester.pump();
-    expect(find.text('Target hari ini: 0 dari 2 pelajaran'), findsOneWidget);
-  });
-
-  testWidgets('an empty week asks for the goal without a number', (
-    tester,
-  ) async {
-    final store = await testStore();
-    await store.setGoal(3);
-    await store.markDone('a/01-one');
-    await store.markDone('a/02-two');
-    // Today still counts by the goal of 3, so "3 left" would be wrong.
-    await store.setGoal(5);
-    await pumpApp(tester, '/', progress: store);
-    expect(
-      find.text('Penuhi target hari ini supaya kotaknya terisi.'),
-      findsOneWidget,
-    );
+    await tester.pumpAndSettle();
+    expect(find.text('0 dari 2'), findsOneWidget);
   });
 
   testWidgets('a protected day has a shield and an explanation', (
@@ -156,36 +181,20 @@ void main() {
       await store.markDone('a/01-one');
     }
     await pumpApp(tester, '/', progress: store);
-    expect(find.text('1 pelindung streak'), findsOneWidget);
+    expect(find.text('1 pelindung'), findsOneWidget);
     expect(find.byIcon(Icons.shield_outlined), findsNothing);
 
     now = DateTime(2026, 1, 9, 8);
     store.refreshDay();
     await tester.pump();
-    expect(find.text('Streak 7 hari, dijaga pelindung'), findsOneWidget);
+    expect(find.text('7 hari'), findsOneWidget);
+    expect(find.text('Dijaga pelindung'), findsOneWidget);
     expect(_streakIcon(tester), (Icons.ac_unit, Palette.light.ice));
-    expect(find.text('Level 1, Pemula · 10 XP'), findsOneWidget);
     expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
-    expect(
-      find.text('Hari bertanda perisai ditutup pelindung streak.'),
-      findsOneWidget,
-    );
     expect(
       find.bySemanticsLabel(RegExp('Kamis ditutup pelindung streak')),
       findsOneWidget,
     );
-    // Read one by one, the days before the sentence about them.
-    final read = [
-      for (final node in tester.semantics.simulatedAccessibilityTraversal())
-        node.label,
-    ];
-    final week = read.sublist(read.indexOf('Minggu ini'));
-    expect(week.take(4), [
-      'Minggu ini',
-      startsWith('Senin terisi'),
-      'Hari bertanda perisai ditutup pelindung streak.',
-      'Level 1, Pemula · 10 XP',
-    ]);
   });
 
   testWidgets('a double XP that can be started leads to Koleksi', (
@@ -211,71 +220,104 @@ void main() {
     expect(find.textContaining('XP dobel'), findsNothing);
   });
 
-  group('last studied', () {
-    Future<void> leave(WidgetTester tester) async {
-      await leaveLesson(tester);
-      if (find.byTooltip('Kembali').evaluate().isNotEmpty) {
-        await tester.tap(find.byTooltip('Kembali'));
-        await tester.pumpAndSettle();
-      }
-      await tester.tap(navTab('Beranda'));
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('a lesson from the roadmap shows the roadmap', (tester) async {
-      await pumpHome(tester);
-      await tester.tap(find.text('Lanjutkan pelajaran'));
-      await tester.pumpAndSettle();
-      await leave(tester);
-      expect(find.text('Terakhir dipelajari'), findsOneWidget);
-      expect(find.text('Bab A'), findsNothing);
-      await tester.ensureVisible(find.text('Fullstack').last);
-      await tester.tap(find.text('Fullstack').last);
-      await tester.pumpAndSettle();
-      expect(find.byType(PathScreen), findsOneWidget);
-    });
-
-    testWidgets('a lesson from Kelas shows the class, also after the next', (
-      tester,
-    ) async {
-      final store = await testStore();
-      await pumpApp(tester, '/classes', progress: store);
-      await tester.tap(find.text('Bab A'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Pelajaran satu'));
-      await tester.pumpAndSettle();
-      for (final label in ['Lanjut', 'Benar', 'Cek jawaban', 'Lanjut']) {
-        await tester.tap(find.text(label));
-        await tester.pumpAndSettle();
-      }
-      await tester.tap(find.text('Satu lagi'));
-      await tester.pumpAndSettle();
-      expect(store.recent, ['class/a']);
-      await leave(tester);
-      await tester.ensureVisible(find.text('Bab A'));
-      await tester.tap(find.text('Bab A'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ClassScreen), findsOneWidget);
-      expect(find.text('1 dari 3 pelajaran selesai'), findsOneWidget);
-    });
-  });
-
   testWidgets('a new class shows until it is studied', (tester) async {
     final chapters = testCourse(secondChapter: true).chapters;
     final course = courseOf(chapters, added: [chapters.last]);
     final store = await testStore();
     await pumpApp(tester, '/', course: course, progress: store);
-    expect(find.text('Kelas baru'), findsOneWidget);
-    expect(find.text('Bab B'), findsOneWidget);
-    expect(find.text('Baru'), findsOneWidget);
+    expect(find.text('Kelas baru: Bab B'), findsOneWidget);
+    await tester.tap(find.text('Kelas baru: Bab B'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ClassScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Kembali'));
     await store.visited('class/b');
     await tester.pumpAndSettle();
-    expect(find.text('Kelas baru'), findsNothing);
-    expect(find.text('Bab B'), findsOneWidget, reason: 'last studied');
-    expect(find.text('Baru'), findsNothing);
+    expect(find.text('Kelas baru: Bab B'), findsNothing);
   });
 
-  testWidgets('the photo is the last tab and opens Pengaturan', (tester) async {
+  testWidgets('a box that is ready goes before a new class', (tester) async {
+    final chapters = [
+      rewardCourse().chapters.first,
+      testCourse(secondChapter: true).chapters.last,
+    ];
+    await pumpApp(
+      tester,
+      '/',
+      course: courseOf(chapters, added: [chapters.last]),
+      progress: await testStore({'a/01-one', 'a/02-two', 'a/03-three'}),
+    );
+    expect(find.textContaining('Kelas baru'), findsNothing);
+    await tester.tap(find.text('Kotak HTML dasar siap dibuka'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RewardScreen), findsOneWidget);
+  });
+
+  testWidgets('the boxes lead to the goal and the calendar', (tester) async {
+    final store = await testStore({'a/01-one'});
+    await store.setReminder(19 * 60);
+    await pumpApp(tester, '/', progress: store, size: const Size(360, 640));
+    expect(find.text('Pengingat 19.00'), findsOneWidget);
+    await tester.tap(_box('Target hari ini'));
+    await tester.pumpAndSettle();
+    expect(find.text('Berapa pelajaran sehari?'), findsOneWidget);
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
+    // Twice, because Profil stays alive and may have been scrolled since.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(_box('Streak'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Bulan sebelumnya').hitTestable(), findsOneWidget);
+      await tester.drag(find.byType(ProfileScreen), const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Bulan sebelumnya').hitTestable(), findsNothing);
+      await tester.tap(navTab('Beranda'));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('Ulangi opens the lesson left alone the longest', (tester) async {
+    var now = DateTime(2026, 1, 1, 8);
+    SharedPreferences.setMockInitialValues({});
+    final store = await ProgressStore.load(now: () => now);
+    await store.markDone('a/01-one');
+    now = DateTime(2026, 1, 2, 8);
+    await store.markDone('a/02-two');
+    now = DateTime(2026, 1, 3, 8);
+    await store.markDone('a/01-one');
+    await pumpApp(tester, '/', progress: store);
+    await tester.tap(find.text('Ulangi'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<LessonScreen>(find.byType(LessonScreen)).lesson.id,
+      'a/02-two',
+    );
+  });
+
+  testWidgets('fits 360 x 800 without scrolling', (tester) async {
+    // Without the phone's own bars at the top and the bottom.
+    const size = Size(360, 750);
+    final all = {for (final l in _realCourse.lessons) l.id};
+    for (final done in [
+      <String>{},
+      all.take(13).toSet(),
+      all.take(20).toSet(),
+      all,
+    ]) {
+      final store = await testStore(done);
+      await store.setName('Rani');
+      await pumpApp(
+        tester,
+        '/',
+        course: _realCourse,
+        progress: store,
+        account: AccountSync(store, backend: FakeBackend(), xpOf: (_) => 10),
+        size: size,
+      );
+      expect(_fits(tester), isTrue, reason: '${done.length} done');
+    }
+  });
+
+  testWidgets('the photo is the last tab and opens Profil', (tester) async {
     final store = await testStore({'a/01-one'});
     await store.setPhoto(Sticker.values.first.name);
     await pumpApp(tester, '/', progress: store);
@@ -289,15 +331,14 @@ void main() {
     );
     await tester.tap(photo.first);
     await tester.pumpAndSettle();
-    expect(find.text('Akun'), findsOneWidget);
-    expect(find.text('Tampilan'), findsOneWidget);
+    expect(find.text('Ubah profil'), findsOneWidget);
   });
 
   testWidgets('continue opens the lesson route', (tester) async {
     await pumpHome(tester);
     await tester.tap(find.text('Lanjutkan pelajaran'));
     await tester.pumpAndSettle();
-    expect(find.text('Pelajaran satu'), findsOneWidget);
+    expect(find.byType(LessonScreen), findsOneWidget);
   });
 
   testWidgets('back from the lesson returns to Beranda', (tester) async {
@@ -349,8 +390,9 @@ void main() {
 
     await pumpHome(tester);
     expect(fontSize('Kodelima'), 24);
-    // Smaller, so that the roadmap bar above it leads.
-    expect(fontSize('Pelajaran satu'), 16);
+    expect(fontSize('Bab A'), 18);
+    expect(fontSize('Pelajaran satu · 3 menit'), 16);
+    expect(tester.widget<Text>(find.text('0 hari')).style!.fontSize, 24);
     expect(fontSize('Minggu ini'), 18);
 
     await tester.tap(navTab('Jalur'));
@@ -360,9 +402,9 @@ void main() {
     expect(fontSize('Bab B'), 16);
     expect(boxHeight('Bab B', InkWell), greaterThanOrEqualTo(56));
 
-    await tester.tap(navTab('Pengaturan'));
+    await tester.tap(navTab('Profil'));
     await tester.pumpAndSettle();
-    expect(fontSize('Pengaturan'), 24);
+    expect(fontSize('Belum ada nama'), 24);
   });
 
   testWidgets('greets by name, and a long name still fits', (tester) async {

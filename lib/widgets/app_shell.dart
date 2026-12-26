@@ -36,8 +36,8 @@ const _tabs = [
   ),
   (
     // The learner's photo once there is one.
-    path: '/settings',
-    label: 'Pengaturan',
+    path: '/profile',
+    label: 'Profil',
     icon: Icons.person_outline,
     open: Icons.person,
   ),
@@ -78,7 +78,7 @@ class AppShell extends StatelessWidget {
         'pelajaran. $streak';
   }
 
-  Widget _icon(String path, IconData icon) => path == '/settings'
+  Widget _icon(String path, IconData icon) => path == '/profile'
       ? ListenableBuilder(
           listenable: progress,
           builder: (_, _) {
@@ -108,8 +108,7 @@ class AppShell extends StatelessWidget {
       ),
       child: Scaffold(
         body: child,
-        // Rounded on top only: "Pengaturan" needs the full width. It just fits
-        // its fifth of a 360 phone, even in bold; scaled up, it breaks.
+        // Scaled up, a name would break within its fifth of a 360 phone.
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             color: Theme.of(context).extension<Palette>()!.surface,

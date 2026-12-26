@@ -255,6 +255,8 @@ void main() {
       'photoSent': true,
       'frame': null,
       'frameSent': true,
+      'about': {'role': null, 'bio': '', 'stickers': ''},
+      'aboutSent': true,
       'coins': <Object?>[],
       'roadmap': null,
       'recent': <Object?>[],
@@ -283,6 +285,25 @@ void main() {
     expect(again.coins, 7);
     await again.adopt('B');
     expect((again.coins, again.frame, again.frameSent), (0, null, true));
+  });
+
+  test('the profile comes back, and goes with the account', () async {
+    final store = await _load();
+    await store.adopt('A');
+    const about = (role: 'design', bio: 'Belajar malam.', stickers: 'html,js');
+    await store.setAbout(about);
+    final again = await _restart();
+    expect((again.about, again.aboutSent), (about, false));
+    await again.mergeAbout(noAbout);
+    expect(again.about, about, reason: 'not sent yet');
+    await again.adopt('B');
+    expect((again.about, again.aboutSent), (noAbout, true));
+  });
+
+  test('a description is one line of at most 150', () {
+    expect(cleanBio('  Halo\n\n dunia '), 'Halo dunia');
+    expect(cleanBio('x' * 200), 'x' * 150);
+    expect(cleanBio('${'x' * 149} y'), 'x' * 149);
   });
 
   test('the last four places come back, newest first', () async {
