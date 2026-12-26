@@ -6,14 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/content.dart';
 import '../logic/forum.dart';
 import '../store/progress_store.dart';
-import '../supabase/backend.dart';
 import '../supabase/forum_backend.dart';
 import '../theme/palette.dart';
 import '../widgets/app_sheet.dart';
-import '../widgets/confirm_leave.dart';
 import '../widgets/forum_actions.dart';
 import '../widgets/forum_gate.dart';
 import '../widgets/forum_parts.dart';
+import '../widgets/forum_writer.dart';
 import '../widgets/pill_switch.dart';
 import '../widgets/swipe_tabs.dart';
 import '../widgets/tap_row.dart';
@@ -190,16 +189,8 @@ class _ForumState extends State<_Forum> {
         );
 
   /// Instead of the ways to write, when the owner took that away.
-  Widget _writing(Widget child) => forum.me!.canWrite
-      ? child
-      : Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: Text(
-            'Izin menulismu dicabut karena melanggar aturan forum. Kamu masih '
-            'bisa membaca.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        );
+  Widget _writing(Widget child) =>
+      forum.me!.canWrite ? child : const NoWriting();
 
   Widget _chat(BuildContext context) {
     final feed = _feeds[PostKind.chat]!;
@@ -420,7 +411,7 @@ class _ForumState extends State<_Forum> {
     await showAppSheet(
       context,
       enableDrag: false,
-      builder: (_) => _WriteSheet(
+      builder: (_) => ForumWriter(
         title: 'Tanya soal ${chapter.title}',
         note: 'Pertanyaanmu juga muncul di Chat.',
         field: 'Pertanyaanmu',
@@ -481,7 +472,7 @@ class _ForumState extends State<_Forum> {
   ) => showAppSheet(
     context,
     enableDrag: false,
-    builder: (_) => _WriteSheet(
+    builder: (_) => ForumWriter(
       title: lesson.title,
       note:
           'Semua orang di forum bisa melihat kodenya. Ganti dulu nama asli, '
@@ -550,126 +541,6 @@ class _ProjectCard extends StatelessWidget {
           Text(post.body, style: text.bodyMedium),
           Text(replyCount(post), style: text.bodySmall),
         ],
-      ),
-    );
-  }
-}
-
-class _WriteSheet extends StatefulWidget {
-  const _WriteSheet({
-    required this.title,
-    required this.note,
-    required this.field,
-    required this.button,
-    required this.often,
-    required this.onSend,
-  });
-
-  final String title;
-  final String note;
-  final String field;
-  final String button;
-
-  /// Said when today's limit is reached.
-  final String often;
-  final Future<void> Function(String body) onSend;
-
-  @override
-  State<_WriteSheet> createState() => _WriteSheetState();
-}
-
-class _WriteSheetState extends State<_WriteSheet> {
-  final _text = TextEditingController();
-  bool _busy = false;
-  bool _sent = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _text.addListener(() => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    String? problem;
-    try {
-      await widget.onSend(_text.text.trim());
-    } on BackendException catch (e) {
-      debugPrint('Forum: $e');
-      problem = forumProblem(e.error, often: widget.often);
-    }
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _sent = problem == null;
-      _error = problem;
-    });
-    if (_sent) Navigator.pop(context);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final written = _text.text.trim().isNotEmpty;
-    return ConfirmLeave(
-      active: written && !_busy && !_sent,
-      title: 'Buang tulisan ini?',
-      message: () => 'Tulisanmu belum terkirim dan akan hilang.',
-      leave: 'Buang',
-      onLeave: () => Navigator.pop(context),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
-          24 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            SheetTitle(widget.title),
-            Text(widget.note, style: text.bodySmall),
-            TextField(
-              controller: _text,
-              autofocus: true,
-              readOnly: _busy,
-              minLines: 3,
-              maxLines: 8,
-              maxLength: maxQuestion,
-              textCapitalization: TextCapitalization.sentences,
-              style: text.bodyMedium,
-              decoration: InputDecoration(
-                labelText: widget.field,
-                alignLabelWithHint: true,
-              ),
-            ),
-            if (_error case final error?)
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  error,
-                  style: text.bodyMedium!.copyWith(
-                    color: Theme.of(context).extension<Palette>()!.error,
-                  ),
-                ),
-              ),
-            FilledButton(
-              onPressed: written && !_busy ? _send : null,
-              child: Text(_busy ? 'Mengirim...' : widget.button),
-            ),
-          ],
-        ),
       ),
     );
   }

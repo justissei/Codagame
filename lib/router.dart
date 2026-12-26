@@ -13,6 +13,7 @@ import 'screens/change_email_screen.dart';
 import 'screens/class_screen.dart';
 import 'screens/classes_screen.dart';
 import 'screens/exam_screen.dart';
+import 'screens/forum_ask_screen.dart';
 import 'screens/forum_post_screen.dart';
 import 'screens/forum_screen.dart';
 import 'screens/home_logic.dart';
@@ -324,6 +325,23 @@ GoRouter createRouter({
               PostKind.values.asNameMap()[state.uri.queryParameters['part']] ??
               PostKind.chat,
         ),
+      ),
+      GoRoute(
+        path: '/forum/ask',
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          final lesson = [for (final c in course.chapters) ...c.lessons]
+              .where((l) => l.id == query['lesson'])
+              .firstOrNull;
+          return lesson == null
+              ? const NotFoundScreen()
+              : ForumAskScreen(
+                  forum: forum,
+                  lesson: lesson,
+                  step: int.tryParse(query['step'] ?? ''),
+                  code: state.extra as String?,
+                );
+        },
       ),
       GoRoute(
         path: '/forum/post/:id',

@@ -361,6 +361,32 @@ select public.expect_rows($$select 1 from public.forum_reports where body = 'ken
 select public.expect_rows($$select 1 from public.forum_reports where body is null$$, 1);
 set local role authenticated;
 
+-- Someone's profile: what they reached, not who they are or when they studied.
+reset role;
+update public.profiles set display_name = 'Nama Asli', role = 'frontend', bio = 'halo', photo = 'riak', stickers = 'htmlClass,riak,week'
+where id = '00000000-0000-4000-8000-0000000000f2';
+insert into public.rewards (user_id, reward_id, earned_at) values
+  ('00000000-0000-4000-8000-0000000000f2', 'html-basics', '2026-03-03T03:00Z'),
+  ('00000000-0000-4000-8000-0000000000f2', 'xp-week', now());
+-- Day 1, 2 and 3; a box on day 3 saves day 4; 5; 6 breaks; day 9 short of its goal; 10.
+insert into public.lesson_activity (user_id, day, lesson_id, goal)
+select '00000000-0000-4000-8000-0000000000f2', d::date, 'html-basics/01-what-is-html', g
+from (values ('2026-03-01', 1), ('2026-03-02', 1), ('2026-03-03', 1), ('2026-03-05', 1), ('2026-03-09', 2), ('2026-03-10', 1)) v(d, g);
+select public.expect_value($$select private.best_streak('00000000-0000-4000-8000-0000000000f2')::text$$, '4');
+select public.expect_value($$select private.best_streak('00000000-0000-4000-8000-0000000000f6')::text$$, '0');
+set local role authenticated;
+select public.act_as('f3');
+select public.expect_value($$select concat_ws('|', name, mine, coalesce(photo, '-'), role, bio, stickers, best_streak, boxes) from public.forum_member('orang_b')$$, 'orang_b|f|-|frontend|halo|htmlClass,week|4|{html-basics}');
+select public.expect_value($$select (row_to_json(m)::text like '%Asli%' or row_to_json(m)::text like '%@%' or row_to_json(m)::text like '%2026-%')::text from public.forum_member('orang_b') m$$, 'false');
+select public.expect_value($$select mine::text from public.forum_member('orang_c')$$, 'true');
+select public.expect_rows($$select 1 from public.forum_member('siapa_ya')$$, 0);
+select public.forum_block('orang_b', true);
+select public.expect_rows($$select 1 from public.forum_member('orang_b')$$, 0);
+select public.forum_block('orang_b', false);
+select public.expect_error($$select private.best_streak('00000000-0000-4000-8000-0000000000f2')$$, '42501');
+select public.act_as('f6');
+select public.expect_error($$select * from public.forum_member('orang_b')$$, 'PT403');
+
 -- Only members hear the "something changed" signal, and nobody can send one.
 -- The signal itself is not tested: its table has no partition until a phone has
 -- connected to Realtime, and only that service may add one.
@@ -375,6 +401,7 @@ select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select public.expect_error($$select * from public.forum_me()$$, '42501');
 select public.expect_error($$select * from public.forum_list()$$, '42501');
 select public.expect_error($$select public.forum_join('tamu_x')$$, '42501');
+select public.expect_error($$select * from public.forum_member('orang_b')$$, '42501');
 select public.expect_error($$select public.forum_post('chat', 'x')$$, '42501');
 
 rollback;

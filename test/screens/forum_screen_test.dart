@@ -208,6 +208,61 @@ void main() {
     expect(find.text('Buang tulisan ini?'), findsOneWidget);
   });
 
+  group('asking from a lesson', () {
+    testWidgets('sends the lesson, the step and the code along', (
+      tester,
+    ) async {
+      FakeSandbox.install();
+      await open(tester, '/lesson/a/project', done: {'a/01-one', 'a/02-two'});
+      final code = tester.widget<EditableText>(find.byType(EditableText).first);
+      code.controller.text = '<h1>Kodeku</h1>';
+      await tester.pump();
+      await tap(tester, find.byTooltip('Tanya di forum'));
+      expect(find.text('Mini proyek: Kartu'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Kok gini?');
+      await tester.pump();
+      await tap(tester, find.text('Kirim pertanyaan'));
+      final sent = backend.forum.posts.last;
+      expect(
+        (sent.body, sent.classId, sent.lessonId, sent.step, sent.code),
+        ('Kok gini?', 'a', 'a/project', 1, '<h1>Kodeku</h1>'),
+      );
+      await tap(tester, find.text('Balik ke pelajaran'));
+      expect(find.textContaining('Kodeku'), findsWidgets);
+    });
+
+    testWidgets('the code can stay behind, and leaving asks first', (
+      tester,
+    ) async {
+      FakeSandbox.install();
+      await open(tester, '/lesson/a/project', done: {'a/01-one', 'a/02-two'});
+      await tap(tester, find.byTooltip('Tanya di forum'));
+      await tester.enterText(find.byType(TextField), 'Kok gini?');
+      await tester.pump();
+      await tap(tester, find.byTooltip('Kembali'));
+      expect(find.text('Buang tulisan ini?'), findsOneWidget);
+      await tap(tester, find.text('Batal'));
+      await tap(tester, find.text('Kirim kodeku juga'));
+      await tap(tester, find.text('Kirim pertanyaan'));
+      expect(backend.forum.posts.last.body, 'Kok gini?');
+      expect(backend.forum.posts.last.code, isNull);
+    });
+
+    testWidgets('the question leads back to the lesson', (tester) async {
+      final asked = backend.forum.add(
+        'budi99',
+        'Bingung',
+        kind: PostKind.question,
+        classId: 'a',
+        lessonId: 'a/01-one',
+        step: 2,
+      );
+      await open(tester, '/forum/post/${asked.id}');
+      await tap(tester, find.text('Buka pelajarannya, langkah 2'));
+      expect(find.text('Lanjut'), findsOneWidget);
+    });
+  });
+
   testWidgets('only the asker marks the reply that helped', (tester) async {
     backend.forum.fill();
     final mine = backend.forum.add(

@@ -190,6 +190,18 @@ class _LessonScreenState extends State<LessonScreen> {
     );
   }
 
+  /// The lesson stays open underneath, as it is.
+  void _ask() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    context.push(
+      Uri(
+        path: '/forum/ask',
+        queryParameters: {'lesson': widget.lesson.id, 'step': '${_index + 1}'},
+      ).toString(),
+      extra: _step is CodeEditStep ? _codeAnswer?.first : null,
+    );
+  }
+
   Future<void> _next() async {
     if (!_isLast) {
       setState(() {
@@ -254,7 +266,12 @@ class _LessonScreenState extends State<LessonScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(8, 8, canReport ? 8 : 20, 0),
+                    padding: EdgeInsets.fromLTRB(
+                      8,
+                      8,
+                      widget.account.available ? 8 : 20,
+                      0,
+                    ),
                     child: Row(
                       children: [
                         IconButton(
@@ -269,6 +286,12 @@ class _LessonScreenState extends State<LessonScreen> {
                             height: 4,
                           ),
                         ),
+                        if (widget.account.available)
+                          IconButton(
+                            icon: const Icon(Icons.forum_outlined),
+                            tooltip: 'Tanya di forum',
+                            onPressed: _ask,
+                          ),
                         if (canReport)
                           TextButton(
                             onPressed: () => _reportProblem(step),

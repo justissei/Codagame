@@ -44,8 +44,10 @@ class ForumPage extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.arrow_back),
                       tooltip: 'Kembali',
-                      onPressed: () =>
-                          context.canPop() ? context.pop() : context.go(back),
+                      // Not pop: a text being written asks first.
+                      onPressed: () => context.canPop()
+                          ? Navigator.maybePop(context)
+                          : context.go(back),
                     ),
                     Expanded(
                       child: Semantics(
@@ -97,6 +99,21 @@ class ForumGate extends StatelessWidget {
                 ? ForumTrouble(forum.error!, onRetry: forum.refreshMe)
                 : const ForumLoading(),
           ),
+  );
+}
+
+/// Instead of the ways to write, when the owner took that away.
+class NoWriting extends StatelessWidget {
+  const NoWriting({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+    child: Text(
+      'Izin menulismu dicabut karena melanggar aturan forum. Kamu masih '
+      'bisa membaca.',
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
   );
 }
 

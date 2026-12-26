@@ -16,6 +16,7 @@ import '../widgets/forum_parts.dart';
 import '../widgets/markdown_text.dart';
 import '../widgets/row_group.dart';
 import '../widgets/sandbox_preview.dart';
+import 'home_logic.dart';
 import 'not_found_screen.dart';
 
 /// One question or project with its replies, and the field to add one.
@@ -257,9 +258,33 @@ class _PostState extends State<_Post> {
         GroupRow(
           leading: AuthorPhoto(post),
           title: post.author,
-          note: '${forum.placeOf(post)} · ${ago(post.at, widget.progress.now)}',
+          note:
+              '${forum.classOf(post)?.title ?? 'Kelas lain'} · '
+              '${ago(post.at, widget.progress.now)}',
         ),
         GroupBox(child: Text(post.body, style: text.bodyMedium)),
+        if (forum.lessonOf(post) case final lesson?)
+          GroupRow(
+            leading: Icon(lesson.icon),
+            title: lesson.title,
+            note: post.step == null
+                ? 'Buka pelajarannya'
+                : 'Buka pelajarannya, langkah ${post.step}',
+            onTap: () => context.push(
+              // From its class where the roadmap has not come to it yet.
+              lessonUrl(
+                lesson.id,
+                byClass:
+                    lessonLock(
+                      forum.course,
+                      widget.progress,
+                      lesson,
+                      byClass: false,
+                    ) !=
+                    null,
+              ),
+            ),
+          ),
         if (post.code case final code?)
           GroupBox(
             child: Column(

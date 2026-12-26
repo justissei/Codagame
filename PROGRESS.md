@@ -352,7 +352,7 @@ Rancangannya sudah disetujui pemilik (2026-12-26): [profil dan Beranda](docs/sup
 1. **(selesai) Profil.** Tab kanan bawah sekarang Profil: foto besar, nama, arah belajar, deskripsi, stiker pilihan, pencapaian, roadmap, kelas, dan kalender yang pindah dari Koleksi. Pengaturan dibuka lewat ikon gerigi di kanan atas. Email cuma ada di halaman Akun. Kolom barunya sudah terpasang di Supabase dan aturannya sudah dites di sana.
 2. **(selesai) Stiker kelas.** Enam stiker baru: HTML, CSS, dan JavaScript waktu kelasnya tamat, lalu Halaman profil, Landing page, dan To-do list dari mini proyeknya. Lihat di Koleksi, Stiker.
 3. **(selesai) Beranda sebagai dashboard.** Lanjutan pelajaran, target, streak, hasil minggu ini, satu baris kabar, dan jalan cepat, semuanya di satu layar. Sudah dicoba di Infinix. Ikon forum dan "Tanya" dipasang di bagian 4.
-4. **(berjalan) Forum.** Bagian pertama selesai: aturan dan nama forum, Obrolan, Pertanyaan, Project, lapor, blokir, dan hapus, semuanya memakai server sungguhan. Ikonnya ada di kanan atas Beranda. Berikutnya "Tanya" dari pelajaran, profil orang lain, lalu foto. Cara menjaga forum ada di README.
+4. **(berjalan) Forum.** Bagian pertama selesai: aturan dan nama forum, Chat, Tanya, Project, lapor, blokir, dan hapus, semuanya memakai server sungguhan. Ikonnya ada di kanan atas Beranda. "Tanya" dari pelajaran juga selesai: ikon forum di kanan atas pelajaran mengirim pertanyaan beserta pelajaran, langkah, dan kode (kodenya bisa tidak ikut). Berikutnya profil orang lain, lalu foto. Cara menjaga forum ada di README.
 5. Pengecekan ukuran di semua layar.
 
 **Dicek di Infinix (mode gelap):** Beranda dan semua tombolnya, Profil, dan Ubah profil. Mode terang dicek dari gambar yang dirender di laptop.
