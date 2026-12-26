@@ -117,8 +117,11 @@ GoRouter createRouter({
       if (swipeTabs)
         StatefulShellRoute(
           builder: (context, state, shell) => frame(state, shell),
-          navigatorContainerBuilder: (context, shell, children) =>
-              SwipeTabs(shell: shell, children: children),
+          navigatorContainerBuilder: (context, shell, children) => SwipeTabs(
+            index: shell.currentIndex,
+            onSwipe: shell.goBranch,
+            children: children,
+          ),
           branches: [
             for (final tab in tabs)
               StatefulShellBranch(preload: true, routes: [tab]),

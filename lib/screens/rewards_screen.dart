@@ -20,6 +20,7 @@ import '../widgets/progress_bar.dart';
 import '../widgets/reward_box.dart';
 import '../widgets/sticker_tile.dart';
 import '../widgets/study_calendar.dart';
+import '../widgets/swipe_tabs.dart';
 import 'home_logic.dart';
 import 'shop_section.dart';
 
@@ -104,36 +105,51 @@ class _RewardsScreenState extends State<RewardsScreen> {
       header: true,
       child: Text('Koleksi', style: text.headlineSmall),
     );
-    // Not a ListView: that forgets the calendar's month once it is far off.
-    return SingleChildScrollView(
-      key: ValueKey(_shop),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+    Widget part(List<Widget> children) => SingleChildScrollView(
+      // Not a ListView: that forgets the calendar's month once it is far off.
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          account.signedIn
-              ? Ends(title, Coins(progress.coins, style: text.titleMedium))
-              : title,
-          if (account.available) ...[
-            const SizedBox(height: 16),
-            SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: false, label: Text('Hadiah')),
-                ButtonSegment(value: true, label: Text('Toko')),
-              ],
-              selected: {_shop},
-              onSelectionChanged: (chosen) =>
-                  context.go(chosen.single ? '/rewards?part=shop' : '/rewards'),
-            ),
-          ],
-          const SizedBox(height: 24),
-          if (_shop)
-            ShopSection(course: course, progress: progress, account: account)
-          else
-            ..._rewards(context),
-        ],
+        children: children,
       ),
+    );
+    final rewards = part(_rewards(context));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              account.signedIn
+                  ? Ends(title, Coins(progress.coins, style: text.titleMedium))
+                  : title,
+              if (account.available) ...[
+                const SizedBox(height: 16),
+                _PartSwitch(shop: _shop),
+              ],
+            ],
+          ),
+        ),
+        Expanded(
+          child: account.available
+              ? SwipeTabs(
+                  index: _shop ? 1 : 0,
+                  children: [
+                    rewards,
+                    part([
+                      ShopSection(
+                        course: course,
+                        progress: progress,
+                        account: account,
+                      ),
+                    ]),
+                  ],
+                )
+              : rewards,
+        ),
+      ],
     );
   }
 
@@ -250,6 +266,52 @@ class _RewardsScreenState extends State<RewardsScreen> {
       onTap: state == null ? null : () => context.push('/reward/${chapter.id}'),
     );
   }
+}
+
+/// Hadiah or Toko; its fill slides along with the parts.
+class _PartSwitch extends StatelessWidget {
+  const _PartSwitch({required this.shop});
+
+  final bool shop;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: AnimatedAlign(
+          alignment: shop ? Alignment.centerRight : Alignment.centerLeft,
+          duration: motion(context),
+          curve: settle,
+          child: FractionallySizedBox(
+            widthFactor: 0.5,
+            heightFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).extension<Palette>()!.action,
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+      ),
+      SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<bool>(
+          style: const ButtonStyle(
+            backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+          ),
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: false, label: Text('Hadiah')),
+            ButtonSegment(value: true, label: Text('Toko')),
+          ],
+          selected: {shop},
+          onSelectionChanged: (chosen) =>
+              context.go(chosen.single ? '/rewards?part=shop' : '/rewards'),
+        ),
+      ),
+    ],
+  );
 }
 
 class _Group extends StatelessWidget {

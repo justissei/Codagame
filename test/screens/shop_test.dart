@@ -59,13 +59,40 @@ void main() {
     expect(find.text('Koleksi'), findsWidgets);
     expect(find.text('85'), findsOneWidget);
     expect(find.byType(StudyCalendar), findsOneWidget);
-    await tapOn(tester, find.text('Toko'));
+    await tester.tap(find.text('Toko'));
+    await tester.pumpAndSettle();
     expect(find.byType(StudyCalendar), findsNothing);
     for (final kind in ['Stiker', 'Tema editor', 'Bingkai foto']) {
       expect(find.text(kind), findsOneWidget);
     }
-    await tapOn(tester, find.text('Hadiah'));
+    await tester.tap(find.text('Hadiah'));
+    await tester.pumpAndSettle();
     expect(find.byType(StudyCalendar), findsOneWidget);
+  });
+
+  testWidgets('Hadiah and Toko slide past each other', (tester) async {
+    await open(tester, coins: 85, url: '/rewards');
+    double left(String text) => tester.getTopLeft(find.text(text)).dx;
+    final toko = left('Toko');
+    await tester.tap(find.text('Toko'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(left('Riak'), greaterThan(60), reason: 'comes from the right');
+    expect(find.byType(StudyCalendar), findsOneWidget, reason: 'still leaving');
+    expect(left('Toko'), toko, reason: 'the switch stays');
+    await tester.pumpAndSettle();
+    expect(left('Riak'), lessThan(60));
+  });
+
+  testWidgets('keping count up slowly enough to follow', (tester) async {
+    await open(tester, coins: 85, url: '/');
+    await tester.tap(navTab('Koleksi'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('85'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('85'), findsOneWidget);
   });
 
   testWidgets('without an account server there is no shop', (tester) async {

@@ -238,3 +238,5 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Harga dan daftar pelajaran berbayar ada di dua tempat** (aplikasi dan migrasi), dan tes memastikan isinya sama. Kelas baru butuh baris di `coin_lessons` sebelum dirilis. Kalau lupa, tesnya gagal.
 - **Bingkai yang dipasang cuma tampil kalau barangnya memang dibeli.** Server tidak mengeceknya, karena bingkai cuma terlihat oleh pemilik akunnya sendiri. Kalau nanti ada papan peringkat atau forum, server harus ikut mengecek.
 - **Tema dari toko disimpan di HP saja,** sama seperti tema dari kotak kelas.
+- **Hadiah dan Toko bergeser seperti tab bawah, tapi cuma lewat ketukan** (gerakannya permintaan pemilik). Usapan tetap pindah ke tab aplikasi di sebelahnya, supaya satu gerakan tidak punya dua arti.
+- **Angka dan bar kemajuan naik dalam 1 detik,** bukan 0,3 (permintaan pemilik). Bar ikut diperlambat karena bergerak bareng angkanya.

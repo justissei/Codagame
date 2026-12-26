@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 
+/// Long enough to see the numbers go by.
+const _climb = 1000;
+
 /// How far something is, from 0 to 1. Fills up to every new value. Words next
 /// to it must say the same, because screen readers skip it.
 class ProgressBar extends StatelessWidget {
@@ -17,7 +20,7 @@ class ProgressBar extends StatelessWidget {
     return ExcludeSemantics(
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: value),
-        duration: motion(context, 300),
+        duration: motion(context, _climb),
         curve: settle,
         builder: (_, shown, _) => LinearProgressIndicator(
           value: shown,
@@ -43,7 +46,7 @@ class CountUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: 0, end: count.toDouble()),
-    duration: motion(context, 300),
+    duration: motion(context, _climb),
     curve: settle,
     builder: (_, shown, _) =>
         Text(words(shown.round()), semanticsLabel: words(count), style: style),

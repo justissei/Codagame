@@ -49,12 +49,12 @@ Lexend 400/500/600, bundled in `assets/fonts/` (OFL licence registered in the ap
 Spec: `docs/superpowers/specs/2026-12-25-cards-and-motion-design.md`. Code: `lib/theme/motion.dart`. Everything shows at once under reduce-motion.
 
 - Never linear: `settle` (`easeOutCubic`) for arriving, `springBack` (`easeOutBack`) for a release.
-- 200 to 300 ms. Exceptions: the typed name (500), a parsons line (400), a reward box (500).
+- 200 to 300 ms. Exceptions: the typed name (500), a parsons line (400), a reward box (500), numbers and bars that climb (1000).
 - `Rise`: items of a list arrive 35 ms apart, at most eight steps.
 - `Pressable`: everything that can be tapped shrinks the moment a finger lands and springs back: to 0.96, or 0.88 for icons, text buttons, tabs and symbol keys, where 0.96 is too little to see. It always goes all the way down first (100 ms), so a quick tap shows too. Nothing else marks a touch: no ripple and no box behind the pressed thing. Keyboard focus and a mouse still get their colour.
 - `GrowFromTap` and `GrowIn`: dialogs and the roadmap choice grow out of what was tapped. The report sheet slides up from the bottom, where it stays.
 - `Hero`: a class card's icon grows into the top of the class page. `PullToClose`: pulled down more than 110 px, the page closes, and the page below shows meanwhile.
-- `ProgressBar` and `CountUp` (`lib/widgets/progress_bar.dart`): bar and number climb together for 300 ms; screen readers hear the last number at once.
+- `ProgressBar` and `CountUp` (`lib/widgets/progress_bar.dart`): bar and number climb together for 1000 ms, slow enough to see the numbers go by (asked by the owner); screen readers hear the last number at once.
 - `CatchBadge` (`lib/widgets/catch_badge.dart`): springs in, only where there is something to do or see: a box to open or a double XP to start (Koleksi tab), a new class (Kelas tab until that tab is opened, and "Baru" on its card until it is studied).
 - Skeletons (`lib/widgets/skeleton.dart`): only for real waiting, namely app start and a code result. They have the shape of what follows and fade into it.
 - Launch: a plain ground-coloured Android screen, then "Kodelima" typed in 500 ms while the app loads. Slow frames stretch the typing instead of skipping it.
@@ -98,7 +98,7 @@ Older moments: A parsons line that lands in the answer springs from 0.92 to 1 wi
 - Kelas (`lib/screens/classes_screen.dart`): the search field is the focal point, then a `CardGrid` of `ClassCard`s (`lib/widgets/class_card.dart`): icon on a 56 px tileEmpty field, name 16 in weight 600, progress or size 13; two per row on a phone, one with large text, up to four on a wide screen. An announced class is muted; its page has the description and "Segera hadir". No match: a sentence naming the search, and a text button back to all classes.
 - Stickers (`StickerPainter`): one tile pattern per chapter in the three pigments (tag brackets, layered colours, an on/off tile). Shown in Koleksi and on the reward screen. The "Kotak hadiah" card is the last card of a chapter.
 - Streak stickers (`StreakStickerPainter`): seven dots, a crescent, a ten by ten check, for streaks of 7, 30 and 100 days. Same three pigments as the chapter stickers.
-- Koleksi (`lib/screens/rewards_screen.dart`): the balance at the top right and two segments, Hadiah and Toko. Guests get no balance. A build without an account server gets no segments, only Hadiah.
+- Koleksi (`lib/screens/rewards_screen.dart`): the balance at the top right and two segments, Hadiah and Toko. Both stay in place while the part below slides sideways in 250 ms, like the tabs of the bottom nav, and the fill of the open segment slides along. Only a tap switches them; a swipe goes to the next tab of the app. Guests get no balance. A build without an account server gets no segments, only Hadiah.
 - Keping (`Coins`, `lib/widgets/coin.dart`): a terracotta tile on its corner with an ochre one inside, as tall as the number beside it. Never without a number.
 - Toko (`lib/screens/shop_section.dart`): cards in two columns under Stiker, Tema editor and Bingkai foto. A card opens a panel from the bottom (`showAppSheet`) with a large preview, what is left after buying, and one main button. Too few keping: a sentence with the number missing and no button. Never an offer to get more.
 - Shop stickers (`ShopStickerPainter`) are pictures (waves, leaf, lighthouse, sun) where the earned ones are patterns, in the same pigments. Frames (`FramePainter`) are a ring of 13% on each side, taken from the photo, so the whole keeps its size.

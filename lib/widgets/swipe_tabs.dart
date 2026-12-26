@@ -1,14 +1,21 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/motion.dart';
 
-/// The top-level screens side by side: swipe between them, or let a tap on
-/// the bottom navigation slide there.
+/// Screens side by side: swipe between them, or let another [index], from a tap
+/// on their menu, slide there.
 class SwipeTabs extends StatefulWidget {
-  const SwipeTabs({super.key, required this.shell, required this.children});
+  const SwipeTabs({
+    super.key,
+    required this.index,
+    this.onSwipe,
+    required this.children,
+  });
 
-  final StatefulNavigationShell shell;
+  final int index;
+
+  /// Null for tabs that only slide, and leave a swipe to those around them.
+  final ValueChanged<int>? onSwipe;
   final List<Widget> children;
 
   @override
@@ -16,7 +23,7 @@ class SwipeTabs extends StatefulWidget {
 }
 
 class _SwipeTabsState extends State<SwipeTabs> {
-  late final _pages = PageController(initialPage: widget.shell.currentIndex);
+  late final _pages = PageController(initialPage: widget.index);
 
   /// Slides started by a nav tap and still running; tabs passed on the way do
   /// not count. A second tap starts one before the first has ended.
@@ -25,8 +32,8 @@ class _SwipeTabsState extends State<SwipeTabs> {
   @override
   void didUpdateWidget(SwipeTabs old) {
     super.didUpdateWidget(old);
-    final index = widget.shell.currentIndex;
-    if (index != old.shell.currentIndex && index != _pages.page?.round()) {
+    final index = widget.index;
+    if (index != old.index && index != _pages.page?.round()) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _slideTo(index));
     }
   }
@@ -54,12 +61,12 @@ class _SwipeTabsState extends State<SwipeTabs> {
 
   bool _onScreen(int index) {
     final ready = _pages.hasClients && _pages.position.hasContentDimensions;
-    final page = ready ? _pages.page! : widget.shell.currentIndex;
+    final page = ready ? _pages.page! : widget.index;
     return (page - index).abs() < 0.99;
   }
 
   void _select(int index) {
-    if (index != widget.shell.currentIndex) widget.shell.goBranch(index);
+    if (index != widget.index) widget.onSwipe?.call(index);
   }
 
   @override
@@ -72,6 +79,9 @@ class _SwipeTabsState extends State<SwipeTabs> {
         },
         child: PageView(
           controller: _pages,
+          physics: widget.onSwipe == null
+              ? const NeverScrollableScrollPhysics()
+              : null,
           // Every tab is laid out with the first one: doing it on the first
           // visit drops frames in the middle of the slide.
           allowImplicitScrolling: true,
