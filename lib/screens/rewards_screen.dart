@@ -303,44 +303,47 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Theme.of(context).extension<Palette>()!;
     final text = Theme.of(context).textTheme;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      leading: sticker != null
-          ? CustomPaint(size: const Size.square(40), painter: sticker)
-          : Badge(
-              isLabelVisible: highlight,
-              backgroundColor: Colors.transparent,
-              padding: EdgeInsets.zero,
-              label: const CatchBadge(),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: p.tileEmpty,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: highlight ? p.action : p.inkMuted,
-                    width: highlight ? 2 : 1,
+    return Pressable(
+      enabled: onTap != null,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        leading: sticker != null
+            ? CustomPaint(size: const Size.square(40), painter: sticker)
+            : Badge(
+                isLabelVisible: highlight,
+                backgroundColor: Colors.transparent,
+                padding: EdgeInsets.zero,
+                label: const CatchBadge(),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: p.tileEmpty,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(
+                      color: highlight ? p.action : p.inkMuted,
+                      width: highlight ? 2 : 1,
+                    ),
                   ),
                 ),
               ),
-            ),
-      title: Text(title, style: text.bodyMedium),
-      subtitle: action == null
-          ? Text(note, style: text.bodySmall)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(note, style: text.bodySmall),
-                const SizedBox(height: 8),
-                action!,
-                const SizedBox(height: 4),
-              ],
-            ),
-      trailing: onTap == null
-          ? null
-          : Icon(Icons.chevron_right, color: p.inkMuted),
-      onTap: onTap,
+        title: Text(title, style: text.bodyMedium),
+        subtitle: action == null
+            ? Text(note, style: text.bodySmall)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(note, style: text.bodySmall),
+                  const SizedBox(height: 8),
+                  action!,
+                  const SizedBox(height: 4),
+                ],
+              ),
+        trailing: onTap == null
+            ? null
+            : Icon(Icons.chevron_right, color: p.inkMuted),
+        onTap: onTap,
+      ),
     );
   }
 }

@@ -26,6 +26,7 @@ ButtonStyle filledStyle(Color fill, Color on, Color ink) =>
       disabledBackgroundColor: Colors.transparent,
       foregroundColor: on,
     ).copyWith(
+      overlayColor: _noPressBox,
       backgroundBuilder: (_, states, child) => Pressable(
         enabled: !states.contains(WidgetState.disabled),
         child: DecoratedBox(
@@ -49,6 +50,11 @@ Widget _pressSmall(BuildContext _, Set<WidgetState> states, Widget? child) =>
       scale: Pressable.small,
       child: child!,
     );
+
+/// Nothing over a pressed button. Null keeps the look for keyboard and mouse.
+final _noPressBox = WidgetStateProperty.resolveWith<Color?>(
+  (states) => states.contains(WidgetState.pressed) ? Colors.transparent : null,
+);
 
 /// Material 3 theme for one Lantai tegel palette: flat, no elevation.
 ThemeData buildTheme(Palette p, Brightness b) {
@@ -82,8 +88,10 @@ ThemeData buildTheme(Palette p, Brightness b) {
           onSurface: p.ink,
         ),
     scaffoldBackgroundColor: p.ground,
-    // The Android default sparkle is a visual effect the spec bans.
-    splashFactory: InkRipple.splashFactory,
+    // [Pressable] answers a touch; the box Android draws over it is noise.
+    splashFactory: NoSplash.splashFactory,
+    splashColor: Colors.transparent,
+    highlightColor: Colors.transparent,
     textTheme: TextTheme(
       bodySmall: style(13, FontWeight.w400, p.inkMuted),
       bodyMedium: style(16, FontWeight.w400, p.ink),
@@ -114,10 +122,13 @@ ThemeData buildTheme(Palette p, Brightness b) {
         minimumSize: const Size(48, 48),
         shape: radius12,
         textStyle: style(16, FontWeight.w500, p.action),
-      ).copyWith(backgroundBuilder: _pressSmall),
+      ).copyWith(backgroundBuilder: _pressSmall, overlayColor: _noPressBox),
     ),
-    iconButtonTheme: const IconButtonThemeData(
-      style: ButtonStyle(backgroundBuilder: _pressSmall),
+    iconButtonTheme: IconButtonThemeData(
+      style: ButtonStyle(
+        backgroundBuilder: _pressSmall,
+        overlayColor: _noPressBox,
+      ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
@@ -129,7 +140,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
         padding: EdgeInsets.zero,
         shape: radius12,
         textStyle: style(16, FontWeight.w500, p.ink),
-      ),
+      ).copyWith(overlayColor: _noPressBox),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
@@ -149,6 +160,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
       elevation: 0,
       // AppShell slides its own pill.
       indicatorColor: Colors.transparent,
+      overlayColor: _noPressBox,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) =>
             (states.contains(WidgetState.selected)
