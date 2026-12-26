@@ -10,6 +10,7 @@ import 'logic/rewards.dart';
 import 'logic/sync.dart';
 import 'screens/auth_screen.dart';
 import 'screens/change_email_screen.dart';
+import 'screens/class_done_screen.dart';
 import 'screens/class_screen.dart';
 import 'screens/classes_screen.dart';
 import 'screens/exam_screen.dart';
@@ -295,6 +296,33 @@ GoRouter createRouter({
                   )
                 : const NotFoundScreen(),
           );
+        },
+      ),
+      GoRoute(
+        path: '/class/:chapterId/done',
+        redirect: (context, state) {
+          final chapter = chapterOf(state);
+          return chapter == null || isFinished(chapter, progress)
+              ? null
+              : classUrl(chapter.id, from: byClass(state) ? 'class' : 'path');
+        },
+        builder: (context, state) {
+          final chapter = chapterOf(state);
+          return chapter == null
+              ? const NotFoundScreen()
+              : ClassDoneScreen(
+                  course: course,
+                  chapter: chapter,
+                  next: lessonAfter(
+                    course,
+                    progress,
+                    chapter.lessons.last,
+                    byClass: byClass(state),
+                  ),
+                  byClass: byClass(state),
+                  progress: progress,
+                  account: account,
+                );
         },
       ),
       GoRoute(

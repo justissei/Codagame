@@ -292,3 +292,9 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Akun privat berarti orang lain cuma melihat nama forum dan foto.** Arah belajar, deskripsi, stiker, streak, XP, dan pelajarannya tidak dikirim server, jadi aplikasi yang diubah pun tidak bisa melihatnya. Tulisan di forum tetap terlihat, karena memang ditulis untuk dibaca orang.
 - **Akun baru mulai sebagai akun publik,** sama seperti sebelum pilihan ini ada.
 - **Daftar yang diblokir cuma ada di Visibilitas,** tidak lagi di Aturan forum (permintaan pemilik).
+
+## Badge, foto profil, dan hasil kelas (2026-12-27)
+
+- **Badge cuma didapat dari kelas:** satu waktu kelasnya tamat dan satu dari mini proyeknya. Streak, level, dan pelajaran pertama tidak memberi badge (keputusan pemilik).
+- **Halaman hasil kelas menjumlahkan seluruh kelas, bukan pelajaran terakhir saja.** Yang didapat dari pelajaran terakhir sudah tampil di ringkasan pelajaran sebelumnya.
+- **Halaman itu cuma muncul sekali, setelah pelajaran yang menamatkan kelas.** Mengulang pelajaran tidak memunculkannya lagi. Kalau kelas mendapat pelajaran baru nanti, menamatkannya lagi memunculkannya sekali lagi.

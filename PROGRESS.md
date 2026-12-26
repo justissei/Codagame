@@ -393,6 +393,13 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 Cara coba: Profil, gerigi, Visibilitas. Nyalakan "Akun privat", lalu buka profilmu dari tulisanmu di forum.
 
+## Hasil kelas (2026-12-27, selesai)
+
+- Setelah pelajaran yang menamatkan kelas, ringkasannya punya satu tombol "Lihat hasil kelas". Isinya XP dan keping dari seluruh kelas, badge kelas, badge proyek, dan level sekarang, lalu tombol kotak hadiah.
+- Belum: badge dan foto profil masih satu daftar bernama Stiker di Koleksi. Pemisahannya menunggu pemilik menilai empat contoh gambar karakter.
+
+Cara coba: tamatkan satu kelas. Halamannya tidak muncul untuk kelas yang sudah tamat sebelumnya.
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.

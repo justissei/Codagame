@@ -6,7 +6,6 @@ import '../logic/profile.dart';
 import '../logic/shop.dart';
 import '../logic/stickers.dart';
 import '../theme/palette.dart';
-import 'ends.dart';
 import 'progress_bar.dart';
 import 'row_group.dart';
 import 'sticker_tile.dart';
@@ -130,22 +129,10 @@ class Achievements extends StatelessWidget {
           ),
           (Icons.bolt_outlined, 'XP', CountUp(xp, (n) => '$n', style: value)),
         ])
-          GroupBox(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: MergeSemantics(
-              child: Row(
-                spacing: 16,
-                children: [
-                  Icon(icon, color: p.inkMuted),
-                  Expanded(
-                    child: Ends(
-                      Text(name, style: Theme.of(context).textTheme.bodyMedium),
-                      shown,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          ValueRow(
+            leading: Icon(icon, color: p.inkMuted),
+            name: name,
+            value: shown,
           ),
       ],
     );

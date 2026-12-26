@@ -286,6 +286,17 @@ void main() {
       expect(find.text('+5 keping dari target harian'), findsOneWidget);
     });
 
+    testWidgets('of a class adds up its keping', (tester) async {
+      await open(
+        tester,
+        coins: 0,
+        url: '/class/html-basics/done',
+        done: {'a/01-one', 'a/02-two', 'a/03-three'},
+      );
+      expect(find.text('36'), findsOneWidget);
+      expect(find.textContaining('Sebagian keping'), findsNothing);
+    });
+
     testWidgets('says when keping come later', (tester) async {
       await open(tester, coins: 0, url: url);
       backend.failWith = BackendError.offline;

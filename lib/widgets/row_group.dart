@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/motion.dart';
 import '../theme/palette.dart';
+import 'ends.dart';
 import 'tap_row.dart';
 
 /// Rows that belong together: hairline gaps between them, round corners only
@@ -203,4 +204,37 @@ class GroupRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A box with what something is on the left and how much on the right.
+class ValueRow extends StatelessWidget {
+  const ValueRow({
+    super.key,
+    required this.leading,
+    required this.name,
+    required this.value,
+  });
+
+  final Widget leading;
+  final String name;
+  final Widget value;
+
+  @override
+  Widget build(BuildContext context) => GroupBox(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    child: MergeSemantics(
+      child: Row(
+        spacing: 16,
+        children: [
+          leading,
+          Expanded(
+            child: Ends(
+              Text(name, style: Theme.of(context).textTheme.bodyMedium),
+              value,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -7,11 +7,12 @@ import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
+import '../widgets/summary_actions.dart';
 import 'home_logic.dart';
 
 /// Summary after a lesson: XP earned, then the next lesson or home. Once the
-/// daily goal is met it says so, and going home becomes the main button. A
-/// reward box that can be opened comes before both.
+/// daily goal is met it says so, and going home becomes the main button. The
+/// lesson that finishes a class leads to what the class brought instead.
 class LessonDoneScreen extends StatelessWidget {
   const LessonDoneScreen({
     super.key,
@@ -63,8 +64,10 @@ class LessonDoneScreen extends StatelessWidget {
               'terbuka di Koleksi.';
   }
 
-  /// The stickers that this lesson was the last thing missing for.
-  Iterable<ClassSticker> get _classStickers => repeat
+  /// The badge of a mini project done before the rest of its class; those of a
+  /// finished class are on [ClassDoneScreen].
+  Iterable<ClassSticker> get _classStickers =>
+      repeat || isFinished(chapter, progress)
       ? const []
       : ClassSticker.values.where(
           (s) =>
@@ -94,23 +97,8 @@ class LessonDoneScreen extends StatelessWidget {
   Widget _summary(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final goalMet = progress.goalMet;
-    final home = ('Balik ke beranda', () => context.go('/'));
-    (String, VoidCallback) onward(String label) => (
-      label,
-      () => context.pushReplacement(lessonUrl(next!.id, byClass: byClass)),
-    );
-    // The first is the main button.
-    final actions = [
-      if (boxStateOf(chapter, progress) == BoxState.ready)
-        ('Buka kotak hadiah', () => context.push('/reward/${chapter.id}')),
-      if (goalMet) ...[
-        home,
-        if (next != null) onward('Satu lagi'),
-      ] else ...[
-        if (next != null) onward('Pelajaran berikutnya'),
-        home,
-      ],
-    ];
+    final classDone =
+        !repeat && progress.isDone(lesson.id) && isFinished(chapter, progress);
 
     return Scaffold(
       body: SafeArea(
@@ -180,7 +168,7 @@ class LessonDoneScreen extends StatelessWidget {
                         for (final s in _classStickers) ...[
                           const SizedBox(height: 12),
                           Text(
-                            'Stiker "${s.title}" didapat.',
+                            'Badge "${s.title}" didapat.',
                             style: text.bodyMedium,
                           ),
                         ],
@@ -203,13 +191,20 @@ class LessonDoneScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                        for (final (i, (label, act)) in actions.indexed) ...[
-                          if (i > 0) const SizedBox(height: 8),
-                          if (i == 0 && (goalMet || actions.length > 1))
-                            FilledButton(onPressed: act, child: Text(label))
-                          else
-                            TextButton(onPressed: act, child: Text(label)),
-                        ],
+                        if (classDone)
+                          FilledButton(
+                            onPressed: () => context.pushReplacement(
+                              classDoneUrl(chapter.id, byClass: byClass),
+                            ),
+                            child: const Text('Lihat hasil kelas'),
+                          )
+                        else
+                          SummaryActions(
+                            chapter: chapter,
+                            next: next,
+                            byClass: byClass,
+                            progress: progress,
+                          ),
                       ],
                     ),
                   ),

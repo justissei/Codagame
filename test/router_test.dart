@@ -40,6 +40,7 @@ void main() {
     '/lesson/a/nope',
     '/lesson/a/nope/done',
     '/reward/nope',
+    '/class/nope/done',
     // A chapter without a reward has no box.
     '/reward/a',
     '/abc',

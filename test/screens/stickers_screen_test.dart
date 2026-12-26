@@ -107,7 +107,9 @@ void main() {
     expect(find.text('Naik ke level 2!'), findsOneWidget);
   });
 
-  testWidgets('the last lesson of a class brings its sticker', (tester) async {
+  testWidgets('the last lesson of a class leads to what it brought', (
+    tester,
+  ) async {
     final progress = await testStore({'a/01-one'});
     Future<void> show(String query) async {
       await tester.pumpWidget(const SizedBox());
@@ -121,12 +123,18 @@ void main() {
 
     await progress.markDone('a/02-two');
     await show('');
-    expect(find.text('Stiker "HTML" didapat.'), findsNothing);
+    expect(find.text('Lihat hasil kelas'), findsNothing);
     await progress.markDone('a/03-three');
-    await show('');
-    expect(find.text('Stiker "HTML" didapat.'), findsOneWidget);
     await show('?repeat=1');
-    expect(find.text('Stiker "HTML" didapat.'), findsNothing);
+    expect(find.text('Lihat hasil kelas'), findsNothing);
+    await show('');
+    await tester.tap(find.text('Lihat hasil kelas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kelas HTML dasar selesai!'), findsOneWidget);
+    expect(find.text('+30'), findsOneWidget);
+    expect(find.text('Badge kelas'), findsOneWidget);
+    expect(find.text('HTML'), findsOneWidget);
+    expect(find.text('Keping'), findsNothing, reason: 'a guest');
   });
 
   testWidgets('a mini project can bring a new tier', (tester) async {

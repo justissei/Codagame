@@ -159,8 +159,10 @@ void main() {
     expect(find.text('Kotak hadiah'), findsNothing);
   });
 
-  testWidgets('the summary leads to a box that is ready', (tester) async {
+  testWidgets('the class result leads to a box that is ready', (tester) async {
     await open(tester, '/lesson/a/03-three/done');
+    await tester.tap(find.text('Lihat hasil kelas'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Buka kotak hadiah'));
     await tester.pumpAndSettle();
     expect(find.byType(RewardScreen), findsOneWidget);

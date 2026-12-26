@@ -55,6 +55,14 @@ String classUrl(String id, {required String from}) => Uri(
   queryParameters: from == 'path' ? {'from': from} : null,
 ).toString();
 
+/// What finishing the whole class brought.
+String classDoneUrl(String id, {required bool byClass}) =>
+    '/class/$id/done${byClass ? '?from=class' : ''}';
+
+bool isFinished(Chapter chapter, ProgressStore progress) =>
+    chapter.lessons.isNotEmpty &&
+    chapter.lessons.every((l) => progress.isDone(l.id));
+
 /// Tabs show the same classes, so each needs a tag of its own.
 String classTag(String id, {required String from}) => '$from/$id';
 

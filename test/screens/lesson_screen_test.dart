@@ -96,6 +96,9 @@ void main() {
     );
     await store.markDone('a/03-three');
     await tester.pumpAndSettle();
+    expect(find.text('Balik ke beranda'), findsNothing);
+    await tapText(tester, 'Lihat hasil kelas');
+    expect(find.text('Kelas Bab A selesai!'), findsOneWidget);
     expect(
       find.widgetWithText(FilledButton, 'Balik ke beranda'),
       findsOneWidget,

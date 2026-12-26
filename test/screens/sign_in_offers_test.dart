@@ -102,6 +102,8 @@ void main() {
     tester,
   ) async {
     await open(tester, '/lesson/a/03-three/done', done: _firstChapter);
+    await tester.tap(find.text('Lihat hasil kelas'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pelajaran berikutnya'));
     await tester.pumpAndSettle();
     expect(find.byType(AuthScreen), findsOneWidget);
