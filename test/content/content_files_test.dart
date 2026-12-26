@@ -16,6 +16,11 @@ void main() {
     expect(course.chapters, hasLength(3));
     for (final chapter in course.chapters) {
       expect(Reward.of(chapter.id), isNotNull, reason: chapter.id);
+      expect(
+        ClassSticker.values.where((s) => s.chapterId == chapter.id),
+        hasLength(2),
+        reason: chapter.id,
+      );
     }
     // Beranda still follows every class; only the first roadmap can open.
     expect(course.roadmaps.first.chapters, course.chapters);

@@ -256,3 +256,9 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Role, deskripsi, dan stiker pilihan disimpan dan dikirim sebagai satu paket.** Ketiganya diubah di layar yang sama. Kalau dua HP berbeda, perubahan yang belum terkirim di HP itu yang menang.
 - **Server menolak role di luar daftar, deskripsi lebih dari 150 huruf, dan lebih dari 4 stiker.** Server belum mengecek apakah stikernya memang sudah terbuka. Aplikasi menyembunyikan yang belum. Ini perlu dicek server begitu profil bisa dilihat orang lain di forum.
 - **Perubahan di "Ubah profil" baru tersimpan setelah "Simpan",** kecuali foto, yang dari dulu langsung berganti waktu stikernya diketuk.
+
+## Stiker kelas (2026-12-26)
+
+- **Enam stiker baru: satu per kelas yang tamat dan satu per mini proyek.** Dihitung dari catatan pelajaran yang sudah ada, jadi tidak butuh tabel baru. Yang sudah tamat sebelumnya langsung mendapatnya.
+- **Lulus ujian lompat kelas tidak memberi stiker,** karena pelajarannya belum dikerjakan.
+- **Stiker kelas tetap terbuka kalau kelasnya mendapat pelajaran baru,** asal kotak kelasnya sudah dibuka. Kotak itu cuma bisa dibuka setelah semua pelajaran selesai.

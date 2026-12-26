@@ -147,11 +147,103 @@ void _rays(
 
 CustomPainter painterOf(Sticker sticker, Palette p) => switch (sticker) {
   Sticker(:final box?) => StickerPainter(box, p),
+  Sticker(:final finished?) => ClassStickerPainter(finished, p),
   Sticker(:final streak?) => StreakStickerPainter(streak, p),
   Sticker(:final tier?) => TierStickerPainter(tier, p),
   Sticker(:final shop?) => ShopStickerPainter(shop, p),
   _ => TilePainter(TileState.finished, p),
 };
+
+/// Paints the sticker of a finished class, its name on a band, or of a mini
+/// project, a small picture of what was made.
+class ClassStickerPainter extends CustomPainter {
+  ClassStickerPainter(this.sticker, this.palette);
+
+  final ClassSticker sticker;
+  final Palette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = palette;
+    final s = size.shortestSide;
+    canvas.clipRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(4)),
+    );
+    void box(Color color, double x, double y, double w, double h) =>
+        canvas.drawRect(
+          Rect.fromLTWH(x * s, y * s, w * s, h * s),
+          Paint()..color = color,
+        );
+    void disc(Color color, double x, double y, double r) =>
+        canvas.drawCircle(Offset(x * s, y * s), r * s, Paint()..color = color);
+    void band(IconData name) {
+      box(p.terracotta, 0, 0.29, 1, 0.42);
+      final text = TextPainter(
+        textDirection: TextDirection.ltr,
+        text: TextSpan(
+          text: String.fromCharCode(name.codePoint),
+          style: TextStyle(
+            fontFamily: name.fontFamily,
+            fontSize: s * 0.84,
+            color: p.ground,
+          ),
+        ),
+      )..layout();
+      text.paint(canvas, Offset((s - text.width) / 2, (s - text.height) / 2));
+      text.dispose();
+    }
+
+    switch (sticker) {
+      // Elements inside elements.
+      case ClassSticker.html:
+        box(p.tileSage, 0, 0, 1, 1);
+        box(p.tileOchre, 0.1, 0.1, 0.8, 0.8);
+        box(p.tileSage, 0.2, 0.2, 0.6, 0.6);
+        band(Icons.html);
+      // Layers of colour.
+      case ClassSticker.css:
+        box(p.tileOchre, 0, 0, 1, 1);
+        disc(p.tileSage, 0.5, 0.5, 0.48);
+        disc(p.tileOchre, 0.5, 0.5, 0.36);
+        band(Icons.css);
+      // Two states.
+      case ClassSticker.js:
+        box(p.tileSage, 0, 0, 1, 1);
+        box(p.tileOchre, 0.5, 0, 0.5, 0.5);
+        box(p.tileOchre, 0, 0.5, 0.5, 0.5);
+        band(Icons.javascript);
+      // A photo with a name and two lines under it.
+      case ClassSticker.profilePage:
+        box(p.tileSage, 0, 0, 1, 1);
+        box(p.ground, 0.2, 0.12, 0.6, 0.76);
+        disc(p.terracotta, 0.5, 0.36, 0.14);
+        box(p.tileOchre, 0.3, 0.58, 0.4, 0.08);
+        box(p.tileSage, 0.3, 0.72, 0.4, 0.05);
+      // A big opening with a button, and three columns.
+      case ClassSticker.landingPage:
+        box(p.tileOchre, 0, 0, 1, 1);
+        box(p.ground, 0.12, 0.12, 0.76, 0.76);
+        box(p.terracotta, 0.12, 0.12, 0.76, 0.42);
+        box(p.tileOchre, 0.36, 0.34, 0.28, 0.1);
+        for (final x in [0.2, 0.42, 0.64]) {
+          box(p.tileSage, x, 0.62, 0.16, 0.18);
+        }
+      // Two things done, one to go.
+      case ClassSticker.todoList:
+        box(p.tileSage, 0, 0, 1, 1);
+        box(p.ground, 0.16, 0.12, 0.68, 0.76);
+        for (final (i, y) in [0.22, 0.43, 0.64].indexed) {
+          box(p.terracotta, 0.24, y, 0.14, 0.14);
+          if (i == 2) box(p.ground, 0.275, y + 0.035, 0.07, 0.07);
+          box(p.tileOchre, 0.46, y + 0.035, 0.3, 0.07);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(ClassStickerPainter old) =>
+      old.sticker != sticker || old.palette != palette;
+}
 
 /// Paints a tier's sticker, in the same pigments as the others.
 class TierStickerPainter extends CustomPainter {

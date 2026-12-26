@@ -350,7 +350,7 @@ Rancangannya di `docs/superpowers/specs/2026-12-25-locks-and-skip-exam-design.md
 Rancangannya sudah disetujui pemilik (2026-12-26): [profil dan Beranda](docs/superpowers/specs/2026-12-26-profile-dashboard-design.md). Dikerjakan berurutan.
 
 1. **(selesai) Profil.** Tab kanan bawah sekarang Profil: foto besar, nama, arah belajar, deskripsi, stiker pilihan, pencapaian, roadmap, kelas, dan kalender yang pindah dari Koleksi. Pengaturan dibuka lewat ikon gerigi di kanan atas. Email cuma ada di halaman Akun. Kolom barunya sudah terpasang di Supabase dan aturannya sudah dites di sana.
-2. Stiker kelas.
+2. **(selesai) Stiker kelas.** Enam stiker baru: HTML, CSS, dan JavaScript waktu kelasnya tamat, lalu Halaman profil, Landing page, dan To-do list dari mini proyeknya. Lihat di Koleksi, Stiker.
 3. Beranda sebagai dashboard.
 4. Forum.
 5. Pengecekan ukuran di semua layar.
