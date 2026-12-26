@@ -11,6 +11,7 @@ class Palette extends ThemeExtension<Palette> {
     required this.tileSage,
     required this.tileOchre,
     required this.tileEmpty,
+    required this.progress,
     required this.terracotta,
     required this.action,
     required this.onAction,
@@ -29,6 +30,9 @@ class Palette extends ThemeExtension<Palette> {
   final Color tileSage;
   final Color tileOchre;
   final Color tileEmpty;
+
+  /// The filled part of a bar, on [tileEmpty].
+  final Color progress;
   final Color terracotta;
   final Color action;
   final Color onAction;
@@ -51,6 +55,7 @@ class Palette extends ThemeExtension<Palette> {
     tileSage: Color(0xFF7E9A84),
     tileOchre: Color(0xFFC9A15A),
     tileEmpty: Color(0xFFDCE1D7),
+    progress: Color(0xFF638069),
     terracotta: Color(0xFFB5654A),
     action: Color(0xFF9E553C),
     onAction: Color(0xFFFFFFFF),
@@ -70,6 +75,7 @@ class Palette extends ThemeExtension<Palette> {
     tileSage: Color(0xFF7E9A84),
     tileOchre: Color(0xFFC9A15A),
     tileEmpty: Color(0xFF303A34),
+    progress: Color(0xFF7E9A84),
     terracotta: Color(0xFFD98A6E),
     action: Color(0xFFD98A6E),
     onAction: Color(0xFF1C2420),
@@ -90,6 +96,7 @@ class Palette extends ThemeExtension<Palette> {
     Color? tileSage,
     Color? tileOchre,
     Color? tileEmpty,
+    Color? progress,
     Color? terracotta,
     Color? action,
     Color? onAction,
@@ -107,6 +114,7 @@ class Palette extends ThemeExtension<Palette> {
     tileSage: tileSage ?? this.tileSage,
     tileOchre: tileOchre ?? this.tileOchre,
     tileEmpty: tileEmpty ?? this.tileEmpty,
+    progress: progress ?? this.progress,
     terracotta: terracotta ?? this.terracotta,
     action: action ?? this.action,
     onAction: onAction ?? this.onAction,

@@ -32,7 +32,8 @@ class PillSwitch<T> extends StatelessWidget {
       shape: StadiumBorder(side: BorderSide(color: line ?? p.inkMuted)),
     );
     return Container(
-      padding: const EdgeInsets.all(4),
+      // 3 and not 4: five choices stay 48 wide on a 320 phone.
+      padding: const EdgeInsets.all(3),
       decoration: capsule(p.surface, p.tileEmpty),
       child: Stack(
         children: [

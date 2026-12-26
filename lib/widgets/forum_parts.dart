@@ -331,12 +331,7 @@ class Bubble extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         spacing: 8,
                         children: [
-                          Flexible(
-                            child: Text(
-                              when,
-                              style: text.bodySmall!.copyWith(fontSize: 12),
-                            ),
-                          ),
+                          Flexible(child: Text(when, style: text.bodySmall)),
                           Icon(Icons.more_horiz, size: 16, color: p.inkMuted),
                         ],
                       ),

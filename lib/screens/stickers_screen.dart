@@ -46,7 +46,7 @@ class StickersScreen extends StatelessWidget {
                       Text(
                         photo == null
                             ? 'Ketuk stiker yang sudah terbuka untuk '
-                                  'memakainya.'
+                                  'dipakai.'
                             : 'Stiker "${photo.title}". Ketuk lagi '
                                   'stikernya untuk melepas.',
                         style: text.bodySmall,

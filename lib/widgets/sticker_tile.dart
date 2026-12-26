@@ -177,7 +177,7 @@ class ClassStickerPainter extends CustomPainter {
     void disc(Color color, double x, double y, double r) =>
         canvas.drawCircle(Offset(x * s, y * s), r * s, Paint()..color = color);
     void band(IconData name) {
-      box(p.terracotta, 0, 0.29, 1, 0.42);
+      box(p.action, 0, 0.29, 1, 0.42);
       final text = TextPainter(
         textDirection: TextDirection.ltr,
         text: TextSpan(
@@ -185,7 +185,7 @@ class ClassStickerPainter extends CustomPainter {
           style: TextStyle(
             fontFamily: name.fontFamily,
             fontSize: s * 0.84,
-            color: p.ground,
+            color: p.onAction,
           ),
         ),
       )..layout();

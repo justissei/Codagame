@@ -55,7 +55,7 @@ class ProgressBar extends StatelessWidget {
           value: shown,
           minHeight: height,
           borderRadius: BorderRadius.circular(4),
-          color: p.tileSage,
+          color: p.progress,
           backgroundColor: p.tileEmpty,
         ),
       ),

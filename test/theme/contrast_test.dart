@@ -18,6 +18,7 @@ void main() {
       for (final c in [p.terracotta, p.flame, p.ice]) {
         expect(contrast(c, p.surface), greaterThanOrEqualTo(3.0));
       }
+      expect(contrast(p.progress, p.tileEmpty), greaterThanOrEqualTo(3.0));
       for (final c in [p.success, p.error]) {
         expect(contrast(c, p.surface), greaterThanOrEqualTo(4.5));
         expect(contrast(c, p.ground), greaterThanOrEqualTo(4.5));

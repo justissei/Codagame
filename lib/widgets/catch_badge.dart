@@ -33,11 +33,8 @@ class CatchBadge extends StatelessWidget {
               ? null
               : Text(
                   label!,
-                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                    color: p.onAction,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(color: p.onAction, fontWeight: FontWeight.w500),
                 ),
         ),
       ),

@@ -61,7 +61,9 @@ class _PathScreenState extends State<PathScreen> {
     return SingleChildScrollView(
       // Choosing and following each start at the top.
       key: ValueKey(picking),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      // The button beside the title is 18 taller than the title, which would
+      // stand lower than on the other tabs.
+      padding: EdgeInsets.fromLTRB(20, chosen == null ? 20 : 11, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

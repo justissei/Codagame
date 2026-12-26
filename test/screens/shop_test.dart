@@ -136,12 +136,12 @@ void main() {
       final track = tester.getRect(find.byType(PillSwitch<bool>));
       Rect pill() => tester.getRect(find.byKey(const ValueKey('pill')));
       expect(pill().height, greaterThanOrEqualTo(48));
-      expect(pill().top - track.top, 5);
-      expect(track.bottom - pill().bottom, 5);
-      expect(pill().left - track.left, 5);
+      expect(pill().top - track.top, 4);
+      expect(track.bottom - pill().bottom, 4);
+      expect(pill().left - track.left, 4);
       await tester.tap(find.text('Toko'));
       await tester.pumpAndSettle();
-      expect(track.right - pill().right, 5);
+      expect(track.right - pill().right, 4);
     });
   }
 
