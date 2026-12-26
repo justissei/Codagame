@@ -172,6 +172,11 @@ void main() {
     await tapOn(tester, find.text('Beli, 50 keping'));
     expect(progress.coins, 35);
     expect(progress.photo, isNull);
+    expect(find.text('Riak sekarang punyamu!'), findsOneWidget);
+    expect(find.text('Sisa kepingmu 35.'), findsOneWidget);
+    await tapOn(tester, find.text('Nanti'));
+    expect(progress.photo, isNull);
+    await tapOn(tester, find.text('Riak'));
     await tapOn(tester, find.text('Pakai'));
     expect(progress.photo, 'riak');
     expect(find.text('Sedang kamu pakai.'), findsOneWidget);
@@ -186,7 +191,8 @@ void main() {
     await open(tester, coins: 200);
     await tapOn(tester, find.text('Senja'));
     await tapOn(tester, find.text('Beli, 150 keping'));
-    await tapOn(tester, find.text('Pakai'));
+    // The panel behind the popup has the same button.
+    await tapOn(tester, find.text('Pakai').last);
     expect(progress.editorTheme, 'theme-senja');
     await tester.pumpWidget(const SizedBox());
     await pumpApp(

@@ -400,6 +400,12 @@ Cara coba: Profil, gerigi, Visibilitas. Nyalakan "Akun privat", lalu buka profil
 
 Cara coba: tamatkan satu kelas. Halamannya tidak muncul untuk kelas yang sudah tamat sebelumnya.
 
+## Popup (2026-12-27, selesai)
+
+- Sesudah pelajaran: naik level, streak 7/30/100 hari, dan badge proyek muncul dalam satu popup. Sesudah membeli: popup dengan gambar barangnya, sisa keping, dan pilihan "Pakai" atau "Nanti".
+
+Cara coba: selesaikan pelajaran sampai level naik, atau beli satu barang di Toko.
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.

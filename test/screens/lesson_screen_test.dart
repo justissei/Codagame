@@ -80,6 +80,7 @@ void main() {
     expect(find.text('Pelajaran dua'), findsOneWidget);
     await finishLesson(tester);
     expect(find.text('Cukup untuk hari ini!'), findsOneWidget);
+    await tapText(tester, 'Oke');
     await tapText(tester, 'Satu lagi');
     expect(find.text('Pelajaran tiga'), findsOneWidget);
   });
@@ -125,15 +126,15 @@ void main() {
       now = DateTime(2026, 1, i, 12);
       await store.markDone('a/01-one');
     }
-    final news = find.textContaining('Stiker "Seminggu" didapat.');
+    final news = find.text('XP dobel 30 menit bisa dimulai di Koleksi.');
     now = DateTime(2026, 1, 7, 12);
     await pumpApp(tester, '/lesson/a/01-one', progress: store);
     await finishLesson(tester);
     expect(news, findsOneWidget);
+    await tapText(tester, 'Oke');
+    expect(news, findsNothing);
 
     await store.claim('xp-week');
-    await tester.pumpAndSettle();
-    expect(news, findsNothing);
     await tapText(tester, 'Satu lagi');
     await finishLesson(tester);
     expect(find.text('+20 XP, dobel'), findsOneWidget);

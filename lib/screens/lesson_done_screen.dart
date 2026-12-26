@@ -7,13 +7,17 @@ import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
 import '../store/progress_store.dart';
+import '../theme/palette.dart';
+import '../widgets/news_dialog.dart';
+import '../widgets/reward_box.dart';
+import '../widgets/sticker_tile.dart';
 import '../widgets/summary_actions.dart';
 import 'home_logic.dart';
 
 /// Summary after a lesson: XP earned, then the next lesson or home. Once the
 /// daily goal is met it says so, and going home becomes the main button. The
 /// lesson that finishes a class leads to what the class brought instead.
-class LessonDoneScreen extends StatelessWidget {
+class LessonDoneScreen extends StatefulWidget {
   const LessonDoneScreen({
     super.key,
     required this.course,
@@ -40,41 +44,79 @@ class LessonDoneScreen extends StatelessWidget {
   final AccountSync account;
 
   @override
+  State<LessonDoneScreen> createState() => _LessonDoneScreenState();
+}
+
+class _LessonDoneScreenState extends State<LessonDoneScreen> {
+  Course get course => widget.course;
+  Lesson get lesson => widget.lesson;
+  Chapter get chapter => widget.chapter;
+  bool get repeat => widget.repeat;
+  ProgressStore get progress => widget.progress;
+  AccountSync get account => widget.account;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final news = _news;
+      if (news.isNotEmpty) showNews(context, news);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([progress, account]),
     builder: (context, _) => _summary(context),
   );
 
-  /// Its double XP may last one more day only, so it is worth a line.
-  bool _earnedToday(StreakSticker s) =>
-      progress.streakReachedOn(s.days) == dayOf(progress.now) &&
-      s.lastDay(progress) != null;
-
-  /// What this lesson's XP did to the level; null when it stayed the same.
-  String? get _levelUp {
-    if (repeat || !progress.isDone(lesson.id)) return null;
+  /// What this lesson brought besides XP and keping. The badges of a finished
+  /// class are on [ClassDoneScreen].
+  List<News> get _news {
+    final p = Theme.of(context).extension<Palette>()!;
+    if (!progress.isDone(lesson.id)) return const [];
     final xp = progress.xpIn(course);
-    final before = levelOf(xp - xpFor(lesson, progress));
     final level = levelOf(xp);
-    if (level == before) return null;
+    final before = repeat ? level : levelOf(xp - xpFor(lesson, progress));
     final tier = Tier.of(level);
-    return tier == Tier.of(before)
-        ? 'Naik ke level $level!'
-        : 'Naik ke level $level! Sekarang kamu ${tier.title}, dan stikernya '
-              'terbuka di Koleksi.';
+    return [
+      if (level > before)
+        (
+          picture: Icon(
+            Icons.military_tech_outlined,
+            size: 40,
+            color: p.action,
+          ),
+          title: 'Naik ke level $level',
+          note: tier == Tier.of(before)
+              ? 'Rank-mu ${tier.title}.'
+              : 'Rank-mu naik jadi ${tier.title}.',
+        ),
+      // Only the lesson that met today's goal made the streak longer.
+      if (progress.doneToday == progress.goal)
+        for (final s in StreakSticker.values)
+          if (progress.streakReachedOn(s.days) == dayOf(progress.now) &&
+              s.lastDay(progress) != null)
+            (
+              picture: CustomPaint(
+                size: const Size.square(40),
+                painter: StreakStickerPainter(s, p),
+              ),
+              title: 'Streak ${s.days} hari',
+              note: '${s.boostName} bisa dimulai di Koleksi.',
+            ),
+      if (!repeat && lesson.isProject && !isFinished(chapter, progress))
+        for (final s in Sticker.values)
+          if (s.finished case ClassSticker(project: true, :final chapterId)
+              when chapterId == chapter.id)
+            (
+              picture: StickerTile(s, size: 40),
+              title: 'Badge "${s.title}"',
+              note: 'Dari mini proyek ${chapter.title}.',
+            ),
+    ];
   }
-
-  /// The badge of a mini project done before the rest of its class; those of a
-  /// finished class are on [ClassDoneScreen].
-  Iterable<ClassSticker> get _classStickers =>
-      repeat || isFinished(chapter, progress)
-      ? const []
-      : ClassSticker.values.where(
-          (s) =>
-              s.chapterId == chapter.id &&
-              (!s.project || lesson.isProject) &&
-              s.isOpen(course, progress),
-        );
 
   /// What the account paid, or why that is not known yet. Nothing for a guest.
   List<String> get _coins {
@@ -144,10 +186,6 @@ class LessonDoneScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(line, style: text.bodyMedium),
                         ],
-                        if (_levelUp case final news?) ...[
-                          const SizedBox(height: 4),
-                          Text(news, style: text.bodyMedium),
-                        ],
                         const SizedBox(height: 4),
                         if (goalMet)
                           Text(
@@ -156,22 +194,6 @@ class LessonDoneScreen extends StatelessWidget {
                           )
                         else
                           Text(goalStatus(progress), style: text.bodySmall),
-                        for (final s in StreakSticker.values)
-                          if (_earnedToday(s)) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              'Stiker "${s.stickerName}" didapat. '
-                              '${s.boostName} bisa dimulai di Koleksi.',
-                              style: text.bodyMedium,
-                            ),
-                          ],
-                        for (final s in _classStickers) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            'Badge "${s.title}" didapat.',
-                            style: text.bodyMedium,
-                          ),
-                        ],
                         const Spacer(),
                         if (account.available && !account.signedIn)
                           Padding(
@@ -194,15 +216,15 @@ class LessonDoneScreen extends StatelessWidget {
                         if (classDone)
                           FilledButton(
                             onPressed: () => context.pushReplacement(
-                              classDoneUrl(chapter.id, byClass: byClass),
+                              classDoneUrl(chapter.id, byClass: widget.byClass),
                             ),
                             child: const Text('Lihat hasil kelas'),
                           )
                         else
                           SummaryActions(
                             chapter: chapter,
-                            next: next,
-                            byClass: byClass,
+                            next: widget.next,
+                            byClass: widget.byClass,
                             progress: progress,
                           ),
                       ],

@@ -12,6 +12,7 @@ import '../theme/palette.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/class_card.dart';
 import '../widgets/coin.dart';
+import '../widgets/confirm.dart';
 import '../widgets/editor_sample.dart';
 import '../widgets/panel.dart';
 import '../widgets/sticker_tile.dart';
@@ -208,6 +209,19 @@ class _ItemSheetState extends State<_ItemSheet> {
       _busy = false;
       _error = problem;
     });
+    if (problem != null) return;
+    final use = await confirm(
+      context,
+      picture: Center(
+        child: _Preview(item, photoOf(widget.course, progress), size: 96),
+      ),
+      title: '${item.title} sekarang punyamu!',
+      message: 'Sisa kepingmu ${progress.coins}.',
+      no: 'Nanti',
+      yes: 'Pakai',
+    );
+    if (use) await item.use(progress, on: true);
+    if (mounted) Navigator.pop(context);
   }
 
   void _signIn() {

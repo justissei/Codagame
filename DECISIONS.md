@@ -298,3 +298,4 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Badge cuma didapat dari kelas:** satu waktu kelasnya tamat dan satu dari mini proyeknya. Streak, level, dan pelajaran pertama tidak memberi badge (keputusan pemilik).
 - **Halaman hasil kelas menjumlahkan seluruh kelas, bukan pelajaran terakhir saja.** Yang didapat dari pelajaran terakhir sudah tampil di ringkasan pelajaran sebelumnya.
 - **Halaman itu cuma muncul sekali, setelah pelajaran yang menamatkan kelas.** Mengulang pelajaran tidak memunculkannya lagi. Kalau kelas mendapat pelajaran baru nanti, menamatkannya lagi memunculkannya sekali lagi.
+- **Popup cuma muncul setelah pelajaran selesai atau setelah membeli.** Level, streak, dan badge dari satu pelajaran digabung jadi satu popup, dan tulisannya tidak diulang di ringkasan pelajaran.

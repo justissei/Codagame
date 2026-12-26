@@ -91,20 +91,23 @@ void main() {
     expect(find.text('Level 2, Pemula'), findsOneWidget);
   });
 
-  testWidgets('the summary tells when a level is reached', (tester) async {
+  testWidgets('a popup tells when a level is reached', (tester) async {
     final progress = await testStore({'a/01-one'});
-    final course = rewardCourse();
-    await pumpApp(
-      tester,
-      '/lesson/a/01-one/done',
-      course: course,
-      progress: progress,
-    );
-    expect(find.textContaining('Naik ke level'), findsNothing);
+    Future<void> show(String url) async {
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, url, course: rewardCourse(), progress: progress);
+    }
 
+    await show('/lesson/a/01-one/done');
+    expect(find.textContaining('Naik ke level'), findsNothing);
     await progress.markDone('a/02-two');
+    await show('/lesson/a/02-two/done');
+    expect(find.text('Naik ke level 2'), findsOneWidget);
+    await tester.tap(find.text('Oke'));
     await tester.pumpAndSettle();
-    expect(find.text('Naik ke level 2!'), findsOneWidget);
+    expect(find.textContaining('Naik ke level'), findsNothing);
+    await show('/lesson/a/02-two/done?repeat=1');
+    expect(find.textContaining('Naik ke level'), findsNothing);
   });
 
   testWidgets('the last lesson of a class leads to what it brought', (
@@ -146,7 +149,7 @@ void main() {
       course: projectCourse(),
       progress: progress,
     );
-    expect(find.textContaining('Sekarang kamu Perakit'), findsOneWidget);
+    expect(find.text('Rank-mu naik jadi Perakit.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await pumpApp(
       tester,
@@ -155,6 +158,29 @@ void main() {
       progress: progress,
     );
     expect(find.textContaining('Naik ke level'), findsNothing);
+  });
+
+  testWidgets('the popup for a level fits a small screen with large text', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(
+        tester,
+        '/lesson/a/02-two/done',
+        course: rewardCourse(),
+        progress: await testStore({'a/01-one', 'a/02-two'}),
+        size: const Size(320, 480),
+        textScale: 2,
+        mode: mode,
+      );
+      expect(find.text('Naik ke level 2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    }
+    semantics.dispose();
   });
 
   testWidgets('fits a small screen with large text, in dark mode', (
