@@ -365,7 +365,7 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Isi roadmap Fullstack (selesai, 2026-12-25):** empat bagian, yaitu "Sebelum menulis kode", "Dasar front end", "Front end lanjutan", dan "Dasar back end". HTML, CSS, dan JavaScript dasar bisa dibuka. 13 kelas lain dan seluruh bagian back end tampil "Segera hadir". Isi back end menyusul dari pemilik. Judul dan urutannya ditulis sendiri, bukan disalin dari silabus kelas lain. Daftarnya ada di `content/path.json`.
 
-**Langkah berikutnya:** forum. Pemilik mau tiga kategori sekaligus. Rancangannya ada di `docs/superpowers/specs/2026-12-26-forum-design.md` dan sudah disetujui. Tampilannya dibuat dulu dengan isi contoh, tabelnya menyusul. Iklan menyusul dengan rancangan sendiri.
+**Langkah berikutnya:** forum. Pemilik mau tiga kategori sekaligus. Rancangannya ada di `docs/superpowers/specs/2026-12-26-forum-design.md` dan sudah disetujui. Tampilannya sudah jadi dengan isi contoh di cabang `forum` (belum di `main`), menunggu dilihat pemilik. Yang belum: tabel, nama forum dan aturan, lapor, blokir, hapus, dan tombol "Tanya" di pelajaran. Iklan menyusul dengan rancangan sendiri.
 
 ## Daftar tugas berikutnya
 

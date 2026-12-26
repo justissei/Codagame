@@ -77,12 +77,15 @@ class PillSwitch<T> extends StatelessWidget {
                               horizontal: 4,
                               vertical: 8,
                             ),
-                            child: Text(
-                              name,
-                              textAlign: TextAlign.center,
-                              style: value == chosen
-                                  ? style
-                                  : style.copyWith(color: p.inkMuted),
+                            // Large text would break a name in two.
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                name,
+                                style: value == chosen
+                                    ? style
+                                    : style.copyWith(color: p.inkMuted),
+                              ),
                             ),
                           ),
                         ),

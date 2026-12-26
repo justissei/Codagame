@@ -68,14 +68,31 @@ class HomeScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: Rise.all([
-        Semantics(
-          header: true,
-          child: Text(
-            progress.name.isEmpty ? 'Kodelima' : 'Halo, ${progress.name}',
-            style: text.headlineSmall,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  progress.name.isEmpty ? 'Kodelima' : 'Halo, ${progress.name}',
+                  style: text.headlineSmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            IconButton(
+              tooltip: 'Forum',
+              style: IconButton.styleFrom(
+                fixedSize: const Size.square(48),
+                backgroundColor: p.surface,
+                foregroundColor: p.ink,
+              ),
+              icon: const Icon(Icons.forum_outlined),
+              onPressed: () => context.push('/forum'),
+            ),
+          ],
         ),
         const SizedBox(height: 24),
         Panel(

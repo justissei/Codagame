@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'logic/access.dart';
 import 'logic/content.dart';
+import 'logic/forum.dart';
 import 'logic/reminder.dart';
 import 'logic/rewards.dart';
 import 'logic/sync.dart';
@@ -12,6 +13,8 @@ import 'screens/change_email_screen.dart';
 import 'screens/class_screen.dart';
 import 'screens/classes_screen.dart';
 import 'screens/exam_screen.dart';
+import 'screens/forum_post_screen.dart';
+import 'screens/forum_screen.dart';
 import 'screens/home_logic.dart';
 import 'screens/home_screen.dart';
 import 'screens/lesson_done_screen.dart';
@@ -51,6 +54,8 @@ GoRouter createRouter({
       .firstOrNull;
 
   bool byClass(GoRouterState s) => s.uri.queryParameters['from'] == 'class';
+
+  final forum = Forum.sample(course, () => progress.now);
 
   // In the order of the bottom navigation.
   final tabs = [
@@ -293,6 +298,19 @@ GoRouter createRouter({
                   account: account,
                 );
         },
+      ),
+      GoRoute(
+        path: '/forum',
+        builder: (context, state) =>
+            ForumScreen(course: course, progress: progress, forum: forum),
+      ),
+      GoRoute(
+        path: '/forum/post/:id',
+        builder: (context, state) => ForumPostScreen(
+          id: int.tryParse(state.pathParameters['id']!),
+          forum: forum,
+          progress: progress,
+        ),
       ),
       GoRoute(
         path: '/stickers',
