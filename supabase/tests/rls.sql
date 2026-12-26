@@ -380,12 +380,24 @@ select public.expect_value($$select concat_ws('|', name, mine, coalesce(photo, '
 select public.expect_value($$select (row_to_json(m)::text like '%Asli%' or row_to_json(m)::text like '%@%' or row_to_json(m)::text like '%2026-%')::text from public.forum_member('orang_b') m$$, 'false');
 select public.expect_value($$select mine::text from public.forum_member('orang_c')$$, 'true');
 select public.expect_rows($$select 1 from public.forum_member('siapa_ya')$$, 0);
+-- A private account shows its name and photo, and nothing else.
+select public.act_as('f2');
+select public.forum_set_private(true);
+select public.expect_value($$select is_private::text from public.forum_me()$$, 'true');
+select public.act_as('f3');
+select public.expect_value($$select is_private::text from public.forum_me()$$, 'false');
+select public.expect_value($$select concat_ws('|', name, coalesce(role, '-'), bio, stickers, best_streak, xp, done, boxes, is_private) from public.forum_member('orang_b')$$, 'orang_b|-|||0|0|{}|{}|t');
+select public.act_as('f2');
+select public.forum_set_private(false);
+select public.act_as('f3');
+select public.expect_value($$select bio from public.forum_member('orang_b')$$, 'halo');
 select public.forum_block('orang_b', true);
 select public.expect_rows($$select 1 from public.forum_member('orang_b')$$, 0);
 select public.forum_block('orang_b', false);
 select public.expect_error($$select private.best_streak('00000000-0000-4000-8000-0000000000f2')$$, '42501');
 select public.act_as('f6');
 select public.expect_error($$select * from public.forum_member('orang_b')$$, 'PT403');
+select public.expect_error($$select public.forum_set_private(true)$$, 'PT403');
 
 -- A question's photo: seen by who sees the question, deleted by its author.
 reset role;
@@ -432,6 +444,7 @@ select public.expect_error($$select * from public.forum_me()$$, '42501');
 select public.expect_error($$select * from public.forum_list()$$, '42501');
 select public.expect_error($$select public.forum_join('tamu_x')$$, '42501');
 select public.expect_error($$select * from public.forum_member('orang_b')$$, '42501');
+select public.expect_error($$select public.forum_set_private(true)$$, '42501');
 select public.expect_error($$select public.forum_post('chat', 'x')$$, '42501');
 
 rollback;

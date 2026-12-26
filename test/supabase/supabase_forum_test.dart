@@ -3,7 +3,12 @@ import 'package:kodelima/supabase/forum_backend.dart';
 import 'package:kodelima/supabase/supabase_forum.dart';
 
 void main() {
-  const me = {'name': 'Rani', 'can_write': true, 'news': false};
+  const me = {
+    'name': 'Rani',
+    'can_write': true,
+    'news': false,
+    'is_private': true,
+  };
   const reply = {
     'id': 7,
     'author': 'Rani',
@@ -37,6 +42,7 @@ void main() {
     'xp': 30,
     'done': ['html-basics/01-what-is-html'],
     'boxes': <Object?>[],
+    'is_private': false,
   };
 
   test('good rows are read, times in UTC', () {
@@ -44,6 +50,7 @@ void main() {
     expect(someone.isDone('html-basics/01-what-is-html'), isTrue);
     expect((someone.about.role, someone.bestStreak), ('frontend', 4));
     expect(parseForumMe(me).name, 'Rani');
+    expect(parseForumMe(me).isPrivate, isTrue);
     final answer = parseForumReply(reply);
     expect(answer.kind, isNull);
     expect(answer.at, DateTime.utc(2026, 12, 26, 3));

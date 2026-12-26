@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/editor_look.dart';
+import '../logic/forum.dart';
 import '../logic/reminder.dart';
 import '../logic/sync.dart';
 import '../store/app_theme_store.dart';
@@ -18,12 +19,14 @@ class SettingsScreen extends StatelessWidget {
     required this.account,
     required this.appTheme,
     required this.canRemind,
+    required this.forum,
   });
 
   final ProgressStore progress;
   final AccountSync account;
   final AppTheme appTheme;
   final bool canRemind;
+  final Forum forum;
 
   String get _account => switch (account) {
     AccountSync(signedIn: false) => 'Belum masuk',
@@ -50,7 +53,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([progress, account, appTheme]),
+    listenable: Listenable.merge([progress, account, appTheme, forum]),
     builder: (context, _) => SettingsPage(
       title: 'Pengaturan',
       fallback: '/profile',
@@ -79,6 +82,18 @@ class SettingsScreen extends StatelessWidget {
               _display,
               'display',
             ),
+            if (account.available)
+              _row(
+                context,
+                Icons.visibility_outlined,
+                'Visibilitas',
+                switch (forum.me?.isPrivate) {
+                  true => 'Akun privat',
+                  false => 'Akun publik',
+                  null => 'Akun privat dan yang diblokir',
+                },
+                'visibility',
+              ),
           ],
         ),
       ],

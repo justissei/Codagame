@@ -32,6 +32,7 @@ import 'screens/settings_account_screen.dart';
 import 'screens/settings_display_screen.dart';
 import 'screens/settings_learning_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/settings_visibility_screen.dart';
 import 'screens/stickers_screen.dart';
 import 'store/app_theme_store.dart';
 import 'store/progress_store.dart';
@@ -158,7 +159,13 @@ GoRouter createRouter({
           account: account,
           appTheme: appTheme,
           canRemind: reminders != null,
+          forum: forum,
         ),
+      ),
+      GoRoute(
+        path: '/settings/visibility',
+        redirect: (context, state) => account.available ? null : '/settings',
+        builder: (context, state) => VisibilitySettingsScreen(forum: forum),
       ),
       GoRoute(
         path: '/settings/account',

@@ -114,7 +114,16 @@ class _MemberState extends State<_Member> {
         spacing: 24,
         children: [
           ProfileHead(course, who),
-          Achievements(course, who),
+          if (who.isPrivate)
+            Text(
+              who.mine
+                  ? 'Akunmu privat. Orang lain cuma melihat nama dan fotomu.'
+                  : 'Akun ini privat.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            )
+          else
+            Achievements(course, who),
           if (started.isNotEmpty)
             CardGrid(
               cards: [

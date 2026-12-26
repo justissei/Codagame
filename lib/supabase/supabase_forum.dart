@@ -154,6 +154,10 @@ class SupabaseForum implements ForumBackend {
       _do('forum_block', {'member': name, 'blocked': blocked});
 
   @override
+  Future<void> setPrivate({required bool on}) =>
+      _do('forum_set_private', {'is_on': on});
+
+  @override
   Future<List<String>> blocked() => _call(() async {
     final names = await _client.rpc<List<dynamic>>('forum_blocked');
     return names.cast<String>().toList();
@@ -200,8 +204,9 @@ ForumMe parseForumMe(Map<String, Object?> row) => switch (row) {
     'name': final String name,
     'can_write': final bool canWrite,
     'news': final bool news,
+    'is_private': final bool isPrivate,
   } =>
-    (name: name, canWrite: canWrite, news: news),
+    (name: name, canWrite: canWrite, news: news, isPrivate: isPrivate),
   _ => throw const FormatException('bad forum_me row'),
 };
 
@@ -283,6 +288,7 @@ ForumMember parseForumMember(Map<String, Object?> row) => switch (row) {
     'xp': final int xp,
     'done': final List<dynamic> done,
     'boxes': final List<dynamic> boxes,
+    'is_private': final bool isPrivate,
   }
       when [...done, ...boxes].every((id) => id is String) =>
     ForumMember(
@@ -295,6 +301,7 @@ ForumMember parseForumMember(Map<String, Object?> row) => switch (row) {
       xp: xp,
       done: {...done.cast<String>()},
       openedBoxes: {...boxes.cast<String>()},
+      isPrivate: isPrivate,
     ),
   _ => throw const FormatException('bad forum_member row'),
 };

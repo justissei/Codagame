@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/forum.dart';
 import '../supabase/backend.dart';
 import '../supabase/forum_backend.dart';
-import '../theme/palette.dart';
 import 'app_sheet.dart';
 import 'confirm.dart';
 import 'forum_gate.dart';
@@ -208,7 +207,7 @@ class SheetRow extends StatelessWidget {
   );
 }
 
-/// The rules again, the learner's own name, and the people they blocked.
+/// The rules again, and the learner's own name.
 Future<void> showForumRules(BuildContext context, Forum forum) => showAppSheet(
   context,
   builder: (_) => SafeArea(
@@ -231,7 +230,6 @@ Future<void> showForumRules(BuildContext context, Forum forum) => showAppSheet(
                   'Namamu di sini: ${forum.me!.name}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                _Blocked(forum),
               ],
             ),
           ),
@@ -240,78 +238,3 @@ Future<void> showForumRules(BuildContext context, Forum forum) => showAppSheet(
     ),
   ),
 );
-
-class _Blocked extends StatefulWidget {
-  const _Blocked(this.forum);
-
-  final Forum forum;
-
-  @override
-  State<_Blocked> createState() => _BlockedState();
-}
-
-class _BlockedState extends State<_Blocked> {
-  List<String>? _names;
-  BackendError? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _run(() async {});
-  }
-
-  /// Does [change], then asks for the list again.
-  Future<void> _run(Future<void> Function() change) async {
-    try {
-      await change();
-      final names = await widget.forum.blocked();
-      if (mounted) {
-        setState(() {
-          _names = names;
-          _error = null;
-        });
-      }
-    } on BackendException catch (e) {
-      debugPrint('Forum: $e');
-      if (mounted) setState(() => _error = e.error);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final names = _names;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
-      children: [
-        Semantics(
-          header: true,
-          child: Text('Yang kamu blokir', style: text.titleMedium),
-        ),
-        if (_error case final error?)
-          Text(
-            forumProblem(error),
-            style: text.bodyMedium!.copyWith(
-              color: Theme.of(context).extension<Palette>()!.error,
-            ),
-          )
-        else if (names == null)
-          Text('Memuat...', style: text.bodyMedium)
-        else if (names.isEmpty)
-          Text('Belum ada.', style: text.bodyMedium),
-        for (final name in names ?? const <String>[])
-          Row(
-            children: [
-              Expanded(child: Text(name, style: text.bodyMedium)),
-              TextButton(
-                onPressed: () =>
-                    _run(() => widget.forum.block(name, blocked: false)),
-                child: Text('Buka blokir', semanticsLabel: 'Buka blokir $name'),
-              ),
-            ],
-          ),
-      ],
-    );
-  }
-}

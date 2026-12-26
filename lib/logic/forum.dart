@@ -73,8 +73,8 @@ class Forum extends ChangeNotifier {
   /// The replies so far have been seen. Failing only leaves the mark on.
   Future<void> seen() async {
     if (_user == null || me == null) return;
-    if (me case (:final name, :final canWrite, news: true)) {
-      me = (name: name, canWrite: canWrite, news: false);
+    if (me case (:final name, :final canWrite, news: true, :final isPrivate)) {
+      me = (name: name, canWrite: canWrite, news: false, isPrivate: isPrivate);
       notifyListeners();
     }
     try {
@@ -153,6 +153,10 @@ class Forum extends ChangeNotifier {
 
   Future<void> block(String name, {required bool blocked}) =>
       _change(_server.block(name, blocked: blocked), all: true);
+
+  /// Asks afterwards what the server has, also when only the answer got lost.
+  Future<void> setPrivate({required bool on}) =>
+      _server.setPrivate(on: on).whenComplete(refreshMe);
 
   Future<List<String>> blocked() => _server.blocked();
 

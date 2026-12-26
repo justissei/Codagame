@@ -61,8 +61,8 @@ class ForumPost {
 }
 
 /// The reader's own place in the forum. [news] when someone replied to them
-/// since they last looked.
-typedef ForumMe = ({String name, bool canWrite, bool news});
+/// since they last looked. [isPrivate] when others see only name and photo.
+typedef ForumMe = ({String name, bool canWrite, bool news, bool isPrivate});
 
 /// Someone in the forum as the others see them. The server leaves out what they
 /// did not buy, their email, and the days they studied.
@@ -77,6 +77,7 @@ class ForumMember implements Learner {
     this.xp = 0,
     this.done = const {},
     this.openedBoxes = const {},
+    this.isPrivate = false,
   });
 
   @override
@@ -95,6 +96,9 @@ class ForumMember implements Learner {
   final Set<String> done;
   @override
   final Set<String> openedBoxes;
+
+  /// Then the server leaves out all but the name and photo.
+  final bool isPrivate;
 
   @override
   bool isDone(String lessonId) => done.contains(lessonId);
@@ -157,6 +161,7 @@ abstract interface class ForumBackend {
   Future<void> report(ForumReason reason, ForumPost post);
   Future<void> reportMember(ForumReason reason, String name);
   Future<void> block(String name, {required bool blocked});
+  Future<void> setPrivate({required bool on});
 
   /// The names of the people the learner blocked.
   Future<List<String>> blocked();

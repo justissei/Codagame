@@ -86,7 +86,7 @@ class FakeForum implements ForumBackend {
 
   /// A lively forum to look at, with every kind of post.
   void fill() {
-    member = (name: 'kamu', canWrite: true, news: false);
+    member = (name: 'kamu', canWrite: true, news: false, isPrivate: false);
     people['sinta_b'] = const ForumMember(
       name: 'sinta_b',
       photo: 'perakit',
@@ -231,13 +231,18 @@ class FakeForum implements ForumBackend {
     if (posts.any((p) => p.author == name)) {
       throw const BackendException(BackendError.nameTaken);
     }
-    member ??= (name: name, canWrite: true, news: false);
+    member ??= (name: name, canWrite: true, news: false, isPrivate: false);
   }
 
   @override
   Future<void> seen() async {
     _joined();
-    member = (name: member!.name, canWrite: member!.canWrite, news: false);
+    member = (
+      name: member!.name,
+      canWrite: member!.canWrite,
+      news: false,
+      isPrivate: member!.isPrivate,
+    );
   }
 
   @override
@@ -367,6 +372,17 @@ class FakeForum implements ForumBackend {
     _joined();
     blocked ? blockedNames.add(name) : blockedNames.remove(name);
     _changed.add(null);
+  }
+
+  @override
+  Future<void> setPrivate({required bool on}) async {
+    _joined();
+    member = (
+      name: member!.name,
+      canWrite: member!.canWrite,
+      news: member!.news,
+      isPrivate: on,
+    );
   }
 
   @override

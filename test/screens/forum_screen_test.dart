@@ -171,7 +171,12 @@ void main() {
     for (var i = 0; i < 40; i++) {
       backend.forum.add('budi99', 'Pesan $i');
     }
-    backend.forum.member = (name: 'kamu', canWrite: true, news: false);
+    backend.forum.member = (
+      name: 'kamu',
+      canWrite: true,
+      news: false,
+      isPrivate: false,
+    );
     await open(tester, '/forum', filled: false);
     await tester.scrollUntilVisible(
       find.text('Lihat yang lebih lama'),
@@ -396,7 +401,12 @@ void main() {
   group('projects', () {
     testWidgets('a project runs and shows its code', (tester) async {
       FakeSandbox.install();
-      backend.forum.member = (name: 'kamu', canWrite: true, news: false);
+      backend.forum.member = (
+        name: 'kamu',
+        canWrite: true,
+        news: false,
+        isPrivate: false,
+      );
       backend.forum.add(
         'sinta_b',
         'Kartuku',
@@ -453,11 +463,45 @@ void main() {
       await tap(tester, find.text('Blokir sinta_b'));
       await tap(tester, find.text('Blokir'));
       expect(find.text('Ternyata seru juga ngatur warna.'), findsNothing);
-      await tap(tester, find.byTooltip('Aturan forum'));
+      await open(tester, '/settings/visibility', filled: false);
       await tap(tester, find.text('Buka blokir'));
       expect(find.text('Belum ada.'), findsOneWidget);
-      await tap(tester, find.byTooltip('Tutup'));
-      expect(find.text('Ternyata seru juga ngatur warna.'), findsOneWidget);
+      expect(backend.forum.blockedNames, isEmpty);
+    });
+
+    testWidgets('a private account is chosen in Pengaturan', (tester) async {
+      await open(tester, '/settings');
+      expect(find.text('Akun publik'), findsOneWidget);
+      await tap(tester, find.text('Visibilitas'));
+      await tap(tester, find.text('Akun privat'));
+      expect(backend.forum.member!.isPrivate, isTrue);
+      backend.failWith = BackendError.offline;
+      await tap(tester, find.text('Akun privat'));
+      expect(find.textContaining('Nggak ada internet'), findsWidgets);
+      final toggle = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+      expect(toggle.value, isTrue);
+    });
+
+    testWidgets('a private profile shows no more than name and photo', (
+      tester,
+    ) async {
+      backend.forum.people['budi99'] = const ForumMember(
+        name: 'budi99',
+        isPrivate: true,
+      );
+      await open(tester, '/forum/person/budi99');
+      expect(find.text('Akun ini privat.'), findsOneWidget);
+      expect(find.text('Pencapaian'), findsNothing);
+      expect(find.byTooltip('Pilihan'), findsOneWidget);
+    });
+
+    testWidgets('Visibilitas leads those outside the forum to it', (
+      tester,
+    ) async {
+      await open(tester, '/settings/visibility', filled: false);
+      expect(find.byType(SwitchListTile), findsNothing);
+      await tap(tester, find.text('Buka forum'));
+      expect(find.text('Masuk forum'), findsOneWidget);
     });
 
     testWidgets('one deletes what one wrote, after a question', (tester) async {
@@ -476,7 +520,12 @@ void main() {
 
     testWidgets('someone who may not write still reads', (tester) async {
       backend.forum.fill();
-      backend.forum.member = (name: 'kamu', canWrite: false, news: false);
+      backend.forum.member = (
+        name: 'kamu',
+        canWrite: false,
+        news: false,
+        isPrivate: false,
+      );
       await open(tester, '/forum', filled: false);
       expect(find.byType(Bubble), findsWidgets);
       expect(find.byType(Composer), findsNothing);
@@ -488,7 +537,12 @@ void main() {
     tester,
   ) async {
     backend.forum.fill();
-    backend.forum.member = (name: 'kamu', canWrite: true, news: true);
+    backend.forum.member = (
+      name: 'kamu',
+      canWrite: true,
+      news: true,
+      isPrivate: false,
+    );
     await open(tester, '/', filled: false);
     await tap(tester, find.text('Ada balasan baru di forum'));
     await tap(tester, find.byTooltip('Kembali'));

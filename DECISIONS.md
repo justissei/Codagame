@@ -286,3 +286,9 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Foto dibuat ulang dari titik warnanya di HP, bukan cuma dikecilkan.** `image_picker` menyalin lagi data lokasi ke foto yang dikecilkan. Dengan dibuat ulang (sisi terpanjang 1280, paling besar 200 KB), lokasi, waktu, dan merek HP tidak ikut. Pembuat JPEG-nya ada di `MainActivity.kt`; iOS nanti butuh versinya sendiri.
 - **Foto disimpan di tempat tertutup (bucket `forum-photos`).** Yang bisa membukanya cuma anggota yang bisa melihat pertanyaannya. Server menolak file di atas 250 KB, selain JPEG, dan lebih dari 10 foto sehari.
 - **Kalau internet putus di tengah pengiriman, fotonya dibiarkan di server,** karena pertanyaannya mungkin sudah masuk. Akibatnya bisa ada foto tanpa pertanyaan, yang cuma bisa dibuka pengirimnya.
+
+## Visibilitas (2026-12-27)
+
+- **Akun privat berarti orang lain cuma melihat nama forum dan foto.** Arah belajar, deskripsi, stiker, streak, XP, dan pelajarannya tidak dikirim server, jadi aplikasi yang diubah pun tidak bisa melihatnya. Tulisan di forum tetap terlihat, karena memang ditulis untuk dibaca orang.
+- **Akun baru mulai sebagai akun publik,** sama seperti sebelum pilihan ini ada.
+- **Daftar yang diblokir cuma ada di Visibilitas,** tidak lagi di Aturan forum (permintaan pemilik).

@@ -25,7 +25,7 @@ void main() {
     await settle();
   }
 
-  const me = (name: 'kamu', canWrite: true, news: false);
+  const me = (name: 'kamu', canWrite: true, news: false, isPrivate: false);
 
   test('a name has 3 to 20 small letters, digits or underscores', () {
     for (final name in ['abc', 'rani_12', 'a' * 20]) {
@@ -47,7 +47,12 @@ void main() {
 
   test('news shows after a sync, until the forum was seen', () async {
     await open(member: me);
-    backend.forum.member = (name: 'kamu', canWrite: true, news: true);
+    backend.forum.member = (
+      name: 'kamu',
+      canWrite: true,
+      news: true,
+      isPrivate: false,
+    );
     await account.sync();
     await settle();
     expect(forum.news, isTrue);

@@ -385,6 +385,14 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Langkah berikutnya:** pengecekan ukuran di semua layar (nomor 5 di atas). Rancangan forum ada di `docs/superpowers/specs/2026-12-26-forum-design.md`. Iklan menyusul dengan rancangan sendiri.
 
+## Visibilitas di Pengaturan (2026-12-27, selesai)
+
+- Baris baru "Visibilitas" di Pengaturan: tombol "Akun privat" dan daftar pengguna yang diblokir (pindahan dari Aturan forum).
+- Akun privat dijaga server lewat migrasi `20261226183527_private_accounts.sql`, sudah terpasang.
+- Berikutnya, sudah disetujui: badge cuma dari kelas, foto profil karakter orang dengan tierlist, pilih foto di awal, badge kecil di Profil, popup, dan halaman hadiah waktu kelas selesai.
+
+Cara coba: Profil, gerigi, Visibilitas. Nyalakan "Akun privat", lalu buka profilmu dari tulisanmu di forum.
+
 ## Daftar tugas berikutnya
 
 Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian digabung ke `main` setelah semua tes lolos.
