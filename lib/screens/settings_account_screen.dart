@@ -10,10 +10,9 @@ import '../store/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/confirm.dart';
-import '../widgets/panel.dart';
+import '../widgets/row_group.dart';
 import '../widgets/settings_page.dart';
 import '../widgets/sticker_tile.dart';
-import '../widgets/tap_row.dart';
 import '../widgets/unsent_dialog.dart';
 
 /// Akun: the profile photo, the name, the email and its sync, the password, and signing out.
@@ -35,51 +34,37 @@ class AccountSettingsScreen extends StatelessWidget {
     builder: (context, _) => SettingsPage(
       title: 'Akun',
       children: [
-        _PhotoRow(photoOf(course, progress), frameOf(progress)),
-        _NamePanel(progress.name, progress),
-        if (account.available) _AccountPanel(account),
-        if (account.signedIn) ...const [
-          _SoonPanel('Verifikasi dua langkah (2FA)'),
-          _SoonPanel('Nomor HP'),
-        ],
+        RowGroup(
+          children: [_photo(context), _NamePanel(progress.name, progress)],
+        ),
+        if (account.available)
+          RowGroup(
+            children: [
+              _AccountPanel(account),
+              if (account.signedIn) ...const [
+                GroupRow(
+                  title: 'Verifikasi dua langkah (2FA)',
+                  note: 'Segera hadir',
+                ),
+                GroupRow(title: 'Nomor HP', note: 'Segera hadir'),
+              ],
+            ],
+          ),
         if (account.signedIn) _SignOutButton(account),
       ],
     ),
   );
-}
 
-class _PhotoRow extends StatelessWidget {
-  const _PhotoRow(this.photo, this.frame);
-
-  final Sticker? photo;
-  final ShopItem? frame;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
-    final text = Theme.of(context).textTheme;
+  Widget _photo(BuildContext context) {
+    final photo = photoOf(course, progress);
     final note = photo == null
         ? 'Pilih dari stikermu'
-        : 'Stiker "${photo!.title}"';
-    return TapCard(
-      label: 'Foto profil. $note',
+        : 'Stiker "${photo.title}"';
+    return GroupRow(
+      leading: ProfilePhoto(photo, frame: frameOf(progress)),
+      title: 'Foto profil',
+      note: note,
       onTap: () => context.push('/stickers'),
-      child: Row(
-        children: [
-          ProfilePhoto(photo, frame: frame),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Foto profil', style: text.titleMedium),
-                Text(note, style: text.bodySmall),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right, color: p.inkMuted),
-        ],
-      ),
     );
   }
 }
@@ -117,7 +102,7 @@ class _AccountPanel extends StatelessWidget {
       ),
     };
 
-    return Panel(
+    return GroupBox(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -150,28 +135,6 @@ class _AccountPanel extends StatelessWidget {
               ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Something the account will offer later.
-class _SoonPanel extends StatelessWidget {
-  const _SoonPanel(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: text.titleMedium),
-          const SizedBox(height: 4),
-          Text('Segera hadir', style: text.bodyMedium),
         ],
       ),
     );
@@ -263,7 +226,7 @@ class _NamePanelState extends State<_NamePanel> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Panel(
+    return GroupBox(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

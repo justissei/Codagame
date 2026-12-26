@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/logic/sync.dart';
 import 'package:kodelima/screens/auth_screen.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
 import 'package:kodelima/widgets/study_calendar.dart';
+import 'package:kodelima/widgets/pill_switch.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_backend.dart';
@@ -74,14 +74,18 @@ void main() {
   testWidgets('Hadiah and Toko slide past each other', (tester) async {
     await open(tester, coins: 85, url: '/rewards');
     double left(String text) => tester.getTopLeft(find.text(text)).dx;
-    final toko = left('Toko');
+    final bar = tester.getRect(find.byType(PillSwitch<bool>));
     await tester.tap(find.text('Toko'));
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     expect(left('Riak'), greaterThan(60), reason: 'comes from the right');
     expect(find.byType(StudyCalendar), findsOneWidget, reason: 'still leaving');
-    expect(left('Toko'), toko, reason: 'the switch stays');
+    expect(
+      tester.getRect(find.byType(PillSwitch<bool>)),
+      bar,
+      reason: 'the switch stays',
+    );
     await tester.pumpAndSettle();
     expect(left('Riak'), lessThan(60));
   });
@@ -124,44 +128,21 @@ void main() {
   });
 
   for (final scale in [1.0, 2.0]) {
-    testWidgets('the fill of the switch fits its outline, text x$scale', (
+    testWidgets('the pill of the switch stays inside, text x$scale', (
       tester,
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await open(tester, coins: 85, url: '/rewards');
-      final fill = tester.getRect(
-        find
-            .descendant(
-              of: find.byType(FractionallySizedBox),
-              matching: find.byType(DecoratedBox),
-            )
-            .first,
-      );
-      expect(
-        tester.getSize(find.byType(SegmentedButton<bool>)).height,
-        greaterThanOrEqualTo(48),
-        reason: 'the tap area',
-      );
-      // The outline has no widget of its own, so look at what is drawn.
-      final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
-      final ratio = tester.view.devicePixelRatio;
-      late final int Function(double y) pixel;
-      await tester.runAsync(() async {
-        final image = await layer.toImage(
-          Offset.zero & tester.view.physicalSize,
-        );
-        final bytes = (await image.toByteData())!;
-        pixel = (y) => bytes.getUint32(
-          ((y * ratio).floor() * image.width +
-                  ((fill.left + 20) * ratio).floor()) *
-              4,
-        );
-      });
-      final inside = pixel(fill.top + 4);
-      expect(pixel(fill.top + 0.4), isNot(inside), reason: 'the outline');
-      expect(pixel(fill.top + 2), inside, reason: 'only one line');
-      expect(pixel(fill.bottom - 0.6), isNot(inside), reason: 'the outline');
+      final track = tester.getRect(find.byType(PillSwitch<bool>));
+      Rect pill() => tester.getRect(find.byKey(const ValueKey('pill')));
+      expect(pill().height, greaterThanOrEqualTo(48));
+      expect(pill().top - track.top, 5);
+      expect(track.bottom - pill().bottom, 5);
+      expect(pill().left - track.left, 5);
+      await tester.tap(find.text('Toko'));
+      await tester.pumpAndSettle();
+      expect(track.right - pill().right, 5);
     });
   }
 

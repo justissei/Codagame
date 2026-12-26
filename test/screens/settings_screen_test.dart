@@ -4,6 +4,7 @@ import 'package:kodelima/screens/settings_screen.dart';
 import 'package:kodelima/store/app_theme_store.dart';
 import 'package:kodelima/store/progress_store.dart';
 import 'package:kodelima/supabase/backend.dart';
+import 'package:kodelima/theme/motion.dart';
 import 'package:kodelima/theme/palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -371,17 +372,13 @@ void main() {
     await open(tester, '/settings/learning');
     expect(find.textContaining('Pelindung streak: 0 dari 2'), findsOneWidget);
     final three = find.bySemanticsLabel('3 pelajaran');
-    expect(tester.getSize(find.byType(SegmentedButton<int>)).height, 48);
+    expect(tester.getSize(three).height, greaterThanOrEqualTo(48));
     await tester.tap(three);
     await tester.pumpAndSettle();
     expect(progress.goal, 3);
     expect(backend.goals['nama'], 3);
-    expect(
-      tester
-          .widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>))
-          .selected,
-      {3},
-    );
+    final pill = tester.getRect(find.byKey(const ValueKey('pill')));
+    expect(pill.center.dx, closeTo(tester.getCenter(three).dx, 1));
   });
 
   testWidgets('a guest without a server can set the goal too', (tester) async {
@@ -435,6 +432,17 @@ void main() {
     await progress.mergeName('Budi');
     await tester.pump();
     expect(typed(), 'Sar');
+  });
+
+  testWidgets('a switch row does not shrink when pressed', (tester) async {
+    await open(tester, '/settings/learning');
+    expect(
+      find.ancestor(
+        of: find.byType(SwitchListTile),
+        matching: find.byType(Pressable),
+      ),
+      findsNothing,
+    );
   });
 
   final toggle = find.byType(Switch);

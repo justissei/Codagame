@@ -81,6 +81,7 @@ GoRouter createRouter({
     GoRoute(
       path: '/settings',
       builder: (context, state) => SettingsScreen(
+        course: course,
         progress: progress,
         account: account,
         appTheme: appTheme,
@@ -104,6 +105,7 @@ GoRouter createRouter({
     }
     return AppShell(
       location: state.uri.path,
+      course: course,
       progress: progress,
       news: news,
       child: child,

@@ -275,19 +275,22 @@ void main() {
     expect(find.text('Baru'), findsNothing);
   });
 
-  testWidgets('the photo is a circle on the right', (tester) async {
+  testWidgets('the photo is the last tab and opens Pengaturan', (tester) async {
     final store = await testStore({'a/01-one'});
     await store.setPhoto(Sticker.values.first.name);
     await pumpApp(tester, '/', progress: store);
-    final photo = find.byType(ProfilePhoto);
-    expect(
-      tester.getTopLeft(photo).dx,
-      greaterThan(tester.getTopRight(find.text('Kodelima')).dx - 1),
+    final photo = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byType(ProfilePhoto),
     );
     expect(
-      find.descendant(of: photo, matching: find.byType(ClipOval)),
+      find.descendant(of: photo.first, matching: find.byType(ClipOval)),
       findsOneWidget,
     );
+    await tester.tap(photo.first);
+    await tester.pumpAndSettle();
+    expect(find.text('Akun'), findsOneWidget);
+    expect(find.text('Tampilan'), findsOneWidget);
   });
 
   testWidgets('continue opens the lesson route', (tester) async {

@@ -4,11 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/content.dart';
+import '../logic/shop.dart';
+import '../logic/stickers.dart';
 import '../store/progress_store.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import 'catch_badge.dart';
 import 'confirm_leave.dart';
+import 'sticker_tile.dart';
 
 const _tabs = [
   (path: '/', label: 'Beranda', icon: Icons.home_outlined, open: Icons.home),
@@ -31,10 +35,11 @@ const _tabs = [
     open: Icons.auto_awesome_mosaic,
   ),
   (
+    // The learner's photo once there is one.
     path: '/settings',
     label: 'Pengaturan',
-    icon: Icons.settings_outlined,
-    open: Icons.settings,
+    icon: Icons.person_outline,
+    open: Icons.person,
   ),
 ];
 
@@ -44,12 +49,14 @@ class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
     required this.location,
+    required this.course,
     required this.progress,
     this.news,
     required this.child,
   });
 
   final String location;
+  final Course course;
   final ProgressStore progress;
 
   /// What the badge on the tab at this path says; null for no badge.
@@ -70,6 +77,19 @@ class AppShell extends StatelessWidget {
     return 'Target hari ini baru ${progress.doneToday} dari ${progress.goal} '
         'pelajaran. $streak';
   }
+
+  Widget _icon(String path, IconData icon) => path == '/settings'
+      ? ListenableBuilder(
+          listenable: progress,
+          builder: (_, _) {
+            final photo = photoOf(course, progress);
+            final frame = frameOf(progress);
+            return photo == null && frame == null
+                ? Icon(icon)
+                : ProfilePhoto(photo, frame: frame, size: 28);
+          },
+        )
+      : _TabIcon(progress, () => news?.call(path), icon);
 
   @override
   Widget build(BuildContext context) {
@@ -118,16 +138,8 @@ class AppShell extends StatelessWidget {
                         Pressable(
                           scale: Pressable.small,
                           child: NavigationDestination(
-                            icon: _TabIcon(
-                              progress,
-                              () => news?.call(t.path),
-                              t.icon,
-                            ),
-                            selectedIcon: _TabIcon(
-                              progress,
-                              () => news?.call(t.path),
-                              t.open,
-                            ),
+                            icon: _icon(t.path, t.icon),
+                            selectedIcon: _icon(t.path, t.open),
                             label: t.label,
                           ),
                         ),

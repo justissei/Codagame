@@ -337,6 +337,14 @@ Rancangannya di `docs/superpowers/specs/2026-12-25-locks-and-skip-exam-design.md
 
 **Cara coba:** buka Koleksi, ketuk "Toko", lalu ketuk salah satu barang.
 
+## Daftar menyatu dan sakelar kapsul (selesai, 2026-12-26)
+
+- Pengaturan, Hadiah, Stiker, dan daftar pelajaran memakai daftar yang barisnya menyatu, mengikuti contoh dari pemilik.
+- Sakelar Hadiah dan Toko serta target harian berbentuk kapsul yang bergeser.
+- Tema aplikasi dipilih lewat tiga kartu dengan gambar kecil. Baris pengingat tidak lagi mengecil waktu ditekan.
+- Foto profil ada di kanan bawah dan membuka Pengaturan.
+- Dilihat di HP dalam mode gelap: Koleksi, Pengaturan, Belajar, Tampilan, dan halaman kelas.
+
 ## Hasil tes pemilik (2026-12-25 malam)
 
 - Lolos: pasang password, keluar, dan masuk dengan password. Ganti email juga lolos; email lama ditolak dan email baru bisa masuk.
@@ -357,7 +365,7 @@ Keputusan untuk bagian yang belum dikerjakan. Isi roadmap sudah selesai.
 
 **Isi roadmap Fullstack (selesai, 2026-12-25):** empat bagian, yaitu "Sebelum menulis kode", "Dasar front end", "Front end lanjutan", dan "Dasar back end". HTML, CSS, dan JavaScript dasar bisa dibuka. 13 kelas lain dan seluruh bagian back end tampil "Segera hadir". Isi back end menyusul dari pemilik. Judul dan urutannya ditulis sendiri, bukan disalin dari silabus kelas lain. Daftarnya ada di `content/path.json`.
 
-**Langkah berikutnya:** forum. Pemilik mau tiga kategori sekaligus. Rancangannya ada di `docs/superpowers/specs/2026-12-26-forum-design.md` dan menunggu persetujuan. Iklan menyusul dengan rancangan sendiri.
+**Langkah berikutnya:** forum. Pemilik mau tiga kategori sekaligus. Rancangannya ada di `docs/superpowers/specs/2026-12-26-forum-design.md` dan sudah disetujui. Tampilannya dibuat dulu dengan isi contoh, tabelnya menyusul. Iklan menyusul dengan rancangan sendiri.
 
 ## Daftar tugas berikutnya
 
@@ -398,7 +406,7 @@ Dari draft ide pemilik (22 ide), urutannya disetujui 2026-12-25. Tiap bagian dig
 
 ## Butuh dari pemilik
 
-- Setujui rancangan forum, termasuk kesanggupan mengecek laporan sekitar sekali sehari.
+- Lihat tampilan forum di HP, lalu putuskan apakah ada kategori yang dipisah.
 - Kerjakan kelas HTML di HP dan ketuk "Lapor" kalau ada soal yang bikin bingung.
 - Coba beli satu barang di Toko dengan akun sendiri. Claude tidak mencobanya di HP, karena pembelian tidak bisa dibatalkan.
 

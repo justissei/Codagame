@@ -61,7 +61,7 @@ class SettingsPage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12,
+                    spacing: 24,
                     children: Rise.all(children),
                   ),
                 ),

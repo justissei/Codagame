@@ -1,6 +1,6 @@
 # Forum
 
-Status: menunggu persetujuan pemilik. Belum ada kode atau tabel yang dibuat.
+Status: disetujui pemilik (2026-12-26) lewat ringkasannya. Tampilannya dibuat dulu dengan isi contoh supaya bisa dilihat pemilik. Setelah itu baru diputuskan apakah ada kategori yang dipisah, lalu tabelnya dibuat.
 
 **Kenapa:** orang yang belajar sendirian gampang berhenti waktu macet. Forum memberi tempat bertanya, ngobrol, dan memamerkan hasil tanpa keluar dari aplikasi.
 
@@ -35,7 +35,7 @@ Bagian lain di bawah ini usul, kecuali yang disebut sebagai syarat Google Play.
 
 **Project.** Orang memilih mini proyek yang sudah dia selesaikan, lalu menulis keterangan singkat. Yang dikirim salinan kodenya. Orang lain bisa menjalankan hasilnya, melihat kodenya, dan berkomentar. Kode berjalan di sandbox yang sama dengan pelajaran, jadi tidak bisa membuka internet. Sebelum mengirim ada peringatan supaya nama asli dan data pribadi di halaman profil diganti dulu.
 
-**Letaknya.** Menu bawah sudah berisi lima tab, jadi forum dibuka dari ikon di pojok atas Beranda dan dari tombol "Tanya" di pelajaran. Pilihan lain: Forum jadi tab dan Pengaturan pindah ke foto profil. Itu lebih menonjolkan forum, tapi memindahkan tempat yang sudah dikenal.
+**Letaknya** (keputusan pemilik). Ikon forum ada di kanan atas Beranda, di bekas tempat foto profil. Foto profil pindah ke kanan bawah menggantikan ikon Pengaturan dan membuka halaman utama Pengaturan. Forum juga dibuka dari tombol "Tanya" di pelajaran.
 
 ## Masuk pertama kali
 

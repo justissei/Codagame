@@ -240,3 +240,10 @@ Keputusan yang tidak tertulis di `CLAUDE.md`, dengan alasannya. Terbaru di bawah
 - **Tema dari toko disimpan di HP saja,** sama seperti tema dari kotak kelas.
 - **Hadiah dan Toko bergeser seperti tab bawah, tapi cuma lewat ketukan** (gerakannya permintaan pemilik). Usapan tetap pindah ke tab aplikasi di sebelahnya, supaya satu gerakan tidak punya dua arti.
 - **Angka dan bar kemajuan naik dalam 1 detik,** bukan 0,3 (permintaan pemilik). Bar ikut diperlambat karena bergerak bareng angkanya. Hitungannya diulang dari nol tiap kali layarnya muncul lagi, dan saldo keping juga diulang waktu pindah antara Hadiah dan Toko.
+
+## Daftar menyatu dan sakelar kapsul (2026-12-26)
+
+- **Gaya daftar dan sakelar mengikuti contoh gambar dari pemilik.** Warnanya tetap warna Kodelima. Daftar dipakai di Pengaturan, Hadiah, Stiker, dan daftar pelajaran supaya bentuknya sama di mana-mana.
+- **Target harian ikut memakai sakelar kapsul,** karena bentuk lamanya sama dengan sakelar Hadiah dan Toko yang diganti.
+- **Baris yang punya sakelar nyala/mati tidak mengecil waktu ditekan** (permintaan pemilik).
+- **Foto profil pindah ke kanan bawah menggantikan ikon gerigi** dan membuka halaman utama Pengaturan (permintaan pemilik). Pojok kanan atas Beranda disiapkan untuk ikon forum, yang baru dipasang kalau halamannya sudah ada.

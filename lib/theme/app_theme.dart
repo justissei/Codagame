@@ -130,18 +130,6 @@ ThemeData buildTheme(Palette p, Brightness b) {
         overlayColor: _noPressBox,
       ),
     ),
-    segmentedButtonTheme: SegmentedButtonThemeData(
-      style: SegmentedButton.styleFrom(
-        foregroundColor: p.ink,
-        selectedBackgroundColor: p.action,
-        selectedForegroundColor: p.onAction,
-        side: BorderSide(color: p.inkMuted),
-        minimumSize: const Size(44, 48),
-        padding: EdgeInsets.zero,
-        shape: radius12,
-        textStyle: style(16, FontWeight.w500, p.ink),
-      ).copyWith(overlayColor: _noPressBox),
-    ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: p.surface,
@@ -194,6 +182,7 @@ ThemeData buildTheme(Palette p, Brightness b) {
       thumbColor: picked(p.onAction, p.inkMuted),
       trackColor: picked(p.action, p.tileEmpty),
       trackOutlineColor: picked(p.action, p.inkMuted),
+      overlayColor: _noPressBox,
     ),
     timePickerTheme: TimePickerThemeData(
       backgroundColor: p.surface,

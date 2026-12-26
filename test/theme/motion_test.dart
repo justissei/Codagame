@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kodelima/exercises/tap_piece.dart';
-import 'package:kodelima/screens/settings_account_screen.dart';
+import 'package:kodelima/screens/settings_screen.dart';
 import 'package:kodelima/theme/app_theme.dart';
 import 'package:kodelima/theme/motion.dart';
 import 'package:kodelima/theme/palette.dart';
@@ -172,13 +172,11 @@ void main() {
     expect(await opacities(true), [1, 1, 1]);
   });
 
-  testWidgets('the photo on Beranda leads to Akun, chosen or not', (
-    tester,
-  ) async {
+  testWidgets('without a photo the last tab shows a person', (tester) async {
     await pumpApp(tester, '/');
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
-    expect(find.byType(AccountSettingsScreen), findsOneWidget);
+    expect(find.byType(SettingsScreen), findsOneWidget);
   });
 
   test('a pressed thing gets no box, keyboard focus keeps its colour', () {
@@ -190,7 +188,7 @@ void main() {
       theme.filledButtonTheme.style!.overlayColor,
       theme.textButtonTheme.style!.overlayColor,
       theme.iconButtonTheme.style!.overlayColor,
-      theme.segmentedButtonTheme.style!.overlayColor,
+      theme.switchTheme.overlayColor,
       theme.navigationBarTheme.overlayColor,
     ]) {
       expect(overlay!.resolve({WidgetState.pressed}), Colors.transparent);

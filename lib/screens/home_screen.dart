@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/access.dart';
 import '../logic/content.dart';
 import '../logic/rewards.dart';
-import '../logic/shop.dart';
 import '../logic/stickers.dart';
 import '../logic/streak.dart';
 import '../logic/sync.dart';
@@ -16,7 +15,6 @@ import '../widgets/class_card.dart';
 import '../widgets/ends.dart';
 import '../widgets/panel.dart';
 import '../widgets/progress_bar.dart';
-import '../widgets/sticker_tile.dart';
 import '../widgets/tap_row.dart';
 import '../widgets/week_tiles.dart';
 import 'home_logic.dart';
@@ -59,7 +57,6 @@ class HomeScreen extends StatelessWidget {
     final added = course.added.where((c) => isNewClass(course, c, progress));
     final xp = totalXp(course, progress);
     final level = levelOf(xp);
-    final photo = photoOf(course, progress);
     final freezes = progress.streak.freezes;
     final week = progress.week;
     final boost = nextBoost(progress);
@@ -71,22 +68,14 @@ class HomeScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: Rise.all([
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  progress.name.isEmpty ? 'Kodelima' : 'Halo, ${progress.name}',
-                  style: text.headlineSmall,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            _PhotoButton(photo, frameOf(progress)),
-          ],
+        Semantics(
+          header: true,
+          child: Text(
+            progress.name.isEmpty ? 'Kodelima' : 'Halo, ${progress.name}',
+            style: text.headlineSmall,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         const SizedBox(height: 24),
         Panel(
@@ -248,39 +237,6 @@ class HomeScreen extends StatelessWidget {
     tag: classTag(c.id, from: 'home'),
     onTap: () => openClass(context, c.id, from: 'home'),
   );
-}
-
-/// The learner's photo, or a person while none is chosen. Leads to Akun.
-class _PhotoButton extends StatelessWidget {
-  const _PhotoButton(this.photo, this.frame);
-
-  final Sticker? photo;
-  final ShopItem? frame;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Theme.of(context).extension<Palette>()!;
-    return Pressable(
-      scale: Pressable.small,
-      child: Semantics(
-        button: true,
-        label: 'Akun',
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () => context.push('/settings/account'),
-          child: ExcludeSemantics(
-            child: photo == null && frame == null
-                ? CircleAvatar(
-                    radius: 24,
-                    backgroundColor: p.surface,
-                    child: Icon(Icons.person_outline, color: p.inkMuted),
-                  )
-                : ProfilePhoto(photo, frame: frame),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 String _lessonCount(Roadmap roadmap, ProgressStore progress) {

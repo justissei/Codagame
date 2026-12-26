@@ -11,11 +11,12 @@ import '../theme/app_theme.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import 'confirm.dart';
+import 'row_group.dart';
 import 'tap_row.dart';
 import 'tile_floor.dart';
 import 'unfold.dart';
 
-/// A card per lesson of one class, to start, jump ahead or repeat.
+/// A row per lesson of one class, to start, jump ahead or repeat.
 class ClassList extends StatefulWidget {
   const ClassList({
     super.key,
@@ -53,9 +54,7 @@ class _ClassListState extends State<ClassList> {
     final done = widget.progress.done;
     final next = chapter.lessons.where((l) => !done.contains(l.id)).firstOrNull;
     final box = boxStateOf(chapter, widget.progress);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+    return RowGroup(
       children: Rise.all([
         for (final lesson in chapter.lessons)
           _lesson(context, lesson, done, isNext: lesson == next),
@@ -200,7 +199,7 @@ class _LessonCard extends StatelessWidget {
       child: Material(
         color: p.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: RowGroup.shapeOf(context),
           side: state == TileState.next
               ? BorderSide(color: p.terracotta, width: 2)
               : BorderSide.none,

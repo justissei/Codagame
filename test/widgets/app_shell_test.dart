@@ -47,6 +47,7 @@ void main() {
           ),
           home: AppShell(
             location: '/settings',
+            course: testCourse(),
             progress: progress,
             child: const SizedBox(),
           ),
@@ -60,7 +61,7 @@ void main() {
           matching: find.byType(DecoratedBox),
         ),
       );
-      final icon = tester.getRect(find.byIcon(Icons.settings));
+      final icon = tester.getRect(find.byIcon(Icons.person));
       expect((pill.center - icon.center).distance, lessThan(1));
       expect(name.top, greaterThanOrEqualTo(pill.bottom));
       expect(360 - name.right, greaterThanOrEqualTo(3));
